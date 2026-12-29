@@ -1,0 +1,51 @@
+{
+  "cases": 4,
+  "total_candidates": 116,
+  "candidate_local_and_bounds_passes": 0,
+  "rows": [
+    {
+      "adaptivity": 0,
+      "anisotropy": 0,
+      "mean_triangles": 3493.75,
+      "Forward": 0.4896091001937198,
+      "Reverse": 0.3982006074476826,
+      "HighCurvature": 0.9582588338886642,
+      "Local": 2.4604711914990287,
+      "Bounds": 1.5713749999999935,
+      "passes": 0
+    },
+    {
+      "adaptivity": 0,
+      "anisotropy": 1,
+      "mean_triangles": 3522.25,
+      "Forward": 0.4138849147207353,
+      "Reverse": 0.338087138163577,
+      "HighCurvature": 0.8919119343751729,
+      "Local": 2.7286762616881117,
+      "Bounds": 1.6564499999999969,
+      "passes": 0
+    },
+    {
+      "adaptivity": 1,
+      "anisotropy": 0,
+      "mean_triangles": 3503,
+      "Forward": 0.238044535266685,
+      "Reverse": 0.21741679011960857,
+      "HighCurvature": 0.302835440934953,
+      "Local": 3.669866345067051,
+      "Bounds": 1.8359799999949988,
+      "passes": 0
+    },
+    {
+      "adaptivity": 1,
+      "anisotropy": 1,
+      "mean_triangles": 3510,
+      "Forward": 0.22808971286722918,
+      "Reverse": 0.20442311480681957,
+      "HighCurvature": 0.241023569864401,
+      "Local": 3.784879647789848,
+      "Bounds": 1.815519999994999,
+      "passes": 0
+    }
+  ]
+}
