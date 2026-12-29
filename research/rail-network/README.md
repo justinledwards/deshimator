@@ -104,3 +104,84 @@ blender -b --factory-startup --python replay-closed-rail.py -- closed-rail-angul
 cmp closed-rail-angular-mesh.json /tmp/rail.json
 
 The source-free recipe embeds exact parent profile and spline controls.
+
+## Connected parent reconstruction and operation ordering (Dec 29, 11:28 ET)
+
+The previous independent regional surface ledger is 89.93256% source area.
+These connected experiments do not automatically add coverage to that
+ledger. The remaining interior, cabin, roof, windows, chimney and transom
+relief have not yet been assembled into a complete solid.
+
+* Tangent-constrained parent loft: 130 coefficients, exact common rail
+  tangent and boundary, withheld forward/reverse P95 .0644/.0390 mm.
+  Untrimmed geometry incorrectly covers openings; rejected as a final mesh.
+* Hawse: solve actual parent intersection, radius 1.999964 mm. Annulus
+  and outer-wall radial/axial polynomial plus angle harmonics fit withheld
+  data to .000735 and .001585 mm P95. Predicted trim ring distances
+  .01112/.01166 mm; generated collars 1008 triangles each, .00871/.00669
+  P95. Mirror validated against source, not presumed for all models.
+* Constrained Delaunay parent chart trims the two collar intersections and
+  the stern shaft (radius 1, center Z=1.6, blind cap X=-20); shares rail
+  and attachment vertices. Initial trimmed hull 11934 triangles,
+  .04206/.03270 P95, .9867/.9941 within .1 mm.
+* Rear wall parent: ruled cubic x(z), independently validated .0038/.00398
+  P95. Side parent linear in x, cubic in z, .00082 withheld P95.
+  Circle fit to rear wall is weaker (.0164 P95 for radius 62.5).
+  Intersect untrimmed parent surfaces, then solve the rolling-ball
+  center via two-variable Newton iteration. Fifteen normal sections
+  recover radius 1.996–2.002. A sweep across radii 1.9,1.95,2,2.05,2.1
+  selects 2 mm (.00415/.00310 P95 for independently checked mid-stern
+  patch). This supports the user's predicted cut/trim/fillet order,
+  but does not uniquely prove original CAD history. Radius must be
+  searched, not assumed a universal millimeter value.
+* Stern-aware mesh initially still rippled because triangles crossed
+  the two tangent curves and the old bottom guide pinned a wrong edge.
+  Insert the tangent paths as CDT constraints and replace the aft
+  bottom spline with the analytic parent/fillet intersection at z=0.
+  Independent stern outline P95 improves .02423 -> .001956 mm.
+  Latest trimmed hull: 12234 tris, 6387 vertices, .036659/.026951
+  P95 and 99.2533%/99.6133% <= .1 mm, one component, 544 intended
+  open edges, zero proper crossings.
+* Bottom relief: reconstruct nine recessed contours on the bottom
+  plane from the .3 mm raised floor, simplify 1791 -> 937 contour
+  vertices with .004 mm tolerance, extrude walls and triangulate
+  planar face using the exact shared perimeter. Bottom P95 forward
+  .00160, reverse .00388 mm. Reverse region includes some side-wall
+  triangles below .3 mm, so its 95.7% within .1 is not an isolated
+  underside coverage score. Combined hull+bottom 16180 tris, 8261
+  vertices, 344 boundary edges, zero crossings. Preserve float64
+  constrained inputs to avoid artificial seam cracks from rounding.
+* Cap top uses independent top-support height and normal, 712/721
+  valid angular probes. Ledge width must be positive: unconstrained
+  cap had 18 crossings; corrected by enforcing minimum .012 width
+  on 20 ambiguous stations (inferred, not measured). Cap retains
+  1.7 mm wall thickness, .2 corner rounds, 8400 tris and P95
+  .04344/.03902. Reverse coverage slightly below 99%; not final.
+  Combined cap + analytic bottom + hull: 24580 triangles, 12461
+  vertices, 37042 edges, 344 intended boundary edges (200 cap-inner
+  ring + 2 x 72 bores), Euler -1, one connected component, zero
+  nonmanifold, degenerate, duplicate or proper crossing triangles.
+* Deck identified three planar parents with 1 mm tangent bends.
+  Lower and upper bends independently fit P95 .000906/.000687.
+  Constant 2 mm inner-wall offset is supported by source thickness
+  medians, but the attempted construction fails near stern/front
+  (P95 .154/.347 and cap attachment P95 .819); reject until improved
+  parent surfaces and proper inner/outer corner operations are used.
+* Stem apex: fit cross sections normal to local 3D tangent, not
+  horizontal slices. Narrow .6 mm windows yield radius 1.98–2.016,
+  P95 .0003–.0008. Predict sharp parent intersection and roll a 2 mm
+  arc, independent quadratic profiles usually .0003–.002 mm arc
+  errors at z=3–18. Near z=19–23 holes/transition contamination makes
+  extrapolation unstable; leave flagged. Need robust global guide
+  with observed contour evidence and explicit operation order.
+* Extra S transition test, not adopted: localize normal residual to
+  top-guide x=10.62, sweep narrow correction width .06. Heldout proxy
+  max .2604 -> .1123, P95 .03267 -> .03207, <=.1 99.825 -> 99.975%.
+  Evidence supports a localized guide-dependent transition, not a
+  reason to silently add a Gaussian correction or call it solved.
+
+See Benchy-bottom-plane-comparison.png for the matched true underside
+and magnified aft corners (gold reference, pink earlier spline, cyan
+analytic prediction). See operation-graph.json for the provisional
+construction dependencies and rejected proposals. Full-solid validation
+and independent surface coverage still required.

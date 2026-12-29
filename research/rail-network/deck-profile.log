@@ -1,0 +1,11 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+centers [5.48205104 9.50000064] [10.85672346 13.64098695] tangent points [5.48205107 8.50000064] [6.29876109 8.92295237] [10.04001341 14.21803521] [10.56949488 14.59884902]
+validation n 2934 P95 0.0008799658700689291 max 0.6992785626354703
+lower P95 0.0009063147462011756 max 0.001824466874619901
+upper P95 0.0006869523945008278 max 0.0011341940445124266
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

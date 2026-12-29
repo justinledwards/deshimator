@@ -1,0 +1,12 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+{'radius': 1.9, 'triangles': 600, 'forward': {'p95': 0.029136505536735056, 'max': 0.03173244744539261, 'within_0p1': 1.0}, 'reverse': {'p95': 0.028309011831879616, 'max': 0.0313633568584919, 'within_0p1': 1.0}, 'n_reverse': 3150}
+{'radius': 1.95, 'triangles': 600, 'forward': {'p95': 0.016205240041017532, 'max': 0.018180154263973236, 'within_0p1': 1.0}, 'reverse': {'p95': 0.01535250898450613, 'max': 0.017407236620783806, 'within_0p1': 1.0}, 'n_reverse': 3150}
+{'radius': 2.0, 'triangles': 600, 'forward': {'p95': 0.004148010560311377, 'max': 0.005775568075478077, 'within_0p1': 1.0}, 'reverse': {'p95': 0.0030945492908358574, 'max': 0.003786783665418625, 'within_0p1': 1.0}, 'n_reverse': 3150}
+{'radius': 2.05, 'triangles': 600, 'forward': {'p95': 0.014196068048477173, 'max': 0.01513581071048975, 'within_0p1': 1.0}, 'reverse': {'p95': 0.015313130803406239, 'max': 0.016424810513854027, 'within_0p1': 1.0}, 'n_reverse': 3150}
+{'radius': 2.1, 'triangles': 600, 'forward': {'p95': 0.026985246501863003, 'max': 0.028706781566143036, 'within_0p1': 1.0}, 'reverse': {'p95': 0.028387466445565224, 'max': 0.029683489352464676, 'within_0p1': 1.0}, 'n_reverse': 3150}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

@@ -1,0 +1,10 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+top attachment offset discrepancy [0.00600423 0.03122911 0.81893206 3.5758823 ]
+floor brackets 200 of 200
+candidate inner shell 10400 {'p95': 0.15444139912724478, 'max': 1.9231840372085571, 'within_0p1': 0.9268354430379747} {'p95': 0.34738221764564514, 'max': 1.825278401374817, 'within_0p1': 0.8736934625617636}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

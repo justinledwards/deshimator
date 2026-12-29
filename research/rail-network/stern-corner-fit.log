@@ -1,0 +1,26 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+side 1 p95 0.09195752905953003 max 0.15271946443176887
+side 2 p95 0.020989588528880884 max 0.0489259970289595
+side 3 p95 0.0008205115589550615 max 0.0010553688941676853
+side 4 p95 0.0006449289136526204 max 0.00092682526432597
+z 0.4 virtual [-25.191   6.705   0.4  ] radius 1.996 residual 0.00057 n 40
+z 0.95 virtual [-25.451   6.987   0.95 ] radius 2.0019 residual 0.00038 n 34
+z 1.5 virtual [-25.711   7.268   1.5  ] radius 1.9984 residual 0.00059 n 37
+z 2.05 virtual [-25.968   7.547   2.05 ] radius 2.0005 residual 0.00062 n 35
+z 2.6 virtual [-26.224   7.824   2.6  ] radius 2.0007 residual 0.00085 n 33
+z 3.15 virtual [-26.476   8.097   3.15 ] radius 2.0008 residual 0.0008 n 34
+z 3.7 virtual [-26.724   8.367   3.7  ] radius 1.9981 residual 0.00041 n 37
+z 4.25 virtual [-26.967   8.632   4.25 ] radius 1.9985 residual 0.00068 n 33
+z 4.8 virtual [-27.204   8.892   4.8  ] radius 2.0013 residual 0.00072 n 35
+z 5.35 virtual [-27.434   9.147   5.35 ] radius 1.9971 residual 0.0003 n 37
+z 5.9 virtual [-27.656   9.395   5.9  ] radius 1.9991 residual 0.00075 n 33
+z 6.45 virtual [-27.87    9.638   6.45 ] radius 2.0012 residual 0.00074 n 33
+z 7.0 virtual [-28.074   9.873   7.   ] radius 2.0009 residual 0.00083 n 33
+z 7.55 virtual [-28.268  10.101   7.55 ] radius 2.0016 residual 0.00071 n 33
+z 8.1 virtual [-28.451  10.322   8.1  ] radius 2.0012 residual 0.00074 n 32
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

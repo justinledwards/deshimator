@@ -1,0 +1,10 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+baseline {'p95': 0.03266849340767548, 'max': 0.2604231080273773, 'rms': 0.015595903390140957, 'within_0p1': 0.9982459803716851}
+large error counts 81 world x [-26.34056191   9.11251906   9.89170235  10.32258785  10.57902714] guide x [-28.3865862   10.58122929  10.62232586  10.65631147  10.69770857]
+{'mode': 'sweep-guide-narrow', 'center': 10.620000000000001, 'width': 0.06, 'skew': 0, 'coeff': [-2.234751081346751, -3.0209986526556953, -2.1028460468050376], 'heldout_normal_proxy': {'p95': 0.03206519365944783, 'max': 0.11226324848291795, 'rms': 0.013795978772396, 'within_0p1': 0.9997494257673836}, 'train_rms': 0.013612752793656476}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

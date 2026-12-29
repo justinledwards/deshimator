@@ -1,0 +1,14 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+top curve 26 {'p95': 0.4214075179231532, 'max': 0.8868928663101839, 'within_0p1': 0.8455056179775281}
+top curve 30 {'p95': 0.3185339229160665, 'max': 0.8553974580383704, 'within_0p1': 0.8876404494382022}
+top curve 34 {'p95': 0.12642296823077404, 'max': 0.8554088620157635, 'within_0p1': 0.9382022471910112}
+top curve 38 {'p95': 0.0859041475065293, 'max': 0.8554254854920732, 'within_0p1': 0.949438202247191}
+top curve 42 {'p95': 0.06986411745618779, 'max': 0.8559910015209603, 'within_0p1': 0.9550561797752809}
+selected 42 {'p95': 0.06986411745618779, 'max': 0.8559910015209603, 'within_0p1': 0.9550561797752809}
+cap mesh 8400 forward {'p95': 0.042168666049838044, 'max': 0.34345245361328125, 'within_0p1': 0.99515625} reverse {'p95': 0.03961324319243431, 'max': 0.3696792423725128, 'within_0p1': 0.9872953423085592} n_reverse 97602
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

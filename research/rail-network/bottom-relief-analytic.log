@@ -1,0 +1,12 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+recess floor tris 1780
+recess contours 9 [254, 196, 331, 145, 109, 71, 250, 227, 208]
+simplified 937 from 1791
+combined 8261 16180 added 3946
+bottom forward {'p95': 0.0016001155367121077, 'max': 0.008234977722167969, 'within_0p1': 1.0} reverse {'p95': 0.003880830644629893, 'max': 0.7479932308197021, 'within_0p1': 0.9570820668693009}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
