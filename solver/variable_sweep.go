@@ -200,6 +200,10 @@ func DiscoverVariableSweep(s Scan, tol float64, target int) (VariableSweepRecipe
 		faces[i] = i
 	}
 	caps := sweepCaps(s)
+	// Each hypothesis slices every source triangle eight times. Bound the
+	// worst-case number of expensive section fits on unrelated meshes.
+	fitBudget := min(128, max(4, 2_000_000/max(1, len(mesh.f))))
+	fits := 0
 	for i, a := range caps {
 		for j, z := range caps {
 			if j == i {
@@ -231,6 +235,10 @@ func DiscoverVariableSweep(s Scan, tol float64, target int) (VariableSweepRecipe
 				continue
 			}
 			fitp := extrusionProfilePoints(b.Profile)
+			if fits >= fitBudget {
+				return VariableSweepRecipe{}, report, fmt.Errorf("variable sweep section-fit budget exhausted without a validated candidate")
+			}
+			fits++
 			// Non-grid station fractions avoid exact source ring-plane coincidences.
 			type section = struct {
 				f float64

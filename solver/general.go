@@ -236,6 +236,7 @@ type BuildReport struct {
 	PlanarRegions                                                       []PlaneRegion
 	PlanarRegionErrors                                                  []map[string]DistStats
 	PlanarTrianglesReallocated                                          int
+	Revolution                                                          *RevolutionReport `json:"revolution,omitempty"`
 }
 type BuildResult struct {
 	Mesh   Mesh        `json:"mesh"`
@@ -292,6 +293,13 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 			}
 			return r, nil
 		}
+		r, revErr := BuildSurfaceOfRevolution(input, o)
+		if revErr == nil {
+			if o.BoundaryTrim {
+				r.Report.Warnings = append(r.Report.Warnings, "Measured open-boundary trim not applicable to verified closed revolution.")
+			}
+			return r, nil
+		}
 		r, sweepErr := BuildCurvedSweep(input, o)
 		if sweepErr == nil {
 			if o.BoundaryTrim {
@@ -306,7 +314,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 			}
 			return r, nil
 		}
-		structuralWarning = "Structural extrusion candidate rejected: " + err.Error() + "; stepped prismatic candidate rejected: " + steppedErr.Error() + "; curved sweep candidate rejected: " + sweepErr.Error() + "; variable sweep candidate rejected: " + variableErr.Error() + "; trying general curve field."
+		structuralWarning = "Structural extrusion candidate rejected: " + err.Error() + "; stepped prismatic candidate rejected: " + steppedErr.Error() + "; curved sweep candidate rejected: " + sweepErr.Error() + "; variable sweep candidate rejected: " + variableErr.Error() + "; Surface of revolution candidate rejected: " + revErr.Error() + "; trying general curve field."
 	}
 	start := time.Now()
 	var out BuildResult

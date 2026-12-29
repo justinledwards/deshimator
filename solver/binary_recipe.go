@@ -220,6 +220,13 @@ func SolveDeshimator(in io.Reader, override *Config) (Result, Config, error) {
 		b.Discard(8)
 		return solveExtrusionContainer(b)
 	}
+	if bytes.Equal(h, revolutionMagic[:]) {
+		if override != nil {
+			return Result{}, cfg, fmt.Errorf("analytic revolution rejects field overrides")
+		}
+		b.Discard(8)
+		return solveRevolutionContainer(b)
+	}
 	if bytes.Equal(h, containerMagic[:]) || bytes.Equal(h, containerMagic3[:]) {
 		b.Discard(8)
 		var n uint32

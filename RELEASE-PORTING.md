@@ -74,3 +74,6 @@ These have reproducible positive and negative tests; retain opt-in settings unti
 
 ### Classifier worker complete
 - Native Codex trained a separate pure-Go structural proposer. 60,035-byte weights, 89.19% top-one and 99.75% top-three on the reserved synthetic 1600-patch holdout. Offline package tests passed independently. Model is not yet in the reconstruction runtime: triangulation sensitivity means it should rank hypotheses only, with ordinary fit and replay gates intact. [Archived classifier and evaluation](research/classifier/README.md).
+
+### Revolution worker — research integration
+- DSH's closed rotational profile detector (branch commit 6c5899a) fits a sphere/torus/cone/frustum or compact cubic meridional spline in an inferred axis frame, regenerating DSHR1 exactly. Integrated order avoids expensive sweep scans on rotational geometry. Independent normal CLI 18/18 at 75%-input test budget; all six negative direct controls reject. The new integer angular/meridional budget sweep improves the 30%-target seven-base audit from 0/7 to 3/7 strict accepted, with all 7 geometry/replay valid. [Detailed reports](research/holdouts/surfaces-of-revolution/README.md). Research only; main and release candidate untouched.
