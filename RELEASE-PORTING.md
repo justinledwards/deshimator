@@ -65,3 +65,6 @@ These have reproducible positive and negative tests; retain opt-in settings unti
 
 ### 5:22 PM ET update — curved-path sweeps
 - Constant-profile capped planar circular-arc sweep detector integrated into research only. Independent five positive STL fixtures, three integrated normal CLI tests (circle, trapezoid, asymmetric pentagon) strictly accepted and exact replay; new gzip DSHS1 path. Rejects unsupported taper/twist/nonplanar drift. See [curved sweep evidence](research/holdouts/curved-sweep/README.md). Still pending variable profiles, arbitrary spline paths, mixed-solid segmentation and unknown external holdouts.
+
+### 5:28 PM ET update — variable section sweeps
+- Research-only DSHS2 adds measured, linearly varying two-axis taper and twist along planar circular arcs. Five independent positive fixtures, three extra integrated normal pack/unpack cases, four negative/unsupported cases (including asymmetric cap centroid drift), physical STL validation and exact replay. The smallest compressed recipes are 421–481 bytes. [Evidence and limitations](research/VARIABLE-SWEEP-EXPERIMENT.md). Arbitrary guide paths, nonlinear taper, shifting profile centroids and mixed operations remain unresolved.

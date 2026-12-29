@@ -206,12 +206,12 @@ func SolveDeshimator(in io.Reader, override *Config) (Result, Config, error) {
 		return Result{}, Config{}, e
 	}
 	var cfg Config
-	if bytes.Equal(h, sweepMagic[:]) {
+	if bytes.Equal(h, sweepMagic[:]) || bytes.Equal(h, variableSweepMagic[:]) {
 		if override != nil {
 			return Result{}, cfg, fmt.Errorf("curved sweep rejects field overrides")
 		}
 		b.Discard(8)
-		return solveCurvedSweepContainer(b)
+		return solveCurvedSweepContainer(b, bytes.Equal(h, variableSweepMagic[:]))
 	}
 	if bytes.Equal(h, extrusionMagic[:]) || bytes.Equal(h, steppedMagic[:]) {
 		if override != nil {

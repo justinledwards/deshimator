@@ -299,7 +299,14 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 			}
 			return r, nil
 		}
-		structuralWarning = "Structural extrusion candidate rejected: " + err.Error() + "; stepped prismatic candidate rejected: " + steppedErr.Error() + "; curved sweep candidate rejected: " + sweepErr.Error() + "; trying general curve field."
+		r, variableErr := BuildVariableSweep(input, o)
+		if variableErr == nil {
+			if o.BoundaryTrim {
+				r.Report.Warnings = append(r.Report.Warnings, "Measured open-boundary trim not applicable to verified closed variable sweep.")
+			}
+			return r, nil
+		}
+		structuralWarning = "Structural extrusion candidate rejected: " + err.Error() + "; stepped prismatic candidate rejected: " + steppedErr.Error() + "; curved sweep candidate rejected: " + sweepErr.Error() + "; variable sweep candidate rejected: " + variableErr.Error() + "; trying general curve field."
 	}
 	start := time.Now()
 	var out BuildResult

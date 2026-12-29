@@ -9,11 +9,18 @@ import (
 )
 
 var sweepMagic = [8]byte{'D', 'S', 'H', 'S', '1', 0, 0, 0}
+var variableSweepMagic = [8]byte{'D', 'S', 'H', 'S', '2', 0, 0, 0}
 
 // BuildCurvedSweep is a proposed analytic family, never a privileged bypass
 // of our validation framework. Recheck physical float32 STL geometry after
 // the normalized detector, including material volume and independent error.
 func BuildCurvedSweep(input Scan, o BuildOptions) (BuildResult, error) {
+	return buildAnalyticSweep(input, o, false)
+}
+func BuildVariableSweep(input Scan, o BuildOptions) (BuildResult, error) {
+	return buildAnalyticSweep(input, o, true)
+}
+func buildAnalyticSweep(input Scan, o BuildOptions, variable bool) (BuildResult, error) {
 	start := time.Now()
 	var out BuildResult
 	if !finite(o.RelativeTolerance) || o.RelativeTolerance < 0 || !finite(o.AbsoluteTolerance) || o.AbsoluteTolerance < 0 {
@@ -43,11 +50,34 @@ func BuildCurvedSweep(input Scan, o BuildOptions) (BuildResult, error) {
 		return out, fmt.Errorf("invalid sweep target or detail samples")
 	}
 	tstart := time.Now()
-	r, dr, e := DiscoverCurvedSweepBudget(s, o.Tolerance, o.Target)
-	if e != nil {
-		return out, e
+	var m Mesh
+	var dr CurvedSweepReport
+	var packet []byte
+	magic, mode := sweepMagic, "analytic-curved-sweep"
+	warning := "Verified bounded planar circular-arc sweep of a constant solid profile; not an arbitrary variable-profile sweep."
+	if variable {
+		r, vr, err := DiscoverVariableSweep(s, o.Tolerance, o.Target)
+		if err != nil {
+			return out, err
+		}
+		dr = vr.CurvedSweepReport
+		m, e = GenerateVariableSweep(r)
+		if e == nil {
+			packet, e = EncodeVariableSweepPacket(r, tr)
+		}
+		magic, mode = variableSweepMagic, "analytic-variable-sweep"
+		warning = "Verified bounded planar circular-arc sweep with linear two-axis section scale and twist; arbitrary centerlines and nonlinear changes are unsupported."
+	} else {
+		r, cr, err := DiscoverCurvedSweepBudget(s, o.Tolerance, o.Target)
+		if err != nil {
+			return out, err
+		}
+		dr = cr
+		m, e = GenerateCurvedSweep(r)
+		if e == nil {
+			packet, e = EncodeCurvedSweepPacket(r, tr)
+		}
 	}
-	m, e := GenerateCurvedSweep(r)
 	if e != nil {
 		return out, e
 	}
@@ -67,13 +97,9 @@ func BuildCurvedSweep(input Scan, o BuildOptions) (BuildResult, error) {
 		return out, fmt.Errorf("curved sweep failed physical STL validation")
 	}
 	solveMs := float64(time.Since(tstart)) / 1e6
-	packet, e := EncodeCurvedSweepPacket(r, tr)
-	if e != nil {
-		return out, e
-	}
 	var packed, stl bytes.Buffer
 	gz, _ := gzip.NewWriterLevel(&packed, gzip.BestCompression)
-	if _, e = gz.Write(sweepMagic[:]); e != nil {
+	if _, e = gz.Write(magic[:]); e != nil {
 		return out, e
 	}
 	if _, e = gz.Write(packet); e != nil {
@@ -87,7 +113,7 @@ func BuildCurvedSweep(input Scan, o BuildOptions) (BuildResult, error) {
 	}
 	occ := CompareOccupancy(s, nm, tr, vol, 32)
 	cfg := Config{OutputScale: tr.Scale, OutputCenter: tr.Center}
-	out = BuildResult{Mesh: pm, Config: cfg, DSH: packed.Bytes(), STL: stl.Bytes(), Report: BuildReport{Mode: "analytic-curved-sweep", Input: t0, Output: t, Dimensions: dim, Volume: vol, Occupancy: occ, Validation: v, Detail: d, Passed: true, Transform: tr, SourceUnitsP95: d.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Curves: 1, Controls: dr.ProfileParameters + 11, Attempts: dr.Candidates, SolveMS: solveMs, ElapsedMS: float64(time.Since(start)) / 1e6, RecipeBytes: packed.Len(), STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: t0, Options: o, Warnings: []string{"Verified bounded planar circular-arc sweep of a constant solid profile; not an arbitrary variable-profile sweep."}}}
+	out = BuildResult{Mesh: pm, Config: cfg, DSH: packed.Bytes(), STL: stl.Bytes(), Report: BuildReport{Mode: mode, Input: t0, Output: t, Dimensions: dim, Volume: vol, Occupancy: occ, Validation: v, Detail: d, Passed: true, Transform: tr, SourceUnitsP95: d.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Curves: 1, Controls: dr.ProfileParameters + 11, Attempts: dr.Candidates, SolveMS: solveMs, ElapsedMS: float64(time.Since(start)) / 1e6, RecipeBytes: packed.Len(), STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: t0, Options: o, Warnings: []string{warning}}}
 	finalizeBuildFlags(&out)
 	if len(input.Index)/3 <= 150000 {
 		out.Source = &Mesh{Position: input.Position, Index: input.Index, Vertices: len(input.Position) / 3, Triangles: len(input.Index) / 3}
@@ -95,23 +121,35 @@ func BuildCurvedSweep(input Scan, o BuildOptions) (BuildResult, error) {
 	return out, nil
 }
 
-func solveCurvedSweepContainer(in io.Reader) (Result, Config, error) {
+func solveCurvedSweepContainer(in io.Reader, variable bool) (Result, Config, error) {
 	start := time.Now()
 	var cfg Config
 	data, e := io.ReadAll(io.LimitReader(in, (1<<20)+1))
 	if e != nil {
 		return Result{}, cfg, e
 	}
-	p, e := DecodeCurvedSweepPacket(data)
+	var m Mesh
+	var tr CoordinateTransform
+	if variable {
+		p, err := DecodeVariableSweepPacket(data)
+		if err != nil {
+			return Result{}, cfg, err
+		}
+		m, e = GenerateVariableSweep(p.Recipe)
+		tr = p.Transform
+	} else {
+		p, err := DecodeCurvedSweepPacket(data)
+		if err != nil {
+			return Result{}, cfg, err
+		}
+		m, e = GenerateCurvedSweep(p.Recipe)
+		tr = p.Transform
+	}
 	if e != nil {
 		return Result{}, cfg, e
 	}
-	m, e := GenerateCurvedSweep(p.Recipe)
-	if e != nil {
-		return Result{}, cfg, e
-	}
-	_, physical := roundTripSourceMesh(m, p.Transform)
-	cfg.OutputScale = p.Transform.Scale
-	cfg.OutputCenter = p.Transform.Center
+	_, physical := roundTripSourceMesh(m, tr)
+	cfg.OutputScale = tr.Scale
+	cfg.OutputCenter = tr.Center
 	return Result{Mesh: physical, TotalMS: float64(time.Since(start)) / 1e6}, cfg, nil
 }
