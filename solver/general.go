@@ -177,6 +177,8 @@ func RestoreCoordinates(m *Mesh, c Config) {
 }
 
 type BuildOptions struct {
+	RelativeTolerance float64 // fraction of rotation-invariant intrinsic extent; absolute argument wins
+
 	ThinAware, CompleteCells, CurvatureOnly                                         bool
 	CurvatureSeeds                                                                  int // experimental additional connected-surface guide budget
 	SourceDetail                                                                    bool
@@ -197,6 +199,10 @@ type BuildOptions struct {
 	PlanarReserve                                                                   int
 }
 type BuildReport struct {
+	SourceInputCrossings                                     int // -1 if invalid topology precludes a solid-volume check
+	Occupancy                                                OccupancyReport
+	Dimensions                                               DimensionReport
+	Volume                                                   VolumeReport
 	Mode                                                     string
 	SourcePinchedVertices, SourceWindingErrors               int
 	OutputPinchedVertices, OutputWindingErrors               int
@@ -247,6 +253,15 @@ func finalizeBuildFlags(r *BuildResult) {
 	p.Accepted = p.GeometryPassed && p.TargetMet && p.Reduced
 }
 func Build(input Scan, o BuildOptions) (BuildResult, error) {
+	if !finite(o.RelativeTolerance) || o.RelativeTolerance < 0 {
+		return BuildResult{}, fmt.Errorf("invalid relative tolerance")
+	}
+	if o.RelativeTolerance > 0 && o.AbsoluteTolerance == 0 {
+		o.AbsoluteTolerance = o.RelativeTolerance * IntrinsicExtent(input)
+		if o.AbsoluteTolerance <= 0 {
+			return BuildResult{}, fmt.Errorf("cannot determine intrinsic extent")
+		}
+	}
 	if o.CurvatureSeeds < 0 || o.CurvatureSeeds > 2048 {
 		return BuildResult{}, fmt.Errorf("curvature seed budget outside supported range")
 	}
@@ -266,6 +281,10 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	}
 	refTopo := TopologyOf(measurementSource.Position, measurementSource.Index)
 	refFans, refWinding := ManifoldFans(measurementSource.Index, len(measurementSource.Position)/3)
+	sourceCrossings := -1
+	if closedForVolume(in) && refFans == 0 && refWinding == 0 {
+		sourceCrossings = makeTree(s.Position, s.Index).crossings()
+	}
 	if o.RepairHoles && refTopo.Boundary > 0 {
 		return out, fmt.Errorf("bounded closure repair is only available when the measurement reference is closed")
 	}
@@ -429,6 +448,8 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	var bd DetailReport
 	var bestPair ParallelReport
 	var bestFans, bestWinding int
+	var bestDimensions DimensionReport
+	var bestVolume VolumeReport
 	var pass bool
 	tries := 0
 	var lastErr error
@@ -522,9 +543,14 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		if len(d.WorstBins) > 0 {
 			local = d.WorstBins[0].Stats.P95
 		}
-		accuracy := d.Area.P95 <= o.Tolerance && d.ReverseArea.P95 <= o.Tolerance && d.HighCurvature.P95 <= o.Tolerance && local <= o.Tolerance
+		dim := CompareDimensions(s, m.Mesh, tr, o.Tolerance)
+		vol := CompareVolume(s, m.Mesh, in, t, refFans, refWinding, fans, winding, max(0, sourceCrossings)+v.Crossings, tr, o.Tolerance)
+		accuracy := dim.Applicable && dim.Passed && (!vol.Applicable || vol.Passed) && d.Area.P95 <= o.Tolerance && d.ReverseArea.P95 <= o.Tolerance && d.HighCurvature.P95 <= o.Tolerance && local <= o.Tolerance
 		candidatePass := topologyOK && accuracy && refTopo.NonManifold == 0 && refTopo.Degenerate == 0 && refTopo.DuplicateFaces == 0 && refFans == 0 && refWinding == 0
-		score := d.Area.P95 + d.ReverseArea.P95 + d.HighCurvature.P95 + local
+		score := d.Area.P95 + d.ReverseArea.P95 + d.HighCurvature.P95 + local + dim.MaxError/tr.Scale
+		if vol.Applicable {
+			score += vol.EquivalentDisplacement / tr.Scale
+		}
 		if !topologyOK {
 			score += 100 + float64(t.NonManifold+t.Degenerate+t.DuplicateFaces+v.Crossings+fans+winding)*10 + float64(absInt(t.Components-refTopo.Components))*10
 			if o.AngleSearch || o.RepairHoles || o.PairMode > 0 {
@@ -534,6 +560,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		if (candidatePass && !pass) || (candidatePass == pass && score < bestScore) {
 			bestScore = score
 			bestFans, bestWinding = fans, winding
+			bestDimensions, bestVolume = dim, vol
 			best, bestCfg, bestRecipe, bestAngles, bv, bt, bd, bestPair, pass = m, cfg, chosen, angles, v, t, d, pr, candidatePass
 		}
 		if pass && !o.AngleSearch && o.PairMode == 0 {
@@ -580,6 +607,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	if e = gz.Close(); e != nil {
 		return out, e
 	}
+	occupancy := CompareOccupancy(s, best.Mesh, tr, bestVolume, 32)
 	RestoreCoordinates(&best.Mesh, bestCfg)
 	if e = WriteSTL(&stl, best.Mesh); e != nil {
 		return out, e
@@ -597,6 +625,12 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	}
 	if o.PlanarOptimize && !planarPass {
 		warnings = append(warnings, "Planar-region P95 failed its source-distance goal.")
+	}
+	if !bestDimensions.Passed {
+		warnings = append(warnings, "Source/output axis bounds or spans exceed the declared error goal.")
+	}
+	if bestVolume.Applicable && !bestVolume.Passed {
+		warnings = append(warnings, "Enclosed volume drift exceeds the declared surface-equivalent tolerance.")
 	}
 	if !pass {
 		warnings = append(warnings, "Provisional: at least one topology or surface-error gate failed. Inspect before use.")
@@ -624,7 +658,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	if best.Mesh.Triangles > o.Target {
 		warnings = append(warnings, "The local collapse guards stopped above the requested triangle target.")
 	}
-	out = BuildResult{Mesh: best.Mesh, Report: BuildReport{Input: in, Output: bt, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, Validation: bv, Detail: bd, Passed: pass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Curves: len(bestRecipe.Curves), CurvatureGuides: len(guidance), Thickness: thickness, Controls: count, Attempts: tries, MeasurementMS: measure, SolveMS: best.TotalMS, ElapsedMS: float64(time.Since(start)) / 1e6, RecipeBytes: dsh.Len(), STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, SelectedAngles: bestAngles, Parallel: ParallelReport{Curves: bestPair.Curves, CandidatePairs: bestPair.CandidatePairs, AcceptedPairs: bestPair.AcceptedPairs, TranslationPairs: bestPair.TranslationPairs, OffsetPairs: bestPair.OffsetPairs, StraightPairs: bestPair.StraightPairs, NormalPairs: bestPair.NormalPairs, MatchedControls: bestPair.MatchedControls}, MeasurementTopology: refTopo, Options: o, PlanarRegions: bestCfg.Simplify.Planes, PlanarRegionErrors: planarErrors, PlanarTrianglesReallocated: best.Mesh.PlanarCollapsed * 2}, DSH: dsh.Bytes(), STL: stl.Bytes(), Config: bestCfg}
+	out = BuildResult{Mesh: best.Mesh, Report: BuildReport{SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Input: in, Output: bt, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, Validation: bv, Detail: bd, Passed: pass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Curves: len(bestRecipe.Curves), CurvatureGuides: len(guidance), Thickness: thickness, Controls: count, Attempts: tries, MeasurementMS: measure, SolveMS: best.TotalMS, ElapsedMS: float64(time.Since(start)) / 1e6, RecipeBytes: dsh.Len(), STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, SelectedAngles: bestAngles, Parallel: ParallelReport{Curves: bestPair.Curves, CandidatePairs: bestPair.CandidatePairs, AcceptedPairs: bestPair.AcceptedPairs, TranslationPairs: bestPair.TranslationPairs, OffsetPairs: bestPair.OffsetPairs, StraightPairs: bestPair.StraightPairs, NormalPairs: bestPair.NormalPairs, MatchedControls: bestPair.MatchedControls}, MeasurementTopology: refTopo, Options: o, PlanarRegions: bestCfg.Simplify.Planes, PlanarRegionErrors: planarErrors, PlanarTrianglesReallocated: best.Mesh.PlanarCollapsed * 2}, DSH: dsh.Bytes(), STL: stl.Bytes(), Config: bestCfg}
 	if o.CurvatureOnly {
 		out.Report.Mode = "intrinsic-only"
 	} else {

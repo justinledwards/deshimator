@@ -37,6 +37,7 @@ func opts(f *flag.FlagSet) *options {
 	f.Float64Var(&o.Grid, "grid", 1.3, "normalized lattice spacing")
 	f.Float64Var(&o.Support, "support", 0, "normalized field support (0=automatic)")
 	f.Float64Var(&o.Tolerance, "tolerance", .5, "normalized area/local P95 target")
+	f.Float64Var(&o.RelativeTolerance, "relative-goal", 0, "fraction of rotation-invariant intrinsic extent (0 off; goal-units overrides)")
 	f.Float64Var(&o.AbsoluteTolerance, "goal-units", 0, "absolute P95 target in input units, overrides tolerance (0=off)")
 	f.Float64Var(&o.FitTolerance, "fit-tolerance", .14, "normalized spline fitting tolerance")
 	f.Float64Var(&o.Quantization, "quantization", 128, "position control quantization steps per normalized unit")
@@ -225,7 +226,7 @@ func unpack(args []string) {
 }
 func queryOptions(q url.Values) (solver.BuildOptions, error) {
 	o := solver.BuildOptions{}
-	for k, v := range map[string]*float64{"source-collapse-error": &o.SourceCollapseError, "source-feature-angle": &o.SourceFeatureAngle, "source-feature-weight": &o.SourceFeatureWeight, "source-repair-limit": &o.SourceRepairLimit, "spacing": &o.Spacing, "grid": &o.Grid, "support": &o.Support, "tolerance": &o.Tolerance, "goal-units": &o.AbsoluteTolerance, "fit-tolerance": &o.FitTolerance, "quantization": &o.Quantization, "padding": &o.Padding, "collapse-error": &o.CollapseError, "min-dot": &o.MinDot, "angle-x": &o.AngleX, "angle-y": &o.AngleY, "angle-z": &o.AngleZ, "angle-step": &o.AngleStep, "pair-residual": &o.PairResidual, "pair-separation": &o.PairSeparation, "pair-worsening": &o.PairWorsening, "pair-strength": &o.PairStrength, "repair-perimeter": &o.RepairPerimeter, "tiny-component": &o.TinyComponent, "planar-band": &o.PlanarBand, "planar-min-area": &o.PlanarMinArea, "planar-max-edge": &o.PlanarMaxEdge, "planar-max-error": &o.PlanarMaxError, "planar-goal-units": &o.PlanarGoalUnits} {
+	for k, v := range map[string]*float64{"source-collapse-error": &o.SourceCollapseError, "source-feature-angle": &o.SourceFeatureAngle, "source-feature-weight": &o.SourceFeatureWeight, "source-repair-limit": &o.SourceRepairLimit, "spacing": &o.Spacing, "grid": &o.Grid, "support": &o.Support, "tolerance": &o.Tolerance, "goal-units": &o.AbsoluteTolerance, "relative-goal": &o.RelativeTolerance, "fit-tolerance": &o.FitTolerance, "quantization": &o.Quantization, "padding": &o.Padding, "collapse-error": &o.CollapseError, "min-dot": &o.MinDot, "angle-x": &o.AngleX, "angle-y": &o.AngleY, "angle-z": &o.AngleZ, "angle-step": &o.AngleStep, "pair-residual": &o.PairResidual, "pair-separation": &o.PairSeparation, "pair-worsening": &o.PairWorsening, "pair-strength": &o.PairStrength, "repair-perimeter": &o.RepairPerimeter, "tiny-component": &o.TinyComponent, "planar-band": &o.PlanarBand, "planar-min-area": &o.PlanarMinArea, "planar-max-edge": &o.PlanarMaxEdge, "planar-max-error": &o.PlanarMaxError, "planar-goal-units": &o.PlanarGoalUnits} {
 		if s := q.Get(k); s != "" {
 			n, e := strconv.ParseFloat(s, 64)
 			if e != nil {

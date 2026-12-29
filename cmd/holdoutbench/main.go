@@ -15,6 +15,9 @@ import (
 )
 
 type row struct {
+	Dimensions                                                    solver.DimensionReport
+	Volume                                                        solver.VolumeReport
+	Occupancy                                                     solver.OccupancyReport
 	Model, Mode, Error                                            string
 	Extent, RelativeGoal, Goal, ElapsedMS                         float64
 	Target, InputTriangles, OutputTriangles, RecipeBytes          int
@@ -25,7 +28,7 @@ type row struct {
 	Options                                                       solver.BuildOptions
 }
 
-func run(path, mode string, relative, fraction float64, cap, attempts, detail int) (row, error) {
+func run(path, mode string, relative, fraction float64, cap, attempts, detail int, intrinsic bool) (row, error) {
 	r := row{Model: filepath.Base(path), Mode: mode, RelativeGoal: relative}
 	t := time.Now()
 	s, e := solver.LoadScan(path, 1)
@@ -37,6 +40,9 @@ func run(path, mode string, relative, fraction float64, cap, attempts, detail in
 		return r, e
 	}
 	r.Extent = tr.Scale * 100
+	if intrinsic {
+		r.Extent = solver.IntrinsicExtent(s)
+	}
 	r.Goal = r.Extent * relative
 	r.InputTriangles = len(s.Index) / 3
 	r.Target = min(cap, max(4, int(math.Ceil(fraction*float64(r.InputTriangles)))))
@@ -70,6 +76,9 @@ func run(path, mode string, relative, fraction float64, cap, attempts, detail in
 	scale := d.Transform.Scale
 	r.SourceFree = len(q.DSH) > 0 && !o.SourceDetail
 	r.Options = d.Options
+	r.Dimensions = d.Dimensions
+	r.Volume = d.Volume
+	r.Occupancy = d.Occupancy
 	r.Input = d.Input
 	r.Output = d.Output
 	r.OutputTriangles = d.Output.Triangles
@@ -92,6 +101,7 @@ func run(path, mode string, relative, fraction float64, cap, attempts, detail in
 func main() {
 	in := flag.String("in", "", "path to directory of STL files (recursively searched)")
 	modes := flag.String("modes", "baseline,thin-aware,precision-search,source-detail", "comma-separated modes")
+	intrinsic := flag.Bool("intrinsic", false, "use rotation-invariant intrinsic extent for relative error")
 	rel := flag.Float64("relative", .00277, "goal as fraction of the largest bounding extent")
 	frac := flag.Float64("fraction", .3, "target fraction of input triangles")
 	cap := flag.Int("cap", 30000, "max triangle target")
@@ -117,7 +127,7 @@ func main() {
 	var rows []row
 	for _, f := range files {
 		for _, m := range strings.Split(*modes, ",") {
-			r, e := run(f, strings.TrimSpace(m), *rel, *frac, *cap, *attempts, *detail)
+			r, e := run(f, strings.TrimSpace(m), *rel, *frac, *cap, *attempts, *detail, *intrinsic)
 			r.Model, _ = filepath.Rel(*in, f)
 			if e != nil {
 				r.Error = e.Error()
