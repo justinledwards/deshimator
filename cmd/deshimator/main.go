@@ -99,9 +99,9 @@ func output(prefix string, r solver.BuildResult) error {
 		return e
 	}
 	if r.Report.Mode == "source-detail" {
-		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; source-detail STL only; passed=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, r.Report.Passed)
+		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; source-detail STL only; geometry-passed=%v; target-met=%v; accepted=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, r.Report.GeometryPassed, r.Report.TargetMet, r.Report.Accepted)
 	} else {
-		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; %d-byte recipe; passed=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, len(r.DSH), r.Report.Passed)
+		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; %d-byte recipe; geometry-passed=%v; target-met=%v; accepted=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, len(r.DSH), r.Report.GeometryPassed, r.Report.TargetMet, r.Report.Accepted)
 	}
 	return nil
 }

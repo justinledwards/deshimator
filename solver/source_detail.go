@@ -169,7 +169,8 @@ func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	if best.Triangles > o.Target {
 		warnings = append(warnings, "Collapse guards stopped above the triangle target.")
 	}
-	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: bestFans, SourceWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
+	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
+	finalizeBuildFlags(&out)
 	// Indexed source preview; keep the browser response bounded.
 	if original.Triangles <= 250000 {
 		p := append([]float64(nil), s.Position...)

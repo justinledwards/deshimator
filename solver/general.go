@@ -197,34 +197,35 @@ type BuildOptions struct {
 	PlanarReserve                                                                   int
 }
 type BuildReport struct {
-	Mode                                       string
-	SourcePinchedVertices, SourceWindingErrors int
-	OutputPinchedVertices, OutputWindingErrors int
-	SourceCrossingsBefore                      int
-	SourceRepairMaxMove                        float64
-	SourceSelectedWeight                       float64
-	Input, Output                              Topology
-	Validation                                 Validation
-	Detail                                     DetailReport
-	Passed                                     bool
-	Warnings                                   []string
-	Transform                                  CoordinateTransform
-	SourceUnitsP95                             float64
-	NormalizedTolerance                        float64
-	Curves, Controls, Attempts                 int
-	CurvatureGuides                            int
-	Thickness                                  ThicknessReport
-	MeasurementMS, SolveMS, ElapsedMS          float64
-	RecipeBytes, STLBytes                      int
-	TriangleGoal                               int
-	SourceUnitGoal                             float64
-	SelectedAngles                             Vec
-	Parallel                                   ParallelReport
-	MeasurementTopology                        Topology
-	Options                                    BuildOptions
-	PlanarRegions                              []PlaneRegion
-	PlanarRegionErrors                         []map[string]DistStats
-	PlanarTrianglesReallocated                 int
+	Mode                                                     string
+	SourcePinchedVertices, SourceWindingErrors               int
+	OutputPinchedVertices, OutputWindingErrors               int
+	SourceCrossingsBefore                                    int
+	SourceRepairMaxMove                                      float64
+	SourceSelectedWeight                                     float64
+	Input, Output                                            Topology
+	Validation                                               Validation
+	Detail                                                   DetailReport
+	Passed                                                   bool // legacy geometry-only gate
+	GeometryPassed, TargetMet, Reduced, Accepted, SourceFree bool
+	Warnings                                                 []string
+	Transform                                                CoordinateTransform
+	SourceUnitsP95                                           float64
+	NormalizedTolerance                                      float64
+	Curves, Controls, Attempts                               int
+	CurvatureGuides                                          int
+	Thickness                                                ThicknessReport
+	MeasurementMS, SolveMS, ElapsedMS                        float64
+	RecipeBytes, STLBytes                                    int
+	TriangleGoal                                             int
+	SourceUnitGoal                                           float64
+	SelectedAngles                                           Vec
+	Parallel                                                 ParallelReport
+	MeasurementTopology                                      Topology
+	Options                                                  BuildOptions
+	PlanarRegions                                            []PlaneRegion
+	PlanarRegionErrors                                       []map[string]DistStats
+	PlanarTrianglesReallocated                               int
 }
 type BuildResult struct {
 	Mesh   Mesh        `json:"mesh"`
@@ -235,6 +236,16 @@ type BuildResult struct {
 	Config Config      `json:"config"`
 }
 
+// finalizeBuildFlags separates geometry validation and requested budget.
+// The legacy Passed field remains geometry-only for compatibility.
+func finalizeBuildFlags(r *BuildResult) {
+	p := &r.Report
+	p.GeometryPassed = p.Passed
+	p.TargetMet = p.TriangleGoal > 0 && p.Output.Triangles <= p.TriangleGoal
+	p.Reduced = p.Output.Triangles < p.Input.Triangles
+	p.SourceFree = len(r.DSH) > 0 && p.Mode != "source-detail"
+	p.Accepted = p.GeometryPassed && p.TargetMet && p.Reduced
+}
 func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	if o.CurvatureSeeds < 0 || o.CurvatureSeeds > 2048 {
 		return BuildResult{}, fmt.Errorf("curvature seed budget outside supported range")
@@ -614,6 +625,12 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		warnings = append(warnings, "The local collapse guards stopped above the requested triangle target.")
 	}
 	out = BuildResult{Mesh: best.Mesh, Report: BuildReport{Input: in, Output: bt, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, Validation: bv, Detail: bd, Passed: pass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Curves: len(bestRecipe.Curves), CurvatureGuides: len(guidance), Thickness: thickness, Controls: count, Attempts: tries, MeasurementMS: measure, SolveMS: best.TotalMS, ElapsedMS: float64(time.Since(start)) / 1e6, RecipeBytes: dsh.Len(), STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, SelectedAngles: bestAngles, Parallel: ParallelReport{Curves: bestPair.Curves, CandidatePairs: bestPair.CandidatePairs, AcceptedPairs: bestPair.AcceptedPairs, TranslationPairs: bestPair.TranslationPairs, OffsetPairs: bestPair.OffsetPairs, StraightPairs: bestPair.StraightPairs, NormalPairs: bestPair.NormalPairs, MatchedControls: bestPair.MatchedControls}, MeasurementTopology: refTopo, Options: o, PlanarRegions: bestCfg.Simplify.Planes, PlanarRegionErrors: planarErrors, PlanarTrianglesReallocated: best.Mesh.PlanarCollapsed * 2}, DSH: dsh.Bytes(), STL: stl.Bytes(), Config: bestCfg}
+	if o.CurvatureOnly {
+		out.Report.Mode = "intrinsic-only"
+	} else {
+		out.Report.Mode = "curve-field"
+	}
+	finalizeBuildFlags(&out)
 	if in.Triangles <= 150000 {
 		out.Source = &Mesh{Position: input.Position, Index: input.Index, Vertices: len(input.Position) / 3, Triangles: len(input.Index) / 3}
 	}
