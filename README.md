@@ -1,0 +1,200 @@
+# Deshimator 0.3.1 — general mesh reconstruction (research preview)
+
+A standalone, native Go tool for fitting compact oriented cubic spline
+measurements to a mesh and regenerating a new triangle surface. No anatomical
+assumptions, training data, GPU inference, external service, or bundled
+source mesh. The examples are analytic surfaces generated on demand.
+
+## Run the local app
+
+Install Go 1.24+ (tested on Go 1.27.4 on macOS ARM64). Extract the archive,
+open a terminal in the folder, then:
+
+```sh
+go run ./cmd/deshimator
+```
+
+Open **http://127.0.0.1:48921/**. Choose or drag an OBJ, binary/ASCII STL,
+ASCII PLY or indexed mesh JSON into the app, set a triangle target or
+leave it at automatic, and click Reconstruct. The app also imports
+self-contained `.dsh` / `.dsh.gz` files, exports a binary STL, exports the
+curve file and exports its validation report. It shows a side-by-side
+original/reconstruction view for source meshes up to 150k triangles.
+A browser with WebGPU or WebGL2 is needed for the viewer; the solver is CPU-only.
+No Node, Python, Blender or network calls are required.
+
+Build a single native executable with the HTML, JS and vendor renderer embedded
+inside it (no external web assets needed at runtime):
+
+```sh
+go build -o deshimator ./cmd/deshimator
+./deshimator serve
+```
+
+Windows PowerShell: `go build -o deshimator.exe ./cmd/deshimator`
+then `./deshimator.exe serve`. It binds only to localhost. The local upload
+server uses a temporary file which is removed after the job, limits mesh
+uploads to 128 MiB and DSH uploads to 64 MiB, and handles one job at a time.
+
+## Advanced goals and parameters
+Open **Advanced goals & parameters** in the sidebar. Settings persist in
+the browser; Reset defaults restores the previous conservative defaults.
+The Precision preset is an experimental starting point, not a guaranteed
+0.1 mm result. Absolute P95 in source units overrides relative percent
+of longest extent. STL commonly uses millimeters but contains no units.
+Area, reverse, high-curvature and populated local-bin P95 must meet the
+goal together; P95 is not a maximum or pointwise guarantee.
+
+- Triangle target, candidate attempts and independent validation sample count.
+- Section spacing, cubic fit tolerance and quantization.
+- Fixed section-frame rotations or bounded global orientation search; the
+  selected rotation is reported. The curve file stores world-space controls.
+- Parallel constraint models: translated/normal-offset pairs, partially
+  overlapping straight segments, and conservative shared normals. Each
+  proposed geometry change is checked against original triangles. With at
+  least two attempts, paired and unpaired candidates compete; the report
+  identifies whether a paired candidate was selected. Pair selection does
+  not yet compress the controls into a single shared profile.
+- Lattice spacing, support, padding, bounded Hermite QEF corner placement,
+  rolling slabs, collapse error and normal-dot guard.
+- Optional near-planar triangle allocation: detect area-dominant planar
+  regions, reserve triangles for curved detail, then coarsen only their
+  protected interiors. This preserves near-planar surface variation rather
+  than replacing a patch with an ideal flat plane. A separate source-unit
+  planar P95 goal and per-region distance report are available.
+- Optional exact invalid-face measurement cleanup and bounded closure repair.
+  Repair is only offered for closed measurement references; small detached
+  components are kept unless a threshold is explicitly set. Review
+  topology and source-error reports because closure does not prove that
+  all intended geometric features were preserved.
+
+For example, to request a source-unit precision goal on a model with a
+suitable extent and CPU/memory budget:
+
+```sh
+go run ./cmd/deshimator pack -in model.stl -out results/precision -target 16000 -goal-units 0.1 -spacing .5 -fit-tolerance .025 -grid .3 -support .9 -quantization 256 -padding 1.2 -hermite -slab -angle-search -attempts 6 -pair-mode 2
+```
+
+Add `-repair` only for closed references, and inspect the final result.
+The experiment may stop above the triangle target or fail the tolerance
+or topology gates. All CLI options can be listed with
+`go run ./cmd/deshimator pack -h`. The exported DSH retains the exact
+winning reconstruction settings, including opt-in repair. Old DSH files
+regenerate with the same default geometry.
+
+## CLI / batch
+
+```sh
+# Convert your own mesh into a self-contained DSH, STL and report JSON:
+go run ./cmd/deshimator pack -in model.stl -out results/model -target 5000
+
+# All supported mesh files in a folder:
+go run ./cmd/deshimator batch -in models -out results -target 5000
+
+# Reconstruct from a compact curve file without the original mesh:
+go run ./cmd/deshimator unpack -in results/model.dsh.gz -out restored.stl
+
+# Test without any external files:
+go run ./cmd/deshimator demo -kind torus -out results/torus
+
+# Regression tests:
+go test ./...
+```
+
+Input JSON uses flat `position` and `index` arrays. OBJ polygon faces are
+fan-triangulated, so triangulate nonconvex polygons before using it. ASCII
+PLY expects the first three vertex properties to be x/y/z and face indices.
+The pipeline treats geometry only: it does not preserve UVs, colors,
+textures, materials, animation, or rigging. Meshes with textures/rigging
+should be tested separately, not assumed equivalent to the input asset.
+
+## How it works
+
+1. Normalize the longest bounding-box extent to 100 internal units and
+   weld exactly coincident positions. No approximate weld is applied.
+2. Intersect the mesh with interleaved planes in three directions. Fit
+   connected cubic splines to measured positions and normals; keep odd
+   sections independent. Sparse source triangles are subdivided only in
+   the measurement copy.
+3. Quantize curve controls, reconstruct a single oriented field with
+   manifold-aware dual cells, then simplify adaptively with guarded
+   quadric error contractions. The stored recipe has no original triangles.
+4. Validate independent area samples, high-curvature points, reverse area
+   distance and populated local bins. For closed sources the component count,
+   Euler characteristic and closure must match; reject nonmanifold,
+   degenerate, duplicate or proper intersecting output triangles.
+5. Store the curve-only DSHM2 container (gzip + delta-coded integers),
+   including exact solver settings, original scale and center. Reconstruction
+   restores original dimensions / position. Import exports the same binary
+   STL when using the same solver version and settings.
+
+Defaults: normalized curve spacing 2, grid 1.3, error tolerance 0.5% of
+largest extent. Triangle target is a goal, not a guarantee. If guards
+reject further contractions output can be above the target. Try a smaller
+grid or curve spacing for detail; processing time and recipe size increase.
+Rolling slabs automatically reduce lattice memory on larger grids.
+The sampling / output mesh are still held in memory; not an unbounded
+out-of-core tool.
+
+## Important limits
+This is an experimental surface reconstruction tool, not a certified
+mesh repair or CAD-manufacturing simplifier. Smooth dense models are the
+main strength of the current implementation. Sharp hard-surface edges,
+very thin features, intersecting surfaces, open scans and highly
+disconnected geometry can fail. The included hard-edged cube stress
+test is deliberately flagged provisional, and is not a valid reduction
+of a 12-triangle box. Do not use provisional or unverified outputs for
+printing critical parts. Proper intersection detection does not certify
+coplanar overlap absence or every possible geometric defect. P95 is not
+a maximum error bound. Always inspect a critical mesh.
+
+The sphere, torus and wavy analytic test surfaces pass the strict
+independent/topology validation with ~87% triangle reduction using
+automatic settings. A torus retains its hole (Euler characteristic 0).
+STL/DSH roundtrips and source-coordinate restoration are tested. The
+generic tool is unrelated to a particular scan dataset.
+
+## DSHM2 file format
+Eight-byte magic DSHM2, little-endian uint32 JSON settings length, settings
+JSON, then DSHM1 curve stream: eight-byte DSHM1 magic, six float64 bounds,
+two float64 quantization scales, uvarint curve count. Each curve has
+axis/closed flag byte, float64 length and offset, uvarint control count,
+and signed delta/zigzag-varint position/normal controls. The previous
+value resets for each array. Positions and normals are integer quantized.
+No triangle connectivity is stored. The generic settings include
+`OutputScale` and `OutputCenter` to restore original coordinate system.
+Gzip is detected automatically on import. Files require a compatible
+reader; DSHM1 without embedded settings requires its original config
+and is not accepted by this standalone app.
+
+Three.js renderer and OrbitControls are MIT-licensed (see web/vendor/LICENSE).
+The project is provided for research testing, not a production certification.
+
+
+### 0.3 validation
+The local HTTP API was tested with orientation search, an absolute
+goal, paired candidates, Hermite placement and the bounded repair
+option. The torus reconstructed from 25,920 to 3,000 triangles, passed
+its gates, and its DSH imported to a byte-identical STL. A separate
+forced paired candidate accepted 21 pairs and passed. The unit tests
+include partial parallel correspondence and bounded closure on a simple
+tetrahedron. Experimental pairing may improve or worsen accuracy,
+so it defaults off. Complex hard-edged meshes remain provisional unless
+all gates pass.
+
+
+### 0.3.1 near-planar optimization
+Enable **Reclaim triangles from flat interiors** in Advanced or pass
+`-planar-optimize`. The orientation and offset of large near-planar areas
+are detected from source triangle geometry and stored in the DSH settings.
+The second simplification pass only collapses edges whose entire incident
+neighborhood belongs to the same measured region. The rim is protected,
+and surface positions are not projected onto a perfect plane. Example
+flags: `-planar-optimize -planar-goal-units .1 -planar-band .2
+-planar-min-area .02 -planar-max-edge 27 -planar-max-error .014`.
+Triangle reserve is automatic by default, or can be set with
+`-planar-reserve`. P95 source/reverse checks are reported per detected
+region. In a measured irregular planar termination, the new constrained
+method reclaimed about 500 triangles at an unchanged 15,000 total,
+with planar-region P95 around 0.053 source units and closed topology.
+This is a statistical result, not a maximum-error guarantee.

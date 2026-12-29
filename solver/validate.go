@@ -1,0 +1,312 @@
+package solver
+
+import (
+	"encoding/binary"
+	"io"
+	"math"
+	"sort"
+)
+
+type Box struct{ Lo, Hi Vec }
+type tri struct {
+	a, b, c Vec
+	ids     [3]int
+	box     Box
+	center  Vec
+}
+type node struct {
+	box         Box
+	left, right *node
+	triangles   []int
+}
+type tree struct {
+	t    []tri
+	root *node
+}
+
+func triangleList(pos []float64, idx []int) []tri {
+	p := func(i int) Vec { return Vec{pos[i*3], pos[i*3+1], pos[i*3+2]} }
+	out := make([]tri, len(idx)/3)
+	for i := range out {
+		a, b, c := p(idx[3*i]), p(idx[3*i+1]), p(idx[3*i+2])
+		t := tri{a: a, b: b, c: c, ids: [3]int{idx[3*i], idx[3*i+1], idx[3*i+2]}, center: mul(add(add(a, b), c), 1./3)}
+		for k := 0; k < 3; k++ {
+			t.box.Lo[k] = min(a[k], b[k], c[k])
+			t.box.Hi[k] = max(a[k], b[k], c[k])
+		}
+		out[i] = t
+	}
+	return out
+}
+func makeTree(pos []float64, idx []int) *tree {
+	t := &tree{t: triangleList(pos, idx)}
+	indices := make([]int, len(t.t))
+	for i := range indices {
+		indices[i] = i
+	}
+	var build func([]int) *node
+	build = func(ids []int) *node {
+		if len(ids) == 0 {
+			return nil
+		}
+		n := &node{box: t.t[ids[0]].box}
+		for _, i := range ids[1:] {
+			for k := 0; k < 3; k++ {
+				n.box.Lo[k] = min(n.box.Lo[k], t.t[i].box.Lo[k])
+				n.box.Hi[k] = max(n.box.Hi[k], t.t[i].box.Hi[k])
+			}
+		}
+		if len(ids) <= 8 {
+			n.triangles = ids
+			return n
+		}
+		extent := sub(n.box.Hi, n.box.Lo)
+		axis := 0
+		for k := 1; k < 3; k++ {
+			if extent[k] > extent[axis] {
+				axis = k
+			}
+		}
+		sort.Slice(ids, func(i, j int) bool { return t.t[ids[i]].center[axis] < t.t[ids[j]].center[axis] })
+		mid := len(ids) / 2
+		n.left, n.right = build(ids[:mid]), build(ids[mid:])
+		return n
+	}
+	t.root = build(indices)
+	return t
+}
+func boxDistance(p Vec, b Box) float64 {
+	d := 0.
+	for i := 0; i < 3; i++ {
+		v := max(b.Lo[i]-p[i], p[i]-b.Hi[i], 0)
+		d += v * v
+	}
+	return d
+}
+func segDistance(p, a, b Vec) float64 {
+	v := sub(b, a)
+	den := dot(v, v)
+	t := 0.
+	if den > 0 {
+		t = max(0., min(1., dot(sub(p, a), v)/den))
+	}
+	q := sub(p, add(a, mul(v, t)))
+	return dot(q, q)
+}
+func triDistance(p Vec, t tri) float64 {
+	u, v, w := sub(t.b, t.a), sub(t.c, t.a), sub(p, t.a)
+	aa, bb, cc, d, e := dot(u, u), dot(u, v), dot(v, v), dot(u, w), dot(v, w)
+	det := aa*cc - bb*bb
+	if det > 1e-15 {
+		s, r := (cc*d-bb*e)/det, (aa*e-bb*d)/det
+		if s >= 0 && r >= 0 && s+r <= 1 {
+			q := sub(sub(w, mul(u, s)), mul(v, r))
+			return dot(q, q)
+		}
+	}
+	return min(segDistance(p, t.a, t.b), segDistance(p, t.b, t.c), segDistance(p, t.c, t.a))
+}
+func (t *tree) distance(p Vec) float64 {
+	best := math.Inf(1)
+	var visit func(*node)
+	visit = func(n *node) {
+		if n == nil || boxDistance(p, n.box) >= best {
+			return
+		}
+		if n.left == nil {
+			for _, i := range n.triangles {
+				if boxDistance(p, t.t[i].box) < best {
+					best = min(best, triDistance(p, t.t[i]))
+				}
+			}
+			return
+		}
+		if boxDistance(p, n.left.box) <= boxDistance(p, n.right.box) {
+			visit(n.left)
+			visit(n.right)
+		} else {
+			visit(n.right)
+			visit(n.left)
+		}
+	}
+	visit(t.root)
+	return math.Sqrt(best)
+}
+func overlap(a, b Box) bool {
+	for k := 0; k < 3; k++ {
+		if a.Hi[k] < b.Lo[k] || b.Hi[k] < a.Lo[k] {
+			return false
+		}
+	}
+	return true
+}
+
+// Proper interior segment-triangle intersection, excluding contacts along shared vertices.
+func segmentTriangle(a, b Vec, t tri) bool {
+	v := sub(b, a)
+	e1, e2 := sub(t.b, t.a), sub(t.c, t.a)
+	h := cross(v, e2)
+	det := dot(e1, h)
+	if math.Abs(det) < 1e-10 {
+		return false
+	}
+	f := 1 / det
+	s := sub(a, t.a)
+	u := f * dot(s, h)
+	if u <= 1e-7 || u >= 1-1e-7 {
+		return false
+	}
+	q := cross(s, e1)
+	w := f * dot(v, q)
+	if w <= 1e-7 || u+w >= 1-1e-7 {
+		return false
+	}
+	r := f * dot(e2, q)
+	return r > 1e-7 && r < 1-1e-7
+}
+func (t *tree) crossings() int {
+	count := 0
+	for i, a := range t.t {
+		var visit func(*node)
+		visit = func(n *node) {
+			if n == nil || !overlap(a.box, n.box) {
+				return
+			}
+			if n.left != nil {
+				visit(n.left)
+				visit(n.right)
+				return
+			}
+			for _, j := range n.triangles {
+				if j <= i {
+					continue
+				}
+				b := t.t[j]
+				if !overlap(a.box, b.box) {
+					continue
+				}
+				shared := false
+				for _, x := range a.ids {
+					for _, y := range b.ids {
+						if x == y {
+							shared = true
+						}
+					}
+				}
+				if shared {
+					continue
+				}
+				if segmentTriangle(a.a, a.b, b) || segmentTriangle(a.b, a.c, b) || segmentTriangle(a.c, a.a, b) || segmentTriangle(b.a, b.b, a) || segmentTriangle(b.b, b.c, a) || segmentTriangle(b.c, b.a, a) {
+					count++
+				}
+			}
+		}
+		visit(t.root)
+	}
+	return count
+}
+
+type DistStats struct {
+	N                          int `json:"n"`
+	P95, Mean, Max, WithinHalf float64
+}
+type Validation struct {
+	Held, Reverse                                            DistStats
+	Boundary, NonManifold, Degenerate, Crossings, Components int
+	Passed                                                   bool
+}
+
+func stats(a []float64) DistStats {
+	if len(a) == 0 {
+		return DistStats{}
+	}
+	sort.Float64s(a)
+	s := DistStats{N: len(a), P95: a[int(.95*float64(len(a)-1))], Max: a[len(a)-1]}
+	for _, v := range a {
+		s.Mean += v
+		if v <= .5 {
+			s.WithinHalf++
+		}
+	}
+	s.Mean /= float64(s.N)
+	s.WithinHalf /= float64(s.N)
+	return s
+}
+func Validate(scan Scan, held []Vec, m Mesh) Validation {
+	v := Validation{}
+	if m.Triangles == 0 {
+		return v
+	}
+	mt := makeTree(m.Position, m.Index)
+	st := makeTree(scan.Position, scan.Index)
+	d := make([]float64, len(held))
+	for i, p := range held {
+		d[i] = mt.distance(p)
+	}
+	v.Held = stats(d)
+	d = make([]float64, len(mt.t))
+	edges := map[edgeKey]int{}
+	parent := make([]int, m.Vertices)
+	for i := range parent {
+		parent[i] = i
+	}
+	root := func(i int) int {
+		for parent[i] != i {
+			parent[i] = parent[parent[i]]
+			i = parent[i]
+		}
+		return i
+	}
+	for i, t := range mt.t {
+		d[i] = st.distance(t.center)
+		if norm(cross(sub(t.b, t.a), sub(t.c, t.a))) < 1e-7 {
+			v.Degenerate++
+		}
+		for j, a := range t.ids {
+			b := t.ids[(j+1)%3]
+			edges[edge(a, b)]++
+			parent[root(b)] = root(a)
+		}
+	}
+	roots := map[int]bool{}
+	for i := range parent {
+		roots[root(i)] = true
+	}
+	v.Components = len(roots)
+	for _, n := range edges {
+		if n == 1 {
+			v.Boundary++
+		}
+		if n > 2 {
+			v.NonManifold++
+		}
+	}
+	v.Reverse = stats(d)
+	v.Crossings = mt.crossings()
+	v.Passed = v.Held.N > 0 && v.Held.P95 <= .5 && v.Reverse.P95 <= .5 && v.Degenerate == 0 && v.NonManifold == 0 && v.Crossings == 0 && v.Components == 1
+	return v
+}
+func WriteSTL(w io.Writer, m Mesh) error {
+	var header [80]byte
+	copy(header[:], "Deshimator reconstructed curve field")
+	if _, e := w.Write(header[:]); e != nil {
+		return e
+	}
+	if e := binary.Write(w, binary.LittleEndian, uint32(m.Triangles)); e != nil {
+		return e
+	}
+	for _, t := range triangleList(m.Position, m.Index) {
+		n := unit(cross(sub(t.b, t.a), sub(t.c, t.a)))
+		for _, p := range [4]Vec{n, t.a, t.b, t.c} {
+			for _, v := range p {
+				if e := binary.Write(w, binary.LittleEndian, float32(v)); e != nil {
+					return e
+				}
+			}
+		}
+		if e := binary.Write(w, binary.LittleEndian, uint16(0)); e != nil {
+			return e
+		}
+	}
+	return nil
+}

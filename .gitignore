@@ -1,0 +1,13 @@
+.DS_Store
+/deshimator
+/deshimator.exe
+/results/
+/research/
+/releases/
+*.stl
+*.dsh
+*.dsh.gz
+*.obj
+*.ply
+*.zip
+*-report.json

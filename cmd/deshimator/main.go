@@ -1,0 +1,377 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"compress/gzip"
+	"deshimator"
+	"deshimator/solver"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"io/fs"
+	"log"
+	"mime"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+)
+
+type options struct{ solver.BuildOptions }
+
+func opts(f *flag.FlagSet) *options {
+	o := &options{}
+	f.IntVar(&o.Target, "target", 0, "triangle target (0=automatic)")
+	f.Float64Var(&o.Spacing, "spacing", 2, "normalized section spacing")
+	f.Float64Var(&o.Grid, "grid", 1.3, "normalized lattice spacing")
+	f.Float64Var(&o.Support, "support", 0, "normalized field support (0=automatic)")
+	f.Float64Var(&o.Tolerance, "tolerance", .5, "normalized area/local P95 target")
+	f.Float64Var(&o.AbsoluteTolerance, "goal-units", 0, "absolute P95 target in input units, overrides tolerance (0=off)")
+	f.Float64Var(&o.FitTolerance, "fit-tolerance", .14, "normalized spline fitting tolerance")
+	f.Float64Var(&o.Quantization, "quantization", 128, "position control quantization steps per normalized unit")
+	f.Float64Var(&o.Padding, "padding", 0, "additional normalized lattice padding")
+	f.Float64Var(&o.CollapseError, "collapse-error", .11, "quadric collapse maximum error")
+	f.Float64Var(&o.MinDot, "min-dot", .65, "minimum normal dot for contraction")
+	f.Float64Var(&o.AngleX, "angle-x", 0, "section frame rotation X degrees")
+	f.Float64Var(&o.AngleY, "angle-y", 0, "section frame rotation Y degrees")
+	f.Float64Var(&o.AngleZ, "angle-z", 0, "section frame rotation Z degrees")
+	f.Float64Var(&o.AngleStep, "angle-step", 15, "angle search step degrees")
+	f.BoolVar(&o.AngleSearch, "angle-search", false, "evaluate candidate section frames")
+	f.BoolVar(&o.HermiteQEF, "hermite", false, "experimental Hermite corner solve")
+	f.BoolVar(&o.Slab, "slab", false, "force rolling lattice and allow larger bounded grid")
+	f.BoolVar(&o.CleanSource, "clean-source", false, "remove degenerate/duplicate measurement faces")
+	f.IntVar(&o.PairMode, "pair-mode", 0, "0 off, 1 translated/offset, 2 overlapping straight, 3 plus normals")
+	f.Float64Var(&o.PairResidual, "pair-residual", .09, "max normalized pair residual")
+	f.Float64Var(&o.PairSeparation, "pair-separation", 3, "max normalized pair separation")
+	f.Float64Var(&o.PairWorsening, "pair-worsening", .015, "max allowed per-sample source error increase")
+	f.Float64Var(&o.PairStrength, "pair-strength", 1, "pair constraint strength")
+	f.BoolVar(&o.RepairHoles, "repair", false, "experimental bounded simple hole fan repair")
+	f.Float64Var(&o.RepairPerimeter, "repair-perimeter", 6, "max normalized boundary-loop perimeter")
+	f.Float64Var(&o.TinyComponent, "tiny-component", 0, "max normalized span of small detached components (0 off)")
+	f.BoolVar(&o.PlanarOptimize, "planar-optimize", false, "reserve triangles and coarsen near-planar interiors")
+	f.Float64Var(&o.PlanarBand, "planar-band", .2, "normalized planar detection band")
+	f.Float64Var(&o.PlanarMinArea, "planar-min-area", .02, "minimum fraction of total source area")
+	f.Float64Var(&o.PlanarMaxEdge, "planar-max-edge", 27, "normalized planar maximum edge")
+	f.Float64Var(&o.PlanarMaxError, "planar-max-error", .014, "normalized planar collapse error")
+	f.Float64Var(&o.PlanarGoalUnits, "planar-goal-units", 0, "absolute planar P95 goal, 0 uses general goal")
+	f.IntVar(&o.PlanarReserve, "planar-reserve", 0, "triangle reserve before planar simplification (0 auto)")
+
+	f.IntVar(&o.Attempts, "attempts", 4, "max reconstruction candidates")
+	f.IntVar(&o.DetailSamples, "detail", 20000, "independent surface samples")
+	return o
+}
+func (o *options) build() solver.BuildOptions { return o.BuildOptions }
+func output(prefix string, r solver.BuildResult) error {
+	if e := os.MkdirAll(filepath.Dir(prefix), 0755); e != nil {
+		return e
+	}
+	for _, f := range []struct {
+		path string
+		data []byte
+	}{{prefix + ".dsh.gz", r.DSH}, {prefix + ".stl", r.STL}} {
+		if e := os.WriteFile(f.path, f.data, 0644); e != nil {
+			return e
+		}
+	}
+	raw, e := json.MarshalIndent(r.Report, "", "  ")
+	if e != nil {
+		return e
+	}
+	if e = os.WriteFile(prefix+"-report.json", raw, 0644); e != nil {
+		return e
+	}
+	fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; %d-byte recipe; passed=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, len(r.DSH), r.Report.Passed)
+	return nil
+}
+func supported(name string) bool {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".obj", ".stl", ".ply", ".json":
+		return true
+	}
+	return false
+}
+func pack(args []string, batch bool) {
+	f := flag.NewFlagSet("pack", flag.ExitOnError)
+	in := f.String("in", "", "input mesh file or folder")
+	out := f.String("out", "result", "output prefix or batch folder")
+	o := opts(f)
+	f.Parse(args)
+	if *in == "" {
+		log.Fatal("-in is required")
+	}
+	if batch {
+		entries, e := os.ReadDir(*in)
+		if e != nil {
+			log.Fatal(e)
+		}
+		fail := 0
+		for _, v := range entries {
+			if v.IsDir() || !supported(v.Name()) {
+				continue
+			}
+			p := filepath.Join(*in, v.Name())
+			s, e := solver.LoadScan(p, 1)
+			if e == nil {
+				var r solver.BuildResult
+				r, e = solver.Build(s, o.build())
+				if e == nil {
+					e = output(filepath.Join(*out, v.Name()), r)
+				}
+			}
+			if e != nil {
+				log.Printf("%s: %v", p, e)
+				fail++
+			}
+		}
+		if fail > 0 {
+			os.Exit(1)
+		}
+		return
+	}
+	s, e := solver.LoadScan(*in, 1)
+	if e != nil {
+		log.Fatal(e)
+	}
+	r, e := solver.Build(s, o.build())
+	if e != nil {
+		log.Fatal(e)
+	}
+	if e = output(*out, r); e != nil {
+		log.Fatal(e)
+	}
+}
+func demo(args []string) {
+	f := flag.NewFlagSet("demo", flag.ExitOnError)
+	kind := f.String("kind", "torus", "sphere, torus, wavy, cube")
+	out := f.String("out", "demo", "output prefix")
+	o := opts(f)
+	f.Parse(args)
+	s, e := solver.Demo(*kind)
+	if e != nil {
+		log.Fatal(e)
+	}
+	r, e := solver.Build(s, o.build())
+	if e != nil {
+		log.Fatal(e)
+	}
+	if e = output(*out, r); e != nil {
+		log.Fatal(e)
+	}
+}
+func readDSH(in io.Reader) (solver.Result, solver.Config, error) {
+	b := bufio.NewReader(in)
+	h, e := b.Peek(2)
+	if e != nil {
+		return solver.Result{}, solver.Config{}, e
+	}
+	if h[0] == 0x1f && h[1] == 0x8b {
+		gz, e := gzip.NewReader(b)
+		if e != nil {
+			return solver.Result{}, solver.Config{}, e
+		}
+		defer gz.Close()
+		return solver.SolveDeshimator(gz, nil)
+	}
+	return solver.SolveDeshimator(b, nil)
+}
+func unpack(args []string) {
+	f := flag.NewFlagSet("unpack", flag.ExitOnError)
+	in := f.String("in", "", "self-contained Deshimator")
+	out := f.String("out", "reconstructed.stl", "STL output")
+	f.Parse(args)
+	if *in == "" {
+		log.Fatal("-in required")
+	}
+	file, e := os.Open(*in)
+	if e != nil {
+		log.Fatal(e)
+	}
+	defer file.Close()
+	r, _, e := readDSH(file)
+	if e != nil {
+		log.Fatal(e)
+	}
+	w, e := os.Create(*out)
+	if e != nil {
+		log.Fatal(e)
+	}
+	if e = solver.WriteSTL(w, r.Mesh); e != nil {
+		log.Fatal(e)
+	}
+	w.Close()
+	fmt.Printf("Regenerated %d triangles in %.1f ms -> %s\n", r.Mesh.Triangles, r.TotalMS, *out)
+}
+func queryOptions(q url.Values) (solver.BuildOptions, error) {
+	o := solver.BuildOptions{}
+	for k, v := range map[string]*float64{"spacing": &o.Spacing, "grid": &o.Grid, "support": &o.Support, "tolerance": &o.Tolerance, "goal-units": &o.AbsoluteTolerance, "fit-tolerance": &o.FitTolerance, "quantization": &o.Quantization, "padding": &o.Padding, "collapse-error": &o.CollapseError, "min-dot": &o.MinDot, "angle-x": &o.AngleX, "angle-y": &o.AngleY, "angle-z": &o.AngleZ, "angle-step": &o.AngleStep, "pair-residual": &o.PairResidual, "pair-separation": &o.PairSeparation, "pair-worsening": &o.PairWorsening, "pair-strength": &o.PairStrength, "repair-perimeter": &o.RepairPerimeter, "tiny-component": &o.TinyComponent, "planar-band": &o.PlanarBand, "planar-min-area": &o.PlanarMinArea, "planar-max-edge": &o.PlanarMaxEdge, "planar-max-error": &o.PlanarMaxError, "planar-goal-units": &o.PlanarGoalUnits} {
+		if s := q.Get(k); s != "" {
+			n, e := strconv.ParseFloat(s, 64)
+			if e != nil {
+				return o, e
+			}
+			*v = n
+		}
+	}
+	for k, v := range map[string]*int{"target": &o.Target, "attempts": &o.Attempts, "detail": &o.DetailSamples, "pair-mode": &o.PairMode, "planar-reserve": &o.PlanarReserve} {
+		if s := q.Get(k); s != "" {
+			n, e := strconv.Atoi(s)
+			if e != nil {
+				return o, e
+			}
+			*v = n
+		}
+	}
+	for k, v := range map[string]*bool{"angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
+		if raw := q.Get(k); raw != "" {
+			b, e := strconv.ParseBool(raw)
+			if e != nil {
+				return o, e
+			}
+			*v = b
+		}
+	}
+
+	return o, nil
+}
+func serve(args []string) {
+	f := flag.NewFlagSet("serve", flag.ExitOnError)
+	port := f.Int("port", 48921, "local port")
+	f.Parse(args)
+	address := fmt.Sprintf("127.0.0.1:%d", *port)
+	mime.AddExtensionType(".mjs", "text/javascript")
+	mime.AddExtensionType(".js", "text/javascript")
+	static, _ := fs.Sub(deshimator.Assets, "web")
+	mux := http.NewServeMux()
+	mux.Handle("/", http.FileServer(http.FS(static)))
+	slot := make(chan struct{}, 1)
+	handle := func(fn func(http.ResponseWriter, *http.Request) error) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != "POST" {
+				http.Error(w, "POST required", 405)
+				return
+			}
+			if o := r.Header.Get("Origin"); o != "" {
+				u, e := url.Parse(o)
+				if e != nil || u.Scheme != "http" || u.Host != r.Host {
+					http.Error(w, "same origin only", 403)
+					return
+				}
+			}
+			select {
+			case slot <- struct{}{}:
+				defer func() { <-slot }()
+			case <-r.Context().Done():
+				return
+			}
+			defer func() {
+				if e := recover(); e != nil {
+					log.Printf("job panic: %v", e)
+					http.Error(w, "mesh processing failed", 422)
+				}
+			}()
+			if e := fn(w, r); e != nil {
+				http.Error(w, e.Error(), 422)
+			}
+		}
+	}
+	send := func(w http.ResponseWriter, v any) error {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		return json.NewEncoder(w).Encode(v)
+	}
+	mux.HandleFunc("/api/demo", handle(func(w http.ResponseWriter, r *http.Request) error {
+		o, e := queryOptions(r.URL.Query())
+		if e != nil {
+			return e
+		}
+		s, e := solver.Demo(r.URL.Query().Get("kind"))
+		if e != nil {
+			return e
+		}
+		q, e := solver.Build(s, o)
+		if e != nil {
+			return e
+		}
+		return send(w, q)
+	}))
+	mux.HandleFunc("/api/reconstruct", handle(func(w http.ResponseWriter, r *http.Request) error {
+		name := r.URL.Query().Get("name")
+		if !supported(name) {
+			return errors.New("supported input: OBJ, STL, ASCII PLY, or indexed mesh JSON")
+		}
+		o, e := queryOptions(r.URL.Query())
+		if e != nil {
+			return e
+		}
+		tmp, e := os.CreateTemp("", "deshimator-*"+strings.ToLower(filepath.Ext(name)))
+		if e != nil {
+			return e
+		}
+		defer os.Remove(tmp.Name())
+		_, e = io.Copy(tmp, http.MaxBytesReader(w, r.Body, 128<<20))
+		tmp.Close()
+		if e != nil {
+			return e
+		}
+		s, e := solver.LoadScan(tmp.Name(), 1)
+		if e != nil {
+			return e
+		}
+		q, e := solver.Build(s, o)
+		if e != nil {
+			return e
+		}
+		return send(w, q)
+	}))
+	mux.HandleFunc("/api/import", handle(func(w http.ResponseWriter, r *http.Request) error {
+		q, c, e := readDSH(http.MaxBytesReader(w, r.Body, 64<<20))
+		if e != nil {
+			return e
+		}
+		var stl bytes.Buffer
+		if e = solver.WriteSTL(&stl, q.Mesh); e != nil {
+			return e
+		}
+		return send(w, map[string]any{"mesh": q.Mesh, "stl": stl.Bytes(), "config": c, "imported": true, "solveMs": q.TotalMS, "stream": q.Stream})
+	}))
+	guard := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != address && r.Host != fmt.Sprintf("localhost:%d", *port) {
+			http.Error(w, "local host only", 403)
+			return
+		}
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		mux.ServeHTTP(w, r)
+	})
+	log.Printf("Deshimator: http://%s/ (local only)", address)
+	server := &http.Server{Addr: address, Handler: guard, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
+	log.Fatal(server.ListenAndServe())
+}
+func main() {
+	if len(os.Args) == 1 {
+		serve(nil)
+		return
+	}
+	args := os.Args[2:]
+	switch os.Args[1] {
+	case "serve":
+		serve(args)
+	case "pack":
+		pack(args, false)
+	case "batch":
+		pack(args, true)
+	case "demo":
+		demo(args)
+	case "unpack":
+		unpack(args)
+	case "help", "-h", "--help":
+		fmt.Println("deshimator [serve | pack | batch | demo | unpack]")
+	default:
+		log.Fatal("unknown command; use 'help'")
+	}
+}
