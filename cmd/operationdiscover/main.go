@@ -210,6 +210,7 @@ type AxialStack struct {
 	Reason                       string
 }
 type Result struct {
+	Reliefs            []Relief
 	AxialStacks        []AxialStack
 	RoofPlates         []RoofPlate
 	Trims              []Trim
@@ -2632,6 +2633,10 @@ func main() {
 	diag := norm(sub(hi, lo))
 	fillets := selectFillets(reg, pts, fs, D.FaceRegion, diag)
 	out := Result{Triangles: len(fs), Regions: len(reg), Diagonal: diag, Fillets: fillets, Cuts: discoverCuts(reg, pts, fs, D.FaceRegion, diag, fillets), Summary: map[string]int{}}
+	out.Reliefs = discoverReliefs(reg, pts, fs, D.FaceRegion, diag)
+	for _, r := range out.Reliefs {
+		out.Summary["shallow_"+r.Kind]++
+	}
 	out.Raised = discoverRaised(out.Cuts, fillets, reg, pts, fs, D.FaceRegion, diag)
 	out.Cavities = discoverCavities(out.Cuts, reg, pts, fs, D.FaceRegion, diag)
 	out.Enclosures = discoverEnclosures(out.Cavities, fillets, reg, pts, fs, D.FaceRegion, diag)

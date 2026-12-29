@@ -1,0 +1,12 @@
+{
+  "sourceFaces": 4290,
+  "samples": 24000,
+  "P95": 0.00046095751749817274,
+  "max": 0.0011039242381229997,
+  "median": 0.00013881204358767718,
+  "within0p002": 1.0,
+  "sourceInteriorFloorSamplesBeyond2umFromOutline": 12323,
+  "regeneratedFloorRaySamples": 6000,
+  "regeneratedFloorMedianDepth": -0.01990662171610369,
+  "regeneratedFloorP95DepthError": 0.00015281197235523792
+}

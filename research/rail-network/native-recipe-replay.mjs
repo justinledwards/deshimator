@@ -3,7 +3,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';import {join} from 'node:path';
 const api=await import(process.env.BREPJS_QUICK?pathToFileURL(process.env.BREPJS_QUICK).href:'brepjs/quick');
-const {line,threePointArc,interpolateCurve,wireLoop,face,extrude,cylinder,revolve,loft,edgeFinder,getBounds,getVertices,vertexPosition,fillet,cut,fuse,fuseAll,simplify,translate,unwrap,isValid,getSolids,mesh,exportSTEP}=api;
+const {line,threePointArc,interpolateCurve,wireLoop,face,extrude,cylinder,revolve,loft,edgeFinder,getBounds,getVertices,vertexPosition,fillet,cut,cutAll,fuse,fuseAll,simplify,translate,unwrap,isValid,getSolids,mesh,exportSTEP}=api;
 const R=JSON.parse(await readFile(process.argv[2]||'native-construction-recipe.json','utf8'));const out=process.argv[3]||'construction-replay';const wantStep=process.argv.includes('--step');await mkdir(out,{recursive:true});
 const scale=R.sourceDiagonal,tol=scale*.000005,pad=scale*.004;
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),norm=a=>Math.hypot(...a),unit=a=>mul(a,1/norm(a)),mean=a=>mul(a.reduce(add,[0,0,0]),1/a.length),mid=(a,b)=>mul(add(a,b),.5),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -53,6 +53,10 @@ function feature(f){const p=f.parameters;switch(f.kind){
  case'revolution':return revolution(p);
  case'raised_parent':return raised(p);
  case'axial_outer':return stackOuter(p);
+ case'planar_relief':{
+ const n=p.Normal,d=p.SignedDepth,clear=scale*.00004,origin=mul(n,d<0?clear:-clear),shift=q=>add(q,origin);
+ const paths=p.Paths.map(path=>unwrap(wireLoop(path.map(s=>s.kind==='arc'?threePointArc(shift(s.start),shift(s.mid),shift(s.end)):line(shift(s.start),shift(s.end))))));
+ const f=unwrap(face(paths[0],paths.slice(1)));return unwrap(extrude(f,mul(n,d<0?d-clear:d+clear)))}
  case'axial_blind_bore':return cylinder(p.BoreRadius,p.BoreMax-p.BoreMin+pad,{axis:p.Axis,at:add(p.Origin,mul(p.Axis,p.BoreMin))});
  default:throw Error('unknown feature '+f.kind)}}
 const objects=new Map,results=[],deferred=new Set();
@@ -60,10 +64,10 @@ for(const q of R.nodes){
  const start=performance.now();
  try{
   if(R.features[q.id]){const s=assert(feature(R.features[q.id]),'invalid '+q.id);objects.set(q.id,s);results.push({id:q.id,ok:true,ms:performance.now()-start});continue}
-  let [a,b]=q.dependsOn.map(x=>objects.get(x));if(!a||!b)throw Error('dependency missing');
+  let deps=q.dependsOn.map(x=>objects.get(x));let [a,b]=deps;if(deps.some(x=>!x))throw Error('dependency missing');
   if(q.operation==='subtract_if_attached'&&deferred.size){objects.set(q.id,a);results.push({id:q.id,ok:false,deferred:true,reason:'raised attachment deferred'});continue}
   const op=q.operation==='union'?fuse:cut;let s=null;
-  for(const t of [0,scale*.00001,scale*.00002])try{const r=unwrap(op(a,b,{fuzzyValue:t,simplify:true}));if(valid(r)){s=r;break;}}catch{}
+  for(const t of [0,scale*.00001,scale*.00002])try{const r=unwrap(q.operation==='cut_all'?cutAll(a,deps.slice(1),{fuzzyValue:t,simplify:true}):op(a,b,{fuzzyValue:t,simplify:true}));if(valid(r)){s=r;break;}}catch{}
   if(!s&&q.alternates?.length){objects.set(q.id,a);deferred.add(q.id);results.push({id:q.id,ok:false,deferred:true,reason:'join deferred; preserve separate validated feature'});continue}
   if(!s)throw Error('boolean invalid');objects.set(q.id,s);results.push({id:q.id,ok:true,ms:performance.now()-start});
  }catch(e){results.push({id:q.id,ok:false,error:String(e)});}

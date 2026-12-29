@@ -47,6 +47,9 @@ def arc(r,n=120):
 rail=J('virtual-rail-intersection.json');poly(rail['curve'],'major');poly(rail['hullAttachment'],'fine');poly(rail['ledgeAttachment'],'fine')
 poly(J('parent-bottom-outline.json'),'major')
 cap=J('closed-cap-predicted-inner.json');poly(cap['innerAttachment'],'primary');poly(cap['outerLedge'],'primary')
+# Top outer contact of the recovered radius sweep, and inner top contact.
+# Indices follow the documented 26-point cap profile, not triangle edges.
+for k,style in [(9,'fine'),(13,'major'),(17,'primary')]:poly(cap['vertices'][k::cap['ringSize']],style)
 bow=J('front-apex-parent-fits.json');curve([p['virtual'] for p in bow if p['parent_heldout_p95']<.012],'secondary')
 # Draw the measured stern longitudinal support, not intermediate section slices.
 stern=J('stern-support-profile.json');curve([[x,0,z] for x,z in stern['train']], 'primary')

@@ -3,7 +3,7 @@ compact editable construction graph. Evidence region IDs are references,
 not rules. The graph explicitly marks unsupported operations."""
 import json
 from pathlib import Path
-D=json.load(open('auto-projected-operations.json'));K=json.load(open('automatic-deck-recipe.json'))
+D=json.load(open('auto-projected-operations-relief.json'));K=json.load(open('automatic-deck-recipe.json'))
 def validated(file,metric,limit=.1,coverage=.99):
  out=[]
  for r in json.load(open(file)):
@@ -74,6 +74,15 @@ for e in D['Enclosures']:
   if not rp or q['AttachmentPlane']!=rp['TopPlane']:continue
   name=put('axial-'+str(q['Regions'][0]),'axial_outer',q);prev=node('add-'+name,'union',[prev,name])
   name=put('axial-bore-'+str(q['BoreRegion']),'axial_blind_bore',q);prev=node('subtract-'+name,'subtract',[prev,name])
+ # Shallow relief is attached to the independently recovered host wall.
+ if Path('relief-construction-profiles.json').exists():
+  rel=json.load(open('relief-construction-profiles.json'));engraves=[];adds=[]
+  for i,r in enumerate(rel):
+   if r['HostPlane'] not in links:continue
+   rid=put('relief-'+str(r['HostPlane'])+'-'+str(i),'planar_relief',r)
+   (engraves if r['SignedDepth']<0 else adds).append(rid)
+  if engraves:prev=node('engrave-'+key,'cut_all',[prev]+engraves,['defer_to_relief_review_if_invalid'])
+  for rid in adds:prev=node('emboss-'+rid,'union',[prev,rid],['defer_to_relief_review_if_invalid'])
  steps.append(prev)
-recipe={'schema':'DeshimatorConstructionRecipe-0.1','sourceDiagonal':D['Diagonal'],'features':features,'nodes':nodes,'outputs':steps,'unresolved':['native complete outer hull and inner cavity join','raised attachment may require hull union before pocket','small unsupported lettering/embossings','unvalidated candidate operation graphs'],'notes':'Canonical recipe only; no stored triangles or STEP required to regenerate. Region numbers are source-evidence references, not input-specific recognition rules.'}
+recipe={'schema':'DeshimatorConstructionRecipe-0.1','sourceDiagonal':D['Diagonal'],'features':features,'nodes':nodes,'outputs':steps,'unresolved':['native complete outer hull and inner cavity join','raised attachment may require hull union before pocket','remaining exterior lettering/embossings not yet validated','unvalidated candidate operation graphs'],'notes':'Canonical recipe only; no stored triangles or STEP required to regenerate. Region numbers are source-evidence references, not input-specific recognition rules.'}
 Path('native-construction-recipe.json').write_text(json.dumps(recipe,indent=2));print('features',len(features),'nodes',len(nodes),'bytes',Path('native-construction-recipe.json').stat().st_size)

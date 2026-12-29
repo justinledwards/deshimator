@@ -41,3 +41,30 @@ func TestProjectedPlaneIntersections(t *testing.T) {
 		t.Fatalf("transformed line: %v %v", p2, ok)
 	}
 }
+
+func TestDiscoverShallowEngraving(t *testing.T) {
+	pts := []V{{0, 0, 0}, {10, 0, 0}, {10, 10, 0}, {0, 10, 0}, {4, 4, 0}, {5, 4, 0}, {5, 5, 0}, {4, 5, 0}, {4, 4, -.01}, {5, 4, -.01}, {5, 5, -.01}, {4, 5, -.01}}
+	var fs []Tri
+	var labels []int
+	addtri := func(a, b, c, r int) { fs = append(fs, Tri{a, b, c}); labels = append(labels, r) }
+	for i := 0; i < 4; i++ {
+		j := (i + 1) % 4
+		addtri(i, j, 4+j, 1)
+		addtri(i, 4+j, 4+i, 1)
+		addtri(4+i, 4+j, 8+j, 2)
+		addtri(4+i, 8+j, 8+i, 2)
+	}
+	addtri(8, 9, 10, 3)
+	addtri(8, 10, 11, 3)
+	reg := map[int]Region{1: {ID: 1, Surface: "plane", Area: 99, Model: &Model{Axis: V{0, 0, 1}}}, 2: {ID: 2, Surface: "freeform", Area: .04}, 3: {ID: 3, Surface: "plane", Area: 1, Model: &Model{Axis: V{0, 0, 1}, Origin: V{0, 0, -.01}}}}
+	q := discoverReliefs(reg, pts, fs, labels, math.Sqrt(200))
+	found := false
+	for _, r := range q {
+		if r.HostPlane == 1 && r.Kind == "engraving" && math.Abs(r.SignedDepth+.01) < 1e-9 && len(r.Loops) == 1 && len(r.Loops[0]) == 4 {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("missing shallow feature: %+v", q)
+	}
+}
