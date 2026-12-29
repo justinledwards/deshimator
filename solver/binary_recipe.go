@@ -172,6 +172,7 @@ func SolveBinaryStream(in io.Reader, c Config) (Result, error) {
 }
 
 var containerMagic = [8]byte{'D', 'S', 'H', 'M', '2', 0, 0, 0}
+var containerMagic3 = [8]byte{'D', 'S', 'H', 'M', '3', 0, 0, 0}
 
 // EncodeDeshimator adds exact reconstruction settings to the version-1
 // control stream. Version 2 is self-contained, with no sidecar needed.
@@ -183,7 +184,11 @@ func EncodeDeshimator(w io.Writer, r Recipe, c Config) error {
 	if len(settings) > 65536 {
 		return fmt.Errorf("Deshimator settings exceed supported size")
 	}
-	if _, e = w.Write(containerMagic[:]); e != nil {
+	header := containerMagic
+	if c.BoundaryTrim != nil || c.Simplify.BoundaryError > 0 || c.CompleteCells {
+		header = containerMagic3
+	}
+	if _, e = w.Write(header[:]); e != nil {
 		return e
 	}
 	if e = binary.Write(w, binary.LittleEndian, uint32(len(settings))); e != nil {
@@ -208,7 +213,7 @@ func SolveDeshimator(in io.Reader, override *Config) (Result, Config, error) {
 		b.Discard(8)
 		return solveExtrusionContainer(b)
 	}
-	if bytes.Equal(h, containerMagic[:]) {
+	if bytes.Equal(h, containerMagic[:]) || bytes.Equal(h, containerMagic3[:]) {
 		b.Discard(8)
 		var n uint32
 		if e = binary.Read(b, binary.LittleEndian, &n); e != nil || n == 0 || n > 65536 {

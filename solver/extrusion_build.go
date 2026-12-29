@@ -149,6 +149,9 @@ func BuildStraightExtrusion(input Scan, o BuildOptions) (BuildResult, error) {
 	if o.DetailSamples == 0 {
 		o.DetailSamples = 20000
 	}
+	if o.DetailSamples < 1000 || o.DetailSamples > 100000 || o.Target < 1 || o.Target > 2000000 {
+		return out, fmt.Errorf("invalid extrusion detail samples or triangle target")
+	}
 	r, d, e := DiscoverStraightExtrusion(s, o.Tolerance)
 	if e != nil {
 		return out, e
@@ -178,7 +181,11 @@ func BuildStraightExtrusion(input Scan, o BuildOptions) (BuildResult, error) {
 		dd := ValidateDetail(s, nm, o.DetailSamples)
 		dim := CompareDimensions(s, nm, tr, o.Tolerance)
 		vol := CompareVolume(s, nm, t0, t, rf, rw, f, w, v.Crossings, tr, o.Tolerance)
-		if t.Components != t0.Components || t.Euler != t0.Euler || t.Boundary != 0 || t.NonManifold != 0 || t.Degenerate != 0 || t.DuplicateFaces != 0 || f != 0 || w != 0 || v.Crossings != 0 || !dim.Passed || !vol.Applicable || !vol.Passed || dd.Area.P95 > o.Tolerance || dd.ReverseArea.P95 > o.Tolerance || dd.HighCurvature.P95 > o.Tolerance || dd.WorstBins[0].Stats.P95 > o.Tolerance {
+		worst := 0.
+		if len(dd.WorstBins) > 0 {
+			worst = dd.WorstBins[0].Stats.P95
+		}
+		if t.Components != t0.Components || t.Euler != t0.Euler || t.Boundary != 0 || t.NonManifold != 0 || t.Degenerate != 0 || t.DuplicateFaces != 0 || f != 0 || w != 0 || v.Crossings != 0 || !dim.Passed || !vol.Applicable || !vol.Passed || dd.Area.P95 > o.Tolerance || dd.ReverseArea.P95 > o.Tolerance || dd.HighCurvature.P95 > o.Tolerance || worst > o.Tolerance {
 			continue
 		}
 		occ := CompareOccupancy(s, nm, tr, vol, 32)

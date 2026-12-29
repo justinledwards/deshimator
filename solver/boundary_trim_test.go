@@ -3,6 +3,7 @@ package solver
 import (
 	"bytes"
 	"compress/gzip"
+	"io"
 	"math"
 	"testing"
 )
@@ -33,11 +34,21 @@ func TestMeasuredBoundaryTrimsAndReplays(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !r.Report.Accepted || r.Report.SourceBoundaryLoops != 1 || r.Report.OutputBoundaryLoops != 1 || r.Report.OutputBoundaryBadVertices != 0 || !r.Report.Dimensions.Passed || r.Report.Output.NonManifold != 0 || r.Report.Output.Degenerate != 0 || r.Report.Validation.Crossings != 0 || r.Report.Output.Components != 1 {
+	if !r.Report.BoundaryTrimApplied || !r.Report.Accepted || r.Report.SourceBoundaryLoops != 1 || r.Report.OutputBoundaryLoops != 1 || r.Report.OutputBoundaryBadVertices != 0 || !r.Report.Dimensions.Passed || r.Report.Output.NonManifold != 0 || r.Report.Output.Degenerate != 0 || r.Report.Validation.Crossings != 0 || r.Report.Output.Components != 1 {
 		t.Fatalf("trim geometry failed: dims=%+v, output=%+v crossings=%d", r.Report.Dimensions, r.Report.Output, r.Report.Validation.Crossings)
 	}
 	t.Logf("triangles %d, dimensions %.6f mm, accepted %v", r.Mesh.Triangles, r.Report.Dimensions.MaxError, r.Report.Accepted)
 	gz, e := gzip.NewReader(bytes.NewReader(r.DSH))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer gz.Close()
+	var h [8]byte
+	if _, e = io.ReadFull(gz, h[:]); e != nil || h != containerMagic3 {
+		t.Fatal("trim must use DSHM3")
+	}
+	gz.Close()
+	gz, e = gzip.NewReader(bytes.NewReader(r.DSH))
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -59,5 +70,24 @@ func TestBoundaryValidationRejectsMalformedRecipe(t *testing.T) {
 	c := Config{BoundaryTrim: &MeasuredBoundary{Scale: 1, NormalScale: 1, Curves: []Curve{{Length: 1e12, Controls: make([]Vec, 4), Normals: make([]Vec, 4)}}}}
 	if validateGrid(r, c) == nil {
 		t.Fatal("unbounded trim recipe accepted")
+	}
+}
+
+func TestBoundaryTrimSkipsClosedMesh(t *testing.T) {
+	s, e := Demo("cube")
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, structural := range []bool{false, true} {
+		r, e := Build(s, BuildOptions{BoundaryTrim: true, AutoStructural: structural, Target: 1000, AbsoluteTolerance: .5, Attempts: 1, DetailSamples: 1000})
+		if e != nil {
+			t.Fatalf("closed flag should not abort: %v", e)
+		}
+		if r.Report.BoundaryTrimApplied || r.Config.BoundaryTrim != nil {
+			t.Fatal("trim applied to closed input")
+		}
+		if len(r.Report.Warnings) == 0 {
+			t.Fatal("missing skip warning")
+		}
 	}
 }

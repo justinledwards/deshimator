@@ -201,6 +201,7 @@ type BuildOptions struct {
 	PlanarReserve                                                                   int
 }
 type BuildReport struct {
+	BoundaryTrimApplied                                                 bool
 	SourceBoundaryLoops, OutputBoundaryLoops, OutputBoundaryBadVertices int
 	SourceInputCrossings                                                int // -1 if invalid topology precludes a solid-volume check
 	Occupancy                                                           OccupancyReport
@@ -269,12 +270,19 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		return BuildResult{}, fmt.Errorf("curvature seed budget outside supported range")
 	}
 	if o.SourceDetail {
-		return BuildSourceDetail(input, o)
+		r, e := BuildSourceDetail(input, o)
+		if e == nil && o.BoundaryTrim {
+			r.Report.Warnings = append(r.Report.Warnings, "Measured open-boundary trim not used in source-detail mode.")
+		}
+		return r, e
 	}
 	var structuralWarning string
 	if o.AutoStructural && !o.CurvatureOnly {
 		r, err := BuildStraightExtrusion(input, o)
 		if err == nil {
+			if o.BoundaryTrim {
+				r.Report.Warnings = append(r.Report.Warnings, "Measured open-boundary trim not applicable to verified closed analytic extrusion.")
+			}
 			return r, nil
 		}
 		structuralWarning = "Structural extrusion candidate rejected: " + err.Error() + "; trying general curve field."
@@ -412,15 +420,21 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	}
 	measurementMesh := RefineForMeasurement(measurementSource, max(2.5, o.Spacing*1.5))
 	cfg := Config{Step: o.Grid, Support: o.Support, SampleStep: min(.45, o.Grid*.45), HermiteQEF: o.HermiteQEF, CompleteCells: o.CompleteCells, Padding: o.Padding, Slab: o.Slab, Repair: RepairConfig{Enabled: o.RepairHoles, MaxPerimeter: o.RepairPerimeter, TinyComponent: o.TinyComponent}, Simplify: SimplifyConfig{Rounds: 32, MaxTriangles: o.Target, MaxError: o.CollapseError, MaxEdge: o.Grid * 2.6, MinDot: o.MinDot}}
+	var boundaryWarning string
 	if o.BoundaryTrim {
-		if refTopo.Boundary == 0 || refTopo.NonManifold != 0 || refFans != 0 || refWinding != 0 {
-			return out, fmt.Errorf("measured boundary trim requires clean, oriented open surface")
-		}
-		cfg.Simplify.BoundaryError = min(.10, .15*o.Tolerance)
-		cfg.Simplify.Rounds = 64
-		cfg.BoundaryTrim, e = measureBoundary(measurementSource, min(o.FitTolerance, .25*o.Tolerance), o.Quantization)
-		if e != nil {
-			return out, e
+		if refTopo.Boundary == 0 {
+			boundaryWarning = "Measured boundary trim skipped: input has no open boundary."
+		} else if refTopo.NonManifold != 0 || refFans != 0 || refWinding != 0 {
+			boundaryWarning = "Measured boundary trim skipped: input is not a clean oriented open surface."
+		} else {
+			cfg.BoundaryTrim, e = measureBoundary(measurementSource, min(o.FitTolerance, .25*o.Tolerance), o.Quantization)
+			if e != nil {
+				boundaryWarning = "Measured boundary trim skipped: " + e.Error()
+				cfg.BoundaryTrim = nil
+			} else {
+				cfg.Simplify.BoundaryError = min(.10, .15*o.Tolerance)
+				cfg.Simplify.Rounds = 64
+			}
 		}
 	}
 	if o.PlanarOptimize {
@@ -461,7 +475,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		}
 	}
 	sourceLoops, sourceBadBoundary := 0, 0
-	if o.BoundaryTrim {
+	if cfg.BoundaryTrim != nil {
 		sourceLoops, sourceBadBoundary = BoundaryLoopTopology(measurementSource.Index)
 	}
 	bestScore := math.Inf(1)
@@ -565,7 +579,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		} else {
 			topologyOK = topologyOK && t.Boundary > 0
 		}
-		if o.BoundaryTrim {
+		if cfg.BoundaryTrim != nil {
 			loops, bad := BoundaryLoopTopology(m.Mesh.Index)
 			topologyOK = topologyOK && sourceBadBoundary == 0 && bad == 0 && loops == sourceLoops && t.Euler == refTopo.Euler
 		}
@@ -649,6 +663,9 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		count += len(c.Controls)
 	}
 	warnings := []string{}
+	if boundaryWarning != "" {
+		warnings = append(warnings, boundaryWarning)
+	}
 	if structuralWarning != "" {
 		warnings = append(warnings, structuralWarning)
 	}
@@ -671,7 +688,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		warnings = append(warnings, "Provisional: at least one topology or surface-error gate failed. Inspect before use.")
 	}
 	if in.Boundary > 0 {
-		if o.BoundaryTrim {
+		if cfg.BoundaryTrim != nil {
 			warnings = append(warnings, "Measured open-boundary trim is experimental; loop count and Euler are checked, not exact pointwise boundary correspondence.")
 		} else {
 			warnings = append(warnings, "Input is open. The solver does not guarantee exact boundary-loop correspondence.")
@@ -703,7 +720,8 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	} else {
 		out.Report.Mode = "curve-field"
 	}
-	if o.BoundaryTrim {
+	if bestCfg.BoundaryTrim != nil {
+		out.Report.BoundaryTrimApplied = true
 		out.Report.SourceBoundaryLoops = sourceLoops
 		out.Report.OutputBoundaryLoops, out.Report.OutputBoundaryBadVertices = BoundaryLoopTopology(best.Mesh.Index)
 	}
