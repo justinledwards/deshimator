@@ -1,0 +1,10 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+arc {'beforeGroup': 0, 'afterGroup': 2, 'evidenceRegions': [232], 'radius': 1.002262911581298, 'sign': 1, 'center': [5.480878937400743, 9.502263548334316], 'sharpIntersection': [5.999923417384847, 8.500000651685806], 'tangentStart': [5.480878966235609, 8.500000636753018], 'tangentEnd': [6.299437121196114, 8.92390946676054], 'heldoutP95': 0.0008192131033988185, 'heldoutMax': 0.0011588169993865804, 'observedRadiusMedian': 1.0010491710132747}
+arc {'beforeGroup': 2, 'afterGroup': 1, 'evidenceRegions': [233, 236], 'radius': 1.0030084333847835, 'sign': -1, 'center': [10.858957906795323, 13.638936104131375], 'sharpIntersection': [10.239457756802254, 14.500313677174393], 'tangentStart': [10.039790847857125, 14.217720387773856], 'tangentEnd': [10.57089470530033, 14.599688678619444], 'heldoutP95': 0.0006193600515165486, 'heldoutMax': 0.0007027999033952792, 'observedRadiusMedian': 0.9986569003783572}
+profile 0.0009070067683517828 0.6993666890727912
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

@@ -324,3 +324,123 @@ changes to the compact surface recipe. See Benchy-hull-quality-comparison
 and Benchy-hull-ultra-comparison. Default high quality is a useful
 tradeoff; keep ultra optional. Native BRepJS parent-face comparison
 suggests future direct CAD tessellation can do better still.
+
+## Automatic shell/deck discovery and native operation-order tests (Dec 29, 12:13 ET)
+
+This work moves from Benchy-specific hypothesis exploration to an
+independently executable module. The goal is to discover what operation
+was probably used, not merely reproduce the triangles. User explicitly
+requested that this process eventually solve without manual intervention.
+
+### Self-contained discovery -> deck replay
+
+`discover-shell-operations.py` takes a binary STL plus the corresponding
+meshfeatures region/adjacency report. It selects broad candidate surfaces,
+casts rays inward along source normals, checks opposed normals and a
+scale-normalized modal distance, groups compatible inner faces, ranks
+shared shell transitions, derives base orientation from adjacent planar
+supports, and finds linked deck planes and cylinder fillets. Source
+region numbers are outputs, not constants. It also detects through-wall
+cylindrical bores adjacent to the discovered inner supports. There are
+other candidate wall pairs (including cabin planes and bottom/deck
+thickness); ambiguity remains visible in discovery.json.
+
+Benchy best pair: outer region 576, inner regions 404 and 441, thickness
+1.9999801256 mm. Shared blend 321, gunwale blend 322, base 104. Linked
+deck plane groups {20}, {19,32}, {21,22}; rolling transitions from
+neighbor graph, not predefined IDs. Detected full through-wall bores
+51 and 52, radius ~2 mm. The original coordinate system is not assumed.
+
+`solve-discovered-deck.py` infers an orthonormal frame from base normal,
+recovered planar support normals and cylinder axes, orders the connected
+planes, extrapolates their sharp intersections, predicts both possible
+rolling-offset centers, fits radius against independent arc samples, and
+selects the best signed solution. Cylinder-only frame fit was less stable;
+large plane normals refined the longitudinal frame. Final radii
+1.002263 and 1.003008 mm; heldout arc P95 .000819/.000619 mm;
+profile P95 .000907, max .699 from other detail included by segmentation.
+`brepjs-auto-deck.mjs` replays exact line/arc profile and extrudes it
+across derived support bounds, producing a valid native support solid,
+348 triangles, build ~24 ms. This is the untrimmed stop-face solid,
+not the final hull floor.
+
+`auto-shell-pipeline.py STL REPORT OUTPUT --blender <executable>
+--brepjs-quick <installed brepjs quick.js>` runs discovery, deck fit,
+and native STEP export without hand-edited parameters. The manifest
+explicitly says full hull/cavity/bores are not yet automatically assembled.
+Tested on original and a rotated/translated/1.7x-scaled input with randomly
+permuted region IDs. The latter recovered the same regions after inverse
+mapping, thickness 3.399966 mm (1.999980 in original units), the same
+deck chain and two bores. Native replay completed in 3.74 seconds.
+The upstream classifier segmentation was transformed with the mesh:
+this is an invariance test of **operation discovery**, not an end-to-end
+test of reclassification from raw STL. See shell-invariance-validation.json.
+
+### Interior shell and alternative construction
+
+The improved **untrimmed** exterior parent normal-offset prior predicts
+the automatically identified inner wall. Source inner sample P projected
+by measured wall thickness opposite its normal lies on the predicted
+outer parent with 20,000 sampled normal-distance P95 .02318 mm;
+99.99% <= .1. This is evidence for an inward-thickened face, not
+proof of unique CAD history. The wall-to-deck blend radius estimator
+from samples of the shared blend had noisy normal-based votes near 1 mm
+(mode .9876, median across plane groups ~1.005). Source face normals
+are quantized by tessellation, so geometry-based candidate sweep follows.
+
+Earlier inner wall squeezed to the wrong cap boundary: new offset
+prior reduces top mismatch P95 to .114 but worst 1.87 mm.
+Predicting the cap tangent from intersection of the inward-offset
+parent and the downward-offset gunwale support instead makes actual
+inner-wall reverse P95 .0205, 100% of 12000 samples <= .1.
+However the repeated offset around a 2 mm convex round collapses or
+loops at the ends, and the holes are uncut. Candidate cap/inner shell
+has 2071/4591 proper crossings, respectively: **rejected for assembly**.
+This is why the diagnostic picture labels the candidate untrimmed.
+Do not heal by arbitrarily welding crossing mesh triangles.
+
+Alternative projected profile hypothesis: automatically trace each
+inner wall's top/bottom shared-edge guides with its adjacent cap/deck
+blends; maintain gaps at through-bores and classification breaks.
+Same-longitudinal ruled loft error P95 ~.208/.211, optimize
+a smooth longitudinal correspondence law to .173/.171 mm. Still worse
+than the shell-offset hypothesis. Fitted curved loft adds 26 cross-profile
+coefficients and improves to .02964/.03225 P95, but boundary fits have
+larger errors (.08–.18 P95) because segmentation is not exact tangency
+and because of gaps. Curved loft plausible, but measured normal offset
+is simpler and more accurate; no new whole-wall surface credit.
+
+### Native construction order (local stern proof)
+
+BRepJS shell AFTER exterior radius 2 fillet: 1.95 mm thickness succeeds
+but excessive tessellation; measured ~2 mm thickness returns invalid.
+Exact 2 mm native shell test stalled and was stopped. Shell BEFORE
+exterior fillet: valid solid, shell ~335 ms, roll ~46 ms, 7130
+triangles. This supports modeling the sharp parent first and applying
+wall thickness before outer radiusing. User suggested cut-to-existing-
+face / projected offset loft. Tested positive cavity solid obtained by
+subtracting hollow shell from sharp parent, trim the cavity to the native
+deck support, fillet the convex floor edges on the cavity, then subtract
+the cavity from the native rounded outer parent. No manual triangles.
+
+With 11 parent loft profiles, native cutter 3 true floor edges radius
+.988/1.0 fails kernel validity; 0.968 mm succeeds, local native stern
+inner P95 .007725, broad blend P95 .09655. Attempts to round the full
+four-edge cavity or fillet after deck union were invalid, retained as
+rejected. The fourth edge is an artificial test-piece closure.
+Sweep **fewer parent profiles**: 4, 5, 7 profiles all succeed with
+full radius thickness/2=0.999990; 9 and 11 fail. Four profiles wins
+on inner-wall source validation (1580 withheld points P95 .004382,
+max .00711; broad blend P95 .08808, median .00208, max .306 due to
+the test-piece limits and end features; not a complete floor solve).
+Native 4-profile specimen 31174 tessellated tris, one valid solid,
+saved native STEP. Fewer generating profiles improved both accuracy
+and kernel operation stability. `Benchy-native-stern-cavity.png`
+shows the actual earlier valid local specimen, with artificial end
+wall explicitly separate from whole hull. `Benchy-inner-shell-discovery.png`
+shows source features, rejected untrimmed candidate and native deck
+support. Next: construct the full sharp parent solid with shared
+nonplanar guide curves, native cavity projected/trimmed against deck,
+perform outer fillet after thickness, cut automatically detected bores,
+then verify the complete closed solid instead of reporting partial fits
+as a successful reconstruction. Research remains modular for Go port.

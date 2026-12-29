@@ -1,0 +1,34 @@
+{
+  "source": "ben-invariance.stl",
+  "report": "ben-invariance.json.gz",
+  "steps": [
+    {
+      "name": "discover",
+      "seconds": 2.2086972079705447,
+      "ok": true,
+      "artifact": "discovery.json",
+      "log": "discover.log"
+    },
+    {
+      "name": "fit-deck",
+      "seconds": 0.8378358338959515,
+      "ok": true,
+      "artifact": "deck-recipe.json",
+      "log": "fit-deck.log"
+    },
+    {
+      "name": "native-deck",
+      "seconds": 0.6974938749335706,
+      "ok": true,
+      "artifact": "native-deck.step",
+      "log": "native-deck.log"
+    }
+  ],
+  "status": "deck_support_replayed",
+  "discovery": {
+    "thickness": 3.3999660624331094,
+    "innerSupports": 2,
+    "throughWallBores": 2
+  },
+  "remaining": "Full cavity/hull joining and cut operations are not yet automated."
+}

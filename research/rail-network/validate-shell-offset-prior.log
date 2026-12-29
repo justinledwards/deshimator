@@ -1,0 +1,14 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+region -1000000.0 -20 847 {'p95': 0.025223151250748522, 'median': 0.007229932329549929, 'max': 0.031792827986798576, 'within0p1': 1.0}
+region -20 0 4286 {'p95': 0.03286683258612429, 'median': 0.0021546447409088506, 'max': 0.06576801374971156, 'within0p1': 1.0}
+region 0 4 1549 {'p95': 0.03193228702075823, 'median': 0.0023330265784010057, 'max': 0.06110331728881224, 'within0p1': 1.0}
+region 4 10 2998 {'p95': 0.013297914590259413, 'median': 0.000727095022983832, 'max': 0.04940481244077808, 'within0p1': 1.0}
+region 10 20 5434 {'p95': 0.020425678300610994, 'median': 0.0009541405409219373, 'max': 0.040994153548133384, 'within0p1': 1.0}
+region 20 1000000.0 4886 {'p95': 0.018400559089260388, 'median': 0.001990091109403219, 'max': 0.3259792411281645, 'within0p1': 0.9995906672124437}
+{'thickness': 1.9999801255880847, 'samples': 20000, 'radial': {'p95': 0.030739933934520874, 'median': 0.0019434238725891159, 'max': 0.3750740991846477, 'within0p1': 0.9999}, 'normal': {'p95': 0.023178078940262734, 'median': 0.0016828919114169668, 'max': 0.3259792411281645, 'within0p1': 0.9999}, 'outsideOriginalTrim': 6237}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

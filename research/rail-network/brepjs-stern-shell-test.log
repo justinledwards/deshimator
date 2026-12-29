@@ -1,0 +1,23 @@
+parent true 1 elapsed 32.970417000000026
+selected edges [
+  {
+    xMin: -28.45083226030533,
+    xMax: -25.001695718728048,
+    yMin: -10.321678011144638,
+    yMax: -6.500145714031428,
+    zMin: -1e-7,
+    zMax: 8.100000099999999
+  },
+  {
+    xMin: -28.45083226030533,
+    xMax: -25.001695718728048,
+    yMin: 6.500145714031428,
+    yMax: 10.321678011144638,
+    zMin: -1e-7,
+    zMax: 8.100000099999999
+  }
+]
+fillet true 1 elapsed 82.69675000000001
+top faces 1
+shell 1.95 true 1 ms 1592.3820420000002 tris 106262
+shell failed 1.9999801255880847 Error: Called unwrap() on an Err: [KERNEL_OPERATION] SHELL_INVALID_RESULT: shell gave no usable solid (invalid): a 1.9999801255880847 wall is too large for this body

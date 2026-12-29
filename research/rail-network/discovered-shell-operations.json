@@ -1,0 +1,922 @@
+{
+  "sourceDiagonal": 82.85751723283417,
+  "shellCandidates": [
+    {
+      "outer": 576,
+      "inner": [
+        404,
+        441
+      ],
+      "thickness": 1.9999801255880847,
+      "normalizedThickness": 0.024137582109394262,
+      "supportedArea": 287.04442954760026,
+      "pairs": [
+        {
+          "outer": 576,
+          "inner": 404,
+          "thickness": 1.9999815577248494,
+          "normalizedThickness": 0.024137599393725395,
+          "support": 0.56640625,
+          "opposedHitFraction": 0.56640625,
+          "MAD": 0.0002467803099291433,
+          "innerArea": 245.52302581781115,
+          "score": 139.0657763421196
+        },
+        {
+          "outer": 576,
+          "inner": 441,
+          "thickness": 1.9999787797101036,
+          "normalizedThickness": 0.02413756586611271,
+          "support": 0.607421875,
+          "opposedHitFraction": 0.607421875,
+          "MAD": 0.00023628558755567133,
+          "innerArea": 243.61758984310643,
+          "score": 147.97865320548067
+        }
+      ],
+      "commonBlendCandidates": [
+        321,
+        322
+      ],
+      "outerSurface": "freeform",
+      "operationScore": 522.4208617766325
+    },
+    {
+      "outer": 104,
+      "inner": [
+        20
+      ],
+      "thickness": 8.499991726619406,
+      "normalizedThickness": 0.10258564352989195,
+      "supportedArea": 256.0791693705388,
+      "pairs": [
+        {
+          "outer": 104,
+          "inner": 20,
+          "thickness": 8.499991726619406,
+          "normalizedThickness": 0.10258564352989197,
+          "support": 0.580078125,
+          "opposedHitFraction": 0.580078125,
+          "MAD": 0.0,
+          "innerArea": 441.4563458508952,
+          "score": 256.0791693705388
+        }
+      ],
+      "commonBlendCandidates": [
+        321,
+        239,
+        241,
+        262,
+        263,
+        232,
+        235
+      ],
+      "outerSurface": "plane",
+      "operationScore": 358.5108371187543
+    },
+    {
+      "outer": 20,
+      "inner": [
+        104
+      ],
+      "thickness": 8.499992961292627,
+      "normalizedThickness": 0.10258565843105315,
+      "supportedArea": 252.17591125310025,
+      "pairs": [
+        {
+          "outer": 20,
+          "inner": 104,
+          "thickness": 8.499992961292627,
+          "normalizedThickness": 0.10258565843105316,
+          "support": 0.57421875,
+          "opposedHitFraction": 0.57421875,
+          "MAD": 6.17336610204236e-07,
+          "innerArea": 439.16349170607936,
+          "score": 252.17591125310025
+        }
+      ],
+      "commonBlendCandidates": [],
+      "outerSurface": "plane",
+      "operationScore": 252.17591125310025
+    },
+    {
+      "outer": 9,
+      "inner": [
+        62
+      ],
+      "thickness": 1.9999929012850621,
+      "normalizedThickness": 0.024137736298143864,
+      "supportedArea": 119.56129552407185,
+      "pairs": [
+        {
+          "outer": 9,
+          "inner": 62,
+          "thickness": 1.9999929012850621,
+          "normalizedThickness": 0.024137736298143864,
+          "support": 0.55078125,
+          "opposedHitFraction": 0.55078125,
+          "MAD": 0.00018859633441739408,
+          "innerArea": 217.07582733448507,
+          "score": 119.56129552407185
+        }
+      ],
+      "commonBlendCandidates": [
+        249,
+        331,
+        236
+      ],
+      "outerSurface": "plane",
+      "operationScore": 167.3858137337006
+    },
+    {
+      "outer": 13,
+      "inner": [
+        64
+      ],
+      "thickness": 1.9998261432332307,
+      "normalizedThickness": 0.02413572371006012,
+      "supportedArea": 118.4742220279401,
+      "pairs": [
+        {
+          "outer": 13,
+          "inner": 64,
+          "thickness": 1.9998261432332307,
+          "normalizedThickness": 0.02413572371006012,
+          "support": 0.544921875,
+          "opposedHitFraction": 0.544921875,
+          "MAD": 0.00015711216729697805,
+          "innerArea": 217.41505977887215,
+          "score": 118.4742220279401
+        }
+      ],
+      "commonBlendCandidates": [
+        239,
+        243,
+        233
+      ],
+      "outerSurface": "plane",
+      "operationScore": 165.86391083911613
+    },
+    {
+      "outer": 62,
+      "inner": [
+        9
+      ],
+      "thickness": 2.000011730051673,
+      "normalizedThickness": 0.024137963540852066,
+      "supportedArea": 127.16749014417748,
+      "pairs": [
+        {
+          "outer": 62,
+          "inner": 9,
+          "thickness": 2.000011730051673,
+          "normalizedThickness": 0.02413796354085207,
+          "support": 0.57421875,
+          "opposedHitFraction": 0.57421875,
+          "MAD": 0.00019785638357045762,
+          "innerArea": 221.4617515436016,
+          "score": 127.16749014417748
+        }
+      ],
+      "commonBlendCandidates": [],
+      "outerSurface": "plane",
+      "operationScore": 127.16749014417748
+    },
+    {
+      "outer": 64,
+      "inner": [
+        13
+      ],
+      "thickness": 1.9998553123880625,
+      "normalizedThickness": 0.02413607574999332,
+      "supportedArea": 119.38185019688225,
+      "pairs": [
+        {
+          "outer": 64,
+          "inner": 13,
+          "thickness": 1.9998553123880627,
+          "normalizedThickness": 0.024136075749993324,
+          "support": 0.5390625,
+          "opposedHitFraction": 0.5390625,
+          "MAD": 0.00017408892407759456,
+          "innerArea": 221.4619829739265,
+          "score": 119.38185019688225
+        }
+      ],
+      "commonBlendCandidates": [],
+      "outerSurface": "plane",
+      "operationScore": 119.38185019688225
+    },
+    {
+      "outer": 13,
+      "inner": [
+        16
+      ],
+      "thickness": 2.300019111180931,
+      "normalizedThickness": 0.02775872591882944,
+      "supportedArea": 79.13204176943147,
+      "pairs": [
+        {
+          "outer": 13,
+          "inner": 16,
+          "thickness": 2.300019111180931,
+          "normalizedThickness": 0.02775872591882944,
+          "support": 0.97265625,
+          "opposedHitFraction": 0.97265625,
+          "MAD": 0.00012501066356635778,
+          "innerArea": 81.35663732118255,
+          "score": 79.13204176943147
+        }
+      ],
+      "commonBlendCandidates": [
+        232
+      ],
+      "outerSurface": "plane",
+      "operationScore": 110.78485847720405
+    },
+    {
+      "outer": 9,
+      "inner": [
+        55
+      ],
+      "thickness": 2.3002038491615346,
+      "normalizedThickness": 0.02776095550507307,
+      "supportedArea": 78.81424242332963,
+      "pairs": [
+        {
+          "outer": 9,
+          "inner": 55,
+          "thickness": 2.3002038491615346,
+          "normalizedThickness": 0.02776095550507307,
+          "support": 0.96875,
+          "opposedHitFraction": 0.96875,
+          "MAD": 0.00015186480611024204,
+          "innerArea": 81.35663734021124,
+          "score": 78.81424242332963
+        }
+      ],
+      "commonBlendCandidates": [
+        235
+      ],
+      "outerSurface": "plane",
+      "operationScore": 110.33993939266148
+    },
+    {
+      "outer": 104,
+      "inner": [
+        84
+      ],
+      "thickness": 15.499991304496765,
+      "normalizedThickness": 0.18706801533699036,
+      "supportedArea": 62.047858620112194,
+      "pairs": [
+        {
+          "outer": 104,
+          "inner": 84,
+          "thickness": 15.499991304496765,
+          "normalizedThickness": 0.18706801533699036,
+          "support": 0.849609375,
+          "opposedHitFraction": 0.849609375,
+          "MAD": 1.234673220408472e-06,
+          "innerArea": 73.03104278964929,
+          "score": 62.047858620112194
+        }
+      ],
+      "commonBlendCandidates": [
+        316,
+        315
+      ],
+      "outerSurface": "plane",
+      "operationScore": 86.86700206815706
+    },
+    {
+      "outer": 99,
+      "inner": [
+        98
+      ],
+      "thickness": 2.299988553018726,
+      "normalizedThickness": 0.027758357115089893,
+      "supportedArea": 61.52628073901638,
+      "pairs": [
+        {
+          "outer": 99,
+          "inner": 98,
+          "thickness": 2.299988553018726,
+          "normalizedThickness": 0.027758357115089893,
+          "support": 0.890625,
+          "opposedHitFraction": 0.890625,
+          "MAD": 0.00019446103221433433,
+          "innerArea": 69.0821397771412,
+          "score": 61.52628073901638
+        }
+      ],
+      "commonBlendCandidates": [
+        270,
+        271,
+        269,
+        268
+      ],
+      "outerSurface": "plane",
+      "operationScore": 86.13679303462293
+    },
+    {
+      "outer": 62,
+      "inner": [
+        64
+      ],
+      "thickness": 16.872035502081104,
+      "normalizedThickness": 0.2036270946264267,
+      "supportedArea": 45.43635038347524,
+      "pairs": [
+        {
+          "outer": 62,
+          "inner": 64,
+          "thickness": 16.872035502081104,
+          "normalizedThickness": 0.2036270946264267,
+          "support": 0.208984375,
+          "opposedHitFraction": 0.78515625,
+          "MAD": 0.10705974961483901,
+          "innerArea": 217.41505977887215,
+          "score": 45.43635038347524
+        }
+      ],
+      "commonBlendCandidates": [
+        239,
+        243,
+        233
+      ],
+      "outerSurface": "plane",
+      "operationScore": 63.61089053686533
+    },
+    {
+      "outer": 177,
+      "inner": [
+        63
+      ],
+      "thickness": 1.9999722976756964,
+      "normalizedThickness": 0.02413748763501644,
+      "supportedArea": 44.54723237918851,
+      "pairs": [
+        {
+          "outer": 177,
+          "inner": 63,
+          "thickness": 1.9999722976756964,
+          "normalizedThickness": 0.02413748763501644,
+          "support": 0.611328125,
+          "opposedHitFraction": 0.611328125,
+          "MAD": 0.0001362770567025851,
+          "innerArea": 72.86959417937545,
+          "score": 44.54723237918851
+        }
+      ],
+      "commonBlendCandidates": [
+        241
+      ],
+      "outerSurface": "plane",
+      "operationScore": 62.36612533086391
+    },
+    {
+      "outer": 61,
+      "inner": [
+        63
+      ],
+      "thickness": 18.944346840738074,
+      "normalizedThickness": 0.22863763570785522,
+      "supportedArea": 36.719443941950914,
+      "pairs": [
+        {
+          "outer": 61,
+          "inner": 63,
+          "thickness": 18.944346840738074,
+          "normalizedThickness": 0.22863763570785522,
+          "support": 0.50390625,
+          "opposedHitFraction": 0.779296875,
+          "MAD": 0.09324684296151924,
+          "innerArea": 72.86959417937545,
+          "score": 36.719443941950914
+        }
+      ],
+      "commonBlendCandidates": [
+        241
+      ],
+      "outerSurface": "plane",
+      "operationScore": 51.407221518731276
+    },
+    {
+      "outer": 61,
+      "inner": [
+        99
+      ],
+      "thickness": 1.9999883484275618,
+      "normalizedThickness": 0.02413768135011196,
+      "supportedArea": 34.877591656134335,
+      "pairs": [
+        {
+          "outer": 61,
+          "inner": 99,
+          "thickness": 1.9999883484275618,
+          "normalizedThickness": 0.02413768135011196,
+          "support": 0.31640625,
+          "opposedHitFraction": 0.31640625,
+          "MAD": 8.727596326762386e-05,
+          "innerArea": 110.2304131354369,
+          "score": 34.877591656134335
+        }
+      ],
+      "commonBlendCandidates": [
+        270,
+        271,
+        269,
+        268
+      ],
+      "outerSurface": "plane",
+      "operationScore": 48.828628318588066
+    },
+    {
+      "outer": 177,
+      "inner": [
+        89
+      ],
+      "thickness": 3.877164831960161,
+      "normalizedThickness": 0.04679315723478794,
+      "supportedArea": 37.38754600100219,
+      "pairs": [
+        {
+          "outer": 177,
+          "inner": 89,
+          "thickness": 3.877164831960161,
+          "normalizedThickness": 0.04679315723478794,
+          "support": 0.51953125,
+          "opposedHitFraction": 0.779296875,
+          "MAD": 0.02884675078747099,
+          "innerArea": 71.9639983177185,
+          "score": 37.38754600100219
+        }
+      ],
+      "commonBlendCandidates": [],
+      "outerSurface": "plane",
+      "operationScore": 37.38754600100219
+    },
+    {
+      "outer": 99,
+      "inner": [
+        61
+      ],
+      "thickness": 1.9999864964177314,
+      "normalizedThickness": 0.024137658998370174,
+      "supportedArea": 32.56148084843475,
+      "pairs": [
+        {
+          "outer": 99,
+          "inner": 61,
+          "thickness": 1.9999864964177312,
+          "normalizedThickness": 0.02413765899837017,
+          "support": 0.271484375,
+          "opposedHitFraction": 0.271484375,
+          "MAD": 9.460683551379916e-05,
+          "innerArea": 119.93869204603304,
+          "score": 32.56148084843475
+        }
+      ],
+      "commonBlendCandidates": [],
+      "outerSurface": "plane",
+      "operationScore": 32.56148084843475
+    }
+  ],
+  "deckCandidates": [
+    {
+      "shellOuter": 576,
+      "blend": 321,
+      "base": 104,
+      "up": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "longitudinal": [
+        -0.9990702766181653,
+        -0.04311127901260614,
+        -0.0
+      ],
+      "cross": [
+        0.04311127901260614,
+        -0.9990702766181653,
+        0.0
+      ],
+      "planeGroups": [
+        {
+          "regions": [
+            20
+          ],
+          "normal": [
+            -1.0379588254755605e-05,
+            -1.0291211040771147e-22,
+            0.9999999999461321
+          ],
+          "offsetNormalized": -0.18706695838277537,
+          "area": 441.4563458508952
+        },
+        {
+          "regions": [
+            19,
+            32
+          ],
+          "normal": [
+            -0.28719338096604435,
+            -2.025091211556199e-06,
+            0.9578726230168556
+          ],
+          "offsetNormalized": -0.14245348632071228,
+          "area": 227.224217574717
+        },
+        {
+          "regions": [
+            21,
+            22
+          ],
+          "normal": [
+            -0.8167108107995577,
+            4.6408036001406826e-05,
+            0.5770471812334095
+          ],
+          "offsetNormalized": -0.15895478843487537,
+          "area": 39.26584663448298
+        },
+        {
+          "regions": [
+            27,
+            23
+          ],
+          "normal": [
+            0.04407764970866181,
+            -1.1016090277485844e-06,
+            0.9990281081105512
+          ],
+          "offsetNormalized": -0.17497000168877036,
+          "area": 13.920432177568902
+        }
+      ],
+      "tangentTransitions": [
+        {
+          "region": 232,
+          "pair": [
+            0,
+            2
+          ],
+          "radius": 1.0010491710132747
+        },
+        {
+          "region": 233,
+          "pair": [
+            1,
+            2
+          ],
+          "radius": 0.9986657199221195
+        },
+        {
+          "region": 236,
+          "pair": [
+            1,
+            2
+          ],
+          "radius": 0.998648080834595
+        }
+      ],
+      "linkedArea": 707.9464100600952
+    },
+    {
+      "shellOuter": 576,
+      "blend": 322,
+      "base": 104,
+      "up": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "longitudinal": [
+        -0.9990702766181653,
+        -0.04311127901260614,
+        -0.0
+      ],
+      "cross": [
+        0.04311127901260614,
+        -0.9990702766181653,
+        0.0
+      ],
+      "planeGroups": [
+        {
+          "regions": [
+            43
+          ],
+          "normal": [
+            -0.2872581678007484,
+            -3.454670163143121e-05,
+            0.9578531953479523
+          ],
+          "offsetNormalized": -0.06308582109486056,
+          "area": 91.98823146595944
+        },
+        {
+          "regions": [
+            41,
+            35
+          ],
+          "normal": [
+            -0.8164902802343769,
+            1.903863237616237e-05,
+            0.5773591792985707
+          ],
+          "offsetNormalized": -0.10588541372281712,
+          "area": 25.4712525888849
+        },
+        {
+          "regions": [
+            27,
+            23
+          ],
+          "normal": [
+            0.04407764970866181,
+            -1.1016090277485844e-06,
+            0.9990281081105512
+          ],
+          "offsetNormalized": -0.17497000168877036,
+          "area": 13.920432177568902
+        }
+      ],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 104,
+      "blend": 321,
+      "base": 24,
+      "up": [
+        0.9033377298105558,
+        2.1247109012519394e-05,
+        0.4289300006402811
+      ],
+      "longitudinal": [
+        0.005345354788662562,
+        0.999921786550538,
+        -0.011306987386719342
+      ],
+      "cross": [
+        -0.42889669278614684,
+        0.012506811349839202,
+        0.9032669630773422
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 104,
+      "blend": 239,
+      "base": 24,
+      "up": [
+        0.9033377298105558,
+        2.1247109012519394e-05,
+        0.4289300006402811
+      ],
+      "longitudinal": [
+        0.005345354788662562,
+        0.999921786550538,
+        -0.011306987386719342
+      ],
+      "cross": [
+        -0.42889669278614684,
+        0.012506811349839202,
+        0.9032669630773422
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 104,
+      "blend": 241,
+      "base": 24,
+      "up": [
+        0.9033377298105558,
+        2.1247109012519394e-05,
+        0.4289300006402811
+      ],
+      "longitudinal": [
+        0.005345354788662562,
+        0.999921786550538,
+        -0.011306987386719342
+      ],
+      "cross": [
+        -0.42889669278614684,
+        0.012506811349839202,
+        0.9032669630773422
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 104,
+      "blend": 262,
+      "base": 24,
+      "up": [
+        0.9033377298105558,
+        2.1247109012519394e-05,
+        0.4289300006402811
+      ],
+      "longitudinal": [
+        0.005345354788662562,
+        0.999921786550538,
+        -0.011306987386719342
+      ],
+      "cross": [
+        -0.42889669278614684,
+        0.012506811349839202,
+        0.9032669630773422
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 104,
+      "blend": 263,
+      "base": 24,
+      "up": [
+        0.9033377298105558,
+        2.1247109012519394e-05,
+        0.4289300006402811
+      ],
+      "longitudinal": [
+        0.005345354788662562,
+        0.999921786550538,
+        -0.011306987386719342
+      ],
+      "cross": [
+        -0.42889669278614684,
+        0.012506811349839202,
+        0.9032669630773422
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 104,
+      "blend": 232,
+      "base": 24,
+      "up": [
+        0.9033377298105558,
+        2.1247109012519394e-05,
+        0.4289300006402811
+      ],
+      "longitudinal": [
+        0.005345354788662562,
+        0.999921786550538,
+        -0.011306987386719342
+      ],
+      "cross": [
+        -0.42889669278614684,
+        0.012506811349839202,
+        0.9032669630773422
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 104,
+      "blend": 235,
+      "base": 24,
+      "up": [
+        0.9033377298105558,
+        2.1247109012519394e-05,
+        0.4289300006402811
+      ],
+      "longitudinal": [
+        0.005345354788662562,
+        0.999921786550538,
+        -0.011306987386719342
+      ],
+      "cross": [
+        -0.42889669278614684,
+        0.012506811349839202,
+        0.9032669630773422
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 9,
+      "blend": 249,
+      "base": 20,
+      "up": [
+        1.0379588254755605e-05,
+        1.0291211040771147e-22,
+        -0.9999999999461321
+      ],
+      "longitudinal": [
+        -0.9998738892492044,
+        0.015880978872885268,
+        -1.0378279277646908e-05
+      ],
+      "cross": [
+        0.015880978872029793,
+        0.9998738893030655,
+        1.6483802178302193e-07
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 9,
+      "blend": 331,
+      "base": 20,
+      "up": [
+        1.0379588254755605e-05,
+        1.0291211040771147e-22,
+        -0.9999999999461321
+      ],
+      "longitudinal": [
+        -0.9998738892492044,
+        0.015880978872885268,
+        -1.0378279277646908e-05
+      ],
+      "cross": [
+        0.015880978872029793,
+        0.9998738893030655,
+        1.6483802178302193e-07
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    },
+    {
+      "shellOuter": 9,
+      "blend": 236,
+      "base": 20,
+      "up": [
+        1.0379588254755605e-05,
+        1.0291211040771147e-22,
+        -0.9999999999461321
+      ],
+      "longitudinal": [
+        -0.9998738892492044,
+        0.015880978872885268,
+        -1.0378279277646908e-05
+      ],
+      "cross": [
+        0.015880978872029793,
+        0.9998738893030655,
+        1.6483802178302193e-07
+      ],
+      "planeGroups": [],
+      "tangentTransitions": [],
+      "linkedArea": 0
+    }
+  ],
+  "wallBoreCandidates": [
+    {
+      "shellOuter": 576,
+      "region": 51,
+      "innerContacts": [
+        404
+      ],
+      "axis": [
+        0.7071055359710058,
+        0.6983985985647145,
+        -0.11063976917003904
+      ],
+      "origin": [
+        25.061352446521163,
+        5.426698393651088,
+        20.733118167744646
+      ],
+      "radius": 1.9999643575810553,
+      "span": 2.4391692959922087,
+      "evidence": "full cylindrical bore adjacent to recovered inner wall"
+    },
+    {
+      "shellOuter": 576,
+      "region": 52,
+      "innerContacts": [
+        441
+      ],
+      "axis": [
+        0.7071243898390948,
+        -0.6983837800888593,
+        -0.11061280668839366
+      ],
+      "origin": [
+        25.0612346210329,
+        -5.426566906486239,
+        20.733100326999935
+      ],
+      "radius": 1.9999455635263819,
+      "span": 2.439403642490784,
+      "evidence": "full cylindrical bore adjacent to recovered inner wall"
+    }
+  ]
+}

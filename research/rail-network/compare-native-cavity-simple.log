@@ -1,0 +1,13 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+{'sections': 4, 'radius': 0.9999900627940423, 'valid': True, 'file': 'native-cavity-simpler-4-0.json', 'triangles': 31174, 'validation': {'inner': {'n': 1580, 'p95': 0.004382220585830509, 'max': 0.0071085416711866856, 'median': 0.0016424409113824368}, 'floorBlend': {'n': 8180, 'p95': 0.08808231689035866, 'max': 0.30612096190452576, 'median': 0.0020780082559213042}}}
+{'sections': 4, 'radius': 0.9876254476355963, 'valid': True, 'file': 'native-cavity-simpler-4-1.json', 'triangles': 31570, 'validation': {'inner': {'n': 1580, 'p95': 0.004354998772032559, 'max': 0.007102396804839373, 'median': 0.0016446573426946998}, 'floorBlend': {'n': 8180, 'p95': 0.08889533281326273, 'max': 0.3079776167869568, 'median': 0.002108093351125717}}}
+{'sections': 5, 'radius': 0.9999900627940423, 'valid': True, 'file': 'native-cavity-simpler-5-0.json', 'triangles': 31330, 'validation': {'inner': {'n': 1580, 'p95': 0.007415563915856182, 'max': 0.01037962269037962, 'median': 0.003475855686701834}, 'floorBlend': {'n': 8180, 'p95': 0.0906310036778449, 'max': 0.3099989593029022, 'median': 0.0015460725990124047}}}
+{'sections': 5, 'radius': 0.9876254476355963, 'valid': True, 'file': 'native-cavity-simpler-5-1.json', 'triangles': 31978, 'validation': {'inner': {'n': 1580, 'p95': 0.007405708916485308, 'max': 0.01037916261702776, 'median': 0.003466171328909695}, 'floorBlend': {'n': 8180, 'p95': 0.09093394279479956, 'max': 0.3113323152065277, 'median': 0.0023923100670799613}}}
+{'sections': 7, 'radius': 0.9999900627940423, 'valid': True, 'file': 'native-cavity-simpler-7-0.json', 'triangles': 31148, 'validation': {'inner': {'n': 1580, 'p95': 0.007865172624588012, 'max': 0.011076366528868675, 'median': 0.0036808333825320005}, 'floorBlend': {'n': 8180, 'p95': 0.09063944816589334, 'max': 0.30956363677978516, 'median': 0.001499165256973356}}}
+{'sections': 7, 'radius': 0.9876254476355963, 'valid': True, 'file': 'native-cavity-simpler-7-1.json', 'triangles': 31840, 'validation': {'inner': {'n': 1580, 'p95': 0.007849974185228347, 'max': 0.011076413094997406, 'median': 0.003691859310492873}, 'floorBlend': {'n': 8180, 'p95': 0.09126307852566215, 'max': 0.311166912317276, 'median': 0.002403771155513823}}}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

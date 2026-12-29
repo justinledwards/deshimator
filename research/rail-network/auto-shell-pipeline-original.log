@@ -1,0 +1,34 @@
+{
+  "source": "3DBenchy.stl",
+  "report": "benchy.json.gz",
+  "steps": [
+    {
+      "name": "discover",
+      "seconds": 2.142921542050317,
+      "ok": true,
+      "artifact": "discovery.json",
+      "log": "discover.log"
+    },
+    {
+      "name": "fit-deck",
+      "seconds": 0.8120434579905123,
+      "ok": true,
+      "artifact": "deck-recipe.json",
+      "log": "fit-deck.log"
+    },
+    {
+      "name": "native-deck",
+      "seconds": 0.5223451659549028,
+      "ok": true,
+      "artifact": "native-deck.step",
+      "log": "native-deck.log"
+    }
+  ],
+  "status": "deck_support_replayed",
+  "discovery": {
+    "thickness": 1.9999801255880847,
+    "innerSupports": 2,
+    "throughWallBores": 2
+  },
+  "remaining": "Full cavity/hull joining and cut operations are not yet automated."
+}

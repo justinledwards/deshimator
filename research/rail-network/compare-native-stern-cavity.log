@@ -1,0 +1,9 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+inner {'n': 1200, 'p95': 0.007724872604012487, 'max': 0.010633631609380245, 'median': 0.0037516276352107525}
+floorBlend {'n': 6187, 'p95': 0.09655407741665832, 'max': 0.3069623112678528, 'median': 0.006210631225258112}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

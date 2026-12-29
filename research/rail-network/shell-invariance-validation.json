@@ -1,0 +1,27 @@
+{
+  "scaledThickness": 3.3999660624331094,
+  "normalizedToOriginal": 1.9999800367253586,
+  "outerOriginalRegion": 576,
+  "innerOriginalRegions": [
+    404,
+    441
+  ],
+  "deckOriginalRegions": [
+    [
+      20
+    ],
+    [
+      19,
+      32
+    ],
+    [
+      21,
+      22
+    ]
+  ],
+  "filletRadiiNormalized": [
+    1.0010491710132747,
+    0.9986657199221195,
+    0.998648080834595
+  ]
+}

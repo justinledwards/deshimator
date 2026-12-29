@@ -1,0 +1,48 @@
+[
+  {
+    "radius": 0.9382441752538165,
+    "valid": true,
+    "file": "native-cavity-radius-0.json",
+    "triangles": 31636
+  },
+  {
+    "radius": 0.9579966842065284,
+    "valid": true,
+    "file": "native-cavity-radius-1.json",
+    "triangles": 31452
+  },
+  {
+    "radius": 0.9678729386828844,
+    "valid": true,
+    "file": "native-cavity-radius-2.json",
+    "triangles": 31796
+  },
+  {
+    "radius": 0.9777491931592404,
+    "valid": false
+  },
+  {
+    "radius": 0.9876254476355963,
+    "valid": false
+  },
+  {
+    "radius": 0.9975017021119523,
+    "valid": false
+  },
+  {
+    "radius": 0.9999900627940423,
+    "valid": false
+  },
+  {
+    "radius": 1.0073779565883083,
+    "valid": false
+  },
+  {
+    "radius": 1.0172542110646643,
+    "valid": false
+  },
+  {
+    "radius": 1.0271304655410203,
+    "valid": false
+  }
+]

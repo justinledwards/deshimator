@@ -1,0 +1,11 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+plane 0 votes 5882 [0.92424565 0.95722871 1.00452422 1.05468446 1.10205279]
+plane 1 votes 1056 [0.91941831 0.9555503  1.00520167 1.05198342 1.08717748]
+plane 2 votes 4055 [0.92392231 0.95935184 1.00812307 1.05905077 1.12972026]
+{'radius': 0.9876254476355963, 'votes': 10993, 'modeSupport': 0.20522150459383243, 'coreP95Deviation': 0.018768556799387465, 'thickness': 1.9999801255880847, 'blendRegion': 321}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

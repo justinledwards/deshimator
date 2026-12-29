@@ -2,20 +2,144 @@
   "status": "research hypothesis; source validation by operation, not original CAD proof",
   "units": "source model units; normalize search scales per input",
   "operations": [
-    {"id":"outer-parent","operation":"nonplanar loft between independently fitted rail, bottom and sharp stem/side guide","status":"partial; stem guide near opening ambiguous"},
-    {"id":"stern-parent","operation":"ruled cubic rear support and fitted side parent; virtual sharp intersection","status":"validated local"},
-    {"id":"stern-fillet","depends":["outer-parent","stern-parent"],"operation":"trim parents at rolling-ball tangent loci; optimize radius","radius":2,"status":"validated local"},
-    {"id":"stem-fillet","depends":["outer-parent"],"operation":"normal section rolling-ball radius on symmetric parents","radius":2,"status":"partial; robust guide pending"},
-    {"id":"bottom-planar","depends":["outer-parent","stern-fillet","stem-fillet"],"operation":"intersect with bottom plane; planar contour and recessed lettering extrusion","depth":0.3,"status":"aft outline validated; bottom built"},
-    {"id":"rail-support","operation":"rear, straight ramp, bow segments and tangent S bends on nonplanar guide","status":"validated"},
-    {"id":"rail-join","depends":["outer-parent","rail-support"],"operation":"virtual parent intersection and small rolling blend","radius":0.2,"status":"validated local; sweep S residual flagged"},
-    {"id":"cap","depends":["rail-join","rail-support"],"operation":"normal offset 1.7 and .2 rim rounds; trim to exact attachment","status":"connected candidate; reverse coverage below goal"},
-    {"id":"inner-wall","depends":["outer-parent","stern-fillet","stem-fillet","cap"],"operation":"normal offset plus distinct inner corner operations","offset":2,"status":"offset hypothesis supported; prior geometry rejected"},
-    {"id":"deck","operation":"three planar supports with tangent blends","radius":1,"status":"profile validated"},
-    {"id":"inner-deck-join","depends":["inner-wall","deck"],"operation":"intersect parents; trim and solve rolling seam","status":"pending"},
-    {"id":"hawse","depends":["outer-parent"],"operation":"bore and shaped annular collars trimmed to predicted parent intersections","radius":2,"status":"validated and connected"},
-    {"id":"shaft","depends":["outer-parent","stern-parent"],"operation":"blind cylindrical opening and cap","radius":1,"status":"connected candidate"},
-    {"id":"superstructure","depends":["deck"],"operation":"roof, cabin, windows, chimney intersected analytic parents and trim loops","status":"independent candidates; unified assembly pending"},
-    {"id":"transom-relief","depends":["stern-parent"],"operation":"plate and relief contours","status":"pending assembly"}
-  ]
+    {
+      "id": "outer-parent",
+      "operation": "nonplanar loft between independently fitted rail, bottom and sharp stem/side guide",
+      "status": "partial; stem guide near opening ambiguous"
+    },
+    {
+      "id": "stern-parent",
+      "operation": "ruled cubic rear support and fitted side parent; virtual sharp intersection",
+      "status": "validated local"
+    },
+    {
+      "id": "stern-fillet",
+      "depends": [
+        "outer-parent",
+        "stern-parent"
+      ],
+      "operation": "trim parents at rolling-ball tangent loci; optimize radius",
+      "radius": 2,
+      "status": "validated local"
+    },
+    {
+      "id": "stem-fillet",
+      "depends": [
+        "outer-parent"
+      ],
+      "operation": "normal section rolling-ball radius on symmetric parents",
+      "radius": 2,
+      "status": "partial; robust guide pending"
+    },
+    {
+      "id": "bottom-planar",
+      "depends": [
+        "outer-parent",
+        "stern-fillet",
+        "stem-fillet"
+      ],
+      "operation": "intersect with bottom plane; planar contour and recessed lettering extrusion",
+      "depth": 0.3,
+      "status": "aft outline validated; bottom built"
+    },
+    {
+      "id": "rail-support",
+      "operation": "rear, straight ramp, bow segments and tangent S bends on nonplanar guide",
+      "status": "validated"
+    },
+    {
+      "id": "rail-join",
+      "depends": [
+        "outer-parent",
+        "rail-support"
+      ],
+      "operation": "virtual parent intersection and small rolling blend",
+      "radius": 0.2,
+      "status": "validated local; sweep S residual flagged"
+    },
+    {
+      "id": "cap",
+      "depends": [
+        "rail-join",
+        "rail-support"
+      ],
+      "operation": "normal offset 1.7 and .2 rim rounds; trim to exact attachment",
+      "status": "connected candidate; reverse coverage below goal"
+    },
+    {
+      "id": "inner-wall",
+      "depends": [
+        "outer-parent",
+        "stern-fillet",
+        "stem-fillet",
+        "cap"
+      ],
+      "operation": "normal offset plus distinct inner corner operations",
+      "offset": 2,
+      "status": "auto-discovered wall pair and 1.99998 normal offset; native sharp-parent-first local solid valid; rounded-first rejected"
+    },
+    {
+      "id": "deck",
+      "operation": "three planar supports with tangent blends",
+      "radius": 1,
+      "status": "automatic linked plane chain and fitted arc radii; native STEP support replay validated"
+    },
+    {
+      "id": "inner-deck-join",
+      "depends": [
+        "inner-wall",
+        "deck"
+      ],
+      "operation": "intersect parents; trim and solve rolling seam",
+      "status": "native convex cavity cutter round at thickness/2 valid with 4-profile stern test; full hull trim pending"
+    },
+    {
+      "id": "hawse",
+      "depends": [
+        "outer-parent"
+      ],
+      "operation": "bore and shaped annular collars trimmed to predicted parent intersections",
+      "radius": 2,
+      "status": "two through-wall cylinders detected automatically; outer connected candidate; inner cut pending"
+    },
+    {
+      "id": "shaft",
+      "depends": [
+        "outer-parent",
+        "stern-parent"
+      ],
+      "operation": "blind cylindrical opening and cap",
+      "radius": 1,
+      "status": "connected candidate"
+    },
+    {
+      "id": "superstructure",
+      "depends": [
+        "deck"
+      ],
+      "operation": "roof, cabin, windows, chimney intersected analytic parents and trim loops",
+      "status": "independent candidates; unified assembly pending"
+    },
+    {
+      "id": "transom-relief",
+      "depends": [
+        "stern-parent"
+      ],
+      "operation": "plate and relief contours",
+      "status": "pending assembly"
+    }
+  ],
+  "automaticModule": {
+    "entry": "auto-shell-pipeline.py",
+    "inputs": [
+      "binary STL",
+      "aligned meshfeatures report"
+    ],
+    "outputs": [
+      "discovery graph",
+      "deck recipe",
+      "native STEP support"
+    ],
+    "validated": "transformed/relabelled input; not yet complete CAD reconstruction"
+  }
 }
