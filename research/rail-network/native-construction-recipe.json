@@ -190,7 +190,7 @@
             2.0000419309587194,
             2.0000022444198287,
             1.9998736091488534,
-            2.0005080403488367
+            2.0002042701286435
           ],
           "BaseCorners": [
             [
@@ -433,6 +433,266 @@
         ]
       }
     },
+    "raised-84": {
+      "kind": "raised_parent",
+      "parameters": {
+        "TopPlane": 84,
+        "BasePlane": 20,
+        "HoleStopPlane": 86,
+        "TopWalls": [
+          78,
+          63,
+          79,
+          80
+        ],
+        "LowerWalls": [
+          75,
+          63,
+          76,
+          77
+        ],
+        "TopCorners": [
+          [
+            -7.183053981921227,
+            5.998000144958496,
+            15.5
+          ],
+          [
+            -7.183154415789286,
+            -5.998000144958496,
+            15.5
+          ],
+          [
+            -17.99799919128418,
+            -5.998000144958496,
+            15.5
+          ],
+          [
+            -17.99799919128418,
+            5.998000144958496,
+            15.5
+          ]
+        ],
+        "TransitionCorners": [
+          [
+            -7.137785886187226,
+            5.998000144958494,
+            13.772999763488752
+          ],
+          [
+            -7.137886320055285,
+            -5.998000144958494,
+            13.772999763488752
+          ],
+          [
+            -17.997999191284183,
+            -5.998000144958496,
+            13.772999763488755
+          ],
+          [
+            -17.997999191284183,
+            5.998000144958496,
+            13.772999763488755
+          ]
+        ],
+        "BaseCorners": [
+          [
+            -6.999573987441258,
+            5.537000199976297,
+            8.500000236604743
+          ],
+          [
+            -6.999666702068483,
+            -5.537000199976297,
+            8.500000236604743
+          ],
+          [
+            -17.5370006768134,
+            -5.5370001999762986,
+            8.500000236604745
+          ],
+          [
+            -17.5370006768134,
+            5.5370001999762986,
+            8.500000236604745
+          ]
+        ],
+        "TopRounds": [
+          {
+            "Region": 315,
+            "Parents": [
+              78,
+              80
+            ],
+            "Radius": 1.2855334335461404,
+            "MeasuredRadius": 1.2849014523672309,
+            "HoldoutP95": 0.0006824230805850817,
+            "AxisAngleDegrees": 0.01662595676884838,
+            "CenterDisagreement": 0.0010763062055306357,
+            "Area": 3.5114696959507463,
+            "SharpPoint": [
+              -17.99799919128418,
+              5.998000144958496,
+              14.62537231513208
+            ],
+            "SharpDirection": [
+              0,
+              0,
+              1
+            ],
+            "RollingCenter": [
+              -16.712465757738038,
+              4.712466711412356,
+              14.62537231513208
+            ],
+            "TangentA": [
+              -16.712465757738038,
+              5.998000144958496,
+              14.62537231513208
+            ],
+            "TangentB": [
+              -17.99799919128418,
+              4.712466711412356,
+              14.62537231513208
+            ],
+            "Accepted": true
+          },
+          {
+            "Region": 316,
+            "Parents": [
+              79,
+              80
+            ],
+            "Radius": 1.2855414888139096,
+            "MeasuredRadius": 1.2849014523672309,
+            "HoldoutP95": 0.0006804408398577433,
+            "AxisAngleDegrees": 0.01662595676884838,
+            "CenterDisagreement": 0.0010876980739023274,
+            "Area": 3.5114696959507468,
+            "SharpPoint": [
+              -17.99799919128418,
+              -5.998000144958496,
+              14.62537231513208
+            ],
+            "SharpDirection": [
+              0,
+              0,
+              -1
+            ],
+            "RollingCenter": [
+              -16.71245770247027,
+              -4.7124586561445865,
+              14.62537231513208
+            ],
+            "TangentA": [
+              -16.71245770247027,
+              -5.998000144958496,
+              14.62537231513208
+            ],
+            "TangentB": [
+              -17.99799919128418,
+              -4.7124586561445865,
+              14.62537231513208
+            ],
+            "Accepted": true
+          }
+        ],
+        "LowerRounds": [
+          {
+            "Region": 262,
+            "Parents": [
+              75,
+              77
+            ],
+            "Radius": 1.2859503195508424,
+            "MeasuredRadius": 1.2842650511278495,
+            "HoldoutP95": 0.0006421642068328293,
+            "AxisAngleDegrees": 0.0033030336427440532,
+            "CenterDisagreement": 0.0021904546086286836,
+            "Area": 10.650254768082968,
+            "SharpPoint": [
+              -17.75886643216914,
+              5.75886664379737,
+              11.03774816051205
+            ],
+            "SharpDirection": [
+              -0.08676557237312017,
+              0.08676584161290606,
+              0.9924431591683066
+            ],
+            "RollingCenter": [
+              -16.48744681827805,
+              4.48744705983293,
+              11.26005937172174
+            ],
+            "TangentA": [
+              -16.48744681827805,
+              5.76851086092303,
+              11.148060434720088
+            ],
+            "TangentB": [
+              -17.768510649521804,
+              4.48744705983293,
+              11.148060779623513
+            ],
+            "Accepted": true
+          },
+          {
+            "Region": 263,
+            "Parents": [
+              76,
+              77
+            ],
+            "Radius": 1.2859521366767566,
+            "MeasuredRadius": 1.284158147426713,
+            "HoldoutP95": 0.000671000135978872,
+            "AxisAngleDegrees": 0.003399729447180914,
+            "CenterDisagreement": 0.0023061369679091333,
+            "Area": 10.650254757061193,
+            "SharpPoint": [
+              -17.75886659169076,
+              -5.758866803319489,
+              11.037749985154475
+            ],
+            "SharpDirection": [
+              0.08676557237312017,
+              0.08676584161290606,
+              -0.9924431591683066
+            ],
+            "RollingCenter": [
+              -16.487445181206528,
+              -4.4874454227619465,
+              11.26006151050341
+            ],
+            "TangentA": [
+              -16.487445181206528,
+              -5.768511034073013,
+              11.148062415240458
+            ],
+            "TangentB": [
+              -17.768510822671292,
+              -4.4874454227619465,
+              11.14806276014437
+            ],
+            "Accepted": true
+          }
+        ],
+        "TopHeight": 15.5,
+        "TransitionHeight": 13.772999763488754,
+        "BaseHeight": 8.500000236604743,
+        "DraftDegrees": [
+          4.996465887492168,
+          0,
+          4.996465887492168,
+          4.996450461632529
+        ],
+        "Valid": true,
+        "Reason": "adjacent plane supports project to common draft transition and base; native replay pending",
+        "AttachmentWall": 63,
+        "AttachmentExtension": 0.10000011222099144,
+        "AttachmentBasePad": 0.15000016833148713
+      }
+    },
     "roof-60": {
       "kind": "roof_plate",
       "parameters": {
@@ -535,7 +795,13 @@
         ],
         "BottomSampleCount": 6,
         "Valid": true,
-        "Reason": "four projected side planes, recovered underside plane and independent rim/corner radii; native replay required"
+        "Reason": "four projected side planes, recovered underside plane and independent rim/corner radii; native replay required",
+        "JunctionRadius": 0.7502294067800307,
+        "JunctionRegions": [
+          244,
+          246,
+          247
+        ]
       }
     },
     "cavity-10": {
@@ -1988,263 +2254,6 @@
         ],
         "Valid": true,
         "Reason": "closed meridian from coaxial cylinders and projected planar ends; attachment closure flagged separately"
-      }
-    },
-    "raised-84": {
-      "kind": "raised_parent",
-      "parameters": {
-        "TopPlane": 84,
-        "BasePlane": 20,
-        "HoleStopPlane": 86,
-        "TopWalls": [
-          78,
-          63,
-          79,
-          80
-        ],
-        "LowerWalls": [
-          75,
-          63,
-          76,
-          77
-        ],
-        "TopCorners": [
-          [
-            -7.183053981921227,
-            5.998000144958496,
-            15.5
-          ],
-          [
-            -7.183154415789286,
-            -5.998000144958496,
-            15.5
-          ],
-          [
-            -17.99799919128418,
-            -5.998000144958496,
-            15.5
-          ],
-          [
-            -17.99799919128418,
-            5.998000144958496,
-            15.5
-          ]
-        ],
-        "TransitionCorners": [
-          [
-            -7.137785886187226,
-            5.998000144958494,
-            13.772999763488752
-          ],
-          [
-            -7.137886320055285,
-            -5.998000144958494,
-            13.772999763488752
-          ],
-          [
-            -17.997999191284183,
-            -5.998000144958496,
-            13.772999763488755
-          ],
-          [
-            -17.997999191284183,
-            5.998000144958496,
-            13.772999763488755
-          ]
-        ],
-        "BaseCorners": [
-          [
-            -6.999573987441258,
-            5.537000199976297,
-            8.500000236604743
-          ],
-          [
-            -6.999666702068483,
-            -5.537000199976297,
-            8.500000236604743
-          ],
-          [
-            -17.5370006768134,
-            -5.5370001999762986,
-            8.500000236604745
-          ],
-          [
-            -17.5370006768134,
-            5.5370001999762986,
-            8.500000236604745
-          ]
-        ],
-        "TopRounds": [
-          {
-            "Region": 315,
-            "Parents": [
-              78,
-              80
-            ],
-            "Radius": 1.2855334335461404,
-            "MeasuredRadius": 1.2849014523672309,
-            "HoldoutP95": 0.0006824230805850817,
-            "AxisAngleDegrees": 0.01662595676884838,
-            "CenterDisagreement": 0.0010763062055306357,
-            "Area": 3.5114696959507463,
-            "SharpPoint": [
-              -17.99799919128418,
-              5.998000144958496,
-              14.62537231513208
-            ],
-            "SharpDirection": [
-              0,
-              0,
-              1
-            ],
-            "RollingCenter": [
-              -16.712465757738038,
-              4.712466711412356,
-              14.62537231513208
-            ],
-            "TangentA": [
-              -16.712465757738038,
-              5.998000144958496,
-              14.62537231513208
-            ],
-            "TangentB": [
-              -17.99799919128418,
-              4.712466711412356,
-              14.62537231513208
-            ],
-            "Accepted": true
-          },
-          {
-            "Region": 316,
-            "Parents": [
-              79,
-              80
-            ],
-            "Radius": 1.2855414888139096,
-            "MeasuredRadius": 1.2849014523672309,
-            "HoldoutP95": 0.0006804408398577433,
-            "AxisAngleDegrees": 0.01662595676884838,
-            "CenterDisagreement": 0.0010876980739023274,
-            "Area": 3.5114696959507468,
-            "SharpPoint": [
-              -17.99799919128418,
-              -5.998000144958496,
-              14.62537231513208
-            ],
-            "SharpDirection": [
-              0,
-              0,
-              -1
-            ],
-            "RollingCenter": [
-              -16.71245770247027,
-              -4.7124586561445865,
-              14.62537231513208
-            ],
-            "TangentA": [
-              -16.71245770247027,
-              -5.998000144958496,
-              14.62537231513208
-            ],
-            "TangentB": [
-              -17.99799919128418,
-              -4.7124586561445865,
-              14.62537231513208
-            ],
-            "Accepted": true
-          }
-        ],
-        "LowerRounds": [
-          {
-            "Region": 262,
-            "Parents": [
-              75,
-              77
-            ],
-            "Radius": 1.2859503195508424,
-            "MeasuredRadius": 1.2842650511278495,
-            "HoldoutP95": 0.0006421642068328293,
-            "AxisAngleDegrees": 0.0033030336427440532,
-            "CenterDisagreement": 0.0021904546086286836,
-            "Area": 10.650254768082968,
-            "SharpPoint": [
-              -17.75886643216914,
-              5.75886664379737,
-              11.03774816051205
-            ],
-            "SharpDirection": [
-              -0.08676557237312017,
-              0.08676584161290606,
-              0.9924431591683066
-            ],
-            "RollingCenter": [
-              -16.48744681827805,
-              4.48744705983293,
-              11.26005937172174
-            ],
-            "TangentA": [
-              -16.48744681827805,
-              5.76851086092303,
-              11.148060434720088
-            ],
-            "TangentB": [
-              -17.768510649521804,
-              4.48744705983293,
-              11.148060779623513
-            ],
-            "Accepted": true
-          },
-          {
-            "Region": 263,
-            "Parents": [
-              76,
-              77
-            ],
-            "Radius": 1.2859521366767566,
-            "MeasuredRadius": 1.284158147426713,
-            "HoldoutP95": 0.000671000135978872,
-            "AxisAngleDegrees": 0.003399729447180914,
-            "CenterDisagreement": 0.0023061369679091333,
-            "Area": 10.650254757061193,
-            "SharpPoint": [
-              -17.75886659169076,
-              -5.758866803319489,
-              11.037749985154475
-            ],
-            "SharpDirection": [
-              0.08676557237312017,
-              0.08676584161290606,
-              -0.9924431591683066
-            ],
-            "RollingCenter": [
-              -16.487445181206528,
-              -4.4874454227619465,
-              11.26006151050341
-            ],
-            "TangentA": [
-              -16.487445181206528,
-              -5.768511034073013,
-              11.148062415240458
-            ],
-            "TangentB": [
-              -17.768510822671292,
-              -4.4874454227619465,
-              11.14806276014437
-            ],
-            "Accepted": true
-          }
-        ],
-        "TopHeight": 15.5,
-        "TransitionHeight": 13.772999763488754,
-        "BaseHeight": 8.500000236604743,
-        "DraftDegrees": [
-          4.996465887492168,
-          0,
-          4.996465887492168,
-          4.996450461632529
-        ],
-        "Valid": true,
-        "Reason": "adjacent plane supports project to common draft transition and base; native replay pending"
       }
     },
     "pocket-84": {
@@ -13752,10 +13761,26 @@
       "dependsOn": []
     },
     {
+      "id": "raised-84",
+      "operation": "raised_parent",
+      "dependsOn": []
+    },
+    {
+      "id": "add-raised-84",
+      "operation": "union",
+      "dependsOn": [
+        "host-10",
+        "raised-84"
+      ],
+      "alternates": [
+        "defer_to_hull_join_if_invalid"
+      ]
+    },
+    {
       "id": "base-trim-10",
       "operation": "subtract",
       "dependsOn": [
-        "host-10",
+        "add-raised-84",
         "deck"
       ]
     },
@@ -13773,6 +13798,22 @@
       ]
     },
     {
+      "id": "roof-junction-10",
+      "operation": "roof_junction_fillet",
+      "dependsOn": [
+        "roof-join-10"
+      ],
+      "parameters": {
+        "roofFeature": "roof-60",
+        "radius": 0.7502294067800307,
+        "sourceRegions": [
+          244,
+          246,
+          247
+        ]
+      }
+    },
+    {
       "id": "cavity-10",
       "operation": "stepped_cavity",
       "dependsOn": []
@@ -13781,7 +13822,7 @@
       "id": "cavity-cut-10",
       "operation": "subtract",
       "dependsOn": [
-        "roof-join-10",
+        "roof-junction-10",
         "cavity-10"
       ]
     },
@@ -13903,22 +13944,6 @@
       ]
     },
     {
-      "id": "raised-84",
-      "operation": "raised_parent",
-      "dependsOn": []
-    },
-    {
-      "id": "add-raised-84",
-      "operation": "union",
-      "dependsOn": [
-        "add-revolve-1-3-5",
-        "raised-84"
-      ],
-      "alternates": [
-        "defer_to_hull_join_if_invalid"
-      ]
-    },
-    {
       "id": "pocket-84",
       "operation": "projected_cut",
       "dependsOn": []
@@ -13927,7 +13952,7 @@
       "id": "subtract-pocket-84",
       "operation": "subtract_if_attached",
       "dependsOn": [
-        "add-raised-84",
+        "add-revolve-1-3-5",
         "pocket-84"
       ],
       "alternates": [
@@ -14148,9 +14173,52 @@
   "outputs": [
     "engrave-10"
   ],
+  "pendingHullSockets": [
+    {
+      "BoreRegion": 58,
+      "StopPlane": 59,
+      "OuterRegions": [
+        230,
+        231
+      ],
+      "LipRegions": [
+        321,
+        327,
+        847
+      ],
+      "AttachmentRegions": [
+        813,
+        814,
+        817
+      ],
+      "Origin": [
+        -26.012406077456138,
+        -5.8908204185980734e-08,
+        8.635385188135627
+      ],
+      "Axis": [
+        -0.2804605681836224,
+        -1.3969621008548548e-08,
+        0.959865547717033
+      ],
+      "BoreRadius": 1.0000040738935136,
+      "OuterRadius": 1.750175366360579,
+      "BoreMin": -3.9999315499134025,
+      "BoreMax": 3.9999646520151417,
+      "OuterBase": -0.6072936908856841,
+      "LipStart": 3.9003771539293295,
+      "LipRadius": 0.09958749808581224,
+      "LipTopRadius": 1.6505878682747668,
+      "LipP95": 0.000705615629000326,
+      "LipSamples": 1622,
+      "Valid": true,
+      "Reason": "coaxial partial sleeve, independently measured blind stop, rounded lip and deferred parent trim"
+    }
+  ],
   "unresolved": [
     "native complete outer hull and inner cavity join",
-    "raised attachment may require hull union before pocket",
+    "lower part of rectangular pocket requires hull union to close the floor",
+    "flagpole socket needs hull-parent trim and full blind bore subtraction",
     "remaining exterior lettering/embossings not yet validated",
     "unvalidated candidate operation graphs"
   ],

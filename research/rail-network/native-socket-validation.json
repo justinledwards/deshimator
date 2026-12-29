@@ -1,0 +1,21 @@
+{
+  "outer": {
+    "n": 16000,
+    "p95": 0.0010255554050672799,
+    "max": 0.0016387451905757189,
+    "within0p01": 1.0
+  },
+  "boreAndBlindFloor": {
+    "n": 16000,
+    "p95": 0.002983295172452926,
+    "max": 0.007733540143817663,
+    "within0p01": 1.0
+  },
+  "lip": {
+    "n": 12000,
+    "p95": 0.0009172716061584651,
+    "max": 0.0015433992957696319,
+    "within0p01": 1.0
+  },
+  "notes": "Independent source samples validate observed sleeve/lip and full cutter. The positive blank is not yet trimmed/unioned to native hull."
+}

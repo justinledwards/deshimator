@@ -37,7 +37,7 @@ function roof(r){const B=r.BottomCorners,T=r.TopCorners,s=loft2(B,T),edges=B.map
  for(const rr of [r.EdgeRadius,r.EdgeRadius*.99,r.EdgeRadius*1.01])try{const q=unwrap(fillet(rounded,rims,rr));if(valid(q))return q;}catch{}throw Error('roof rim invalid')}
 function revolution(p){const d=unit(p.Axis),u=unit(cross(d,Math.abs(d[0])>.8?[0,1,0]:[1,0,0])),world=([t,r])=>add(p.Origin,add(mul(d,t),mul(u,r)));return unwrap(revolve(solidFace(wire(p.Profile.map(world))),{axis:d,at:p.Origin}))}
 function stackOuter(p){const d=unit(p.Axis),u=unit(cross(d,Math.abs(d[0])>.8?[0,1,0]:[1,0,0])),world=([t,r])=>add(p.Origin,add(mul(d,t),mul(u,r)));let e=[line(world([p.Base,0]),world(p.Segments[0].Start))];for(const s of p.Segments)e.push(s.Kind==='arc'?threePointArc(world(s.Start),world(s.Mid),world(s.End)):line(world(s.Start),world(s.End)));e.push(line(world(p.Segments.at(-1).End),world([p.Top,0])),line(world([p.Top,0]),world([p.Base,0])));return unwrap(revolve(solidFace(unwrap(wireLoop(e))),{axis:d,at:p.Origin}))}
-function raised(p){const B=p.BaseCorners,M=p.TransitionCorners,T=p.TopCorners,groups=ids=>ids.map(x=>[x]);const s=unwrap(loft([wire(B),wire(M),wire(T)],{ruled:true})),all=[];
+function raised(p){const extend=(points,walls)=>{const k=walls.findIndex(x=>x===p.AttachmentWall),e=p.AttachmentExtension||0;if(k<0||!e)return points;const P=points.map(q=>q.slice()),n=P.length,a=(k+n-1)%n,b=k;P[a]=add(P[a],mul(unit(sub(P[a],P[(a+n-1)%n])),e));P[b]=add(P[b],mul(unit(sub(P[b],P[(b+1)%n])),e));return P};let B=extend(p.BaseCorners,p.LowerWalls);const M=extend(p.TransitionCorners,p.TopWalls),T=extend(p.TopCorners,p.TopWalls);if(p.AttachmentBasePad){const n=unit(cross(sub(B[1],B[0]),sub(B[2],B[0])));B=B.map((q,i)=>add(q,mul(sub(q,M[i]),p.AttachmentBasePad/Math.abs(dot(sub(q,M[i]),n)))))};const groups=ids=>ids.map(x=>[x]);const s=unwrap(loft([wire(B),wire(M),wire(T)],{ruled:true})),all=[];
  for(const [A,Z,W,rounds] of [[B,M,p.LowerWalls,p.LowerRounds],[M,T,p.TopWalls,p.TopRounds]])for(let i=0;i<W.length;i++){const a=W[i],b=W[(i+1)%W.length],r=rounds.find(r=>r.Parents.includes(a)&&r.Parents.includes(b));if(r)all.push([edgeBetween(s,A[i],Z[i]),r.Radius]);}
  return all.length?unwrap(fillet(s,all.map(x=>x[0]),mean1(all.map(x=>x[1])))):s}
 function mean1(v){return v.reduce((a,b)=>a+b,0)/v.length}
@@ -65,6 +65,11 @@ for(const q of R.nodes){
  try{
   if(R.features[q.id]){const s=assert(feature(R.features[q.id]),'invalid '+q.id);objects.set(q.id,s);results.push({id:q.id,ok:true,ms:performance.now()-start});continue}
   let deps=q.dependsOn.map(x=>objects.get(x));let [a,b]=deps;if(deps.some(x=>!x))throw Error('dependency missing');
+ if(q.operation==='roof_junction_fillet'){
+  const rr=R.features[q.parameters.roofFeature].parameters,corners=rr.HostTopCorners,lo=corners[0].map((_,i)=>Math.min(...corners.map(p=>p[i]))),hi=corners[0].map((_,i)=>Math.max(...corners.map(p=>p[i])));
+  const edges=edgeFinder().findAll(a).filter(e=>{const v=getVertices(e).map(vertexPosition);return v.length>0&&v.every(p=>Math.abs(dot(p,rr.TopNormal)-rr.BottomOffset)<scale*.00006&&p.every((x,i)=>x>=lo[i]-scale*.001&&x<=hi[i]+scale*.001))});
+  if(edges.length<4)throw Error('roof junction edge identification incomplete');const s=assert(unwrap(fillet(a,edges,q.parameters.radius)),'roof junction rolling fillet invalid');objects.set(q.id,s);results.push({id:q.id,ok:true,ms:performance.now()-start,radius:q.parameters.radius,edges:edges.length});continue;
+ }
   if(q.operation==='subtract_if_attached'&&deferred.size){objects.set(q.id,a);results.push({id:q.id,ok:false,deferred:true,reason:'raised attachment deferred'});continue}
   const op=q.operation==='union'?fuse:cut;let s=null;
   for(const t of [0,scale*.00001,scale*.00002])try{const r=unwrap(q.operation==='cut_all'?cutAll(a,deps.slice(1),{fuzzyValue:t,simplify:true}):op(a,b,{fuzzyValue:t,simplify:true}));if(valid(r)){s=r;break;}}catch{}

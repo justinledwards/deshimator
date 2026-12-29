@@ -185,7 +185,8 @@ type RoofPlate struct {
 	TopCorners, BottomCorners, HostTopCorners []V
 	TopNormal                                 V
 	TopOffset, BottomOffset, Thickness        float64
-	EdgeRadius, CornerRadius                  float64
+	EdgeRadius, CornerRadius, JunctionRadius  float64
+	JunctionRegions                           []int
 	BottomRadiusEvidence, CornerEvidence      []int
 	BottomSampleCount                         int
 	Valid                                     bool
@@ -210,6 +211,7 @@ type AxialStack struct {
 	Reason                       string
 }
 type Result struct {
+	Sockets            []Socket
 	Reliefs            []Relief
 	AxialStacks        []AxialStack
 	RoofPlates         []RoofPlate
@@ -2633,6 +2635,13 @@ func main() {
 	diag := norm(sub(hi, lo))
 	fillets := selectFillets(reg, pts, fs, D.FaceRegion, diag)
 	out := Result{Triangles: len(fs), Regions: len(reg), Diagonal: diag, Fillets: fillets, Cuts: discoverCuts(reg, pts, fs, D.FaceRegion, diag, fillets), Summary: map[string]int{}}
+	out.Sockets = discoverSockets(reg, pts, fs, D.FaceRegion, diag)
+	for _, q := range out.Sockets {
+		out.Summary["socket_candidates"]++
+		if q.Valid {
+			out.Summary["socket_projected"]++
+		}
+	}
 	out.Reliefs = discoverReliefs(reg, pts, fs, D.FaceRegion, diag)
 	for _, r := range out.Reliefs {
 		out.Summary["shallow_"+r.Kind]++
@@ -2652,6 +2661,12 @@ func main() {
 	out.Trims = discoverTrims(out.Cuts, out.Enclosures, reg, pts, fs, D.FaceRegion, diag)
 	out.Trims = mirrorTrimCandidates(out.Trims, out.OpenCuts, out.Enclosures, reg, diag)
 	out.RoofPlates = discoverRoofPlates(out.Enclosures, fillets, reg, pts, fs, D.FaceRegion, diag)
+	out.RoofPlates = discoverRoofJunctions(out.RoofPlates, out.Enclosures, reg, diag)
+	for _, r := range out.RoofPlates {
+		if r.JunctionRadius > 0 {
+			out.Summary["roof_junction_projected"]++
+		}
+	}
 	for _, x := range out.RoofPlates {
 		out.Summary["roof_plate_candidates"]++
 		if x.Valid {

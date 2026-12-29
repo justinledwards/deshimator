@@ -3,7 +3,7 @@ compact editable construction graph. Evidence region IDs are references,
 not rules. The graph explicitly marks unsupported operations."""
 import json
 from pathlib import Path
-D=json.load(open('auto-projected-operations-relief.json'));K=json.load(open('automatic-deck-recipe.json'))
+D=json.load(open('auto-projected-operations-socket.json'));K=json.load(open('automatic-deck-recipe.json'))
 def validated(file,metric,limit=.1,coverage=.99):
  out=[]
  for r in json.load(open(file)):
@@ -31,13 +31,27 @@ for e in D['Enclosures']:
  if not e['Valid']:continue
  key=str(e['CeilingPlane']);c=next((x for x in cavity if x['operation']['CeilingPlane']==e['CeilingPlane']),None)
  if not c:continue
- rp=next((x['operation'] for x in roof if x['operation']['CeilingPlane']==e['CeilingPlane']),None)
+ rp=next((dict(x['operation']) for x in roof if x['operation']['CeilingPlane']==e['CeilingPlane']),None)
+ if rp:
+  current=next((v for v in D['RoofPlates'] if v['CeilingPlane']==e['CeilingPlane']),None)
+  if current:rp.update(JunctionRadius=current.get('JunctionRadius',0),JunctionRegions=current.get('JunctionRegions',[]))
  core='host-'+key
  put(core,'rounded_enclosure_support',{'enclosure':e,'topCorners':rp['HostTopCorners'] if rp else e['TopCorners']})
- prev=node('base-trim-'+key,'subtract',[core,'deck'])
+ links=set(e['InnerWalls']+[j for g in e['OuterPlaneGroups'] for j in g]);attached=[];parent=core
+ # Predict the common wall and deliberately overlap the positive supports
+ # before cutting either wall or deck. Extend only the hidden attachment
+ # plane along its side supports, and trim the common base afterwards.
+ for x in raised:
+  p=dict(x['operation']);match=next(((i,j)for i,g in enumerate(e['OuterPlaneGroups']) for j in p['TopWalls'] if j in g and j in p['LowerWalls']),None)
+  if match is None:continue
+  i,j=match;thickness=e['Thicknesses'][i];p.update(AttachmentWall=j,AttachmentExtension=.05*thickness,AttachmentBasePad=.075*thickness)
+  name=put('raised-'+str(p['TopPlane']),'raised_parent',p);parent=node('add-'+name,'union',[parent,name],['defer_to_hull_join_if_invalid']);attached.append(p)
+ prev=node('base-trim-'+key,'subtract',[parent,'deck'])
  if rp:
   rid=put('roof-'+str(rp['TopPlane']),'roof_plate',rp)
   prev=node('roof-join-'+key,'union',[prev,rid])
+  if rp.get('JunctionRadius',0)>0:
+   prev=node('roof-junction-'+key,'roof_junction_fillet',[prev]);nodes[-1]['parameters']={'roofFeature':rid,'radius':rp['JunctionRadius'],'sourceRegions':rp['JunctionRegions']}
  cid=put('cavity-'+key,'stepped_cavity',c['operation'])
  prev=node('cavity-cut-'+key,'subtract',[prev,cid])
  links=set(e['InnerWalls']+[j for g in e['OuterPlaneGroups'] for j in g]);seen=set()
@@ -61,11 +75,7 @@ for e in D['Enclosures']:
   k='-'.join(map(str,q['CylinderRegions']));accepted=next((x for x in revolved if x['key']==k),None)
   if not accepted or not cavityWalls.intersection(q.get('AttachmentRegions') or []):continue
   name=put('revolve-'+k,'revolution',q);prev=node('add-'+name,'union',[prev,name])
- for x in raised:
-  p=x['operation']
-  if not links.intersection(p['TopWalls']):continue
-  name=put('raised-'+str(p['TopPlane']),'raised_parent',p)
-  prev=node('add-'+name,'union',[prev,name],['defer_to_hull_join_if_invalid'])
+ for p in attached:
   q=next((q for q in D['Cuts'] if q['Accepted'] and q['Plane']==p['TopPlane'] and q['StopPlane']==p['HoleStopPlane']),None)
   if q:
    cid=put('pocket-'+str(q['Plane']),'projected_cut',q);prev=node('subtract-'+cid,'subtract_if_attached',[prev,cid],['defer_to_hull_join'])
@@ -84,5 +94,5 @@ for e in D['Enclosures']:
   if engraves:prev=node('engrave-'+key,'cut_all',[prev]+engraves,['defer_to_relief_review_if_invalid'])
   for rid in adds:prev=node('emboss-'+rid,'union',[prev,rid],['defer_to_relief_review_if_invalid'])
  steps.append(prev)
-recipe={'schema':'DeshimatorConstructionRecipe-0.1','sourceDiagonal':D['Diagonal'],'features':features,'nodes':nodes,'outputs':steps,'unresolved':['native complete outer hull and inner cavity join','raised attachment may require hull union before pocket','remaining exterior lettering/embossings not yet validated','unvalidated candidate operation graphs'],'notes':'Canonical recipe only; no stored triangles or STEP required to regenerate. Region numbers are source-evidence references, not input-specific recognition rules.'}
+recipe={'schema':'DeshimatorConstructionRecipe-0.1','sourceDiagonal':D['Diagonal'],'features':features,'nodes':nodes,'outputs':steps,'pendingHullSockets':[q for q in D.get('Sockets',[]) if q['Valid']],'unresolved':['native complete outer hull and inner cavity join','lower part of rectangular pocket requires hull union to close the floor','flagpole socket needs hull-parent trim and full blind bore subtraction','remaining exterior lettering/embossings not yet validated','unvalidated candidate operation graphs'],'notes':'Canonical recipe only; no stored triangles or STEP required to regenerate. Region numbers are source-evidence references, not input-specific recognition rules.'}
 Path('native-construction-recipe.json').write_text(json.dumps(recipe,indent=2));print('features',len(features),'nodes',len(nodes),'bytes',Path('native-construction-recipe.json').stat().st_size)
