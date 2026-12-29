@@ -1,0 +1,10 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+baseline {'other': 222} min-pair-area quantiles [3.966024579052659e-15, 3.454804187083738e-11, 7.823305412174066e-06, 0.01157901880093692, 0.17596868101342691]
+plaque {'other': 245, 'plaque': 80} min-pair-area quantiles [3.966024579052659e-15, 4.5457720122058175e-10, 8.843258129900987e-05, 0.009128666505601636, 0.17596868101342691]
+both {'other': 245, 'plaque': 80} min-pair-area quantiles [3.966024579052659e-15, 4.5457720122058175e-10, 8.843258129900987e-05, 0.009128666505601636, 0.17596868101342691]
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
