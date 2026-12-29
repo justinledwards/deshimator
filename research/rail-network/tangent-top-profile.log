@@ -1,0 +1,13 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+tangencies [ 4.15980675 14.30742312] [ 5.26468484 15.0822001 ] [ 9.16383502 20.60055129] [10.2227926 21.3621544] centers [ 3.63128527 16.23632567] [10.79723459 19.44642571] measured offsets 0.004810040243984343 0.01032626058709995
+error -26.9 28.3 n 552 P95 0.0003884561667509163 max 0.002149455103484854
+error 4.0 5.5 n 15 P95 0.000755153513849116 max 0.0008443447690655859
+error 9.0 10.4 n 14 P95 0.0020737192048695618 max 0.002149455103484854
+offset nonmonotonic 0
+offset independent centroids n 647 P95 0.0008026382573092393 max 0.08684212200979502
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

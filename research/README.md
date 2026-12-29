@@ -135,3 +135,17 @@ Pruning support is a paired block-bootstrap estimate subject to the requested
 tolerance and marginal-loss bound, not a calibrated probability of CAD intent;
 do not prune on a score without independently testing the whole regenerated
 surface and topology.
+
+## 7. Single closed rail guide and virtual parent intersection
+[Continuous rolling-ball rail network](rail-network/README.md): the actual
+S profile is a large circular arc, ramp, straight bow slope and two 2 mm
+tangent blends. Its independently measured underside matches a 1.7 mm normal
+offset. A single closed mirrored 3D rolling-ball guide generates 1,600 triangles
+with zero nonmanifold edges or intersections and bidirectional P95 .0327/.0290 mm.
+The exact two attachment loops and inferred unrounded parent intersection are
+saved separately. Original source reflection was independently verified;
+the complete parent hull loft is not solved. Rejected whole radial loft
+and nonplanar Coons panel tests are retained, not credited. No human data.
+
+![Recovered longitudinal sketch](rail-network/Benchy-rail-primitive-sketch.png)
+![Virtual pre-fillet outline and symmetry](rail-network/Benchy-intersection-symmetry-grid.png)

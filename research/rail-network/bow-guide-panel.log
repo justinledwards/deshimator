@@ -1,0 +1,14 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+guide 6 phi 0.885106914610015 stem z 6.297123827901711 controls 8 p95 0.016361077036708575
+guide 10 phi 0.17717478100079156 stem z 22.601183230186017 controls 6 p95 0.006048987968824802
+coons raw {'p95': 1.0589868903160053, 'max': 2.6986021995544434, 'within_0p1': 0.5628125}
+panel refined 2 forward {'p95': 0.9263541072607024, 'max': 2.671457290649414, 'within_0p1': 0.8903125}
+panel refined 3 forward {'p95': 0.7760500580072389, 'max': 2.6494553089141846, 'within_0p1': 0.9001041666666667}
+panel refined 4 forward {'p95': 0.6949727296829223, 'max': 2.6462242603302, 'within_0p1': 0.9125}
+panel refined 5 forward {'p95': 0.40483658164739345, 'max': 2.667466163635254, 'within_0p1': 0.9313541666666667}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

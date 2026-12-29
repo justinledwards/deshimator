@@ -1,0 +1,9 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+found 200 / 200 continuation length min p50 p95 max [0.12277682 0.14977068 0.17663423 0.18198974] residual 1.5987211554602254e-14
+bow sharp point [30.432795580143715, 0.0, 25.64745554668949] actual fillet tangent [30.429753326077357, 0.0, 25.50188228120245] distance 0.14560505119796974
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
