@@ -1,0 +1,426 @@
+{
+  "baseline_commit": "fac8ba2baed94e8a339f3800d7dfd1a98499747e",
+  "baseline_commit_short": "fac8ba2",
+  "protocol": {
+    "command_template": "deshimator pack -in <stl> -out <prefix> -target min(30000, round(0.30*input_tris)) -thin-aware -goal-units <relative_extent*max_bbox_extent> -attempts 3 -detail 25000",
+    "relative_goal_baseline": 0.00277,
+    "build": "go build -o /tmp/deshimator ./cmd/deshimator (sparse clone includes web)"
+  },
+  "models": [
+    {
+      "name": "3DBenchy",
+      "source_repo": "https://github.com/CreativeTools/3DBenchy",
+      "source_repo_commit": "b542785f9642ab39db8a778a0ccc934b3ebd829a",
+      "source_path": "models/3dbenchy/Single-part/3DBenchy.stl",
+      "source_sha256": "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e",
+      "source_bytes": 11285384,
+      "source_triangles": 225706,
+      "bbox_min": [
+        -29.176001,
+        -15.502,
+        0.0
+      ],
+      "bbox_max": [
+        30.825001,
+        15.502,
+        48.0
+      ],
+      "extent": [
+        60.001001,
+        31.004,
+        48.0
+      ],
+      "source_url": "https://github.com/CreativeTools/3DBenchy",
+      "creator": "CreativeTools",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "baseline_report": "baseline_fac8ba2/reports/3DBenchy-report.json",
+      "baseline_report_sha256": "a0e590b5b7343d2a51bfa7ba799e0acc42e2b52c8811b0f034824f4329f2a879",
+      "baseline_triangle_goal": 30000,
+      "baseline_goal_units": 0.1663,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "3DTrenchy",
+      "source_repo": "https://github.com/3DPrintMyRide/-3DTrenchy",
+      "source_repo_commit": "13ce8ed91c54a6124ead176f09ba0c3f6268ce96",
+      "source_path": "models/-3dtrenchy/3DTrenchy.stl",
+      "source_sha256": "44c42574f4be3540006eb734753f2457253e878b13be6d2169d653ed827d4941",
+      "source_bytes": 15763084,
+      "source_triangles": 315260,
+      "bbox_min": [
+        -2.608558,
+        373.511169,
+        64.000351
+      ],
+      "bbox_max": [
+        30.797245,
+        456.943024,
+        98.000359
+      ],
+      "extent": [
+        33.405803,
+        83.431854,
+        34.000008
+      ],
+      "source_url": "https://github.com/3DPrintMyRide/-3DTrenchy",
+      "creator": "3DPrintMyRide",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "baseline_report": "baseline_fac8ba2/reports/3DTrenchy-report.json",
+      "baseline_report_sha256": "72196ddc5f519eed8c994f75ffa5287f7fca5f8d0638800bab332d1e097e173e",
+      "baseline_triangle_goal": 30000,
+      "baseline_goal_units": 0.2311,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "LowPoly_Trenchy",
+      "source_repo": "https://github.com/3DPrintMyRide/-3DTrenchy",
+      "source_repo_commit": "13ce8ed91c54a6124ead176f09ba0c3f6268ce96",
+      "source_path": "models/-3dtrenchy/LowPoly_Trenchy(70kTris).stl",
+      "source_sha256": "2f3c14980757283a94816c0bf4cc2819931697cc759af0bec12f04dde3bea7af",
+      "source_bytes": 3998284,
+      "source_triangles": 79964,
+      "bbox_min": [
+        -2.608558,
+        199.128357,
+        63.917229
+      ],
+      "bbox_max": [
+        30.796791,
+        272.498871,
+        97.992577
+      ],
+      "extent": [
+        33.405349,
+        73.370514,
+        34.075348
+      ],
+      "source_url": "https://github.com/3DPrintMyRide/-3DTrenchy",
+      "creator": "3DPrintMyRide",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "baseline_report": "baseline_fac8ba2/reports/LowPoly_Trenchy-report.json",
+      "baseline_report_sha256": "749c0203be93b764bd60c46edf21c7544c003d4dcbbd15934c5683e276cdfa44",
+      "baseline_triangle_goal": 23989,
+      "baseline_goal_units": 0.2032,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "bananas",
+      "source_repo": "https://github.com/andycana/image3d-free-stl-library",
+      "source_repo_commit": "607ad74aef7d2bb12ea0ded859795b0e5495ecf5",
+      "source_path": "models/image3d-free-stl-library/models/bananas/model.stl",
+      "source_sha256": "1b0225fc0ad109d1af24560e92117ed0de9f5f0b83b0848efbb5b9df72cf19b0",
+      "source_bytes": 2343484,
+      "source_triangles": 46868,
+      "bbox_min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bbox_max": [
+        100.0,
+        40.67448,
+        29.793333
+      ],
+      "extent": [
+        100.0,
+        40.67448,
+        29.793333
+      ],
+      "source_url": "https://polyhaven.com/a/bananas",
+      "creator": "Alexander Shulha",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image3d_page": "https://image3d.io/models/bananas/",
+      "baseline_report": "baseline_fac8ba2/reports/bananas-report.json",
+      "baseline_report_sha256": "f072324997b397b89f77110bcc9f2a39d2c60ca6131efa716ce38712bc4439ef",
+      "baseline_triangle_goal": 14060,
+      "baseline_goal_units": 0.277,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "ceramic-pot",
+      "source_repo": "https://github.com/andycana/image3d-free-stl-library",
+      "source_repo_commit": "607ad74aef7d2bb12ea0ded859795b0e5495ecf5",
+      "source_path": "models/image3d-free-stl-library/models/ceramic-pot/model.stl",
+      "source_sha256": "bb73367b52c744e11c66b7e3432db8d56c71bdbf41fbecb4fd2461d892525327",
+      "source_bytes": 179684,
+      "source_triangles": 3592,
+      "bbox_min": [
+        -50.000004,
+        -0.134364,
+        -38.174202
+      ],
+      "bbox_max": [
+        49.999996,
+        56.500347,
+        38.283268
+      ],
+      "extent": [
+        100.0,
+        56.634712,
+        76.45747
+      ],
+      "source_url": "https://polyhaven.com/a/ceramic_pot",
+      "creator": "Aron \u0141yczek",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image3d_page": "https://image3d.io/models/ceramic-pot/",
+      "baseline_report": "baseline_fac8ba2/reports/ceramic-pot-report.json",
+      "baseline_report_sha256": "b39a9e2291e7d0b40894fb3a7e1a6a3c72545f413cd136030d0ea41e0a2edf43",
+      "baseline_triangle_goal": 1078,
+      "baseline_goal_units": 0.277,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "simple-gear-wheel",
+      "source_repo": "https://github.com/andycana/image3d-free-stl-library",
+      "source_repo_commit": "607ad74aef7d2bb12ea0ded859795b0e5495ecf5",
+      "source_path": "models/image3d-free-stl-library/models/simple-gear-wheel/model.stl",
+      "source_sha256": "59e3ef9b9754ad22822b6d8026f1efe456d5ffd4039e176faa58dcec63241150",
+      "source_bytes": 153684,
+      "source_triangles": 3072,
+      "bbox_min": [
+        -1.191445,
+        -0.122984,
+        -1.191445
+      ],
+      "bbox_max": [
+        1.191445,
+        0.122984,
+        1.191445
+      ],
+      "extent": [
+        2.38289,
+        0.245968,
+        2.38289
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zahnrad_20230523_001.stl",
+      "creator": "PantheraLeo1359531",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image3d_page": "https://image3d.io/models/simple-gear-wheel/",
+      "baseline_report": "baseline_fac8ba2/reports/simple-gear-wheel-report.json",
+      "baseline_report_sha256": "5267b305e5914b6e0c973c5ba0504089573b894c4e82064c2422f3dcaf87083a",
+      "baseline_triangle_goal": 922,
+      "baseline_goal_units": 0.0066,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "utah-teapot-solid",
+      "source_repo": "https://github.com/andycana/image3d-free-stl-library",
+      "source_repo_commit": "607ad74aef7d2bb12ea0ded859795b0e5495ecf5",
+      "source_path": "models/image3d-free-stl-library/models/utah-teapot-solid/model.stl",
+      "source_sha256": "0ba068b3ffd2a927b72d5037a163fcc17860bc474c06f0e85a78ad34faccce15",
+      "source_bytes": 471984,
+      "source_triangles": 9438,
+      "bbox_min": [
+        -8.16389,
+        -5.369761,
+        0.0
+      ],
+      "bbox_max": [
+        9.412367,
+        5.557278,
+        8.571527
+      ],
+      "extent": [
+        17.576257,
+        10.927038,
+        8.571527
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Utah_teapot_(solid).stl",
+      "creator": "zzubnik (Nik Clark)",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image3d_page": "https://image3d.io/models/utah-teapot-solid/",
+      "baseline_report": "baseline_fac8ba2/reports/utah-teapot-solid-report.json",
+      "baseline_report_sha256": "2ef6e7d46b7c2f3ed2f14ce8292def6c0ac08e560a1573569ee36433f6f80526",
+      "baseline_triangle_goal": 2831,
+      "baseline_goal_units": 0.04869,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "carved-wooden-elephant",
+      "source_repo": "https://github.com/andycana/image3d-free-stl-library",
+      "source_repo_commit": "607ad74aef7d2bb12ea0ded859795b0e5495ecf5",
+      "source_path": "models/image3d-free-stl-library/models/carved-wooden-elephant/model.stl",
+      "source_sha256": "31602fe1cd6b4284b6d46751a5e6716fca261f5a837fb63746e0caeb4a9507ff",
+      "source_bytes": 137684,
+      "source_triangles": 2752,
+      "bbox_min": [
+        -56.391495,
+        -0.554642,
+        -22.457451
+      ],
+      "bbox_max": [
+        43.608505,
+        87.509033,
+        30.258196
+      ],
+      "extent": [
+        100.0,
+        88.063675,
+        52.715647
+      ],
+      "source_url": "https://polyhaven.com/a/carved_wooden_elephant",
+      "creator": "Greg Zaal",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image3d_page": "https://image3d.io/models/carved-wooden-elephant/",
+      "baseline_report": "baseline_fac8ba2/reports/carved-wooden-elephant-report.json",
+      "baseline_report_sha256": "9344897ada31227befa06a95435c2f73a0b811aabeb473f5ee836ecc2341d153",
+      "baseline_triangle_goal": 826,
+      "baseline_goal_units": 0.277,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "croissant",
+      "source_repo": "https://github.com/andycana/image3d-free-stl-library",
+      "source_repo_commit": "607ad74aef7d2bb12ea0ded859795b0e5495ecf5",
+      "source_path": "models/image3d-free-stl-library/models/croissant/model.stl",
+      "source_sha256": "0a4534060417162de32ae9b3363d52f09978a594ef50fb25d8fda5d3f3a4bd52",
+      "source_bytes": 99584,
+      "source_triangles": 1990,
+      "bbox_min": [
+        -51.041733,
+        -0.516811,
+        -16.15045
+      ],
+      "bbox_max": [
+        48.958267,
+        30.481024,
+        21.605309
+      ],
+      "extent": [
+        100.0,
+        30.997835,
+        37.755758
+      ],
+      "source_url": "https://polyhaven.com/a/croissant",
+      "creator": "Greg Zaal, Dario Barresi",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image3d_page": "https://image3d.io/models/croissant/",
+      "baseline_report": "baseline_fac8ba2/reports/croissant-report.json",
+      "baseline_report_sha256": "a1b5343a8d11b3011eea87413bcd2976b71e510c3c1c968129479ec60d6f77ac",
+      "baseline_triangle_goal": 597,
+      "baseline_goal_units": 0.277,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "rubber-duck-toy",
+      "source_repo": "https://github.com/andycana/image3d-free-stl-library",
+      "source_repo_commit": "607ad74aef7d2bb12ea0ded859795b0e5495ecf5",
+      "source_path": "models/image3d-free-stl-library/models/rubber-duck-toy/model.stl",
+      "source_sha256": "c832cda14061305e7c03dc2cb6936da557bccae0955babdd18839a5eaa6354f2",
+      "source_bytes": 214484,
+      "source_triangles": 4288,
+      "bbox_min": [
+        -35.583878,
+        -0.014846,
+        -48.697567
+      ],
+      "bbox_max": [
+        35.583881,
+        95.158745,
+        51.302433
+      ],
+      "extent": [
+        71.167759,
+        95.173591,
+        100.0
+      ],
+      "source_url": "https://polyhaven.com/a/rubber_duck_toy",
+      "creator": "Plat251",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image3d_page": "https://image3d.io/models/rubber-duck-toy/",
+      "baseline_report": "baseline_fac8ba2/reports/rubber-duck-toy-report.json",
+      "baseline_report_sha256": "8c6dcafcd2d1d68db4a4a9bfe31645ff0df4b748c07777e2bab5fcd11dd38837",
+      "baseline_triangle_goal": 1286,
+      "baseline_goal_units": 0.277,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    },
+    {
+      "name": "food-apple-01",
+      "source_repo": "https://github.com/andycana/image3d-free-stl-library",
+      "source_repo_commit": "607ad74aef7d2bb12ea0ded859795b0e5495ecf5",
+      "source_path": "models/image3d-free-stl-library/models/food-apple-01/model.stl",
+      "source_sha256": "99e9876f738485b9f3a6f047f8f94743816b4d393928c71ed2c65bcc6332c226",
+      "source_bytes": 350684,
+      "source_triangles": 7012,
+      "bbox_min": [
+        -49.59079,
+        -0.023188,
+        -46.96233
+      ],
+      "bbox_max": [
+        50.40921,
+        87.50132,
+        51.336716
+      ],
+      "extent": [
+        100.0,
+        87.524507,
+        98.299046
+      ],
+      "source_url": "https://polyhaven.com/a/food_apple_01",
+      "creator": "Oliver Harries",
+      "license": "CC0 1.0 Universal",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image3d_page": "https://image3d.io/models/food-apple-01/",
+      "baseline_report": "baseline_fac8ba2/reports/food-apple-01-report.json",
+      "baseline_report_sha256": "1cc869c048b441166d76b7cb29334cc0b5bcb44de29aa46cbcd64406e9442a12",
+      "baseline_triangle_goal": 2104,
+      "baseline_goal_units": 0.277,
+      "baseline_passed": false,
+      "baseline_geometry_passed": null,
+      "baseline_target_met": null,
+      "baseline_accepted": null,
+      "baseline_source_free": null
+    }
+  ]
+}

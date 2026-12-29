@@ -1,0 +1,2531 @@
+{
+  "rows": 32,
+  "trials": 288,
+  "exact": 288,
+  "errors": [],
+  "ranking": {
+    "stock3": {
+      "Geometry": 12,
+      "Accepted": 5,
+      "Safe": 12,
+      "Reduced": 31,
+      "TargetMet": 15,
+      "TopologyOK": 29,
+      "Exact": 32,
+      "DimensionsPassed": 16,
+      "VolumeApplicable": 29,
+      "VolumePassed": 26,
+      "Seen": 22498219,
+      "Checked": 1269849,
+      "Collapsed": 1259897,
+      "Output": 87040,
+      "Controls": 199513,
+      "Recipe": 2025593,
+      "strict": 5,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 31.998555421000002,
+      "attempts": 32,
+      "medianMS": 1028.478229,
+      "actions": {
+        "-1": 32
+      },
+      "returned": {
+        "7": 32
+      },
+      "medianPeak": 1.2359245464586595,
+      "meanPeak": 2.188583803077797,
+      "mean": {
+        "F": 0.8167794050181311,
+        "R": 0.7973241747841174,
+        "High": 1.5061823361394813,
+        "Local": 1.7629728066077643,
+        "Bounds": 1.811598342406554,
+        "Vol": 0.3503274354444555,
+        "VolPct": -0.7288091528697456,
+        "MaxF": 2.6947597429319123,
+        "MaxR": 2.2077946273660585,
+        "SignMean": -0.32298024748660276,
+        "Sign05": -0.7823108599804149,
+        "Sign95": 0.14933350885522081,
+        "Controls": 6234.78125,
+        "Recipe": 63299.78125,
+        "BuildMS": 853.7435026875,
+        "ReplayMS": 139.027914125,
+        "DiagnosticsMS": 7.18344009375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 5,
+          "geometry": 12
+        }
+      }
+    },
+    "probe": {
+      "Geometry": 9,
+      "Accepted": 4,
+      "Safe": 9,
+      "Reduced": 31,
+      "TargetMet": 15,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 11,
+      "VolumeApplicable": 26,
+      "VolumePassed": 23,
+      "Seen": 8164771,
+      "Checked": 459419,
+      "Collapsed": 456014,
+      "Output": 86970,
+      "Controls": 199513,
+      "Recipe": 2025607,
+      "strict": 4,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 19.663884290000002,
+      "attempts": 32,
+      "medianMS": 616.9863745,
+      "actions": {
+        "0": 32
+      },
+      "returned": {
+        "0": 32
+      },
+      "medianPeak": 1.2361850131846683,
+      "meanPeak": 2.164057705497366,
+      "mean": {
+        "F": 0.8209014870627327,
+        "R": 0.805335737030298,
+        "High": 1.4958671286662684,
+        "Local": 1.7522154481953,
+        "Bounds": 1.8989587561126835,
+        "Vol": 0.38354221880300793,
+        "VolPct": -0.715997782603575,
+        "MaxF": 2.7850271980082315,
+        "MaxR": 2.214916315099624,
+        "SignMean": -0.32618698343634955,
+        "Sign05": -0.7829433286239914,
+        "Sign95": 0.13327821708007762,
+        "Controls": 6234.78125,
+        "Recipe": 63300.21875,
+        "BuildMS": 459.20448690625,
+        "ReplayMS": 139.5422356875,
+        "DiagnosticsMS": 7.2240625625
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 4,
+          "geometry": 9
+        }
+      }
+    },
+    "rule": {
+      "Geometry": 14,
+      "Accepted": 12,
+      "Safe": 14,
+      "Reduced": 32,
+      "TargetMet": 25,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 17,
+      "VolumeApplicable": 32,
+      "VolumePassed": 31,
+      "Seen": 9250306,
+      "Checked": 507347,
+      "Collapsed": 505211,
+      "Output": 77310,
+      "Controls": 339176,
+      "Recipe": 3674804,
+      "strict": 12,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 37.80964308,
+      "attempts": 60,
+      "medianMS": 1149.1781035,
+      "actions": {
+        "6": 9,
+        "0": 4,
+        "4": 10,
+        "5": 4,
+        "2": 5
+      },
+      "returned": {
+        "0": 9,
+        "4": 10,
+        "5": 3,
+        "2": 5,
+        "6": 5
+      },
+      "medianPeak": 1.1852971952475262,
+      "meanPeak": 1.8818379885686374,
+      "mean": {
+        "F": 0.6319223741197858,
+        "R": 0.621629762281157,
+        "High": 1.2206299653482044,
+        "Local": 1.5323484359729793,
+        "Bounds": 1.3583540938665841,
+        "Vol": 0.19363251583904315,
+        "VolPct": -0.5133123939235859,
+        "MaxF": 2.401848702689836,
+        "MaxR": 1.9479275077266425,
+        "SignMean": -0.19349871319717024,
+        "Sign05": -0.5976473988633605,
+        "Sign95": 0.2033897080388185,
+        "Controls": 10599.25,
+        "Recipe": 114837.625,
+        "BuildMS": 461.75107296875,
+        "ReplayMS": 174.62397528125,
+        "DiagnosticsMS": 7.169071625
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 12,
+          "geometry": 14
+        }
+      }
+    },
+    "source": {
+      "Geometry": 16,
+      "Accepted": 11,
+      "Safe": 16,
+      "Reduced": 31,
+      "TargetMet": 23,
+      "TopologyOK": 31,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 31,
+      "VolumePassed": 31,
+      "Seen": 10192901,
+      "Checked": 555122,
+      "Collapsed": 553111,
+      "Output": 78894,
+      "Controls": 367035,
+      "Recipe": 4017380,
+      "strict": 11,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 41.946889577,
+      "attempts": 60,
+      "medianMS": 1341.5756875,
+      "actions": {
+        "4": 14,
+        "0": 4,
+        "5": 9,
+        "2": 2,
+        "3": 3
+      },
+      "returned": {
+        "4": 14,
+        "0": 6,
+        "5": 7,
+        "2": 2,
+        "3": 3
+      },
+      "medianPeak": 1.0109065154437398,
+      "meanPeak": 1.7134175393375013,
+      "mean": {
+        "F": 0.5538482920795724,
+        "R": 0.5423377414952887,
+        "High": 1.1588755496210295,
+        "Local": 1.4649391471518245,
+        "Bounds": 1.2320939475552113,
+        "Vol": 0.14880542563992863,
+        "VolPct": -0.4302122944165224,
+        "MaxF": 2.277263920650897,
+        "MaxR": 1.8108515389177875,
+        "SignMean": -0.14602444066781278,
+        "Sign05": -0.51285805996911,
+        "Sign95": 0.20392369783410264,
+        "Controls": 11469.84375,
+        "Recipe": 125543.125,
+        "BuildMS": 543.60989590625,
+        "ReplayMS": 197.172334625,
+        "DiagnosticsMS": 7.16819259375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 11,
+          "geometry": 16
+        }
+      }
+    },
+    "unsigned": {
+      "Geometry": 16,
+      "Accepted": 12,
+      "Safe": 16,
+      "Reduced": 32,
+      "TargetMet": 25,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 17,
+      "VolumeApplicable": 32,
+      "VolumePassed": 32,
+      "Seen": 10950825,
+      "Checked": 595327,
+      "Collapsed": 592950,
+      "Output": 77424,
+      "Controls": 408990,
+      "Recipe": 4444452,
+      "strict": 12,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 42.798682996000004,
+      "attempts": 60,
+      "medianMS": 1472.079604,
+      "actions": {
+        "5": 8,
+        "0": 4,
+        "4": 18,
+        "3": 2
+      },
+      "returned": {
+        "5": 6,
+        "0": 7,
+        "4": 17,
+        "3": 2
+      },
+      "medianPeak": 0.9874103862155673,
+      "meanPeak": 1.7001956592468581,
+      "mean": {
+        "F": 0.5593030346770821,
+        "R": 0.5499252254370405,
+        "High": 1.1262598990911856,
+        "Local": 1.452572367118219,
+        "Bounds": 1.2482344117501345,
+        "Vol": 0.1502987466675021,
+        "VolPct": -0.44870347291776697,
+        "MaxF": 2.251738485352619,
+        "MaxR": 1.803745679372534,
+        "SignMean": -0.15088603251528399,
+        "Sign05": -0.519415408100139,
+        "Sign95": 0.20489116798588444,
+        "Controls": 12780.9375,
+        "Recipe": 138889.125,
+        "BuildMS": 551.07501696875,
+        "ReplayMS": 209.64280603125,
+        "DiagnosticsMS": 7.19072778125
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 12,
+          "geometry": 16
+        }
+      }
+    },
+    "learned": {
+      "Geometry": 18,
+      "Accepted": 12,
+      "Safe": 18,
+      "Reduced": 32,
+      "TargetMet": 24,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 32,
+      "VolumePassed": 32,
+      "Seen": 11261838,
+      "Checked": 612320,
+      "Collapsed": 609798,
+      "Output": 77564,
+      "Controls": 436473,
+      "Recipe": 4709971,
+      "strict": 12,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 42.910655162000005,
+      "attempts": 60,
+      "medianMS": 1443.9841455,
+      "actions": {
+        "5": 7,
+        "0": 4,
+        "4": 20,
+        "3": 1
+      },
+      "returned": {
+        "5": 5,
+        "0": 7,
+        "4": 19,
+        "3": 1
+      },
+      "medianPeak": 0.872737499727357,
+      "meanPeak": 1.6805501530323492,
+      "mean": {
+        "F": 0.554500255043733,
+        "R": 0.5453391918298941,
+        "High": 1.1072090203937617,
+        "Local": 1.43292686090371,
+        "Bounds": 1.2446088218284175,
+        "Vol": 0.15057265075444354,
+        "VolPct": -0.44881539039358037,
+        "MaxF": 2.2287130622495215,
+        "MaxR": 1.777963901958288,
+        "SignMean": -0.15072043792058742,
+        "Sign05": -0.5167259407173324,
+        "Sign95": 0.20023684787458676,
+        "Controls": 13639.78125,
+        "Recipe": 147186.59375,
+        "BuildMS": 550.50947271875,
+        "ReplayMS": 213.69883596875,
+        "DiagnosticsMS": 7.19937228125
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 12,
+          "geometry": 18
+        }
+      }
+    },
+    "oracle": {
+      "Geometry": 18,
+      "Accepted": 13,
+      "Safe": 18,
+      "Reduced": 32,
+      "TargetMet": 24,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 20,
+      "VolumeApplicable": 32,
+      "VolumePassed": 32,
+      "Seen": 11457145,
+      "Checked": 624049,
+      "Collapsed": 621617,
+      "Output": 75410,
+      "Controls": 454620,
+      "Recipe": 4828190,
+      "strict": 13,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 40.709868996,
+      "attempts": 60,
+      "medianMS": 1375.4824374999998,
+      "actions": {
+        "5": 2,
+        "0": 4,
+        "4": 20,
+        "3": 2,
+        "6": 1,
+        "2": 3
+      },
+      "returned": {
+        "5": 2,
+        "0": 4,
+        "4": 20,
+        "3": 2,
+        "6": 1,
+        "2": 3
+      },
+      "medianPeak": 0.9003721541413561,
+      "meanPeak": 1.6059775298625159,
+      "mean": {
+        "F": 0.531859034284914,
+        "R": 0.5218798221538448,
+        "High": 1.0819427920447766,
+        "Local": 1.3571709452123148,
+        "Bounds": 1.1942322872321902,
+        "Vol": 0.14028053366914747,
+        "VolPct": -0.4192031819320063,
+        "MaxF": 2.151025116912211,
+        "MaxR": 1.7735995601564911,
+        "SignMean": -0.13731953206511915,
+        "Sign05": -0.49382071757505525,
+        "Sign95": 0.2025521043624349,
+        "Controls": 14206.875,
+        "Recipe": 150880.9375,
+        "BuildMS": 516.3937448125,
+        "ReplayMS": 215.296191375,
+        "DiagnosticsMS": 7.187398375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 13,
+          "geometry": 18
+        }
+      }
+    },
+    "fixed-edge": {
+      "Geometry": 11,
+      "Accepted": 5,
+      "Safe": 11,
+      "Reduced": 31,
+      "TargetMet": 15,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 13,
+      "VolumeApplicable": 26,
+      "VolumePassed": 23,
+      "Seen": 8217768,
+      "Checked": 459777,
+      "Collapsed": 456197,
+      "Output": 86604,
+      "Controls": 199513,
+      "Recipe": 2030557,
+      "strict": 5,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 34.160439117,
+      "attempts": 60,
+      "medianMS": 1107.940209,
+      "actions": {
+        "1": 28,
+        "0": 4
+      },
+      "returned": {
+        "0": 13,
+        "1": 19
+      },
+      "medianPeak": 1.1795867373292337,
+      "meanPeak": 2.0745209256730432,
+      "mean": {
+        "F": 0.814563243748915,
+        "R": 0.7940815911010882,
+        "High": 1.5014002267229267,
+        "Local": 1.7317245020799006,
+        "Bounds": 1.7394448458313145,
+        "Vol": 0.3572913644863953,
+        "VolPct": -0.6559657929960131,
+        "MaxF": 2.7520918847222116,
+        "MaxR": 2.1919110405482582,
+        "SignMean": -0.30352265142344664,
+        "Sign05": -0.778830577809824,
+        "Sign95": 0.17800371242537327,
+        "Controls": 6234.78125,
+        "Recipe": 63454.90625,
+        "BuildMS": 396.89213396875,
+        "ReplayMS": 154.77289196875,
+        "DiagnosticsMS": 7.219160125
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 5,
+          "geometry": 11
+        }
+      }
+    },
+    "fixed-move": {
+      "Geometry": 12,
+      "Accepted": 7,
+      "Safe": 12,
+      "Reduced": 31,
+      "TargetMet": 17,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 17,
+      "VolumeApplicable": 26,
+      "VolumePassed": 26,
+      "Seen": 8229124,
+      "Checked": 460361,
+      "Collapsed": 458992,
+      "Output": 81014,
+      "Controls": 199513,
+      "Recipe": 2026127,
+      "strict": 7,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 33.35510383,
+      "attempts": 60,
+      "medianMS": 1098.48023,
+      "actions": {
+        "2": 28,
+        "0": 4
+      },
+      "returned": {
+        "2": 27,
+        "0": 5
+      },
+      "medianPeak": 1.064202153767828,
+      "meanPeak": 1.8983412089698435,
+      "mean": {
+        "F": 0.5591019191362049,
+        "R": 0.5410649143398545,
+        "High": 1.3214103458796678,
+        "Local": 1.5992879982182258,
+        "Bounds": 1.3498936584022816,
+        "Vol": 0.15584978085152082,
+        "VolPct": -0.36557221353419844,
+        "MaxF": 2.5546057746879947,
+        "MaxR": 2.041612145887583,
+        "SignMean": -0.13879431266107395,
+        "Sign05": -0.5085467989897063,
+        "Sign95": 0.20699224423269108,
+        "Controls": 6234.78125,
+        "Recipe": 63316.46875,
+        "BuildMS": 360.66699996875,
+        "ReplayMS": 149.62341396875,
+        "DiagnosticsMS": 7.141093875
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 7,
+          "geometry": 12
+        }
+      }
+    },
+    "fixed-joint": {
+      "Geometry": 12,
+      "Accepted": 7,
+      "Safe": 12,
+      "Reduced": 31,
+      "TargetMet": 18,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 26,
+      "VolumePassed": 26,
+      "Seen": 8331168,
+      "Checked": 460933,
+      "Collapsed": 459050,
+      "Output": 80898,
+      "Controls": 199513,
+      "Recipe": 2033032,
+      "strict": 7,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 34.893382124,
+      "attempts": 60,
+      "medianMS": 1124.8441465,
+      "actions": {
+        "3": 28,
+        "0": 4
+      },
+      "returned": {
+        "3": 27,
+        "0": 5
+      },
+      "medianPeak": 1.12920801848836,
+      "meanPeak": 1.884569741085429,
+      "mean": {
+        "F": 0.5703319466962059,
+        "R": 0.5465744912444275,
+        "High": 1.3399189515029297,
+        "Local": 1.6451128493683131,
+        "Bounds": 1.4205285430520849,
+        "Vol": 0.14668747032070553,
+        "VolPct": -0.3392452930183648,
+        "MaxF": 2.594069420351983,
+        "MaxR": 1.9964598154679971,
+        "SignMean": -0.12626934654521899,
+        "Sign05": -0.49172346186390437,
+        "Sign95": 0.24262667646799968,
+        "Controls": 6234.78125,
+        "Recipe": 63532.25,
+        "BuildMS": 384.5300611875,
+        "ReplayMS": 173.5475625,
+        "DiagnosticsMS": 7.1532370625
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 7,
+          "geometry": 12
+        }
+      }
+    },
+    "fixed-fine": {
+      "Geometry": 18,
+      "Accepted": 11,
+      "Safe": 18,
+      "Reduced": 32,
+      "TargetMet": 22,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 32,
+      "VolumePassed": 31,
+      "Seen": 12564972,
+      "Checked": 682776,
+      "Collapsed": 680088,
+      "Output": 76260,
+      "Controls": 502449,
+      "Recipe": 5367028,
+      "strict": 11,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 42.183271454,
+      "attempts": 60,
+      "medianMS": 1441.8755625,
+      "actions": {
+        "4": 28,
+        "0": 4
+      },
+      "returned": {
+        "4": 26,
+        "0": 6
+      },
+      "medianPeak": 0.8533498368170511,
+      "meanPeak": 1.6991303783479135,
+      "mean": {
+        "F": 0.5728154861633262,
+        "R": 0.5636407227485097,
+        "High": 1.0994294219024099,
+        "Local": 1.361545240194121,
+        "Bounds": 1.245542347720767,
+        "Vol": 0.1747243310701382,
+        "VolPct": -0.43410212947157734,
+        "MaxF": 2.128223016435417,
+        "MaxR": 1.7613475283268492,
+        "SignMean": -0.17353346039350304,
+        "Sign05": -0.5403588221588879,
+        "Sign95": 0.18934263393601425,
+        "Controls": 15701.53125,
+        "Recipe": 167719.625,
+        "BuildMS": 523.8603151562501,
+        "ReplayMS": 231.7561758125,
+        "DiagnosticsMS": 7.21216134375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 11,
+          "geometry": 18
+        }
+      }
+    },
+    "fixed-guides": {
+      "Geometry": 12,
+      "Accepted": 10,
+      "Safe": 12,
+      "Reduced": 32,
+      "TargetMet": 24,
+      "TopologyOK": 30,
+      "Exact": 32,
+      "DimensionsPassed": 15,
+      "VolumeApplicable": 30,
+      "VolumePassed": 29,
+      "Seen": 8326276,
+      "Checked": 453854,
+      "Collapsed": 451422,
+      "Output": 76834,
+      "Controls": 349551,
+      "Recipe": 3875784,
+      "strict": 10,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 46.945357246,
+      "attempts": 60,
+      "medianMS": 1570.701937,
+      "actions": {
+        "5": 28,
+        "0": 4
+      },
+      "returned": {
+        "5": 21,
+        "0": 11
+      },
+      "medianPeak": 1.3499553309895624,
+      "meanPeak": 2.0482498023047384,
+      "mean": {
+        "F": 0.6914693608629496,
+        "R": 0.6680547705836193,
+        "High": 1.4238174529538155,
+        "Local": 1.7054286984587133,
+        "Bounds": 1.553587257501485,
+        "Vol": 0.22170465316592688,
+        "VolPct": -0.5538167699516431,
+        "MaxF": 2.8069143630823343,
+        "MaxR": 2.237052174908936,
+        "SignMean": -0.20818344327265023,
+        "Sign05": -0.6263241453874249,
+        "Sign95": 0.21610429822194435,
+        "Controls": 10923.46875,
+        "Recipe": 121118.25,
+        "BuildMS": 685.03319659375,
+        "ReplayMS": 169.010188875,
+        "DiagnosticsMS": 7.15105078125
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 10,
+          "geometry": 12
+        }
+      }
+    },
+    "fixed-budget": {
+      "Geometry": 11,
+      "Accepted": 8,
+      "Safe": 11,
+      "Reduced": 32,
+      "TargetMet": 23,
+      "TopologyOK": 30,
+      "Exact": 32,
+      "DimensionsPassed": 14,
+      "VolumeApplicable": 30,
+      "VolumePassed": 29,
+      "Seen": 6412923,
+      "Checked": 354449,
+      "Collapsed": 352582,
+      "Output": 76068,
+      "Controls": 282205,
+      "Recipe": 3119515,
+      "strict": 8,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 31.882906867000003,
+      "attempts": 60,
+      "medianMS": 1047.7300215,
+      "actions": {
+        "6": 28,
+        "0": 4
+      },
+      "returned": {
+        "0": 15,
+        "6": 17
+      },
+      "medianPeak": 1.263741016043582,
+      "meanPeak": 2.2511994480234523,
+      "mean": {
+        "F": 0.7732873640250392,
+        "R": 0.7363948135622772,
+        "High": 1.5007391329388136,
+        "Local": 1.7637548207007117,
+        "Bounds": 1.8502594949741311,
+        "Vol": 0.24868959993958129,
+        "VolPct": -0.6982901112429699,
+        "MaxF": 2.8567129144788805,
+        "MaxR": 2.261178393729647,
+        "SignMean": -0.23470981466238353,
+        "Sign05": -0.7087362930413548,
+        "Sign95": 0.2093238884143927,
+        "Controls": 8818.90625,
+        "Recipe": 97484.84375,
+        "BuildMS": 386.326315,
+        "ReplayMS": 122.48525128125,
+        "DiagnosticsMS": 7.18566134375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 8,
+          "geometry": 11
+        }
+      }
+    },
+    "qem": {
+      "Geometry": 9,
+      "Accepted": 4,
+      "Safe": 9,
+      "Reduced": 31,
+      "TargetMet": 15,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 11,
+      "VolumeApplicable": 26,
+      "VolumePassed": 23,
+      "Seen": 8164771,
+      "Checked": 459419,
+      "Collapsed": 456014,
+      "Output": 86970,
+      "Controls": 199513,
+      "Recipe": 2025607,
+      "strict": 4,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 14.81219579,
+      "attempts": 32,
+      "medianMS": 502.18147999999997,
+      "actions": {
+        "-2": 32
+      },
+      "returned": {
+        "8": 32
+      },
+      "medianPeak": 1.2361850131846683,
+      "meanPeak": 2.164057705497366,
+      "mean": {
+        "F": 0.8209014870627327,
+        "R": 0.805335737030298,
+        "High": 1.4958671286662684,
+        "Local": 1.7522154481953,
+        "Bounds": 1.8989587561126835,
+        "Vol": 0.38354221880300793,
+        "VolPct": -0.715997782603575,
+        "MaxF": 2.7850271980082315,
+        "MaxR": 2.214916315099624,
+        "SignMean": -0.32618698343634955,
+        "Sign05": -0.7829433286239914,
+        "Sign95": 0.13327821708007762,
+        "Controls": 6234.78125,
+        "Recipe": 63300.21875,
+        "BuildMS": 316.52271746875,
+        "ReplayMS": 139.14367834375,
+        "DiagnosticsMS": 7.214722625
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 4,
+          "geometry": 9
+        }
+      }
+    },
+    "direct-probe": {
+      "Geometry": 9,
+      "Accepted": 4,
+      "Safe": 9,
+      "Reduced": 31,
+      "TargetMet": 15,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 11,
+      "VolumeApplicable": 26,
+      "VolumePassed": 23,
+      "Seen": 8164771,
+      "Checked": 459419,
+      "Collapsed": 456014,
+      "Output": 86970,
+      "Controls": 199513,
+      "Recipe": 2025607,
+      "strict": 4,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 19.391065125,
+      "attempts": 32,
+      "medianMS": 611.7509995,
+      "actions": {
+        "0": 32
+      },
+      "returned": {
+        "0": 32
+      },
+      "medianPeak": 1.2361850131846683,
+      "meanPeak": 2.164057705497366,
+      "mean": {
+        "F": 0.8209014870627327,
+        "R": 0.805335737030298,
+        "High": 1.4958671286662684,
+        "Local": 1.7522154481953,
+        "Bounds": 1.8989587561126835,
+        "Vol": 0.38354221880300793,
+        "VolPct": -0.715997782603575,
+        "MaxF": 2.7850271980082315,
+        "MaxR": 2.214916315099624,
+        "SignMean": -0.32618698343634955,
+        "Sign05": -0.7829433286239914,
+        "Sign95": 0.13327821708007762,
+        "Controls": 6234.78125,
+        "Recipe": 63300.21875,
+        "BuildMS": 459.20448690625,
+        "ReplayMS": 139.5422356875,
+        "DiagnosticsMS": 7.2240625625
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 4,
+          "geometry": 9
+        }
+      }
+    },
+    "direct-edge": {
+      "Geometry": 10,
+      "Accepted": 5,
+      "Safe": 10,
+      "Reduced": 31,
+      "TargetMet": 16,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 12,
+      "VolumeApplicable": 26,
+      "VolumePassed": 23,
+      "Seen": 8263637,
+      "Checked": 460231,
+      "Collapsed": 456273,
+      "Output": 86452,
+      "Controls": 199513,
+      "Recipe": 2033849,
+      "strict": 5,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 16.543337704000002,
+      "attempts": 32,
+      "medianMS": 560.709125,
+      "actions": {
+        "1": 32
+      },
+      "returned": {
+        "1": 32
+      },
+      "medianPeak": 1.1795867373292337,
+      "meanPeak": 2.1180123575497714,
+      "mean": {
+        "F": 0.8072355735354758,
+        "R": 0.7866662204270757,
+        "High": 1.4994799997597852,
+        "Local": 1.7537243043869037,
+        "Bounds": 1.7528715361387857,
+        "Vol": 0.346867359045199,
+        "VolPct": -0.6364285968791734,
+        "MaxF": 2.7556039129755,
+        "MaxR": 2.1995308529621433,
+        "SignMean": -0.28986731973743635,
+        "Sign05": -0.7678939627286281,
+        "Sign95": 0.18526329887161236,
+        "Controls": 6234.78125,
+        "Recipe": 63557.78125,
+        "BuildMS": 344.77778246875,
+        "ReplayMS": 165.0174505625,
+        "DiagnosticsMS": 7.18407021875
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 5,
+          "geometry": 10
+        }
+      }
+    },
+    "direct-move": {
+      "Geometry": 12,
+      "Accepted": 7,
+      "Safe": 12,
+      "Reduced": 31,
+      "TargetMet": 17,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 17,
+      "VolumeApplicable": 26,
+      "VolumePassed": 26,
+      "Seen": 8234208,
+      "Checked": 460096,
+      "Collapsed": 458992,
+      "Output": 81014,
+      "Controls": 199513,
+      "Recipe": 2026232,
+      "strict": 7,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 15.656103956,
+      "attempts": 32,
+      "medianMS": 532.8118334999999,
+      "actions": {
+        "2": 32
+      },
+      "returned": {
+        "2": 32
+      },
+      "medianPeak": 1.064202153767828,
+      "meanPeak": 1.892899449554776,
+      "mean": {
+        "F": 0.5383222635830162,
+        "R": 0.5205863643642351,
+        "High": 1.301503847418851,
+        "Local": 1.5796243946139463,
+        "Bounds": 1.3326404644428633,
+        "Vol": 0.1402534124141858,
+        "VolPct": -0.30354296155761185,
+        "MaxF": 2.543109892691735,
+        "MaxR": 2.046144497271528,
+        "SignMean": -0.1258253495026437,
+        "Sign05": -0.4883788504925955,
+        "Sign95": 0.2133705504718386,
+        "Controls": 6234.78125,
+        "Recipe": 63319.75,
+        "BuildMS": 330.23434884375,
+        "ReplayMS": 151.87579940625,
+        "DiagnosticsMS": 7.143100375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 7,
+          "geometry": 12
+        }
+      }
+    },
+    "direct-joint": {
+      "Geometry": 12,
+      "Accepted": 7,
+      "Safe": 12,
+      "Reduced": 31,
+      "TargetMet": 18,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 26,
+      "VolumePassed": 26,
+      "Seen": 8347081,
+      "Checked": 460693,
+      "Collapsed": 459050,
+      "Output": 80898,
+      "Controls": 199513,
+      "Recipe": 2034395,
+      "strict": 7,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 17.4948935,
+      "attempts": 32,
+      "medianMS": 580.8258335,
+      "actions": {
+        "3": 32
+      },
+      "returned": {
+        "3": 32
+      },
+      "medianPeak": 1.12920801848836,
+      "meanPeak": 1.8702039730931201,
+      "mean": {
+        "F": 0.5470343430397339,
+        "R": 0.5234608077286342,
+        "High": 1.3193841278078677,
+        "Local": 1.627412374014296,
+        "Bounds": 1.3842258494621678,
+        "Vol": 0.13010487025102613,
+        "VolPct": -0.27253623518830755,
+        "MaxF": 2.578461494289474,
+        "MaxR": 1.9916560748476326,
+        "SignMean": -0.11265465510951003,
+        "Sign05": -0.47013139367197043,
+        "Sign95": 0.24852543326820178,
+        "Controls": 6234.78125,
+        "Recipe": 63574.84375,
+        "BuildMS": 359.57768353125,
+        "ReplayMS": 179.95846875,
+        "DiagnosticsMS": 7.17926959375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 7,
+          "geometry": 12
+        }
+      }
+    },
+    "direct-fine": {
+      "Geometry": 18,
+      "Accepted": 11,
+      "Safe": 18,
+      "Reduced": 32,
+      "TargetMet": 22,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 32,
+      "VolumePassed": 32,
+      "Seen": 13606405,
+      "Checked": 734899,
+      "Collapsed": 732463,
+      "Output": 73926,
+      "Controls": 566679,
+      "Recipe": 6117092,
+      "strict": 11,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 25.550264873,
+      "attempts": 32,
+      "medianMS": 879.4187079999999,
+      "actions": {
+        "4": 32
+      },
+      "returned": {
+        "4": 32
+      },
+      "medianPeak": 0.8533498368170511,
+      "meanPeak": 1.7889825107373838,
+      "mean": {
+        "F": 0.5185201292233214,
+        "R": 0.5098107734872178,
+        "High": 1.0299128228520302,
+        "Local": 1.3145646098130621,
+        "Bounds": 1.3128452720894312,
+        "Vol": 0.1257184727649479,
+        "VolPct": -0.3647463848506748,
+        "MaxF": 2.066189115758618,
+        "MaxR": 1.7255931143118661,
+        "SignMean": -0.12386912434113392,
+        "Sign05": -0.4803063536312767,
+        "Sign95": 0.20653553184133872,
+        "Controls": 17708.71875,
+        "Recipe": 191159.125,
+        "BuildMS": 537.3439921875,
+        "ReplayMS": 253.8980755625,
+        "DiagnosticsMS": 7.20370953125
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 11,
+          "geometry": 18
+        }
+      }
+    },
+    "direct-guides": {
+      "Geometry": 10,
+      "Accepted": 10,
+      "Safe": 10,
+      "Reduced": 32,
+      "TargetMet": 27,
+      "TopologyOK": 30,
+      "Exact": 32,
+      "DimensionsPassed": 15,
+      "VolumeApplicable": 30,
+      "VolumePassed": 29,
+      "Seen": 8427341,
+      "Checked": 451097,
+      "Collapsed": 449041,
+      "Output": 71168,
+      "Controls": 435079,
+      "Recipe": 4931161,
+      "strict": 10,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 32.205014541,
+      "attempts": 32,
+      "medianMS": 1078.3401450000001,
+      "actions": {
+        "5": 32
+      },
+      "returned": {
+        "5": 32
+      },
+      "medianPeak": 1.4804844331699591,
+      "meanPeak": 2.1686532592899037,
+      "mean": {
+        "F": 0.6777482661298124,
+        "R": 0.6430392554291747,
+        "High": 1.4952290972746662,
+        "Local": 1.8578321888355376,
+        "Bounds": 1.4890795677256934,
+        "Vol": 0.1658012632673341,
+        "VolPct": -0.43843419184691523,
+        "MaxF": 2.9465761041409904,
+        "MaxR": 2.4364560487205034,
+        "SignMean": -0.16062400819085096,
+        "Sign05": -0.5991717556091832,
+        "Sign95": 0.26186443066018933,
+        "Controls": 13596.21875,
+        "Recipe": 154098.78125,
+        "BuildMS": 812.56261328125,
+        "ReplayMS": 186.69577865625,
+        "DiagnosticsMS": 7.14831246875
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 10,
+          "geometry": 10
+        }
+      }
+    },
+    "direct-budget": {
+      "Geometry": 7,
+      "Accepted": 7,
+      "Safe": 7,
+      "Reduced": 32,
+      "TargetMet": 28,
+      "TopologyOK": 29,
+      "Exact": 32,
+      "DimensionsPassed": 13,
+      "VolumeApplicable": 29,
+      "VolumePassed": 28,
+      "Seen": 5115234,
+      "Checked": 275477,
+      "Collapsed": 274646,
+      "Output": 70086,
+      "Controls": 336746,
+      "Recipe": 3879637,
+      "strict": 7,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 13.885526996000001,
+      "attempts": 32,
+      "medianMS": 471.6733125,
+      "actions": {
+        "6": 32
+      },
+      "returned": {
+        "6": 32
+      },
+      "medianPeak": 1.3918701887926686,
+      "meanPeak": 2.7357911261780465,
+      "mean": {
+        "F": 0.8090191527417887,
+        "R": 0.7556507215834392,
+        "High": 1.62982471571438,
+        "Local": 2.1346280588545596,
+        "Bounds": 2.1817842528344435,
+        "Vol": 0.19628842105799238,
+        "VolPct": -0.5962320748573806,
+        "MaxF": 3.2378652067714606,
+        "MaxR": 2.658317444533929,
+        "SignMean": -0.1963144595822109,
+        "Sign05": -0.7252804238860003,
+        "Sign95": 0.26909437229162875,
+        "Controls": 10523.3125,
+        "Recipe": 121238.65625,
+        "BuildMS": 319.0584999375,
+        "ReplayMS": 107.69976953125,
+        "DiagnosticsMS": 7.16444915625
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 7,
+          "geometry": 7
+        }
+      }
+    }
+  },
+  "rankingPairs": {
+    "learned vs rule": {
+      "wins": [
+        "asymmetric-hull-00"
+      ],
+      "losses": [
+        "collar-02"
+      ],
+      "peakBetter": 10,
+      "peakWorse": 4,
+      "peakMeanChange": -0.20128783553628815,
+      "bothStrict": 11,
+      "bothStrictPeakMeanChange": -0.005052624128397132
+    },
+    "learned vs stock3": {
+      "wins": [
+        "asymmetric-hull-00",
+        "petals-00",
+        "collar-03",
+        "faceted-shoulder-00",
+        "faceted-shoulder-01",
+        "faceted-shoulder-02",
+        "double-blister-00"
+      ],
+      "losses": [],
+      "peakBetter": 20,
+      "peakWorse": 5,
+      "peakMeanChange": -0.5080336500454476,
+      "bothStrict": 5,
+      "bothStrictPeakMeanChange": -0.021407800465874805
+    },
+    "learned vs probe": {
+      "wins": [
+        "asymmetric-hull-00",
+        "asymmetric-hull-03",
+        "petals-00",
+        "collar-03",
+        "faceted-shoulder-00",
+        "faceted-shoulder-01",
+        "faceted-shoulder-02",
+        "double-blister-00"
+      ],
+      "losses": [],
+      "peakBetter": 19,
+      "peakWorse": 6,
+      "peakMeanChange": -0.48350755246501687,
+      "bothStrict": 4,
+      "bothStrictPeakMeanChange": 0.0
+    },
+    "learned vs source": {
+      "wins": [
+        "asymmetric-hull-00"
+      ],
+      "losses": [],
+      "peakBetter": 5,
+      "peakWorse": 3,
+      "peakMeanChange": -0.03286738630515207,
+      "bothStrict": 11,
+      "bothStrictPeakMeanChange": -0.03674545533994817
+    },
+    "learned vs unsigned": {
+      "wins": [],
+      "losses": [],
+      "peakBetter": 2,
+      "peakWorse": 0,
+      "peakMeanChange": -0.01964550621450881,
+      "bothStrict": 12,
+      "bothStrictPeakMeanChange": 0.0
+    },
+    "learned vs fixed-fine": {
+      "wins": [
+        "asymmetric-hull-00"
+      ],
+      "losses": [],
+      "peakBetter": 1,
+      "peakWorse": 7,
+      "peakMeanChange": -0.018580225315564216,
+      "bothStrict": 11,
+      "bothStrictPeakMeanChange": 0.04022566492144609
+    },
+    "learned vs fixed-guides": {
+      "wins": [
+        "asymmetric-hull-03",
+        "faceted-shoulder-02"
+      ],
+      "losses": [],
+      "peakBetter": 18,
+      "peakWorse": 2,
+      "peakMeanChange": -0.36769964927238913,
+      "bothStrict": 10,
+      "bothStrictPeakMeanChange": -0.040420000873942985
+    },
+    "learned vs oracle": {
+      "wins": [],
+      "losses": [
+        "collar-02"
+      ],
+      "peakBetter": 1,
+      "peakWorse": 9,
+      "peakMeanChange": 0.0745726231698334,
+      "bothStrict": 12,
+      "bothStrictPeakMeanChange": 0.04087539219207962
+    },
+    "direct-edge vs qem": {
+      "wins": [
+        "asymmetric-hull-03"
+      ],
+      "losses": [],
+      "peakBetter": 14,
+      "peakWorse": 12,
+      "peakMeanChange": -0.046045347947594614,
+      "bothStrict": 4,
+      "bothStrictPeakMeanChange": 0.02776646633321886
+    },
+    "direct-joint vs direct-move": {
+      "wins": [
+        "asymmetric-hull-03"
+      ],
+      "losses": [
+        "faceted-shoulder-01"
+      ],
+      "peakBetter": 8,
+      "peakWorse": 22,
+      "peakMeanChange": -0.022695476461655838,
+      "bothStrict": 6,
+      "bothStrictPeakMeanChange": 0.014554517073687165
+    },
+    "direct-move vs qem": {
+      "wins": [
+        "faceted-shoulder-00",
+        "faceted-shoulder-01",
+        "double-blister-00"
+      ],
+      "losses": [],
+      "peakBetter": 27,
+      "peakWorse": 4,
+      "peakMeanChange": -0.27115825594259024,
+      "bothStrict": 4,
+      "bothStrictPeakMeanChange": -0.13165536751375595
+    }
+  },
+  "capped": {
+    "stock3": {
+      "Geometry": 12,
+      "Accepted": 5,
+      "Safe": 12,
+      "Reduced": 31,
+      "TargetMet": 15,
+      "TopologyOK": 29,
+      "Exact": 32,
+      "DimensionsPassed": 16,
+      "VolumeApplicable": 29,
+      "VolumePassed": 26,
+      "Seen": 22498219,
+      "Checked": 1269849,
+      "Collapsed": 1259897,
+      "Output": 87040,
+      "Controls": 199513,
+      "Recipe": 2025593,
+      "strict": 5,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 31.998555421000002,
+      "attempts": 32,
+      "medianMS": 1028.478229,
+      "actions": {
+        "-1": 32
+      },
+      "returned": {
+        "7": 32
+      },
+      "medianPeak": 1.2359245464586595,
+      "meanPeak": 2.188583803077797,
+      "mean": {
+        "F": 0.8167794050181311,
+        "R": 0.7973241747841174,
+        "High": 1.5061823361394813,
+        "Local": 1.7629728066077643,
+        "Bounds": 1.811598342406554,
+        "Vol": 0.3503274354444555,
+        "VolPct": -0.7288091528697456,
+        "MaxF": 2.6947597429319123,
+        "MaxR": 2.2077946273660585,
+        "SignMean": -0.32298024748660276,
+        "Sign05": -0.7823108599804149,
+        "Sign95": 0.14933350885522081,
+        "Controls": 6234.78125,
+        "Recipe": 63299.78125,
+        "BuildMS": 853.7435026875,
+        "ReplayMS": 139.027914125,
+        "DiagnosticsMS": 7.18344009375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 5,
+          "geometry": 12
+        }
+      }
+    },
+    "probe": {
+      "Geometry": 9,
+      "Accepted": 4,
+      "Safe": 9,
+      "Reduced": 31,
+      "TargetMet": 15,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 11,
+      "VolumeApplicable": 26,
+      "VolumePassed": 23,
+      "Seen": 8164771,
+      "Checked": 459419,
+      "Collapsed": 456014,
+      "Output": 86970,
+      "Controls": 199513,
+      "Recipe": 2025607,
+      "strict": 4,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 19.663884290000002,
+      "attempts": 32,
+      "medianMS": 616.9863745,
+      "actions": {
+        "0": 32
+      },
+      "returned": {
+        "0": 32
+      },
+      "medianPeak": 1.2361850131846683,
+      "meanPeak": 2.164057705497366,
+      "mean": {
+        "F": 0.8209014870627327,
+        "R": 0.805335737030298,
+        "High": 1.4958671286662684,
+        "Local": 1.7522154481953,
+        "Bounds": 1.8989587561126835,
+        "Vol": 0.38354221880300793,
+        "VolPct": -0.715997782603575,
+        "MaxF": 2.7850271980082315,
+        "MaxR": 2.214916315099624,
+        "SignMean": -0.32618698343634955,
+        "Sign05": -0.7829433286239914,
+        "Sign95": 0.13327821708007762,
+        "Controls": 6234.78125,
+        "Recipe": 63300.21875,
+        "BuildMS": 459.20448690625,
+        "ReplayMS": 139.5422356875,
+        "DiagnosticsMS": 7.2240625625
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 4,
+          "geometry": 9
+        }
+      }
+    },
+    "rule": {
+      "Geometry": 14,
+      "Accepted": 12,
+      "Safe": 14,
+      "Reduced": 32,
+      "TargetMet": 25,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 17,
+      "VolumeApplicable": 32,
+      "VolumePassed": 31,
+      "Seen": 9250306,
+      "Checked": 507347,
+      "Collapsed": 505211,
+      "Output": 77310,
+      "Controls": 339176,
+      "Recipe": 3674804,
+      "strict": 12,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 37.80964308,
+      "attempts": 60,
+      "medianMS": 1149.1781035,
+      "actions": {
+        "6": 9,
+        "0": 4,
+        "4": 10,
+        "5": 4,
+        "2": 5
+      },
+      "returned": {
+        "0": 9,
+        "4": 10,
+        "5": 3,
+        "2": 5,
+        "6": 5
+      },
+      "medianPeak": 1.1852971952475262,
+      "meanPeak": 1.8818379885686374,
+      "mean": {
+        "F": 0.6319223741197858,
+        "R": 0.621629762281157,
+        "High": 1.2206299653482044,
+        "Local": 1.5323484359729793,
+        "Bounds": 1.3583540938665841,
+        "Vol": 0.19363251583904315,
+        "VolPct": -0.5133123939235859,
+        "MaxF": 2.401848702689836,
+        "MaxR": 1.9479275077266425,
+        "SignMean": -0.19349871319717024,
+        "Sign05": -0.5976473988633605,
+        "Sign95": 0.2033897080388185,
+        "Controls": 10599.25,
+        "Recipe": 114837.625,
+        "BuildMS": 461.75107296875,
+        "ReplayMS": 174.62397528125,
+        "DiagnosticsMS": 7.169071625
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 12,
+          "geometry": 14
+        }
+      }
+    },
+    "source": {
+      "Geometry": 16,
+      "Accepted": 11,
+      "Safe": 16,
+      "Reduced": 31,
+      "TargetMet": 23,
+      "TopologyOK": 31,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 31,
+      "VolumePassed": 31,
+      "Seen": 10192901,
+      "Checked": 555122,
+      "Collapsed": 553111,
+      "Output": 78894,
+      "Controls": 367035,
+      "Recipe": 4017380,
+      "strict": 11,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 41.946889577,
+      "attempts": 60,
+      "medianMS": 1341.5756875,
+      "actions": {
+        "4": 14,
+        "0": 4,
+        "5": 9,
+        "2": 2,
+        "3": 3
+      },
+      "returned": {
+        "4": 14,
+        "0": 6,
+        "5": 7,
+        "2": 2,
+        "3": 3
+      },
+      "medianPeak": 1.0109065154437398,
+      "meanPeak": 1.7134175393375013,
+      "mean": {
+        "F": 0.5538482920795724,
+        "R": 0.5423377414952887,
+        "High": 1.1588755496210295,
+        "Local": 1.4649391471518245,
+        "Bounds": 1.2320939475552113,
+        "Vol": 0.14880542563992863,
+        "VolPct": -0.4302122944165224,
+        "MaxF": 2.277263920650897,
+        "MaxR": 1.8108515389177875,
+        "SignMean": -0.14602444066781278,
+        "Sign05": -0.51285805996911,
+        "Sign95": 0.20392369783410264,
+        "Controls": 11469.84375,
+        "Recipe": 125543.125,
+        "BuildMS": 543.60989590625,
+        "ReplayMS": 197.172334625,
+        "DiagnosticsMS": 7.16819259375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 11,
+          "geometry": 16
+        }
+      }
+    },
+    "unsigned": {
+      "Geometry": 16,
+      "Accepted": 12,
+      "Safe": 16,
+      "Reduced": 32,
+      "TargetMet": 25,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 17,
+      "VolumeApplicable": 32,
+      "VolumePassed": 32,
+      "Seen": 10950825,
+      "Checked": 595327,
+      "Collapsed": 592950,
+      "Output": 77424,
+      "Controls": 408990,
+      "Recipe": 4444452,
+      "strict": 12,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 42.798682996000004,
+      "attempts": 60,
+      "medianMS": 1472.079604,
+      "actions": {
+        "5": 8,
+        "0": 4,
+        "4": 18,
+        "3": 2
+      },
+      "returned": {
+        "5": 6,
+        "0": 7,
+        "4": 17,
+        "3": 2
+      },
+      "medianPeak": 0.9874103862155673,
+      "meanPeak": 1.7001956592468581,
+      "mean": {
+        "F": 0.5593030346770821,
+        "R": 0.5499252254370405,
+        "High": 1.1262598990911856,
+        "Local": 1.452572367118219,
+        "Bounds": 1.2482344117501345,
+        "Vol": 0.1502987466675021,
+        "VolPct": -0.44870347291776697,
+        "MaxF": 2.251738485352619,
+        "MaxR": 1.803745679372534,
+        "SignMean": -0.15088603251528399,
+        "Sign05": -0.519415408100139,
+        "Sign95": 0.20489116798588444,
+        "Controls": 12780.9375,
+        "Recipe": 138889.125,
+        "BuildMS": 551.07501696875,
+        "ReplayMS": 209.64280603125,
+        "DiagnosticsMS": 7.19072778125
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 12,
+          "geometry": 16
+        }
+      }
+    },
+    "learned": {
+      "Geometry": 18,
+      "Accepted": 12,
+      "Safe": 18,
+      "Reduced": 32,
+      "TargetMet": 24,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 32,
+      "VolumePassed": 32,
+      "Seen": 11261838,
+      "Checked": 612320,
+      "Collapsed": 609798,
+      "Output": 77564,
+      "Controls": 436473,
+      "Recipe": 4709971,
+      "strict": 12,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 42.910655162000005,
+      "attempts": 60,
+      "medianMS": 1443.9841455,
+      "actions": {
+        "5": 7,
+        "0": 4,
+        "4": 20,
+        "3": 1
+      },
+      "returned": {
+        "5": 5,
+        "0": 7,
+        "4": 19,
+        "3": 1
+      },
+      "medianPeak": 0.872737499727357,
+      "meanPeak": 1.6805501530323492,
+      "mean": {
+        "F": 0.554500255043733,
+        "R": 0.5453391918298941,
+        "High": 1.1072090203937617,
+        "Local": 1.43292686090371,
+        "Bounds": 1.2446088218284175,
+        "Vol": 0.15057265075444354,
+        "VolPct": -0.44881539039358037,
+        "MaxF": 2.2287130622495215,
+        "MaxR": 1.777963901958288,
+        "SignMean": -0.15072043792058742,
+        "Sign05": -0.5167259407173324,
+        "Sign95": 0.20023684787458676,
+        "Controls": 13639.78125,
+        "Recipe": 147186.59375,
+        "BuildMS": 550.50947271875,
+        "ReplayMS": 213.69883596875,
+        "DiagnosticsMS": 7.19937228125
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 12,
+          "geometry": 18
+        }
+      }
+    },
+    "oracle": {
+      "Geometry": 18,
+      "Accepted": 13,
+      "Safe": 18,
+      "Reduced": 32,
+      "TargetMet": 24,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 20,
+      "VolumeApplicable": 32,
+      "VolumePassed": 32,
+      "Seen": 11457145,
+      "Checked": 624049,
+      "Collapsed": 621617,
+      "Output": 75410,
+      "Controls": 454620,
+      "Recipe": 4828190,
+      "strict": 13,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 40.709868996,
+      "attempts": 60,
+      "medianMS": 1375.4824374999998,
+      "actions": {
+        "5": 2,
+        "0": 4,
+        "4": 20,
+        "3": 2,
+        "6": 1,
+        "2": 3
+      },
+      "returned": {
+        "5": 2,
+        "0": 4,
+        "4": 20,
+        "3": 2,
+        "6": 1,
+        "2": 3
+      },
+      "medianPeak": 0.9003721541413561,
+      "meanPeak": 1.6059775298625159,
+      "mean": {
+        "F": 0.531859034284914,
+        "R": 0.5218798221538448,
+        "High": 1.0819427920447766,
+        "Local": 1.3571709452123148,
+        "Bounds": 1.1942322872321902,
+        "Vol": 0.14028053366914747,
+        "VolPct": -0.4192031819320063,
+        "MaxF": 2.151025116912211,
+        "MaxR": 1.7735995601564911,
+        "SignMean": -0.13731953206511915,
+        "Sign05": -0.49382071757505525,
+        "Sign95": 0.2025521043624349,
+        "Controls": 14206.875,
+        "Recipe": 150880.9375,
+        "BuildMS": 516.3937448125,
+        "ReplayMS": 215.296191375,
+        "DiagnosticsMS": 7.187398375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 13,
+          "geometry": 18
+        }
+      }
+    },
+    "fixed-edge": {
+      "Geometry": 11,
+      "Accepted": 5,
+      "Safe": 11,
+      "Reduced": 31,
+      "TargetMet": 15,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 13,
+      "VolumeApplicable": 26,
+      "VolumePassed": 23,
+      "Seen": 8217768,
+      "Checked": 459777,
+      "Collapsed": 456197,
+      "Output": 86604,
+      "Controls": 199513,
+      "Recipe": 2030557,
+      "strict": 5,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 34.160439117,
+      "attempts": 60,
+      "medianMS": 1107.940209,
+      "actions": {
+        "1": 28,
+        "0": 4
+      },
+      "returned": {
+        "0": 13,
+        "1": 19
+      },
+      "medianPeak": 1.1795867373292337,
+      "meanPeak": 2.0745209256730432,
+      "mean": {
+        "F": 0.814563243748915,
+        "R": 0.7940815911010882,
+        "High": 1.5014002267229267,
+        "Local": 1.7317245020799006,
+        "Bounds": 1.7394448458313145,
+        "Vol": 0.3572913644863953,
+        "VolPct": -0.6559657929960131,
+        "MaxF": 2.7520918847222116,
+        "MaxR": 2.1919110405482582,
+        "SignMean": -0.30352265142344664,
+        "Sign05": -0.778830577809824,
+        "Sign95": 0.17800371242537327,
+        "Controls": 6234.78125,
+        "Recipe": 63454.90625,
+        "BuildMS": 396.89213396875,
+        "ReplayMS": 154.77289196875,
+        "DiagnosticsMS": 7.219160125
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 5,
+          "geometry": 11
+        }
+      }
+    },
+    "fixed-move": {
+      "Geometry": 12,
+      "Accepted": 7,
+      "Safe": 12,
+      "Reduced": 31,
+      "TargetMet": 17,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 17,
+      "VolumeApplicable": 26,
+      "VolumePassed": 26,
+      "Seen": 8229124,
+      "Checked": 460361,
+      "Collapsed": 458992,
+      "Output": 81014,
+      "Controls": 199513,
+      "Recipe": 2026127,
+      "strict": 7,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 33.35510383,
+      "attempts": 60,
+      "medianMS": 1098.48023,
+      "actions": {
+        "2": 28,
+        "0": 4
+      },
+      "returned": {
+        "2": 27,
+        "0": 5
+      },
+      "medianPeak": 1.064202153767828,
+      "meanPeak": 1.8983412089698435,
+      "mean": {
+        "F": 0.5591019191362049,
+        "R": 0.5410649143398545,
+        "High": 1.3214103458796678,
+        "Local": 1.5992879982182258,
+        "Bounds": 1.3498936584022816,
+        "Vol": 0.15584978085152082,
+        "VolPct": -0.36557221353419844,
+        "MaxF": 2.5546057746879947,
+        "MaxR": 2.041612145887583,
+        "SignMean": -0.13879431266107395,
+        "Sign05": -0.5085467989897063,
+        "Sign95": 0.20699224423269108,
+        "Controls": 6234.78125,
+        "Recipe": 63316.46875,
+        "BuildMS": 360.66699996875,
+        "ReplayMS": 149.62341396875,
+        "DiagnosticsMS": 7.141093875
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 7,
+          "geometry": 12
+        }
+      }
+    },
+    "fixed-joint": {
+      "Geometry": 12,
+      "Accepted": 7,
+      "Safe": 12,
+      "Reduced": 31,
+      "TargetMet": 18,
+      "TopologyOK": 26,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 26,
+      "VolumePassed": 26,
+      "Seen": 8331168,
+      "Checked": 460933,
+      "Collapsed": 459050,
+      "Output": 80898,
+      "Controls": 199513,
+      "Recipe": 2033032,
+      "strict": 7,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 34.893382124,
+      "attempts": 60,
+      "medianMS": 1124.8441465,
+      "actions": {
+        "3": 28,
+        "0": 4
+      },
+      "returned": {
+        "3": 27,
+        "0": 5
+      },
+      "medianPeak": 1.12920801848836,
+      "meanPeak": 1.884569741085429,
+      "mean": {
+        "F": 0.5703319466962059,
+        "R": 0.5465744912444275,
+        "High": 1.3399189515029297,
+        "Local": 1.6451128493683131,
+        "Bounds": 1.4205285430520849,
+        "Vol": 0.14668747032070553,
+        "VolPct": -0.3392452930183648,
+        "MaxF": 2.594069420351983,
+        "MaxR": 1.9964598154679971,
+        "SignMean": -0.12626934654521899,
+        "Sign05": -0.49172346186390437,
+        "Sign95": 0.24262667646799968,
+        "Controls": 6234.78125,
+        "Recipe": 63532.25,
+        "BuildMS": 384.5300611875,
+        "ReplayMS": 173.5475625,
+        "DiagnosticsMS": 7.1532370625
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 7,
+          "geometry": 12
+        }
+      }
+    },
+    "fixed-fine": {
+      "Geometry": 18,
+      "Accepted": 11,
+      "Safe": 18,
+      "Reduced": 32,
+      "TargetMet": 22,
+      "TopologyOK": 32,
+      "Exact": 32,
+      "DimensionsPassed": 18,
+      "VolumeApplicable": 32,
+      "VolumePassed": 31,
+      "Seen": 12564972,
+      "Checked": 682776,
+      "Collapsed": 680088,
+      "Output": 76260,
+      "Controls": 502449,
+      "Recipe": 5367028,
+      "strict": 11,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 42.183271454,
+      "attempts": 60,
+      "medianMS": 1441.8755625,
+      "actions": {
+        "4": 28,
+        "0": 4
+      },
+      "returned": {
+        "4": 26,
+        "0": 6
+      },
+      "medianPeak": 0.8533498368170511,
+      "meanPeak": 1.6991303783479135,
+      "mean": {
+        "F": 0.5728154861633262,
+        "R": 0.5636407227485097,
+        "High": 1.0994294219024099,
+        "Local": 1.361545240194121,
+        "Bounds": 1.245542347720767,
+        "Vol": 0.1747243310701382,
+        "VolPct": -0.43410212947157734,
+        "MaxF": 2.128223016435417,
+        "MaxR": 1.7613475283268492,
+        "SignMean": -0.17353346039350304,
+        "Sign05": -0.5403588221588879,
+        "Sign95": 0.18934263393601425,
+        "Controls": 15701.53125,
+        "Recipe": 167719.625,
+        "BuildMS": 523.8603151562501,
+        "ReplayMS": 231.7561758125,
+        "DiagnosticsMS": 7.21216134375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 11,
+          "geometry": 18
+        }
+      }
+    },
+    "fixed-guides": {
+      "Geometry": 12,
+      "Accepted": 10,
+      "Safe": 12,
+      "Reduced": 32,
+      "TargetMet": 24,
+      "TopologyOK": 30,
+      "Exact": 32,
+      "DimensionsPassed": 15,
+      "VolumeApplicable": 30,
+      "VolumePassed": 29,
+      "Seen": 8326276,
+      "Checked": 453854,
+      "Collapsed": 451422,
+      "Output": 76834,
+      "Controls": 349551,
+      "Recipe": 3875784,
+      "strict": 10,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 46.945357246,
+      "attempts": 60,
+      "medianMS": 1570.701937,
+      "actions": {
+        "5": 28,
+        "0": 4
+      },
+      "returned": {
+        "5": 21,
+        "0": 11
+      },
+      "medianPeak": 1.3499553309895624,
+      "meanPeak": 2.0482498023047384,
+      "mean": {
+        "F": 0.6914693608629496,
+        "R": 0.6680547705836193,
+        "High": 1.4238174529538155,
+        "Local": 1.7054286984587133,
+        "Bounds": 1.553587257501485,
+        "Vol": 0.22170465316592688,
+        "VolPct": -0.5538167699516431,
+        "MaxF": 2.8069143630823343,
+        "MaxR": 2.237052174908936,
+        "SignMean": -0.20818344327265023,
+        "Sign05": -0.6263241453874249,
+        "Sign95": 0.21610429822194435,
+        "Controls": 10923.46875,
+        "Recipe": 121118.25,
+        "BuildMS": 685.03319659375,
+        "ReplayMS": 169.010188875,
+        "DiagnosticsMS": 7.15105078125
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 10,
+          "geometry": 12
+        }
+      }
+    },
+    "fixed-budget": {
+      "Geometry": 11,
+      "Accepted": 8,
+      "Safe": 11,
+      "Reduced": 32,
+      "TargetMet": 23,
+      "TopologyOK": 30,
+      "Exact": 32,
+      "DimensionsPassed": 14,
+      "VolumeApplicable": 30,
+      "VolumePassed": 29,
+      "Seen": 6412923,
+      "Checked": 354449,
+      "Collapsed": 352582,
+      "Output": 76068,
+      "Controls": 282205,
+      "Recipe": 3119515,
+      "strict": 8,
+      "n": 32,
+      "measured": 32,
+      "late": 0,
+      "wallSeconds": 31.882906867000003,
+      "attempts": 60,
+      "medianMS": 1047.7300215,
+      "actions": {
+        "6": 28,
+        "0": 4
+      },
+      "returned": {
+        "0": 15,
+        "6": 17
+      },
+      "medianPeak": 1.263741016043582,
+      "meanPeak": 2.2511994480234523,
+      "mean": {
+        "F": 0.7732873640250392,
+        "R": 0.7363948135622772,
+        "High": 1.5007391329388136,
+        "Local": 1.7637548207007117,
+        "Bounds": 1.8502594949741311,
+        "Vol": 0.24868959993958129,
+        "VolPct": -0.6982901112429699,
+        "MaxF": 2.8567129144788805,
+        "MaxR": 2.261178393729647,
+        "SignMean": -0.23470981466238353,
+        "Sign05": -0.7087362930413548,
+        "Sign95": 0.2093238884143927,
+        "Controls": 8818.90625,
+        "Recipe": 97484.84375,
+        "BuildMS": 386.326315,
+        "ReplayMS": 122.48525128125,
+        "DiagnosticsMS": 7.18566134375
+      },
+      "byGoal": {
+        "0.0003615": {
+          "n": 4,
+          "strict": 0,
+          "geometry": 0
+        },
+        "0.00277": {
+          "n": 28,
+          "strict": 8,
+          "geometry": 11
+        }
+      }
+    }
+  },
+  "cappedPairs": {
+    "learned vs rule": {
+      "wins": [
+        "asymmetric-hull-00"
+      ],
+      "losses": [
+        "collar-02"
+      ],
+      "peakBetter": 10,
+      "peakWorse": 4,
+      "peakMeanChange": -0.20128783553628815,
+      "bothStrict": 11,
+      "bothStrictPeakMeanChange": -0.005052624128397132
+    },
+    "learned vs stock3": {
+      "wins": [
+        "asymmetric-hull-00",
+        "petals-00",
+        "collar-03",
+        "faceted-shoulder-00",
+        "faceted-shoulder-01",
+        "faceted-shoulder-02",
+        "double-blister-00"
+      ],
+      "losses": [],
+      "peakBetter": 20,
+      "peakWorse": 5,
+      "peakMeanChange": -0.5080336500454476,
+      "bothStrict": 5,
+      "bothStrictPeakMeanChange": -0.021407800465874805
+    },
+    "learned vs probe": {
+      "wins": [
+        "asymmetric-hull-00",
+        "asymmetric-hull-03",
+        "petals-00",
+        "collar-03",
+        "faceted-shoulder-00",
+        "faceted-shoulder-01",
+        "faceted-shoulder-02",
+        "double-blister-00"
+      ],
+      "losses": [],
+      "peakBetter": 19,
+      "peakWorse": 6,
+      "peakMeanChange": -0.48350755246501687,
+      "bothStrict": 4,
+      "bothStrictPeakMeanChange": 0.0
+    },
+    "learned vs source": {
+      "wins": [
+        "asymmetric-hull-00"
+      ],
+      "losses": [],
+      "peakBetter": 5,
+      "peakWorse": 3,
+      "peakMeanChange": -0.03286738630515207,
+      "bothStrict": 11,
+      "bothStrictPeakMeanChange": -0.03674545533994817
+    },
+    "learned vs unsigned": {
+      "wins": [],
+      "losses": [],
+      "peakBetter": 2,
+      "peakWorse": 0,
+      "peakMeanChange": -0.01964550621450881,
+      "bothStrict": 12,
+      "bothStrictPeakMeanChange": 0.0
+    },
+    "learned vs fixed-fine": {
+      "wins": [
+        "asymmetric-hull-00"
+      ],
+      "losses": [],
+      "peakBetter": 1,
+      "peakWorse": 7,
+      "peakMeanChange": -0.018580225315564216,
+      "bothStrict": 11,
+      "bothStrictPeakMeanChange": 0.04022566492144609
+    },
+    "learned vs fixed-guides": {
+      "wins": [
+        "asymmetric-hull-03",
+        "faceted-shoulder-02"
+      ],
+      "losses": [],
+      "peakBetter": 18,
+      "peakWorse": 2,
+      "peakMeanChange": -0.36769964927238913,
+      "bothStrict": 10,
+      "bothStrictPeakMeanChange": -0.040420000873942985
+    },
+    "learned vs oracle": {
+      "wins": [],
+      "losses": [
+        "collar-02"
+      ],
+      "peakBetter": 1,
+      "peakWorse": 9,
+      "peakMeanChange": 0.0745726231698334,
+      "bothStrict": 12,
+      "bothStrictPeakMeanChange": 0.04087539219207962
+    }
+  }
+}

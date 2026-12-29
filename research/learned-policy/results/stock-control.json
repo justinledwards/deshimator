@@ -1,0 +1,462 @@
+[
+  {
+    "ID": "3DBenchy/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 30000,
+    "STLHash": "e6b3813bd1d86de89af30b97f7ff7a8d74549afb82f31bc8c038be515a25e6f3",
+    "DSHHash": "b14759cd9d51a0f1e07561c3e6f28a8ea736cc877c49a60dee2474e524eb8e06"
+  },
+  {
+    "ID": "3DBenchy/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 30000,
+    "STLHash": "e6b3813bd1d86de89af30b97f7ff7a8d74549afb82f31bc8c038be515a25e6f3",
+    "DSHHash": "b14759cd9d51a0f1e07561c3e6f28a8ea736cc877c49a60dee2474e524eb8e06"
+  },
+  {
+    "ID": "3DTrenchy/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 29836,
+    "STLHash": "14c55d2d4a4ca1cf5d5b88f7a7d9b7ebc0ee61afeeb86c16e2f203a4ced413b5",
+    "DSHHash": "0f6389cff49e028029b1becb141cb04e640359a43db5476f7c45f12464e57145"
+  },
+  {
+    "ID": "3DTrenchy/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 29836,
+    "STLHash": "14c55d2d4a4ca1cf5d5b88f7a7d9b7ebc0ee61afeeb86c16e2f203a4ced413b5",
+    "DSHHash": "0f6389cff49e028029b1becb141cb04e640359a43db5476f7c45f12464e57145"
+  },
+  {
+    "ID": "LowPoly_Trenchy/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 23988,
+    "STLHash": "2fa96def2d18e6f7b5c6bb1bee3131af1b37825e17de977acb71960d0fc24dc8",
+    "DSHHash": "a46a9b5058f10bc1f72da10b2e97ac7f4be6c34e6fc9d9f62c3f1769bbd6093b"
+  },
+  {
+    "ID": "LowPoly_Trenchy/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 23988,
+    "STLHash": "2fa96def2d18e6f7b5c6bb1bee3131af1b37825e17de977acb71960d0fc24dc8",
+    "DSHHash": "a46a9b5058f10bc1f72da10b2e97ac7f4be6c34e6fc9d9f62c3f1769bbd6093b"
+  },
+  {
+    "ID": "bananas/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 11768,
+    "STLHash": "cdc05e8b2e25636a8a5ad6e03485ed13b86f7be154379e5b626fa9ddf9fd16c1",
+    "DSHHash": "6345afda919e5b0fbfb56b0ec862ec1c7ce8b57095ab25681c943e8e739b9d48"
+  },
+  {
+    "ID": "bananas/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 11768,
+    "STLHash": "cdc05e8b2e25636a8a5ad6e03485ed13b86f7be154379e5b626fa9ddf9fd16c1",
+    "DSHHash": "6345afda919e5b0fbfb56b0ec862ec1c7ce8b57095ab25681c943e8e739b9d48"
+  },
+  {
+    "ID": "ceramic-pot/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 3988,
+    "STLHash": "a9428c21d472b54733aca3ca6559a314276dd038b8a89e47f79e714227b31863",
+    "DSHHash": "31837fb86333cfc3acd7adb06b712db032678b7b412d566c009e2c6f1bbe67fb"
+  },
+  {
+    "ID": "ceramic-pot/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 3988,
+    "STLHash": "a9428c21d472b54733aca3ca6559a314276dd038b8a89e47f79e714227b31863",
+    "DSHHash": "31837fb86333cfc3acd7adb06b712db032678b7b412d566c009e2c6f1bbe67fb"
+  },
+  {
+    "ID": "simple-gear-wheel/0.00277",
+    "mismatch": [],
+    "Mode": "analytic-extrusion",
+    "Geometry": true,
+    "Accepted": true,
+    "Output": 676,
+    "STLHash": "8ff897d624394f78d73213dcef7e1001ada868457ae51096d4abdfeefb0609e7",
+    "DSHHash": "9ed37027f8c548706d1fb76a8125c97091fafbc36563a896715b7eaf1ad3d2cb"
+  },
+  {
+    "ID": "simple-gear-wheel/0.0003615",
+    "mismatch": [],
+    "Mode": "analytic-extrusion",
+    "Geometry": true,
+    "Accepted": true,
+    "Output": 768,
+    "STLHash": "0e532aabdec20d2ab3652946106b2a49bf0d2f1f22ea797799264bf282a5b9bc",
+    "DSHHash": "09eb842c393a0b879deeeab9dd8ab832642e48e1777acda0a2e9b86b5b6ada11"
+  },
+  {
+    "ID": "utah-teapot-solid/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 2862,
+    "STLHash": "289051ee98a930140c2dc6b136b96c9243a127963ebf1c14f28ba09a4dda9b84",
+    "DSHHash": "5107c8d5ed0f709742282b86dd03d409c28341e7f01dd9116e9ec7f91d102160"
+  },
+  {
+    "ID": "utah-teapot-solid/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 2862,
+    "STLHash": "289051ee98a930140c2dc6b136b96c9243a127963ebf1c14f28ba09a4dda9b84",
+    "DSHHash": "5107c8d5ed0f709742282b86dd03d409c28341e7f01dd9116e9ec7f91d102160"
+  },
+  {
+    "ID": "carved-wooden-elephant/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 4908,
+    "STLHash": "3795cb390048385c14f3eba8319d8fa50c0ca83f7cdc009a3ab639725150f7f9",
+    "DSHHash": "8ad3ac6371afa4f3a63905e1b965a9b8560cc23c94ef0a4a556ac569b4b67ae2"
+  },
+  {
+    "ID": "carved-wooden-elephant/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 4908,
+    "STLHash": "3795cb390048385c14f3eba8319d8fa50c0ca83f7cdc009a3ab639725150f7f9",
+    "DSHHash": "8ad3ac6371afa4f3a63905e1b965a9b8560cc23c94ef0a4a556ac569b4b67ae2"
+  },
+  {
+    "ID": "croissant/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 2578,
+    "STLHash": "e57348149b5ed201d6d87e462bc0deeb0f538de414641c529a3eaaa306f00cff",
+    "DSHHash": "0142a022a03cbe645d957286e1aa1e4aec38157a100fd417e51956c7f31a23ec"
+  },
+  {
+    "ID": "croissant/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 2578,
+    "STLHash": "e57348149b5ed201d6d87e462bc0deeb0f538de414641c529a3eaaa306f00cff",
+    "DSHHash": "0142a022a03cbe645d957286e1aa1e4aec38157a100fd417e51956c7f31a23ec"
+  },
+  {
+    "ID": "rubber-duck-toy/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 3404,
+    "STLHash": "d39382cf3a5c644c2a248f6bcf7376e9c5602d874635a863e0dc8ecc69353485",
+    "DSHHash": "07df40739469340d8480426e494d8265ebde747ed88711a363e4b6bc13c6e0e4"
+  },
+  {
+    "ID": "rubber-duck-toy/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 3404,
+    "STLHash": "d39382cf3a5c644c2a248f6bcf7376e9c5602d874635a863e0dc8ecc69353485",
+    "DSHHash": "07df40739469340d8480426e494d8265ebde747ed88711a363e4b6bc13c6e0e4"
+  },
+  {
+    "ID": "food-apple-01/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 3378,
+    "STLHash": "634f957d727461adfcad90df0865316c4d401cbe9c53a2af9dc59b8fbe150b45",
+    "DSHHash": "52e6a2cc19f4c96ac952da7f2e93710f1ec654e9165baf048dbf846af112522a"
+  },
+  {
+    "ID": "food-apple-01/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 3378,
+    "STLHash": "634f957d727461adfcad90df0865316c4d401cbe9c53a2af9dc59b8fbe150b45",
+    "DSHHash": "52e6a2cc19f4c96ac952da7f2e93710f1ec654e9165baf048dbf846af112522a"
+  },
+  {
+    "ID": "syn_exact_box/0.00277",
+    "mismatch": [],
+    "Mode": "analytic-extrusion",
+    "Geometry": true,
+    "Accepted": false,
+    "Output": 12,
+    "STLHash": "1f0fc7a363f8eee6ae4b9cb8ec915032e2064d52d04eab1182e73ce3fb43b8b9",
+    "DSHHash": "09bc5528df2d55210da0e03ed5ac4061c13467b5f45ed15b7fde6ea362afff46"
+  },
+  {
+    "ID": "syn_exact_box/0.0003615",
+    "mismatch": [],
+    "Mode": "analytic-extrusion",
+    "Geometry": true,
+    "Accepted": false,
+    "Output": 12,
+    "STLHash": "1f0fc7a363f8eee6ae4b9cb8ec915032e2064d52d04eab1182e73ce3fb43b8b9",
+    "DSHHash": "09bc5528df2d55210da0e03ed5ac4061c13467b5f45ed15b7fde6ea362afff46"
+  },
+  {
+    "ID": "syn_annular_bore/0.00277",
+    "mismatch": [],
+    "Mode": "analytic-extrusion",
+    "Geometry": true,
+    "Accepted": false,
+    "Output": 360,
+    "STLHash": "cfd52f91020e2bde0af4511fb5841120f3072288f6cbdd6ad3c2206d511ff422",
+    "DSHHash": "555c459ccf742bf2f3dbaf71cf37c43aa91763896494c4e1925d824e8a365f20"
+  },
+  {
+    "ID": "syn_annular_bore/0.0003615",
+    "mismatch": [],
+    "Mode": "analytic-extrusion",
+    "Geometry": true,
+    "Accepted": false,
+    "Output": 512,
+    "STLHash": "49f55b532e2a3f4317968079f666d576ceb40ac235fbd935b787ffb37d44b410",
+    "DSHHash": "859f5cd062e3e30d72b6c95db44a1a38a85c3a2f36f70a3236266b396a109cca"
+  },
+  {
+    "ID": "syn_disconnected_solids/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 724,
+    "STLHash": "766869af87f3336f61fa4dbf529e90a000e816ff0bda012a9a554f40045aa8ef",
+    "DSHHash": "bfabb44a0cda1688e4e0c86f4e5bfb5c5a28045a30390129d375998d6c1b7498"
+  },
+  {
+    "ID": "syn_disconnected_solids/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 724,
+    "STLHash": "766869af87f3336f61fa4dbf529e90a000e816ff0bda012a9a554f40045aa8ef",
+    "DSHHash": "bfabb44a0cda1688e4e0c86f4e5bfb5c5a28045a30390129d375998d6c1b7498"
+  },
+  {
+    "ID": "syn_thin_sheet/0.00277",
+    "mismatch": [],
+    "Mode": "analytic-extrusion",
+    "Geometry": true,
+    "Accepted": false,
+    "Output": 12,
+    "STLHash": "496063e1103dde87afe536b598143ba3f38959305d7464255edd72c54e8f631d",
+    "DSHHash": "e269f450fa73de1d2027e1a078b28133d1dc3b37c396003cd34dc5b5a205fa81"
+  },
+  {
+    "ID": "syn_thin_sheet/0.0003615",
+    "mismatch": [],
+    "Mode": "analytic-extrusion",
+    "Geometry": true,
+    "Accepted": false,
+    "Output": 12,
+    "STLHash": "496063e1103dde87afe536b598143ba3f38959305d7464255edd72c54e8f631d",
+    "DSHHash": "e269f450fa73de1d2027e1a078b28133d1dc3b37c396003cd34dc5b5a205fa81"
+  },
+  {
+    "ID": "syn_small_protrusion/0.00277",
+    "mismatch": [],
+    "Mode": "analytic-stepped",
+    "Geometry": true,
+    "Accepted": false,
+    "Output": 28,
+    "STLHash": "8834faf0201f817f85a3d0bd5ac2ead2ca85574c8ff2dc05fd6e1e47a1d9448e",
+    "DSHHash": "86c114e3d68a61d15b7fce1397a6f5404f33d0775d1bf51bb57308e8e3e444f9"
+  },
+  {
+    "ID": "syn_small_protrusion/0.0003615",
+    "mismatch": [],
+    "Mode": "analytic-stepped",
+    "Geometry": true,
+    "Accepted": false,
+    "Output": 28,
+    "STLHash": "8834faf0201f817f85a3d0bd5ac2ead2ca85574c8ff2dc05fd6e1e47a1d9448e",
+    "DSHHash": "86c114e3d68a61d15b7fce1397a6f5404f33d0775d1bf51bb57308e8e3e444f9"
+  },
+  {
+    "ID": "syn_small_cavity/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 680,
+    "STLHash": "d6885471c471939410a822f1d791d8caab9b475c808a1a75dfe60de870d43261",
+    "DSHHash": "288eee8d560a31ff5983250b2cf02ea4aa2f8d96d19812e9f69297d09b3530a8"
+  },
+  {
+    "ID": "syn_small_cavity/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 680,
+    "STLHash": "d6885471c471939410a822f1d791d8caab9b475c808a1a75dfe60de870d43261",
+    "DSHHash": "288eee8d560a31ff5983250b2cf02ea4aa2f8d96d19812e9f69297d09b3530a8"
+  },
+  {
+    "ID": "bananas_rot37_scale_trans/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 14060,
+    "STLHash": "d6b1dd14e64b20b36db1af7d0af2332a544e932e9ec5bb8e1507776126e34ebf",
+    "DSHHash": "61fe18ec1a8a4cf5813da45443b30379bccd2c175d1adc8d0e3737b68a7ec1fd"
+  },
+  {
+    "ID": "bananas_rot37_scale_trans/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 14060,
+    "STLHash": "d6b1dd14e64b20b36db1af7d0af2332a544e932e9ec5bb8e1507776126e34ebf",
+    "DSHHash": "61fe18ec1a8a4cf5813da45443b30379bccd2c175d1adc8d0e3737b68a7ec1fd"
+  },
+  {
+    "ID": "3DBenchy_rot37_scale_trans/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 30000,
+    "STLHash": "525d64b25f137ee02a8b07eb59fb71453930cc581a49ad3537605e253d203eae",
+    "DSHHash": "32a499e33b170fb97ee1a01293f7aaa36ce2b819dd49a20ba7ffec70941d52fc"
+  },
+  {
+    "ID": "3DBenchy_rot37_scale_trans/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 30000,
+    "STLHash": "525d64b25f137ee02a8b07eb59fb71453930cc581a49ad3537605e253d203eae",
+    "DSHHash": "32a499e33b170fb97ee1a01293f7aaa36ce2b819dd49a20ba7ffec70941d52fc"
+  },
+  {
+    "ID": "ceramic-pot_rot37_scale_trans/0.00277",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 5850,
+    "STLHash": "49407350fd7badaecc6a60a60b236ef310a68d8c36e0f7d911434c42ff4430e5",
+    "DSHHash": "d11b030ec7cc7080b725c353eb4389c60803d536a46e728d08fb673a31846cc1"
+  },
+  {
+    "ID": "ceramic-pot_rot37_scale_trans/0.0003615",
+    "mismatch": [
+      "DSHHash"
+    ],
+    "Mode": "curve-field",
+    "Geometry": false,
+    "Accepted": false,
+    "Output": 5850,
+    "STLHash": "49407350fd7badaecc6a60a60b236ef310a68d8c36e0f7d911434c42ff4430e5",
+    "DSHHash": "d11b030ec7cc7080b725c353eb4389c60803d536a46e728d08fb673a31846cc1"
+  }
+]

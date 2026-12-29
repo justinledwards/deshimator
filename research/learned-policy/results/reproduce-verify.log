@@ -1,0 +1,73 @@
+policy/edge.bin: OK
+policy/policy-08.bin: OK
+policy/policy-19.bin: OK
+policy/policy-22.bin: OK
+policy/default.go: OK
+policy/model.go: OK
+policy/trial.go: OK
+internal/lab/shapes.go: OK
+internal/lab/edges.go: OK
+internal/lab/forest.go: OK
+internal/lab/compare.go: OK
+solver/general.go: OK
+solver/edge_policy.go: OK
+solver/binary_recipe.go: OK
+solver/simplify.go: OK
+results/protocol.md: OK
+?   	deshimator/cmd/adaptive	[no test files]
+?   	deshimator/cmd/collectedges	[no test files]
+?   	deshimator/cmd/compare	[no test files]
+?   	deshimator/cmd/external	[no test files]
+?   	deshimator/cmd/fixture	[no test files]
+?   	deshimator/cmd/learnpolicy	[no test files]
+?   	deshimator/cmd/localcheck	[no test files]
+?   	deshimator/cmd/pilot	[no test files]
+?   	deshimator/cmd/sweep	[no test files]
+?   	deshimator/internal/lab	[no test files]
+ok  	deshimator/policy	0.076s
+ok  	deshimator/solver	23.034s
+5ff89201be93c16c86c08437c845227959a0e0a3eedfc1b3e60e0d61212abdca  policy-08.bin (10134 bytes)
+5a75c3b7e12a1231576e64a6466ea851f59c1bacec933981a22296a00b3ff659  policy-19.bin (10230 bytes)
+826006cab39801d1dd44a0ca7f7e2a693dc54793c9040c12803c1afe7fa9c663  policy-22.bin (10294 bytes)
+0 ellipsoid-00 n=463 rejected=17 ms=347
+1 ellipsoid-01 n=457 rejected=11 ms=490
+2 ellipsoid-02 n=256 rejected=12 ms=275
+3 ellipsoid-03 n=256 rejected=10 ms=321
+4 pear-00 n=481 rejected=14 ms=473
+5 pear-01 n=321 rejected=9 ms=342
+6 pear-02 n=321 rejected=9 ms=455
+7 pear-03 n=507 rejected=36 ms=552
+8 ripples-00 n=456 rejected=29 ms=471
+9 ripples-01 n=256 rejected=14 ms=448
+10 ripples-02 n=549 rejected=36 ms=534
+11 ripples-03 n=449 rejected=30 ms=438
+12 rib-00 n=320 rejected=12 ms=426
+13 rib-01 n=517 rejected=40 ms=584
+14 rib-02 n=487 rejected=22 ms=514
+15 rib-03 n=386 rejected=27 ms=490
+16 fin-00 n=596 rejected=33 ms=281
+17 fin-01 n=386 rejected=14 ms=421
+18 fin-02 n=385 rejected=18 ms=391
+19 fin-03 n=321 rejected=22 ms=357
+20 elbow-00 n=323 rejected=14 ms=322
+21 elbow-01 n=193 rejected=12 ms=321
+22 elbow-02 n=64 rejected=2 ms=216
+23 elbow-03 n=359 rejected=14 ms=306
+24 bent-ring-00 n=420 rejected=13 ms=330
+25 bent-ring-01 n=256 rejected=17 ms=332
+26 bent-ring-02 n=398 rejected=17 ms=309
+27 bent-ring-03 n=441 rejected=14 ms=413
+28 capped-00 n=256 rejected=15 ms=370
+29 capped-01 n=617 rejected=48 ms=373
+30 capped-02 n=584 rejected=31 ms=393
+31 capped-03 n=321 rejected=23 ms=395
+32 squashed-00 n=572 rejected=28 ms=433
+33 squashed-01 n=586 rejected=25 ms=475
+34 squashed-02 n=481 rejected=21 ms=487
+35 squashed-03 n=320 rejected=11 ms=478
+36 fluted-00 n=464 rejected=23 ms=454
+37 fluted-01 n=385 rejected=22 ms=496
+38 fluted-02 n=320 rejected=9 ms=463
+39 fluted-03 n=522 rejected=32 ms=526
+[0.1150369867682457 -0.1799527108669281 0.48010072112083435 -0.02043747529387474 0.3395199179649353 2.6266074180603027 0.12737871706485748 -0.06414616852998734 0.2239057719707489 0 3.6050174236297607 -8.666276931762695 0.04468753561377525 -0.011615837924182415]
+Verified weights and isolated candidate measurements.

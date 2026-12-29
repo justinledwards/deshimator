@@ -1,0 +1,303 @@
+[
+ {
+  "file": "plane_0.json",
+  "truth": "plane",
+  "sizes": [
+   64
+  ]
+ },
+ {
+  "file": "plane_1.json",
+  "truth": "plane",
+  "sizes": [
+   118
+  ]
+ },
+ {
+  "file": "plane_2.json",
+  "truth": "plane",
+  "sizes": [
+   174
+  ]
+ },
+ {
+  "file": "cylinder_s64_0.json",
+  "truth": "cylinder",
+  "sizes": [
+   106
+  ]
+ },
+ {
+  "file": "cylinder_s64_1.json",
+  "truth": "cylinder",
+  "sizes": [
+   137
+  ]
+ },
+ {
+  "file": "cylinder_s64_2.json",
+  "truth": "cylinder",
+  "sizes": [
+   180
+  ]
+ },
+ {
+  "file": "cylinder_s32_0.json",
+  "truth": "cylinder",
+  "sizes": [
+   52
+  ]
+ },
+ {
+  "file": "cylinder_s32_1.json",
+  "truth": "cylinder",
+  "sizes": [
+   68
+  ]
+ },
+ {
+  "file": "cylinder_s32_2.json",
+  "truth": "cylinder",
+  "sizes": [
+   89
+  ]
+ },
+ {
+  "file": "cone_s64_0.json",
+  "truth": "cone",
+  "sizes": [
+   541
+  ]
+ },
+ {
+  "file": "cone_s64_1.json",
+  "truth": "cone",
+  "sizes": [
+   186
+  ]
+ },
+ {
+  "file": "cone_s64_2.json",
+  "truth": "cone",
+  "sizes": [
+   299
+  ]
+ },
+ {
+  "file": "cone_s64_3.json",
+  "truth": "cone",
+  "sizes": [
+   263
+  ]
+ },
+ {
+  "file": "cone_s32_0.json",
+  "truth": "cone",
+  "sizes": [
+   270
+  ]
+ },
+ {
+  "file": "cone_s32_1.json",
+  "truth": "cone",
+  "sizes": [
+   93
+  ]
+ },
+ {
+  "file": "cone_s32_2.json",
+  "truth": "cone",
+  "sizes": [
+   149
+  ]
+ },
+ {
+  "file": "cone_s32_3.json",
+  "truth": "cone",
+  "sizes": [
+   131
+  ]
+ },
+ {
+  "file": "sphere_s3_0.json",
+  "truth": "sphere",
+  "sizes": [
+   184
+  ]
+ },
+ {
+  "file": "sphere_s3_1.json",
+  "truth": "sphere",
+  "sizes": [
+   184
+  ]
+ },
+ {
+  "file": "sphere_s3_2.json",
+  "truth": "sphere",
+  "sizes": [
+   185
+  ]
+ },
+ {
+  "file": "sphere_s3_3.json",
+  "truth": "sphere",
+  "sizes": [
+   201
+  ]
+ },
+ {
+  "file": "sphere_s2_0.json",
+  "truth": "sphere",
+  "sizes": [
+   44
+  ]
+ },
+ {
+  "file": "sphere_s2_1.json",
+  "truth": "sphere",
+  "sizes": [
+   44
+  ]
+ },
+ {
+  "file": "sphere_s2_2.json",
+  "truth": "sphere",
+  "sizes": [
+   47
+  ]
+ },
+ {
+  "file": "sphere_s2_3.json",
+  "truth": "sphere",
+  "sizes": [
+   51
+  ]
+ },
+ {
+  "file": "torus_m64_0.json",
+  "truth": "torus",
+  "sizes": [
+   197
+  ]
+ },
+ {
+  "file": "torus_m64_1.json",
+  "truth": "torus",
+  "sizes": [
+   197
+  ]
+ },
+ {
+  "file": "torus_m64_2.json",
+  "truth": "torus",
+  "sizes": [
+   198
+  ]
+ },
+ {
+  "file": "torus_m64_3.json",
+  "truth": "torus",
+  "sizes": [
+   197
+  ]
+ },
+ {
+  "file": "torus_m32_0.json",
+  "truth": "torus",
+  "sizes": [
+   97
+  ]
+ },
+ {
+  "file": "torus_m32_1.json",
+  "truth": "torus",
+  "sizes": [
+   97
+  ]
+ },
+ {
+  "file": "torus_m32_2.json",
+  "truth": "torus",
+  "sizes": [
+   99
+  ]
+ },
+ {
+  "file": "torus_m32_3.json",
+  "truth": "torus",
+  "sizes": [
+   99
+  ]
+ },
+ {
+  "file": "crease_0.json",
+  "truth": "other",
+  "sizes": [
+   54
+  ]
+ },
+ {
+  "file": "crease_1.json",
+  "truth": "other",
+  "sizes": [
+   58
+  ]
+ },
+ {
+  "file": "crease_2.json",
+  "truth": "other",
+  "sizes": [
+   58
+  ]
+ },
+ {
+  "file": "crease_3.json",
+  "truth": "other",
+  "sizes": [
+   45
+  ]
+ },
+ {
+  "file": "rim_0.json",
+  "truth": "other",
+  "sizes": [
+   30
+  ]
+ },
+ {
+  "file": "rim_1.json",
+  "truth": "other",
+  "sizes": [
+   31
+  ]
+ },
+ {
+  "file": "rim_2.json",
+  "truth": "other",
+  "sizes": [
+   30
+  ]
+ },
+ {
+  "file": "freeform_0.json",
+  "truth": "other",
+  "sizes": [
+   84
+  ]
+ },
+ {
+  "file": "freeform_1.json",
+  "truth": "other",
+  "sizes": [
+   151
+  ]
+ },
+ {
+  "file": "freeform_2.json",
+  "truth": "other",
+  "sizes": [
+   191
+  ]
+ }
+]

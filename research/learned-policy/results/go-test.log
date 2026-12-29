@@ -1,0 +1,12 @@
+?   	deshimator/cmd/adaptive	[no test files]
+?   	deshimator/cmd/collectedges	[no test files]
+?   	deshimator/cmd/compare	[no test files]
+?   	deshimator/cmd/external	[no test files]
+?   	deshimator/cmd/fixture	[no test files]
+?   	deshimator/cmd/learnpolicy	[no test files]
+?   	deshimator/cmd/localcheck	[no test files]
+?   	deshimator/cmd/pilot	[no test files]
+?   	deshimator/cmd/sweep	[no test files]
+?   	deshimator/internal/lab	[no test files]
+ok  	deshimator/policy	0.105s
+ok  	deshimator/solver	22.994s

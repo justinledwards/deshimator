@@ -17,3 +17,7 @@ GOWORK=off GOPROXY=off ./results/proposals/reproduce.sh
 ```
 
 [Full report / integration API](meshfeatures/results/proposals/README.md). Next: compare solver ordering with and without the ranker on the same independent candidate regions, measure wall-time and strict acceptance, and use only if improvement is verified.
+
+## Independent adversarial review
+
+[Hermes audit](independent-hermes/REPORT-classifier-0817e22.md) includes 20 real/synthetic holdout models, 6,259 segments, and a separately generated labelled 43-patch suite. Learned 40/43 vs tuned RMS 35/43, all net gain from tori, and 0/3 on mixed rims. Scripts and derived CC0/synthetic reports included; not a reconstruction acceptance gain. See also the separate [learned solver-policy experiment](../learned-policy/README.md).

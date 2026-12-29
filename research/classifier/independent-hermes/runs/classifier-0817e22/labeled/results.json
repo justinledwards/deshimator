@@ -1,0 +1,1351 @@
+[
+ {
+  "file": "plane_0.json",
+  "truth": "plane",
+  "tris": 64,
+  "top": "plane",
+  "model6": "plane",
+  "rms6": "plane",
+  "shared6": "plane",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "plane"
+  ],
+  "top3ok": true,
+  "rms": [
+   0,
+   0.3240257052447356,
+   1,
+   1,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "plane_1.json",
+  "truth": "plane",
+  "tris": 118,
+  "top": "plane",
+  "model6": "plane",
+  "rms6": "plane",
+  "shared6": "plane",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "plane"
+  ],
+  "top3ok": true,
+  "rms": [
+   0,
+   0.3099741131710476,
+   1,
+   1,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "plane_2.json",
+  "truth": "plane",
+  "tris": 174,
+  "top": "plane",
+  "model6": "plane",
+  "rms6": "plane",
+  "shared6": "plane",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "plane"
+  ],
+  "top3ok": true,
+  "rms": [
+   1.0061050489246549e-08,
+   1,
+   1,
+   1,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cylinder_s64_0.json",
+  "truth": "cylinder",
+  "tris": 106,
+  "top": "cylinder",
+  "model6": "cylinder",
+  "rms6": "cylinder",
+  "shared6": "cylinder",
+  "prio": true,
+  "share": 0.9166666666666666,
+  "votes": 22,
+  "top3": [
+   "cylinder",
+   "ambiguous",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.11827897914702813,
+   4.1409701291499685e-16,
+   4.113758524264138e-16,
+   0.17462592760518314,
+   0.1991391524364587
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cylinder_s64_1.json",
+  "truth": "cylinder",
+  "tris": 137,
+  "top": "cylinder",
+  "model6": "cylinder",
+  "rms6": "cylinder",
+  "shared6": "cylinder",
+  "prio": true,
+  "share": 0.9166666666666666,
+  "votes": 22,
+  "top3": [
+   "cylinder",
+   "ambiguous",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.14924588102349123,
+   1.5410806447375487e-16,
+   1.5426803912304096e-16,
+   0.1720603937855663,
+   0.19608215381402405
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cylinder_s64_2.json",
+  "truth": "cylinder",
+  "tris": 180,
+  "top": "cylinder",
+  "model6": "cylinder",
+  "rms6": "cylinder",
+  "shared6": "cylinder",
+  "prio": true,
+  "share": 0.9166666666666666,
+  "votes": 22,
+  "top3": [
+   "cylinder",
+   "ambiguous",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.16047464887574067,
+   7.045076026884067e-17,
+   8.334712628613275e-17,
+   0.19927229398680985,
+   0.1927330066581318
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cylinder_s32_0.json",
+  "truth": "cylinder",
+  "tris": 52,
+  "top": "cylinder",
+  "model6": "cylinder",
+  "rms6": "cylinder",
+  "shared6": "cylinder",
+  "prio": true,
+  "share": 0.8333333333333334,
+  "votes": 20,
+  "top3": [
+   "cylinder",
+   "cone",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.12514445014570993,
+   2.691712453700807e-16,
+   2.8814657134351116e-16,
+   0.1723062113879134,
+   0.20539904840551687
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cylinder_s32_1.json",
+  "truth": "cylinder",
+  "tris": 68,
+  "top": "cylinder",
+  "model6": "cylinder",
+  "rms6": "cylinder",
+  "shared6": "cylinder",
+  "prio": true,
+  "share": 0.875,
+  "votes": 21,
+  "top3": [
+   "cylinder",
+   "cone",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.16023434851103605,
+   2.9586537594531313e-16,
+   3.0095792441887673e-16,
+   0.1648824722402939,
+   0.19245151130476956
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cylinder_s32_2.json",
+  "truth": "cylinder",
+  "tris": 89,
+  "top": "cylinder",
+  "model6": "cylinder",
+  "rms6": "cylinder",
+  "shared6": "cylinder",
+  "prio": true,
+  "share": 0.9166666666666666,
+  "votes": 22,
+  "top3": [
+   "cylinder",
+   "ambiguous",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.16430301258416827,
+   3.2280710034153244e-16,
+   3.211905916625574e-16,
+   0.19782841012310115,
+   0.19641848929887012
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cone_s64_0.json",
+  "truth": "cone",
+  "tris": 541,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "cone",
+  "shared6": "cone",
+  "prio": true,
+  "share": 0.9166666666666666,
+  "votes": 22,
+  "top3": [
+   "cone",
+   "ambiguous",
+   "freeform"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.3805328567871523,
+   0.2483438996609578,
+   1.1562113206955786e-16,
+   0.2526156356933668,
+   0.23595335877385246
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cone_s64_1.json",
+  "truth": "cone",
+  "tris": 186,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "cone",
+  "shared6": "cone",
+  "prio": true,
+  "share": 0.9583333333333334,
+  "votes": 23,
+  "top3": [
+   "cone",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.1582406057975104,
+   0.026612909952030965,
+   1.9468926919379778e-16,
+   0.18120226068128054,
+   0.19115530207188355
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cone_s64_2.json",
+  "truth": "cone",
+  "tris": 299,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "cone",
+  "shared6": "cone",
+  "prio": true,
+  "share": 0.9583333333333334,
+  "votes": 23,
+  "top3": [
+   "cone",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.23010353283782548,
+   0.06295625891659822,
+   1.6432438892332997e-16,
+   0.23767717222585036,
+   0.19463038473700187
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cone_s64_3.json",
+  "truth": "cone",
+  "tris": 263,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "cone",
+  "shared6": "cone",
+  "prio": true,
+  "share": 0.9583333333333334,
+  "votes": 23,
+  "top3": [
+   "cone",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.24859891006112464,
+   0.07290743515939854,
+   8.987876014886288e-17,
+   0.23761764579278616,
+   0.20519778262686073
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cone_s32_0.json",
+  "truth": "cone",
+  "tris": 270,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "cone",
+  "shared6": "cone",
+  "prio": true,
+  "share": 0.9583333333333334,
+  "votes": 23,
+  "top3": [
+   "cone",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.38153073401648796,
+   0.23287870031533617,
+   1.1555270767218721e-16,
+   0.252939008402394,
+   0.23665217449793968
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cone_s32_1.json",
+  "truth": "cone",
+  "tris": 93,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "cone",
+  "shared6": "cone",
+  "prio": true,
+  "share": 0.9583333333333334,
+  "votes": 23,
+  "top3": [
+   "cone",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.16374629623781783,
+   0.028630784319786672,
+   2.0797925703631645e-16,
+   0.1781027681975343,
+   0.19383818879173031
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cone_s32_2.json",
+  "truth": "cone",
+  "tris": 149,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "cone",
+  "shared6": "cone",
+  "prio": true,
+  "share": 0.9166666666666666,
+  "votes": 22,
+  "top3": [
+   "cone",
+   "ambiguous",
+   "ruled"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.22896747341047088,
+   0.06373114234961937,
+   1.1167542880998886e-16,
+   0.2358956993085681,
+   0.19611238424554286
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "cone_s32_3.json",
+  "truth": "cone",
+  "tris": 131,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "cone",
+  "shared6": "cone",
+  "prio": true,
+  "share": 0.9166666666666666,
+  "votes": 22,
+  "top3": [
+   "cone",
+   "ambiguous",
+   "freeform"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.2520564781367255,
+   0.07390293735105592,
+   9.925411964516767e-17,
+   0.23616252511426936,
+   0.2061746303786046
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "sphere_s3_0.json",
+  "truth": "sphere",
+  "tris": 184,
+  "top": "sphere",
+  "model6": "sphere",
+  "rms6": "sphere",
+  "shared6": "sphere",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "sphere"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.16781459048707942,
+   0.32278697744645723,
+   0.0401819961160118,
+   1.0463540283209675e-15,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "sphere_s3_1.json",
+  "truth": "sphere",
+  "tris": 184,
+  "top": "sphere",
+  "model6": "sphere",
+  "rms6": "sphere",
+  "shared6": "sphere",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "sphere"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.16781459048707942,
+   0.32278697744645757,
+   0.04018199611601185,
+   3.8456628977033516e-16,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "sphere_s3_2.json",
+  "truth": "sphere",
+  "tris": 185,
+  "top": "sphere",
+  "model6": "sphere",
+  "rms6": "sphere",
+  "shared6": "sphere",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "sphere"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.16964455080096433,
+   0.28056156359680867,
+   0.037976682540837824,
+   1.79108895078242e-15,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "sphere_s3_3.json",
+  "truth": "sphere",
+  "tris": 201,
+  "top": "sphere",
+  "model6": "sphere",
+  "rms6": "sphere",
+  "shared6": "sphere",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "sphere"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.1759662467554497,
+   1,
+   0.03989423579991788,
+   1.2326180327697654e-15,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "sphere_s2_0.json",
+  "truth": "sphere",
+  "tris": 44,
+  "top": "sphere",
+  "model6": "sphere",
+  "rms6": "sphere",
+  "shared6": "sphere",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "sphere"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.18379519136535039,
+   0.353275139752636,
+   0.06137713621043468,
+   1.3312549192463486e-16,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "sphere_s2_1.json",
+  "truth": "sphere",
+  "tris": 44,
+  "top": "sphere",
+  "model6": "sphere",
+  "rms6": "sphere",
+  "shared6": "sphere",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "sphere"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.1837951913653505,
+   0.3532751397526359,
+   0.061377136210434724,
+   2.4493647487434544e-16,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "sphere_s2_2.json",
+  "truth": "sphere",
+  "tris": 47,
+  "top": "sphere",
+  "model6": "sphere",
+  "rms6": "sphere",
+  "shared6": "sphere",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "sphere"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.19285864660876736,
+   0.28856538839388163,
+   0.043674945851258286,
+   1.7375626384032126e-16,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "sphere_s2_3.json",
+  "truth": "sphere",
+  "tris": 51,
+  "top": "sphere",
+  "model6": "sphere",
+  "rms6": "sphere",
+  "shared6": "sphere",
+  "prio": true,
+  "share": 1,
+  "votes": 24,
+  "top3": [
+   "sphere"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.19913689346699284,
+   0.2748764549038975,
+   0.04593097483444931,
+   4.0900804565781935e-16,
+   1
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "torus_m64_0.json",
+  "truth": "torus",
+  "tris": 197,
+  "top": "torus",
+  "model6": "torus",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.5,
+  "votes": 12,
+  "top3": [
+   "torus",
+   "rolling_fillet",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.35129466086874467,
+   0.06684871549058954,
+   0.06684705570070665,
+   0.20428002602858344,
+   0.18225833806462477
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "torus_m64_1.json",
+  "truth": "torus",
+  "tris": 197,
+  "top": "torus",
+  "model6": "torus",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.6666666666666666,
+  "votes": 16,
+  "top3": [
+   "torus",
+   "rolling_fillet",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.34751095630174067,
+   0.06768126106677343,
+   0.06763972136253697,
+   0.20812201148255735,
+   0.18146762926639598
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "torus_m64_2.json",
+  "truth": "torus",
+  "tris": 198,
+  "top": "torus",
+  "model6": "torus",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.6666666666666666,
+  "votes": 16,
+  "top3": [
+   "torus",
+   "rolling_fillet",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.34392755561156413,
+   0.06916653305949898,
+   0.0691460962636582,
+   0.21132312201510925,
+   0.17828569999315075
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "torus_m64_3.json",
+  "truth": "torus",
+  "tris": 197,
+  "top": "torus",
+  "model6": "torus",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.6666666666666666,
+  "votes": 16,
+  "top3": [
+   "torus",
+   "cone",
+   "rolling_fillet"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.3554587512663244,
+   0.06355698291991153,
+   0.06354801118083307,
+   0.20096088526222944,
+   0.18192230541727394
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "torus_m32_0.json",
+  "truth": "torus",
+  "tris": 97,
+  "top": "torus",
+  "model6": "torus",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.7083333333333334,
+  "votes": 17,
+  "top3": [
+   "torus",
+   "rolling_fillet",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.3589093586694111,
+   0.06394696073605671,
+   0.06394417660837022,
+   0.20688073979576185,
+   0.2023860460249086
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "torus_m32_1.json",
+  "truth": "torus",
+  "tris": 97,
+  "top": "torus",
+  "model6": "torus",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.75,
+  "votes": 18,
+  "top3": [
+   "torus",
+   "rolling_fillet",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.3439887253986094,
+   0.0755496654853062,
+   0.07535174424927746,
+   0.22155559589174673,
+   0.21262905981499017
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "torus_m32_2.json",
+  "truth": "torus",
+  "tris": 99,
+  "top": "torus",
+  "model6": "torus",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.7916666666666666,
+  "votes": 19,
+  "top3": [
+   "torus",
+   "rolling_fillet",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.3364862704465622,
+   0.07924144816819001,
+   0.07911550918872935,
+   0.2294722039446911,
+   0.21281963881559576
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "torus_m32_3.json",
+  "truth": "torus",
+  "tris": 99,
+  "top": "torus",
+  "model6": "torus",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.6666666666666666,
+  "votes": 16,
+  "top3": [
+   "torus",
+   "rolling_fillet",
+   "cone"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.33869637327894775,
+   0.08030554810503683,
+   0.08020849780834952,
+   0.23289870890222836,
+   0.210562945992109
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "crease_0.json",
+  "truth": "other",
+  "tris": 54,
+  "top": "ambiguous",
+  "model6": "other",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.4166666666666667,
+  "votes": 10,
+  "top3": [
+   "ambiguous",
+   "ruled",
+   "plane"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.301526812908435,
+   0.11411149614337986,
+   0.1141127679223176,
+   0.2977255854945934,
+   0.20829784163679582
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "crease_1.json",
+  "truth": "other",
+  "tris": 58,
+  "top": "ambiguous",
+  "model6": "other",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.4166666666666667,
+  "votes": 10,
+  "top3": [
+   "ambiguous",
+   "ruled",
+   "plane"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.28711492600644717,
+   0.10985923326602406,
+   0.10985441307420064,
+   0.34489128330444097,
+   0.20370650155046582
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "crease_2.json",
+  "truth": "other",
+  "tris": 58,
+  "top": "ambiguous",
+  "model6": "other",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.4166666666666667,
+  "votes": 10,
+  "top3": [
+   "ambiguous",
+   "ruled",
+   "plane"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.2871149260064471,
+   0.1098592332660241,
+   0.1098544130742007,
+   0.34489128330444135,
+   0.2021430194208037
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "crease_3.json",
+  "truth": "other",
+  "tris": 45,
+  "top": "ambiguous",
+  "model6": "other",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.4166666666666667,
+  "votes": 10,
+  "top3": [
+   "ambiguous",
+   "ruled",
+   "plane"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.33213338918218244,
+   0.2610012639569544,
+   0.12377350008795414,
+   0.25311757879233915,
+   0.21426995278716537
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "rim_0.json",
+  "truth": "other",
+  "tris": 30,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.2916666666666667,
+  "votes": 7,
+  "top3": [
+   "cone",
+   "ruled",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.3290207796745494,
+   1,
+   1,
+   0.06045052375830851,
+   0.21966906712088458
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "rim_1.json",
+  "truth": "other",
+  "tris": 31,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.2916666666666667,
+  "votes": 7,
+  "top3": [
+   "cone",
+   "ruled",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.333302239851151,
+   1,
+   1,
+   0.06559076013745416,
+   0.22687453400091545
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "rim_2.json",
+  "truth": "other",
+  "tris": 30,
+  "top": "cone",
+  "model6": "cone",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.2916666666666667,
+  "votes": 7,
+  "top3": [
+   "cone",
+   "ruled",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.32902077967454957,
+   1,
+   1,
+   0.06045052375830854,
+   0.21966906712088505
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "freeform_0.json",
+  "truth": "other",
+  "tris": 84,
+  "top": "freeform",
+  "model6": "other",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.25,
+  "votes": 6,
+  "top3": [
+   "freeform",
+   "ruled",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.0521811213724033,
+   1,
+   1,
+   0.36357453300097764,
+   0.21212802562572378
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "freeform_1.json",
+  "truth": "other",
+  "tris": 151,
+  "top": "freeform",
+  "model6": "other",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.5416666666666666,
+  "votes": 13,
+  "top3": [
+   "freeform",
+   "ruled",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.07633593339906317,
+   1,
+   0.11138810499913059,
+   0.09272739369071475,
+   0.1852494072372809
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ },
+ {
+  "file": "freeform_2.json",
+  "truth": "other",
+  "tris": 191,
+  "top": "freeform",
+  "model6": "other",
+  "rms6": "other",
+  "shared6": "other",
+  "prio": false,
+  "share": 0.5416666666666666,
+  "votes": 13,
+  "top3": [
+   "freeform",
+   "ruled",
+   "ambiguous"
+  ],
+  "top3ok": true,
+  "rms": [
+   0.07425133073612175,
+   1,
+   1,
+   0.1808754782928456,
+   0.17816324759121804
+  ],
+  "rms_order": [
+   "plane",
+   "cylinder",
+   "cone",
+   "sphere",
+   "torus"
+  ]
+ }
+]
