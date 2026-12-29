@@ -285,7 +285,14 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 			}
 			return r, nil
 		}
-		structuralWarning = "Structural extrusion candidate rejected: " + err.Error() + "; trying general curve field."
+		r, steppedErr := BuildSteppedPrismatic(input, o)
+		if steppedErr == nil {
+			if o.BoundaryTrim {
+				r.Report.Warnings = append(r.Report.Warnings, "Measured open-boundary trim not applicable to verified closed stepped solid.")
+			}
+			return r, nil
+		}
+		structuralWarning = "Structural extrusion candidate rejected: " + err.Error() + "; stepped prismatic candidate rejected: " + steppedErr.Error() + "; trying general curve field."
 	}
 	start := time.Now()
 	var out BuildResult

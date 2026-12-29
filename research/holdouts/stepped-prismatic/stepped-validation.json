@@ -1,0 +1,1407 @@
+{
+  "relativeGoal": 0.00277,
+  "positiveCount": 9,
+  "negativeCount": 4,
+  "allPositiveGatesPassed": true,
+  "allPositiveReplaysExact": true,
+  "allNegativesDeclined": true,
+  "fixtures": [
+    {
+      "model": "shoulder_block__base",
+      "fixtureSha256": "b761a1e6f123ab540f4660da6004cd37d1b3e440577f89d71adc4158413fbf53",
+      "method": "analytic-stepped",
+      "geometryPassed": true,
+      "sourceFree": true,
+      "reduced": true,
+      "targetMet": true,
+      "accepted": true,
+      "trianglesIn": 128,
+      "trianglesOut": 28,
+      "tiers": 2,
+      "controls": 16,
+      "recipeBytes": 237,
+      "stlBytes": 1484,
+      "goalSourceUnits": 0.14498815632018786,
+      "normalizedTolerance": 0.3624703908004696,
+      "p95SourceUnits": {
+        "area": 1.2141759591084922e-14,
+        "reverse": 1.3996068733200822e-14,
+        "curvature": 2.842170943040401e-15,
+        "worstBin": 1.220402397093579e-13
+      },
+      "dimensions": {
+        "Applicable": true,
+        "Passed": true,
+        "InputMin": [
+          -20,
+          -15,
+          -10
+        ],
+        "InputMax": [
+          20,
+          15,
+          10
+        ],
+        "InputSpan": [
+          40,
+          30,
+          20
+        ],
+        "OutputMin": [
+          -20,
+          -15,
+          -10
+        ],
+        "OutputMax": [
+          20,
+          15,
+          10
+        ],
+        "OutputSpan": [
+          40,
+          30,
+          20
+        ],
+        "MinDelta": [
+          0,
+          0,
+          0
+        ],
+        "MaxDelta": [
+          0,
+          0,
+          0
+        ],
+        "SpanDelta": [
+          0,
+          0,
+          0
+        ],
+        "MaxError": 0,
+        "Goal": 0.14498815632018786
+      },
+      "volume": {
+        "Applicable": true,
+        "Passed": true,
+        "InputVolume": 16320,
+        "OutputVolume": 16320,
+        "Delta": 0,
+        "RelativeChangePercent": 0,
+        "InputSurfaceArea": 4640,
+        "EquivalentDisplacement": 0,
+        "Goal": 0.14498815632018786,
+        "AllowedVolumeError": 672.7450453256716,
+        "Reason": ""
+      },
+      "topology": {
+        "input": {
+          "Vertices": 66,
+          "Triangles": 128,
+          "Edges": 192,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        },
+        "output": {
+          "Vertices": 16,
+          "Triangles": 28,
+          "Edges": 42,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        }
+      },
+      "validation": {
+        "passed": true,
+        "crossings": 0,
+        "pinched": 0,
+        "winding": 0
+      },
+      "occupancyEquivalentDisplacement": 1.6830556345156014e-16,
+      "transform": {
+        "Scale": 0.4,
+        "Center": [
+          0,
+          0,
+          0
+        ]
+      },
+      "warnings": [],
+      "gates": {
+        "areaP95": true,
+        "reverseP95": true,
+        "curvatureP95": true,
+        "worstBinP95": true,
+        "dimensions": true,
+        "volume": true,
+        "topology": true,
+        "independentValidation": true,
+        "sourceFree": true,
+        "geometryPassed": true,
+        "steppedMode": true,
+        "exactByteReplay": true
+      },
+      "allGatesPassed": true,
+      "packStlSha256": "2b717c29607e052f721665d83c856982fcf3f49be6f340e4c413579cf6faa8b2",
+      "replayStlSha256": "2b717c29607e052f721665d83c856982fcf3f49be6f340e4c413579cf6faa8b2",
+      "replayExact": true
+    },
+    {
+      "model": "shoulder_block__rot_scale_shift",
+      "fixtureSha256": "f176d7535469115652fc38adf138e8d59be5a9aa162eea2e95762976b755ad95",
+      "method": "analytic-stepped",
+      "geometryPassed": true,
+      "sourceFree": true,
+      "reduced": true,
+      "targetMet": true,
+      "accepted": true,
+      "trianglesIn": 128,
+      "trianglesOut": 28,
+      "tiers": 2,
+      "controls": 16,
+      "recipeBytes": 543,
+      "stlBytes": 1484,
+      "goalSourceUnits": 0.5364562073215199,
+      "normalizedTolerance": 0.28746602181449776,
+      "p95SourceUnits": {
+        "area": 6.7334682326912966e-06,
+        "reverse": 6.690069497662173e-06,
+        "curvature": 2.2226188991378654e-06,
+        "worstBin": 8.382023096270641e-06
+      },
+      "dimensions": {
+        "Applicable": true,
+        "Passed": true,
+        "InputMin": [
+          31.473836898803725,
+          -136.288818359375,
+          13.051323890686035
+        ],
+        "InputMax": [
+          218.08935546875,
+          40.05427551269531,
+          147.79342651367188
+        ],
+        "InputSpan": [
+          186.61551856994626,
+          176.3430938720703,
+          134.74210262298584
+        ],
+        "OutputMin": [
+          31.47383689880371,
+          -136.288818359375,
+          13.05132007598877
+        ],
+        "OutputMax": [
+          218.08935546875,
+          40.05427932739258,
+          147.79342651367188
+        ],
+        "OutputSpan": [
+          186.6155185699463,
+          176.34309768676758,
+          134.7421064376831
+        ],
+        "MinDelta": [
+          -1.3259830109997942e-14,
+          0,
+          -3.814697266603295e-06
+        ],
+        "MaxDelta": [
+          1.3259830109997942e-14,
+          3.814697266603295e-06,
+          0
+        ],
+        "SpanDelta": [
+          2.842170943040401e-14,
+          3.814697265625e-06,
+          3.814697265625e-06
+        ],
+        "MaxError": 3.814697266603295e-06,
+        "Goal": 0.5364562073215199
+      },
+      "volume": {
+        "Applicable": true,
+        "Passed": true,
+        "InputVolume": 826656.9473510825,
+        "OutputVolume": 826657.0691489791,
+        "Delta": 0.1217978966247873,
+        "RelativeChangePercent": 1.4733789755844095e-05,
+        "InputSurfaceArea": 63521.60132930057,
+        "EquivalentDisplacement": 1.9174248456580653e-06,
+        "Goal": 0.5364562073215199,
+        "AllowedVolumeError": 34076.5573321062,
+        "Reason": ""
+      },
+      "topology": {
+        "input": {
+          "Vertices": 66,
+          "Triangles": 128,
+          "Edges": 192,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        },
+        "output": {
+          "Vertices": 16,
+          "Triangles": 28,
+          "Edges": 42,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        }
+      },
+      "validation": {
+        "passed": true,
+        "crossings": 0,
+        "pinched": 0,
+        "winding": 0
+      },
+      "occupancyEquivalentDisplacement": 2.6832153421902766e-06,
+      "transform": {
+        "Scale": 1.866155185699463,
+        "Center": [
+          124.78159618377686,
+          -48.117271423339844,
+          80.42237520217896
+        ]
+      },
+      "warnings": [],
+      "gates": {
+        "areaP95": true,
+        "reverseP95": true,
+        "curvatureP95": true,
+        "worstBinP95": true,
+        "dimensions": true,
+        "volume": true,
+        "topology": true,
+        "independentValidation": true,
+        "sourceFree": true,
+        "geometryPassed": true,
+        "steppedMode": true,
+        "exactByteReplay": true
+      },
+      "allGatesPassed": true,
+      "packStlSha256": "f7adc9d1e9bff0a6bd93f8f6846919c806b1fb924febcc9cb51d5c92795abfb5",
+      "replayStlSha256": "f7adc9d1e9bff0a6bd93f8f6846919c806b1fb924febcc9cb51d5c92795abfb5",
+      "replayExact": true
+    },
+    {
+      "model": "shoulder_block__scale0.04_shift",
+      "fixtureSha256": "440c061df4c9bd5f38f08f142666c9fca7ec573512eb4950facfe59062e04caa",
+      "method": "analytic-stepped",
+      "geometryPassed": true,
+      "sourceFree": true,
+      "reduced": true,
+      "targetMet": true,
+      "accepted": true,
+      "trianglesIn": 128,
+      "trianglesOut": 28,
+      "tiers": 2,
+      "controls": 16,
+      "recipeBytes": 340,
+      "stlBytes": 1484,
+      "goalSourceUnits": 0.005799526717318788,
+      "normalizedTolerance": 0.36247033341276236,
+      "p95SourceUnits": {
+        "area": 5.209786635904295e-16,
+        "reverse": 7.98341673866788e-16,
+        "curvature": 2.2925334023872165e-16,
+        "worstBin": 8.03687789884796e-15
+      },
+      "dimensions": {
+        "Applicable": true,
+        "Passed": true,
+        "InputMin": [
+          -8.100000381469727,
+          10.600000381469727,
+          2.700000047683716
+        ],
+        "InputMax": [
+          -6.5,
+          11.800000190734863,
+          3.5
+        ],
+        "InputSpan": [
+          1.6000003814697263,
+          1.1999998092651365,
+          0.7999999523162841
+        ],
+        "OutputMin": [
+          -8.100000381469727,
+          10.600000381469727,
+          2.700000047683716
+        ],
+        "OutputMax": [
+          -6.5,
+          11.800000190734863,
+          3.5
+        ],
+        "OutputSpan": [
+          1.6000003814697266,
+          1.1999998092651367,
+          0.7999999523162843
+        ],
+        "MinDelta": [
+          -1.1368686482667035e-16,
+          -1.1368686482667035e-16,
+          -5.684343241333517e-17
+        ],
+        "MaxDelta": [
+          1.1368686482667035e-16,
+          1.1368686482667035e-16,
+          5.684343241333517e-17
+        ],
+        "SpanDelta": [
+          2.220446049250313e-16,
+          2.220446049250313e-16,
+          2.220446049250313e-16
+        ],
+        "MaxError": 2.220446049250313e-16,
+        "Goal": 0.005799526717318788
+      },
+      "volume": {
+        "Applicable": true,
+        "Passed": true,
+        "InputVolume": 1.0444799658202926,
+        "OutputVolume": 1.0444799658202932,
+        "Delta": 7.152562488955793e-16,
+        "RelativeChangePercent": 6.847965229604437e-14,
+        "InputSurfaceArea": 7.424000221252303,
+        "EquivalentDisplacement": 9.634378065453881e-17,
+        "Goal": 0.005799526717318788,
+        "AllowedVolumeError": 0.04305568763253333,
+        "Reason": ""
+      },
+      "topology": {
+        "input": {
+          "Vertices": 66,
+          "Triangles": 128,
+          "Edges": 192,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        },
+        "output": {
+          "Vertices": 16,
+          "Triangles": 28,
+          "Edges": 42,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        }
+      },
+      "validation": {
+        "passed": true,
+        "crossings": 0,
+        "pinched": 0,
+        "winding": 0
+      },
+      "occupancyEquivalentDisplacement": 2.913613451298075e-17,
+      "transform": {
+        "Scale": 0.016000003814697267,
+        "Center": [
+          -7.300000190734863,
+          11.200000286102295,
+          3.100000023841858
+        ]
+      },
+      "warnings": [],
+      "gates": {
+        "areaP95": true,
+        "reverseP95": true,
+        "curvatureP95": true,
+        "worstBinP95": true,
+        "dimensions": true,
+        "volume": true,
+        "topology": true,
+        "independentValidation": true,
+        "sourceFree": true,
+        "geometryPassed": true,
+        "steppedMode": true,
+        "exactByteReplay": true
+      },
+      "allGatesPassed": true,
+      "packStlSha256": "f23550de4be4f2e0e8e0fd5860d8522126c96015ad47acddcb33727ba7b90613",
+      "replayStlSha256": "f23550de4be4f2e0e8e0fd5860d8522126c96015ad47acddcb33727ba7b90613",
+      "replayExact": true
+    },
+    {
+      "model": "stepped_flange__base",
+      "fixtureSha256": "c4b9bfd72b75260cbdcb9a2a0255a1e2f7dc38ffcb94766d5b97269d4e40434c",
+      "method": "analytic-stepped",
+      "geometryPassed": true,
+      "sourceFree": true,
+      "reduced": true,
+      "targetMet": true,
+      "accepted": true,
+      "trianglesIn": 1152,
+      "trianglesOut": 524,
+      "tiers": 3,
+      "controls": 9,
+      "recipeBytes": 334,
+      "stlBytes": 26284,
+      "goalSourceUnits": 0.10218284285794403,
+      "normalizedTolerance": 0.28384123016095564,
+      "p95SourceUnits": {
+        "area": 0.0342752445470022,
+        "reverse": 0.034642082506150564,
+        "curvature": 0.04309465188966516,
+        "worstBin": 0.04309465188966516
+      },
+      "dimensions": {
+        "Applicable": true,
+        "Passed": true,
+        "InputMin": [
+          -18,
+          -18,
+          8.881784197001252e-16
+        ],
+        "InputMax": [
+          18,
+          18,
+          16
+        ],
+        "InputSpan": [
+          36,
+          36,
+          15.999999999999998
+        ],
+        "OutputMin": [
+          -18,
+          -18,
+          8.881784197001252e-16
+        ],
+        "OutputMax": [
+          18,
+          18,
+          16
+        ],
+        "OutputSpan": [
+          36,
+          36,
+          15.999999999999998
+        ],
+        "MinDelta": [
+          0,
+          0,
+          0
+        ],
+        "MaxDelta": [
+          0,
+          0,
+          0
+        ],
+        "SpanDelta": [
+          0,
+          0,
+          0
+        ],
+        "MaxError": 0,
+        "Goal": 0.10218284285794403
+      },
+      "volume": {
+        "Applicable": true,
+        "Passed": true,
+        "InputVolume": 6303.815220071355,
+        "OutputVolume": 6286.90049152664,
+        "Delta": -16.914728544716596,
+        "RelativeChangePercent": -0.26832525945335584,
+        "InputSurfaceArea": 3039.4291612682932,
+        "EquivalentDisplacement": 0.005565100434075727,
+        "Goal": 0.10218284285794403,
+        "AllowedVolumeError": 310.57751236373065,
+        "Reason": ""
+      },
+      "topology": {
+        "input": {
+          "Vertices": 578,
+          "Triangles": 1152,
+          "Edges": 1728,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        },
+        "output": {
+          "Vertices": 264,
+          "Triangles": 524,
+          "Edges": 786,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        }
+      },
+      "validation": {
+        "passed": true,
+        "crossings": 0,
+        "pinched": 0,
+        "winding": 0
+      },
+      "occupancyEquivalentDisplacement": 0.006739418382972058,
+      "transform": {
+        "Scale": 0.36,
+        "Center": [
+          0,
+          0,
+          8
+        ]
+      },
+      "warnings": [],
+      "gates": {
+        "areaP95": true,
+        "reverseP95": true,
+        "curvatureP95": true,
+        "worstBinP95": true,
+        "dimensions": true,
+        "volume": true,
+        "topology": true,
+        "independentValidation": true,
+        "sourceFree": true,
+        "geometryPassed": true,
+        "steppedMode": true,
+        "exactByteReplay": true
+      },
+      "allGatesPassed": true,
+      "packStlSha256": "fc91622dba90947c8a4443d3de881b82ec1236aaad546f135ea08d8ead34d38e",
+      "replayStlSha256": "fc91622dba90947c8a4443d3de881b82ec1236aaad546f135ea08d8ead34d38e",
+      "replayExact": true
+    },
+    {
+      "model": "stepped_flange__rot_scale_shift",
+      "fixtureSha256": "f3248549a8a3062ce47bab8990d484764b4c118b84ac46a6e187e3cf7401567d",
+      "method": "analytic-stepped",
+      "geometryPassed": true,
+      "sourceFree": true,
+      "reduced": true,
+      "targetMet": true,
+      "accepted": true,
+      "trianglesIn": 1152,
+      "trianglesOut": 524,
+      "tiers": 3,
+      "controls": 9,
+      "recipeBytes": 460,
+      "stlBytes": 26284,
+      "goalSourceUnits": 0.37807654067538127,
+      "normalizedTolerance": 0.2822926752233981,
+      "p95SourceUnits": {
+        "area": 0.12766789653221752,
+        "reverse": 0.12919534803986235,
+        "curvature": 0.15111306459371573,
+        "worstBin": 0.16632762153089478
+      },
+      "dimensions": {
+        "Applicable": true,
+        "Passed": true,
+        "InputMin": [
+          55.88201904296875,
+          -122.53402709960938,
+          57.808685302734375
+        ],
+        "InputMax": [
+          189.81271362304688,
+          2.2678430080413747,
+          148.31051635742188
+        ],
+        "InputSpan": [
+          133.93069458007812,
+          124.80187010765074,
+          90.5018310546875
+        ],
+        "OutputMin": [
+          55.880706787109375,
+          -122.51980590820312,
+          57.804447174072266
+        ],
+        "OutputMax": [
+          189.81402587890625,
+          2.253624439239502,
+          148.31146240234375
+        ],
+        "OutputSpan": [
+          133.93331909179688,
+          124.77343034744263,
+          90.50701522827148
+        ],
+        "MinDelta": [
+          -0.0013122558593771582,
+          0.014221191406247273,
+          -0.004238128662105944
+        ],
+        "MaxDelta": [
+          0.0013122558593771582,
+          -0.01421856880187664,
+          0.0009460449218725723
+        ],
+        "SpanDelta": [
+          0.00262451171875,
+          -0.028439760208115672,
+          0.005184173583984375
+        ],
+        "MaxError": 0.028439760208115672,
+        "Goal": 0.37807654067538127
+      },
+      "volume": {
+        "Applicable": true,
+        "Passed": true,
+        "InputVolume": 319307.16084016766,
+        "OutputVolume": 318450.4125389888,
+        "Delta": -856.7483011788781,
+        "RelativeChangePercent": -0.26831477844862106,
+        "InputSurfaceArea": 41609.78542329271,
+        "EquivalentDisplacement": 0.02059006775601586,
+        "Goal": 0.37807654067538127,
+        "AllowedVolumeError": 15731.683731083414,
+        "Reason": ""
+      },
+      "topology": {
+        "input": {
+          "Vertices": 578,
+          "Triangles": 1152,
+          "Edges": 1728,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        },
+        "output": {
+          "Vertices": 264,
+          "Triangles": 524,
+          "Edges": 786,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        }
+      },
+      "validation": {
+        "passed": true,
+        "crossings": 0,
+        "pinched": 0,
+        "winding": 0
+      },
+      "occupancyEquivalentDisplacement": 0.020604196556758863,
+      "transform": {
+        "Scale": 1.3393069458007814,
+        "Center": [
+          122.84736633300781,
+          -60.133092045784,
+          103.05960083007812
+        ]
+      },
+      "warnings": [],
+      "gates": {
+        "areaP95": true,
+        "reverseP95": true,
+        "curvatureP95": true,
+        "worstBinP95": true,
+        "dimensions": true,
+        "volume": true,
+        "topology": true,
+        "independentValidation": true,
+        "sourceFree": true,
+        "geometryPassed": true,
+        "steppedMode": true,
+        "exactByteReplay": true
+      },
+      "allGatesPassed": true,
+      "packStlSha256": "df3beaa8d7bfdeea3bd3d9ecbc29637f9eb8f561a93c251e90f9ca0d9175d2ab",
+      "replayStlSha256": "df3beaa8d7bfdeea3bd3d9ecbc29637f9eb8f561a93c251e90f9ca0d9175d2ab",
+      "replayExact": true
+    },
+    {
+      "model": "stepped_flange__scale0.04_shift",
+      "fixtureSha256": "1a9a3c6cccf233c253c777f2b9f6ca4089abc211ccfb381e9c7a754645005299",
+      "method": "analytic-stepped",
+      "geometryPassed": true,
+      "sourceFree": true,
+      "reduced": true,
+      "targetMet": true,
+      "accepted": true,
+      "trianglesIn": 1152,
+      "trianglesOut": 524,
+      "tiers": 3,
+      "controls": 9,
+      "recipeBytes": 371,
+      "stlBytes": 26284,
+      "goalSourceUnits": 0.004087316281825792,
+      "normalizedTolerance": 0.28384130319095086,
+      "p95SourceUnits": {
+        "area": 0.0013711583698327123,
+        "reverse": 0.001385809134829223,
+        "curvature": 0.0016677017103043147,
+        "worstBin": 0.0017241365460459817
+      },
+      "dimensions": {
+        "Applicable": true,
+        "Passed": true,
+        "InputMin": [
+          -8.020000457763672,
+          10.479999542236328,
+          3.0999999046325684
+        ],
+        "InputMax": [
+          -6.579999923706055,
+          11.920000076293945,
+          3.740000009536743
+        ],
+        "InputSpan": [
+          1.4400005340576172,
+          1.4400005340576172,
+          0.6400001049041748
+        ],
+        "OutputMin": [
+          -8.020000457763672,
+          10.479999542236328,
+          3.0999999046325684
+        ],
+        "OutputMax": [
+          -6.579999923706055,
+          11.920000076293945,
+          3.740000009536743
+        ],
+        "OutputSpan": [
+          1.4400005340576172,
+          1.4400005340576172,
+          0.6400001049041748
+        ],
+        "MinDelta": [
+          0,
+          0,
+          0
+        ],
+        "MaxDelta": [
+          0,
+          0,
+          0
+        ],
+        "SpanDelta": [
+          0,
+          0,
+          0
+        ],
+        "MaxError": 0,
+        "Goal": 0.004087316281825792
+      },
+      "volume": {
+        "Applicable": true,
+        "Passed": true,
+        "InputVolume": 0.40344430952308413,
+        "OutputVolume": 0.4023618453905833,
+        "Delta": -0.001082464132500838,
+        "RelativeChangePercent": -0.26830571331652453,
+        "InputSurfaceArea": 4.863087153797476,
+        "EquivalentDisplacement": 0.0002225878538194747,
+        "Goal": 0.004087316281825792,
+        "AllowedVolumeError": 0.019876975303654277,
+        "Reason": ""
+      },
+      "topology": {
+        "input": {
+          "Vertices": 578,
+          "Triangles": 1152,
+          "Edges": 1728,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        },
+        "output": {
+          "Vertices": 264,
+          "Triangles": 524,
+          "Edges": 786,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        }
+      },
+      "validation": {
+        "passed": true,
+        "crossings": 0,
+        "pinched": 0,
+        "winding": 0
+      },
+      "occupancyEquivalentDisplacement": 0.00026956783526118977,
+      "transform": {
+        "Scale": 0.014400005340576172,
+        "Center": [
+          -7.300000190734863,
+          11.199999809265137,
+          3.4199999570846558
+        ]
+      },
+      "warnings": [],
+      "gates": {
+        "areaP95": true,
+        "reverseP95": true,
+        "curvatureP95": true,
+        "worstBinP95": true,
+        "dimensions": true,
+        "volume": true,
+        "topology": true,
+        "independentValidation": true,
+        "sourceFree": true,
+        "geometryPassed": true,
+        "steppedMode": true,
+        "exactByteReplay": true
+      },
+      "allGatesPassed": true,
+      "packStlSha256": "3778e461e181950f14865d8e10c337680d68e434b8b1cd857754a22915664950",
+      "replayStlSha256": "3778e461e181950f14865d8e10c337680d68e434b8b1cd857754a22915664950",
+      "replayExact": true
+    },
+    {
+      "model": "stacked_cylinders__base",
+      "fixtureSha256": "14d1544b608e7db2543b5a3e072274e0051ffe2dd42bf7cf966df67101fbd4d8",
+      "method": "analytic-stepped",
+      "geometryPassed": true,
+      "sourceFree": true,
+      "reduced": true,
+      "targetMet": true,
+      "accepted": true,
+      "trianglesIn": 1152,
+      "trianglesOut": 536,
+      "tiers": 3,
+      "controls": 9,
+      "recipeBytes": 323,
+      "stlBytes": 26884,
+      "goalSourceUnits": 0.056360734537108596,
+      "normalizedTolerance": 0.28180367268554296,
+      "p95SourceUnits": {
+        "area": 0.018700573540730746,
+        "reverse": 0.0183903386634341,
+        "curvature": 0.021913419377674024,
+        "worstBin": 0.022965184064181438
+      },
+      "dimensions": {
+        "Applicable": true,
+        "Passed": true,
+        "InputMin": [
+          -10,
+          -10,
+          0
+        ],
+        "InputMax": [
+          10,
+          10,
+          10
+        ],
+        "InputSpan": [
+          20,
+          20,
+          10
+        ],
+        "OutputMin": [
+          -9.975640296936035,
+          -9.993907928466797,
+          0
+        ],
+        "OutputMax": [
+          10,
+          9.993907928466797,
+          10
+        ],
+        "OutputSpan": [
+          19.975640296936035,
+          19.987815856933594,
+          10
+        ],
+        "MinDelta": [
+          0.024359703063964844,
+          0.006092071533203125,
+          0
+        ],
+        "MaxDelta": [
+          0,
+          -0.006092071533203125,
+          0
+        ],
+        "SpanDelta": [
+          -0.024359703063964844,
+          -0.01218414306640625,
+          0
+        ],
+        "MaxError": 0.024359703063964844,
+        "Goal": 0.056360734537108596
+      },
+      "volume": {
+        "Applicable": true,
+        "Passed": true,
+        "InputVolume": 1406.4288787834419,
+        "OutputVolume": 1402.8648387089006,
+        "Delta": -3.564040074541234,
+        "RelativeChangePercent": -0.2534106152331088,
+        "InputSurfaceArea": 1017.3579955768796,
+        "EquivalentDisplacement": 0.003503231006230301,
+        "Goal": 0.056360734537108596,
+        "AllowedVolumeError": 57.339043917913415,
+        "Reason": ""
+      },
+      "topology": {
+        "input": {
+          "Vertices": 578,
+          "Triangles": 1152,
+          "Edges": 1728,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        },
+        "output": {
+          "Vertices": 270,
+          "Triangles": 536,
+          "Edges": 804,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        }
+      },
+      "validation": {
+        "passed": true,
+        "crossings": 0,
+        "pinched": 0,
+        "winding": 0
+      },
+      "occupancyEquivalentDisplacement": 0.0031018666843839774,
+      "transform": {
+        "Scale": 0.2,
+        "Center": [
+          0,
+          0,
+          5
+        ]
+      },
+      "warnings": [],
+      "gates": {
+        "areaP95": true,
+        "reverseP95": true,
+        "curvatureP95": true,
+        "worstBinP95": true,
+        "dimensions": true,
+        "volume": true,
+        "topology": true,
+        "independentValidation": true,
+        "sourceFree": true,
+        "geometryPassed": true,
+        "steppedMode": true,
+        "exactByteReplay": true
+      },
+      "allGatesPassed": true,
+      "packStlSha256": "7096e021c1d1d6ce413a3adf3d2a923090d9744bfa1904c9fac8e7baec7bbeac",
+      "replayStlSha256": "7096e021c1d1d6ce413a3adf3d2a923090d9744bfa1904c9fac8e7baec7bbeac",
+      "replayExact": true
+    },
+    {
+      "model": "stacked_cylinders__rot_scale_shift",
+      "fixtureSha256": "6c2a3fed78da9c23e4857d18871999e416a9991568649a921138a54ddce2b528",
+      "method": "analytic-stepped",
+      "geometryPassed": true,
+      "sourceFree": true,
+      "reduced": true,
+      "targetMet": true,
+      "accepted": true,
+      "trianglesIn": 1152,
+      "trianglesOut": 536,
+      "tiers": 3,
+      "controls": 9,
+      "recipeBytes": 444,
+      "stlBytes": 26884,
+      "goalSourceUnits": 0.20853474417923268,
+      "normalizedTolerance": 0.2794590858598766,
+      "p95SourceUnits": {
+        "area": 0.06909526521928286,
+        "reverse": 0.06845576374243102,
+        "curvature": 0.07928651388538965,
+        "worstBin": 0.08780300097792809
+      },
+      "dimensions": {
+        "Applicable": true,
+        "Passed": true,
+        "InputMin": [
+          84.56982421875,
+          -101.47573852539062,
+          80.40796661376953
+        ],
+        "InputMax": [
+          159.190673828125,
+          -30.806272506713867,
+          129.34645080566406
+        ],
+        "InputSpan": [
+          74.620849609375,
+          70.66946601867676,
+          48.938484191894524
+        ],
+        "OutputMin": [
+          84.65897369384766,
+          -101.49275207519531,
+          80.41254425048828
+        ],
+        "OutputMax": [
+          159.19140625,
+          -30.85921859741211,
+          129.33914184570312
+        ],
+        "OutputSpan": [
+          74.53243255615234,
+          70.63353347778322,
+          48.926597595214844
+        ],
+        "MinDelta": [
+          0.08914947509765443,
+          -0.017013549804691233,
+          0.004577636718746605
+        ],
+        "MaxDelta": [
+          0.0007324218750005173,
+          -0.05294609069823895,
+          -0.007308959960935703
+        ],
+        "SpanDelta": [
+          -0.08841705322265625,
+          -0.03593254089354048,
+          -0.011886596679680395
+        ],
+        "MaxError": 0.08914947509765443,
+        "Goal": 0.20853474417923268
+      },
+      "volume": {
+        "Applicable": true,
+        "Passed": true,
+        "InputVolume": 71239.84277875125,
+        "OutputVolume": 71059.32204742347,
+        "Delta": -180.52073132777528,
+        "RelativeChangePercent": -0.2533985537958252,
+        "InputSurfaceArea": 13927.631054882728,
+        "EquivalentDisplacement": 0.012961337833865766,
+        "Goal": 0.20853474417923268,
+        "AllowedVolumeError": 2904.3949790527063,
+        "Reason": ""
+      },
+      "topology": {
+        "input": {
+          "Vertices": 578,
+          "Triangles": 1152,
+          "Edges": 1728,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        },
+        "output": {
+          "Vertices": 270,
+          "Triangles": 536,
+          "Edges": 804,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        }
+      },
+      "validation": {
+        "passed": true,
+        "crossings": 0,
+        "pinched": 0,
+        "winding": 0
+      },
+      "occupancyEquivalentDisplacement": 0.013250768407625704,
+      "transform": {
+        "Scale": 0.74620849609375,
+        "Center": [
+          121.8802490234375,
+          -66.14100551605225,
+          104.8772087097168
+        ]
+      },
+      "warnings": [],
+      "gates": {
+        "areaP95": true,
+        "reverseP95": true,
+        "curvatureP95": true,
+        "worstBinP95": true,
+        "dimensions": true,
+        "volume": true,
+        "topology": true,
+        "independentValidation": true,
+        "sourceFree": true,
+        "geometryPassed": true,
+        "steppedMode": true,
+        "exactByteReplay": true
+      },
+      "allGatesPassed": true,
+      "packStlSha256": "ccd33c031c66f2823c3c2b4f7d8f113758319036ab1c1fa8104088f3477622e4",
+      "replayStlSha256": "ccd33c031c66f2823c3c2b4f7d8f113758319036ab1c1fa8104088f3477622e4",
+      "replayExact": true
+    },
+    {
+      "model": "stacked_cylinders__scale0.04_shift",
+      "fixtureSha256": "7b4c5fc88d614ee0c7fe6da208d1a0751c80522baeb153a9f61adb754bb2fa6b",
+      "method": "analytic-stepped",
+      "geometryPassed": true,
+      "sourceFree": true,
+      "reduced": true,
+      "targetMet": true,
+      "accepted": true,
+      "trianglesIn": 1152,
+      "trianglesOut": 536,
+      "tiers": 3,
+      "controls": 9,
+      "recipeBytes": 369,
+      "stlBytes": 26884,
+      "goalSourceUnits": 0.0022544313773491566,
+      "normalizedTolerance": 0.28180385498136984,
+      "p95SourceUnits": {
+        "area": 0.0007477817909920489,
+        "reverse": 0.0007356861354251414,
+        "curvature": 0.0008668044062362569,
+        "worstBin": 0.000918246277627518
+      },
+      "dimensions": {
+        "Applicable": true,
+        "Passed": true,
+        "InputMin": [
+          -7.699999809265137,
+          10.800000190734863,
+          3.0999999046325684
+        ],
+        "InputMax": [
+          -6.900000095367432,
+          11.600000381469727,
+          3.5
+        ],
+        "InputSpan": [
+          0.799999713897705,
+          0.8000001907348632,
+          0.4000000953674316
+        ],
+        "OutputMin": [
+          -7.699025630950928,
+          10.800243377685547,
+          3.0999999046325684
+        ],
+        "OutputMax": [
+          -6.900000095367432,
+          11.599756240844727,
+          3.5
+        ],
+        "OutputSpan": [
+          0.7990255355834962,
+          0.7995128631591797,
+          0.40000009536743164
+        ],
+        "MinDelta": [
+          0.0009741783142089291,
+          0.00024318695068357995,
+          -2.842171620666759e-17
+        ],
+        "MaxDelta": [
+          5.684343241333517e-17,
+          -0.00024414062499998615,
+          2.842171620666759e-17
+        ],
+        "SpanDelta": [
+          -0.0009741783142087623,
+          -0.00048732757568348273,
+          5.551115123125783e-17
+        ],
+        "MaxError": 0.0009741783142089291,
+        "Goal": 0.0022544313773491566
+      },
+      "volume": {
+        "Applicable": true,
+        "Passed": true,
+        "InputVolume": 0.09001150248306579,
+        "OutputVolume": 0.08978342192236154,
+        "Delta": -0.00022808056070424163,
+        "RelativeChangePercent": -0.2533904605660275,
+        "InputSurfaceArea": 1.6277729466006332,
+        "EquivalentDisplacement": 0.0001401181664682133,
+        "Goal": 0.0022544313773491566,
+        "AllowedVolumeError": 0.0036697024060165606,
+        "Reason": ""
+      },
+      "topology": {
+        "input": {
+          "Vertices": 578,
+          "Triangles": 1152,
+          "Edges": 1728,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        },
+        "output": {
+          "Vertices": 270,
+          "Triangles": 536,
+          "Edges": 804,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": 2
+        }
+      },
+      "validation": {
+        "passed": true,
+        "crossings": 0,
+        "pinched": 0,
+        "winding": 0
+      },
+      "occupancyEquivalentDisplacement": 0.00010870961872195386,
+      "transform": {
+        "Scale": 0.008000001907348633,
+        "Center": [
+          -7.299999952316284,
+          11.200000286102295,
+          3.299999952316284
+        ]
+      },
+      "warnings": [],
+      "gates": {
+        "areaP95": true,
+        "reverseP95": true,
+        "curvatureP95": true,
+        "worstBinP95": true,
+        "dimensions": true,
+        "volume": true,
+        "topology": true,
+        "independentValidation": true,
+        "sourceFree": true,
+        "geometryPassed": true,
+        "steppedMode": true,
+        "exactByteReplay": true
+      },
+      "allGatesPassed": true,
+      "packStlSha256": "4ee159e21747ed9b7cc57e2ef8f44a1eebccb6a788c5093f50e5293e95f14c58",
+      "replayStlSha256": "4ee159e21747ed9b7cc57e2ef8f44a1eebccb6a788c5093f50e5293e95f14c58",
+      "replayExact": true
+    }
+  ],
+  "negativeControls": [
+    {
+      "model": "draft_block",
+      "fixtureSha256": "a35731908200e9127ceb730b8dc71306bda2ca6e57d20d0c9cfe62ec3b66496d",
+      "expectedDeclined": true,
+      "autoStructuralMode": "curve-field",
+      "geometryPassed": false,
+      "accepted": false,
+      "sourceFree": true,
+      "trianglesIn": 12,
+      "trianglesOut": 600,
+      "steppedDeclinedInWarning": true,
+      "warnings": [
+        "Structural extrusion candidate rejected: no verified straight extrusion axis and supported profile; stepped prismatic candidate rejected: no verified stepped prismatic solid: faces are not orthogonal cap planes plus axis-parallel side walls (draft, bevel/chamfer or freeform surface declined); trying general curve field.",
+        "Source/output axis bounds or spans exceed the declared error goal.",
+        "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+        "The reconstruction is not smaller than this input triangle mesh."
+      ],
+      "steppedDetectorExit": 1,
+      "steppedDetectorError": "2026/12/29 17:04:04 no verified stepped prismatic solid: faces are not orthogonal cap planes plus axis-parallel side walls (draft, bevel/chamfer or freeform surface declined)"
+    },
+    {
+      "model": "bevel_block",
+      "fixtureSha256": "fdfe64cec64243c849b4d984d7b67ea525272d429ee863bcc7f175f0aeef93cb",
+      "expectedDeclined": true,
+      "autoStructuralMode": "curve-field",
+      "geometryPassed": false,
+      "accepted": false,
+      "sourceFree": true,
+      "trianglesIn": 20,
+      "trianglesOut": 600,
+      "steppedDeclinedInWarning": true,
+      "warnings": [
+        "Structural extrusion candidate rejected: no verified straight extrusion axis and supported profile; stepped prismatic candidate rejected: no verified stepped prismatic solid: faces are not orthogonal cap planes plus axis-parallel side walls (draft, bevel/chamfer or freeform surface declined); trying general curve field.",
+        "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+        "The reconstruction is not smaller than this input triangle mesh."
+      ],
+      "steppedDetectorExit": 1,
+      "steppedDetectorError": "2026/12/29 17:04:04 no verified stepped prismatic solid: faces are not orthogonal cap planes plus axis-parallel side walls (draft, bevel/chamfer or freeform surface declined)"
+    },
+    {
+      "model": "freeform_sphere",
+      "fixtureSha256": "c885769d21e50035bac902754ab1869779fb6039c85497cfb167f594a53a5846",
+      "expectedDeclined": true,
+      "autoStructuralMode": "curve-field",
+      "geometryPassed": false,
+      "accepted": false,
+      "sourceFree": true,
+      "trianglesIn": 528,
+      "trianglesOut": 1618,
+      "steppedDeclinedInWarning": true,
+      "warnings": [
+        "Structural extrusion candidate rejected: no verified straight extrusion axis and supported profile; stepped prismatic candidate rejected: no verified stepped prismatic solid: faces are not orthogonal cap planes plus axis-parallel side walls (draft, bevel/chamfer or freeform surface declined); trying general curve field.",
+        "Source/output axis bounds or spans exceed the declared error goal.",
+        "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+        "The reconstruction is not smaller than this input triangle mesh.",
+        "The local collapse guards stopped above the requested triangle target."
+      ],
+      "steppedDetectorExit": 1,
+      "steppedDetectorError": "2026/12/29 17:04:05 no verified stepped prismatic solid: faces are not orthogonal cap planes plus axis-parallel side walls (draft, bevel/chamfer or freeform surface declined)"
+    },
+    {
+      "model": "hollow_box",
+      "fixtureSha256": "ff427990c2774610fb6d2ac06e14f87d2194d45bfd07a8c1e670a6de4f30b0ae",
+      "expectedDeclined": true,
+      "autoStructuralMode": "curve-field",
+      "geometryPassed": false,
+      "accepted": false,
+      "sourceFree": true,
+      "trianglesIn": 24,
+      "trianglesOut": 872,
+      "steppedDeclinedInWarning": true,
+      "warnings": [
+        "Structural extrusion candidate rejected: no verified straight extrusion axis and supported profile; stepped prismatic candidate rejected: stepped prismatic requires a single closed shell; enclosed cavity or disconnected solid declined; trying general curve field.",
+        "Source/output axis bounds or spans exceed the declared error goal.",
+        "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+        "The reconstruction is not smaller than this input triangle mesh.",
+        "The local collapse guards stopped above the requested triangle target."
+      ],
+      "steppedDetectorExit": 1,
+      "steppedDetectorError": "2026/12/29 17:04:05 stepped prismatic requires a single closed shell; enclosed cavity or disconnected solid declined"
+    }
+  ]
+}

@@ -1,0 +1,401 @@
+[
+  {
+    "id": "shoulder_block__base",
+    "kind": "shoulder_block",
+    "variant": "base",
+    "file": "shoulder_block__base.stl",
+    "sha256": "b761a1e6f123ab540f4660da6004cd37d1b3e440577f89d71adc4158413fbf53",
+    "transform": {
+      "deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0,
+      "shift": [
+        0,
+        0,
+        0
+      ]
+    },
+    "triangles": 128,
+    "vertices": 66,
+    "bounds": [
+      [
+        -20.0,
+        -15.0,
+        -10.0
+      ],
+      [
+        20.0,
+        15.0,
+        10.0
+      ]
+    ],
+    "volume": 16320.0
+  },
+  {
+    "id": "shoulder_block__rot_scale_shift",
+    "kind": "shoulder_block",
+    "variant": "rot_scale_shift",
+    "file": "shoulder_block__rot_scale_shift.stl",
+    "sha256": "f176d7535469115652fc38adf138e8d59be5a9aa162eea2e95762976b755ad95",
+    "transform": {
+      "deg": [
+        19,
+        -21,
+        37
+      ],
+      "scale": 3.7,
+      "shift": [
+        123.4,
+        -56.7,
+        89.1
+      ]
+    },
+    "triangles": 128,
+    "vertices": 66,
+    "bounds": [
+      [
+        31.473836,
+        -136.288813,
+        13.051324
+      ],
+      [
+        218.089349,
+        40.054276,
+        147.793427
+      ]
+    ],
+    "volume": 826656.96
+  },
+  {
+    "id": "shoulder_block__scale0.04_shift",
+    "kind": "shoulder_block",
+    "variant": "scale0.04_shift",
+    "file": "shoulder_block__scale0.04_shift.stl",
+    "sha256": "440c061df4c9bd5f38f08f142666c9fca7ec573512eb4950facfe59062e04caa",
+    "transform": {
+      "deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "shift": [
+        -7.3,
+        11.2,
+        3.1
+      ]
+    },
+    "triangles": 128,
+    "vertices": 66,
+    "bounds": [
+      [
+        -8.1,
+        10.6,
+        2.7
+      ],
+      [
+        -6.5,
+        11.8,
+        3.5
+      ]
+    ],
+    "volume": 1.0445
+  },
+  {
+    "id": "stepped_flange__base",
+    "kind": "stepped_flange",
+    "variant": "base",
+    "file": "stepped_flange__base.stl",
+    "sha256": "c4b9bfd72b75260cbdcb9a2a0255a1e2f7dc38ffcb94766d5b97269d4e40434c",
+    "transform": {
+      "deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0,
+      "shift": [
+        0,
+        0,
+        0
+      ]
+    },
+    "triangles": 1152,
+    "vertices": 578,
+    "bounds": [
+      [
+        -18.0,
+        -18.0,
+        0.0
+      ],
+      [
+        18.0,
+        18.0,
+        16.0
+      ]
+    ],
+    "volume": 6303.8152
+  },
+  {
+    "id": "stepped_flange__rot_scale_shift",
+    "kind": "stepped_flange",
+    "variant": "rot_scale_shift",
+    "file": "stepped_flange__rot_scale_shift.stl",
+    "sha256": "f3248549a8a3062ce47bab8990d484764b4c118b84ac46a6e187e3cf7401567d",
+    "transform": {
+      "deg": [
+        19,
+        -21,
+        37
+      ],
+      "scale": 3.7,
+      "shift": [
+        123.4,
+        -56.7,
+        89.1
+      ]
+    },
+    "triangles": 1152,
+    "vertices": 578,
+    "bounds": [
+      [
+        55.88202,
+        -122.534028,
+        57.808687
+      ],
+      [
+        189.812706,
+        2.267843,
+        148.310509
+      ]
+    ],
+    "volume": 319307.1517
+  },
+  {
+    "id": "stepped_flange__scale0.04_shift",
+    "kind": "stepped_flange",
+    "variant": "scale0.04_shift",
+    "file": "stepped_flange__scale0.04_shift.stl",
+    "sha256": "1a9a3c6cccf233c253c777f2b9f6ca4089abc211ccfb381e9c7a754645005299",
+    "transform": {
+      "deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "shift": [
+        -7.3,
+        11.2,
+        3.1
+      ]
+    },
+    "triangles": 1152,
+    "vertices": 578,
+    "bounds": [
+      [
+        -8.02,
+        10.48,
+        3.1
+      ],
+      [
+        -6.58,
+        11.92,
+        3.74
+      ]
+    ],
+    "volume": 0.4034
+  },
+  {
+    "id": "stacked_cylinders__base",
+    "kind": "stacked_cylinders",
+    "variant": "base",
+    "file": "stacked_cylinders__base.stl",
+    "sha256": "14d1544b608e7db2543b5a3e072274e0051ffe2dd42bf7cf966df67101fbd4d8",
+    "transform": {
+      "deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0,
+      "shift": [
+        0,
+        0,
+        0
+      ]
+    },
+    "triangles": 1152,
+    "vertices": 578,
+    "bounds": [
+      [
+        -10.0,
+        -10.0,
+        0.0
+      ],
+      [
+        10.0,
+        10.0,
+        10.0
+      ]
+    ],
+    "volume": 1406.4289
+  },
+  {
+    "id": "stacked_cylinders__rot_scale_shift",
+    "kind": "stacked_cylinders",
+    "variant": "rot_scale_shift",
+    "file": "stacked_cylinders__rot_scale_shift.stl",
+    "sha256": "6c2a3fed78da9c23e4857d18871999e416a9991568649a921138a54ddce2b528",
+    "transform": {
+      "deg": [
+        19,
+        -21,
+        37
+      ],
+      "scale": 3.7,
+      "shift": [
+        123.4,
+        -56.7,
+        89.1
+      ]
+    },
+    "triangles": 1152,
+    "vertices": 578,
+    "bounds": [
+      [
+        84.569822,
+        -101.475737,
+        80.407969
+      ],
+      [
+        159.190674,
+        -30.806272,
+        129.346449
+      ]
+    ],
+    "volume": 71239.8426
+  },
+  {
+    "id": "stacked_cylinders__scale0.04_shift",
+    "kind": "stacked_cylinders",
+    "variant": "scale0.04_shift",
+    "file": "stacked_cylinders__scale0.04_shift.stl",
+    "sha256": "7b4c5fc88d614ee0c7fe6da208d1a0751c80522baeb153a9f61adb754bb2fa6b",
+    "transform": {
+      "deg": [
+        0,
+        0,
+        0
+      ],
+      "scale": 0.04,
+      "shift": [
+        -7.3,
+        11.2,
+        3.1
+      ]
+    },
+    "triangles": 1152,
+    "vertices": 578,
+    "bounds": [
+      [
+        -7.7,
+        10.8,
+        3.1
+      ],
+      [
+        -6.9,
+        11.6,
+        3.5
+      ]
+    ],
+    "volume": 0.09
+  },
+  {
+    "id": "draft_block",
+    "file": "draft_block.stl",
+    "sha256": "a35731908200e9127ceb730b8dc71306bda2ca6e57d20d0c9cfe62ec3b66496d",
+    "negative_control": true,
+    "triangles": 12,
+    "vertices": 8,
+    "bounds": [
+      [
+        -20,
+        -15,
+        0
+      ],
+      [
+        20,
+        15,
+        10
+      ]
+    ],
+    "volume": 8833.3333
+  },
+  {
+    "id": "bevel_block",
+    "file": "bevel_block.stl",
+    "sha256": "fdfe64cec64243c849b4d984d7b67ea525272d429ee863bcc7f175f0aeef93cb",
+    "negative_control": true,
+    "triangles": 20,
+    "vertices": 12,
+    "bounds": [
+      [
+        -20,
+        -15,
+        0
+      ],
+      [
+        20,
+        15,
+        10
+      ]
+    ],
+    "volume": 11482.6667
+  },
+  {
+    "id": "freeform_sphere",
+    "file": "freeform_sphere.stl",
+    "sha256": "c885769d21e50035bac902754ab1869779fb6039c85497cfb167f594a53a5846",
+    "negative_control": true,
+    "triangles": 528,
+    "vertices": 266,
+    "bounds": [
+      [
+        -12.0,
+        -12.0,
+        -12
+      ],
+      [
+        12.0,
+        12.0,
+        12
+      ]
+    ],
+    "volume": 7033.9145
+  },
+  {
+    "id": "hollow_box",
+    "file": "hollow_box.stl",
+    "sha256": "ff427990c2774610fb6d2ac06e14f87d2194d45bfd07a8c1e670a6de4f30b0ae",
+    "negative_control": true,
+    "triangles": 24,
+    "vertices": 16,
+    "bounds": [
+      [
+        -20,
+        -15,
+        -10
+      ],
+      [
+        20,
+        15,
+        10
+      ]
+    ],
+    "volume": 15552.0
+  }
+]

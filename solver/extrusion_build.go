@@ -12,9 +12,11 @@ import (
 )
 
 var extrusionMagic = [8]byte{'D', 'S', 'H', 'X', '1', 0, 0, 0}
+var steppedMagic = [8]byte{'D', 'S', 'H', 'X', '2', 0, 0, 0}
 
 type extrusionContainer struct {
-	Recipe    ExtrusionRecipe
+	Recipe    *ExtrusionRecipe `json:",omitempty"`
+	Stepped   *SteppedRecipe   `json:",omitempty"`
 	Transform CoordinateTransform
 }
 
@@ -64,7 +66,7 @@ func encodeExtrusion(w io.Writer, r ExtrusionRecipe, t CoordinateTransform) erro
 	if e := validateExtrusionRecipe(r); e != nil {
 		return e
 	}
-	raw, e := json.Marshal(extrusionContainer{r, t})
+	raw, e := json.Marshal(extrusionContainer{Recipe: &r, Transform: t})
 	if e != nil {
 		return e
 	}
@@ -103,10 +105,20 @@ func solveExtrusionContainer(in io.Reader) (Result, Config, error) {
 			return Result{}, cfg, fmt.Errorf("invalid extrusion transform")
 		}
 	}
-	if e := validateExtrusionRecipe(r.Recipe); e != nil {
-		return Result{}, cfg, e
+	if (r.Recipe == nil) == (r.Stepped == nil) {
+		return Result{}, cfg, fmt.Errorf("invalid structural recipe")
 	}
-	m, e := GenerateStraightExtrusion(r.Recipe)
+	var m Mesh
+	var e error
+	if r.Stepped != nil {
+		if e = validateSteppedRecipe(*r.Stepped); e == nil {
+			m, e = GenerateSteppedPrismatic(*r.Stepped)
+		}
+	} else {
+		if e = validateExtrusionRecipe(*r.Recipe); e == nil {
+			m, e = GenerateStraightExtrusion(*r.Recipe)
+		}
+	}
 	if e != nil {
 		return Result{}, cfg, e
 	}
@@ -122,6 +134,9 @@ func solveExtrusionContainer(in io.Reader) (Result, Config, error) {
 func BuildStraightExtrusion(input Scan, o BuildOptions) (BuildResult, error) {
 	start := time.Now()
 	var out BuildResult
+	if o.RelativeTolerance > 0 && o.AbsoluteTolerance == 0 {
+		o.AbsoluteTolerance = o.RelativeTolerance * IntrinsicExtent(input)
+	}
 	s, tr, e := Normalize(input)
 	if e != nil {
 		return out, e
