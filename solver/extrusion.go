@@ -8,8 +8,9 @@ import (
 
 // ExtrusionRecipe is a source-free, strict straight extrusion. The profile
 // stores polygon corners or a fitted circle, not tessellated source faces.
-// Refuses compound profiles, bevels, draft, steps and unsupported hole types
-// instead of confidently filling them.
+// A simple outer profile may contain multiple disjoint circular or polygonal
+// through-holes. Compound profiles, bevels, draft, steps, enclosed cavities
+// and nested holes/islands are refused instead of confidently filled.
 type ExtrusionRecipe struct {
 	Axis, U, V   Vec
 	Lower, Upper float64
@@ -310,26 +311,9 @@ func DiscoverStraightExtrusion(s Scan, tolerance float64) (ExtrusionRecipe, Extr
 				params += len(p) * 2
 			}
 		}
-		// One concentric circular bore is supported. Refuse arbitrary holes until
-		// constrained cap triangulation has been implemented.
-		for i, p := range profiles {
-			if p.Parent >= 0 {
-				outer := &profiles[p.Parent]
-				count := 0
-				for _, q := range profiles {
-					if q.Parent == p.Parent {
-						count++
-					}
-				}
-				if count != 1 || !p.Circle || !outer.Circle || dist2(p.Center, outer.Center) > tolerance*.1 || p.Radius >= outer.Radius {
-					ok = false
-					break
-				}
-				ns := max(p.Segments, outer.Segments)
-				profiles[i].Segments = ns
-				outer.Segments = ns
-			}
-		}
+		// Profiles are all normalized CCW and holes point at their enclosing
+		// outer profile. General cap triangulation validates containment and
+		// rejects intersecting or overlapping loops.
 		if !ok {
 			continue
 		}
@@ -354,51 +338,13 @@ func extrusionProfilePoints(p ExtrusionProfile) [][2]float64 {
 	}
 	return q
 }
-func earClip2(p [][2]float64) ([][3]int, error) {
-	idx := make([]int, len(p))
-	for i := range idx {
-		idx[i] = i
-	}
-	var tris [][3]int
-	for len(idx) > 3 {
-		found := false
-		for i, b := range idx {
-			a, c := idx[(i+len(idx)-1)%len(idx)], idx[(i+1)%len(idx)]
-			if cross2(p[a], p[b], p[c]) <= 1e-12 {
-				continue
-			}
-			good := true
-			for _, j := range idx {
-				if j == a || j == b || j == c {
-					continue
-				}
-				q := p[j]
-				if cross2(p[a], p[b], q) >= -1e-12 && cross2(p[b], p[c], q) >= -1e-12 && cross2(p[c], p[a], q) >= -1e-12 {
-					good = false
-					break
-				}
-			}
-			if good {
-				tris = append(tris, [3]int{a, b, c})
-				idx = append(idx[:i], idx[i+1:]...)
-				found = true
-				break
-			}
-		}
-		if !found {
-			return nil, fmt.Errorf("non-simple extrusion cap")
-		}
-	}
-	tris = append(tris, [3]int{idx[0], idx[1], idx[2]})
-	return tris, nil
-}
 
 // GenerateStraightExtrusion is deterministic recipe replay. Cap triangles and
 // side walls share the same indexed vertices, without epsilon welding.
 func GenerateStraightExtrusion(r ExtrusionRecipe) (Mesh, error) {
 	var m Mesh
-	if !(r.Upper > r.Lower) || len(r.Profiles) == 0 {
-		return m, fmt.Errorf("invalid extrusion")
+	if e := validateExtrusionRecipe(r); e != nil {
+		return m, e
 	}
 	offsets := make([]int, len(r.Profiles))
 	counts := make([]int, len(r.Profiles))
@@ -433,32 +379,40 @@ func GenerateStraightExtrusion(r ExtrusionRecipe) (Mesh, error) {
 		if p.Parent >= 0 {
 			continue
 		}
-		inner := -1
+		holeIdx := []int{}
 		for j, q := range r.Profiles {
 			if q.Parent == i {
-				inner = j
-				break
+				holeIdx = append(holeIdx, j)
 			}
 		}
-		off, n := offsets[i], counts[i]
-		if inner < 0 {
-			tri, e := earClip2(loops[i])
-			if e != nil {
-				return Mesh{}, e
-			}
-			for _, t := range tri {
-				m.Index = append(m.Index, off+t[2], off+t[1], off+t[0], off+n+t[0], off+n+t[1], off+n+t[2])
-			}
+		holes := make([][][2]float64, len(holeIdx))
+		for k, j := range holeIdx {
+			holes[k] = loops[j]
 		}
-		if inner >= 0 {
-			io := offsets[inner]
-			if counts[inner] != n {
-				return Mesh{}, fmt.Errorf("incompatible bore")
+		tri, e := triangulateCap2(loops[i], holes)
+		if e != nil {
+			return Mesh{}, e
+		}
+		loopProfiles := append([]int{i}, holeIdx...)
+		mapVertex := func(local int) (int, int) {
+			for _, pi := range loopProfiles {
+				if local < counts[pi] {
+					return offsets[pi] + local, counts[pi]
+				}
+				local -= counts[pi]
 			}
-			for j := 0; j < n; j++ {
-				k := (j + 1) % n
-				m.Index = append(m.Index, off+j, io+j, off+k, off+k, io+j, io+k, off+n+j, off+n+k, io+n+j, off+n+k, io+n+k, io+n+j)
+			return -1, 0
+		}
+		for _, t := range tri {
+			a, na := mapVertex(t[0])
+			b, nb := mapVertex(t[1])
+			c, nc := mapVertex(t[2])
+			if a < 0 || b < 0 || c < 0 {
+				return Mesh{}, fmt.Errorf("invalid cap triangulation vertex")
 			}
+			// Lower cap faces -Axis (reverse of CCW), upper cap faces +Axis.
+			m.Index = append(m.Index, c, b, a)
+			m.Index = append(m.Index, a+na, b+nb, c+nc)
 		}
 	}
 	m.Vertices = len(m.Position) / 3

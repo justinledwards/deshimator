@@ -51,8 +51,8 @@ func validateExtrusionRecipe(r ExtrusionRecipe) error {
 			}
 			total += len(p.Polygon)
 		}
-		if p.Parent >= 0 && (r.Profiles[p.Parent].Parent != -1 || !p.Circle || !r.Profiles[p.Parent].Circle || p.Segments != r.Profiles[p.Parent].Segments) {
-			return fmt.Errorf("unsupported extrusion bore")
+		if p.Parent >= 0 && r.Profiles[p.Parent].Parent != -1 {
+			return fmt.Errorf("unsupported nested extrusion hole")
 		}
 	}
 	if total > 1000000 {
