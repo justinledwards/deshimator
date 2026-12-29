@@ -1,0 +1,1455 @@
+{
+  "areaP95": 0.9363622366348809,
+  "components": [
+    {
+      "Mode": "",
+      "SourcePinchedVertices": 0,
+      "SourceWindingErrors": 0,
+      "OutputPinchedVertices": 0,
+      "OutputWindingErrors": 0,
+      "SourceCrossingsBefore": 0,
+      "SourceRepairMaxMove": 0,
+      "SourceSelectedWeight": 0,
+      "Input": {
+        "Vertices": 7464,
+        "Triangles": 14940,
+        "Edges": 22410,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": -6
+      },
+      "Output": {
+        "Vertices": 2730,
+        "Triangles": 5472,
+        "Edges": 8208,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": -6
+      },
+      "Validation": {
+        "Held": {
+          "n": 70948,
+          "P95": 0.36033727482668954,
+          "Mean": 0.10197412381512344,
+          "Max": 0.9827291873196399,
+          "WithinHalf": 0.9804222811072898
+        },
+        "Reverse": {
+          "n": 5472,
+          "P95": 0.4917626049653432,
+          "Mean": 0.18468880930482381,
+          "Max": 0.832922664085876,
+          "WithinHalf": 0.9517543859649122
+        },
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "Crossings": 0,
+        "Components": 1,
+        "Passed": true
+      },
+      "Detail": {
+        "Area": {
+          "n": 10000,
+          "P95": 0.40247144329579027,
+          "Mean": 0.10875980185214565,
+          "Max": 0.847394352404681,
+          "WithinHalf": 0.9771
+        },
+        "HighCurvature": {
+          "n": 500,
+          "P95": 0.5396877455492981,
+          "Mean": 0.24423221486969374,
+          "Max": 0.7336379614789784,
+          "WithinHalf": 0.916
+        },
+        "ReverseArea": {
+          "n": 5000,
+          "P95": 0.3221370625812968,
+          "Mean": 0.09811750804537564,
+          "Max": 0.8691155101040469,
+          "WithinHalf": 0.9864
+        },
+        "Regions": null,
+        "WorstBins": [
+          {
+            "Bounds": [
+              -50,
+              -10,
+              -20
+            ],
+            "Stats": {
+              "n": 41,
+              "P95": 0.7336379614789784,
+              "Mean": 0.2279524396975863,
+              "Max": 0.7883446619767327,
+              "WithinHalf": 0.8536585365853658
+            }
+          },
+          {
+            "Bounds": [
+              40,
+              -10,
+              -20
+            ],
+            "Stats": {
+              "n": 33,
+              "P95": 0.6691443076755725,
+              "Mean": 0.2246758440241094,
+              "Max": 0.7563194290709265,
+              "WithinHalf": 0.9090909090909091
+            }
+          },
+          {
+            "Bounds": [
+              10,
+              -10,
+              -20
+            ],
+            "Stats": {
+              "n": 20,
+              "P95": 0.6412663704912782,
+              "Mean": 0.28373210093833146,
+              "Max": 0.6900975882133613,
+              "WithinHalf": 0.85
+            }
+          },
+          {
+            "Bounds": [
+              10,
+              -10,
+              10
+            ],
+            "Stats": {
+              "n": 23,
+              "P95": 0.6326700601293904,
+              "Mean": 0.2919920125877591,
+              "Max": 0.6402007071901569,
+              "WithinHalf": 0.8260869565217391
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              10,
+              10
+            ],
+            "Stats": {
+              "n": 21,
+              "P95": 0.6171892685632117,
+              "Mean": 0.3067147357171754,
+              "Max": 0.7104709986275852,
+              "WithinHalf": 0.9047619047619048
+            }
+          },
+          {
+            "Bounds": [
+              40,
+              0,
+              10
+            ],
+            "Stats": {
+              "n": 35,
+              "P95": 0.5968507634101794,
+              "Mean": 0.21788264536041674,
+              "Max": 0.7138297966829398,
+              "WithinHalf": 0.8857142857142857
+            }
+          },
+          {
+            "Bounds": [
+              -20,
+              20,
+              -20
+            ],
+            "Stats": {
+              "n": 31,
+              "P95": 0.5800446723047449,
+              "Mean": 0.21118268610951643,
+              "Max": 0.624302769297561,
+              "WithinHalf": 0.8387096774193549
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              -50,
+              -20
+            ],
+            "Stats": {
+              "n": 40,
+              "P95": 0.5748488493515469,
+              "Mean": 0.20358057556733788,
+              "Max": 0.6347057097823141,
+              "WithinHalf": 0.875
+            }
+          },
+          {
+            "Bounds": [
+              30,
+              -20,
+              -20
+            ],
+            "Stats": {
+              "n": 36,
+              "P95": 0.5747312128153234,
+              "Mean": 0.19888192155132908,
+              "Max": 0.6367775436090358,
+              "WithinHalf": 0.9166666666666666
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              -30,
+              10
+            ],
+            "Stats": {
+              "n": 38,
+              "P95": 0.5585116176643626,
+              "Mean": 0.18331365009479647,
+              "Max": 0.8096844956726816,
+              "WithinHalf": 0.9210526315789473
+            }
+          },
+          {
+            "Bounds": [
+              -50,
+              -10,
+              10
+            ],
+            "Stats": {
+              "n": 31,
+              "P95": 0.5396877455492981,
+              "Mean": 0.18353916050851174,
+              "Max": 0.6572898562447436,
+              "WithinHalf": 0.8387096774193549
+            }
+          },
+          {
+            "Bounds": [
+              20,
+              -40,
+              10
+            ],
+            "Stats": {
+              "n": 20,
+              "P95": 0.5360514686109904,
+              "Mean": 0.26391181702125543,
+              "Max": 0.5995898452072159,
+              "WithinHalf": 0.9
+            }
+          },
+          {
+            "Bounds": [
+              30,
+              10,
+              10
+            ],
+            "Stats": {
+              "n": 36,
+              "P95": 0.5357976378418452,
+              "Mean": 0.19177015292621735,
+              "Max": 0.6585300633934983,
+              "WithinHalf": 0.8888888888888888
+            }
+          },
+          {
+            "Bounds": [
+              -30,
+              0,
+              10
+            ],
+            "Stats": {
+              "n": 30,
+              "P95": 0.5346057303192371,
+              "Mean": 0.23323267743008733,
+              "Max": 0.5526695384988264,
+              "WithinHalf": 0.8666666666666667
+            }
+          },
+          {
+            "Bounds": [
+              10,
+              30,
+              -20
+            ],
+            "Stats": {
+              "n": 40,
+              "P95": 0.5336749075008442,
+              "Mean": 0.17672778399383515,
+              "Max": 0.602733966100023,
+              "WithinHalf": 0.9
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              -20,
+              10
+            ],
+            "Stats": {
+              "n": 36,
+              "P95": 0.5315716146718239,
+              "Mean": 0.20118946694713247,
+              "Max": 0.5913621305210031,
+              "WithinHalf": 0.8888888888888888
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              10,
+              -20
+            ],
+            "Stats": {
+              "n": 24,
+              "P95": 0.5301188943542375,
+              "Mean": 0.3098642603275236,
+              "Max": 0.5922889433804724,
+              "WithinHalf": 0.8333333333333334
+            }
+          },
+          {
+            "Bounds": [
+              30,
+              20,
+              -20
+            ],
+            "Stats": {
+              "n": 23,
+              "P95": 0.5264357485154257,
+              "Mean": 0.29868376902183646,
+              "Max": 0.6210800723822857,
+              "WithinHalf": 0.782608695652174
+            }
+          },
+          {
+            "Bounds": [
+              -30,
+              -30,
+              -20
+            ],
+            "Stats": {
+              "n": 39,
+              "P95": 0.5243303081775644,
+              "Mean": 0.2004651738302806,
+              "Max": 0.5754759615162479,
+              "WithinHalf": 0.9230769230769231
+            }
+          },
+          {
+            "Bounds": [
+              10,
+              0,
+              10
+            ],
+            "Stats": {
+              "n": 33,
+              "P95": 0.5163377679968276,
+              "Mean": 0.20801312907618955,
+              "Max": 0.6621941338756452,
+              "WithinHalf": 0.9090909090909091
+            }
+          }
+        ],
+        "SampleCount": 10000
+      },
+      "Passed": false,
+      "Warnings": [
+        "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+        "The local collapse guards stopped above the requested triangle target."
+      ],
+      "Transform": {
+        "Scale": 1.8619364929199218,
+        "Center": [
+          0.0000152587890625,
+          160.7940902709961,
+          23
+        ]
+      },
+      "SourceUnitsP95": 0.7493762676305828,
+      "NormalizedTolerance": 0.5367230305021469,
+      "Curves": 4089,
+      "Controls": 27726,
+      "Attempts": 2,
+      "CurvatureGuides": 0,
+      "Thickness": {
+        "Samples": 4096,
+        "OpposedHits": 3840,
+        "P05": 4.833709388147653,
+        "P10": 5.751377444601938,
+        "P25": 7.043842725733583,
+        "Median": 15.288915574142132,
+        "P90": 24.705461316708007
+      },
+      "MeasurementMS": 290.983125,
+      "SolveMS": 217.527292,
+      "ElapsedMS": 1148.891208,
+      "RecipeBytes": 239931,
+      "STLBytes": 273684,
+      "TriangleGoal": 4482,
+      "SourceUnitGoal": 0.9993441970825195,
+      "SelectedAngles": [
+        0,
+        0,
+        0
+      ],
+      "Parallel": {
+        "CandidatePairs": 0,
+        "AcceptedPairs": 0,
+        "TranslationPairs": 0,
+        "OffsetPairs": 0,
+        "StraightPairs": 0,
+        "NormalPairs": 0,
+        "Curves": 0,
+        "MatchedControls": 0,
+        "Pairs": null
+      },
+      "MeasurementTopology": {
+        "Vertices": 7464,
+        "Triangles": 14940,
+        "Edges": 22410,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": -6
+      },
+      "Options": {
+        "ThinAware": true,
+        "CompleteCells": false,
+        "CurvatureOnly": false,
+        "CurvatureSeeds": 0,
+        "SourceDetail": false,
+        "SourceCollapseError": 0,
+        "SourceFeatureAngle": 0,
+        "SourceFeatureWeight": 0,
+        "SourceRepairLimit": 0,
+        "Target": 4482,
+        "Spacing": 1.04,
+        "Grid": 1.3,
+        "Support": 3.445,
+        "Tolerance": 0.5367230305021469,
+        "Attempts": 2,
+        "DetailSamples": 10000,
+        "AbsoluteTolerance": 0.9993441970825195,
+        "FitTolerance": 0.14,
+        "Quantization": 128,
+        "Padding": 3.7895000000000003,
+        "CollapseError": 0.11,
+        "MinDot": 0.65,
+        "AngleX": 0,
+        "AngleY": 0,
+        "AngleZ": 0,
+        "AngleStep": 15,
+        "AngleSearch": false,
+        "HermiteQEF": false,
+        "Slab": true,
+        "CleanSource": false,
+        "PairMode": 0,
+        "PairResidual": 0,
+        "PairSeparation": 0,
+        "PairWorsening": 0,
+        "PairStrength": 0,
+        "RepairHoles": false,
+        "RepairPerimeter": 0,
+        "TinyComponent": 0,
+        "PlanarOptimize": false,
+        "PlanarBand": 0,
+        "PlanarMinArea": 0,
+        "PlanarMaxEdge": 0,
+        "PlanarMaxError": 0,
+        "PlanarGoalUnits": 0,
+        "PlanarReserve": 0
+      },
+      "PlanarRegions": null,
+      "PlanarRegionErrors": null,
+      "PlanarTrianglesReallocated": 0
+    },
+    {
+      "Mode": "",
+      "SourcePinchedVertices": 0,
+      "SourceWindingErrors": 0,
+      "OutputPinchedVertices": 0,
+      "OutputWindingErrors": 0,
+      "SourceCrossingsBefore": 0,
+      "SourceRepairMaxMove": 0,
+      "SourceSelectedWeight": 0,
+      "Input": {
+        "Vertices": 4430,
+        "Triangles": 8872,
+        "Edges": 13308,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": -6
+      },
+      "Output": {
+        "Vertices": 2721,
+        "Triangles": 5454,
+        "Edges": 8181,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": -6
+      },
+      "Validation": {
+        "Held": {
+          "n": 99404,
+          "P95": 0.395384564944845,
+          "Mean": 0.1012499971480638,
+          "Max": 1.1352493149847926,
+          "WithinHalf": 0.9756046034364815
+        },
+        "Reverse": {
+          "n": 5454,
+          "P95": 0.47176853550561226,
+          "Mean": 0.18757186540791138,
+          "Max": 0.9711655124022691,
+          "WithinHalf": 0.9636963696369637
+        },
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "Crossings": 0,
+        "Components": 1,
+        "Passed": true
+      },
+      "Detail": {
+        "Area": {
+          "n": 10000,
+          "P95": 0.3994636197479999,
+          "Mean": 0.10426620593210532,
+          "Max": 0.8621771182534906,
+          "WithinHalf": 0.9759
+        },
+        "HighCurvature": {
+          "n": 500,
+          "P95": 0.49268093843091193,
+          "Mean": 0.21292708148129297,
+          "Max": 0.7225064560162529,
+          "WithinHalf": 0.954
+        },
+        "ReverseArea": {
+          "n": 5000,
+          "P95": 0.32153888008028986,
+          "Mean": 0.09176630046170776,
+          "Max": 0.8127564953294275,
+          "WithinHalf": 0.9892
+        },
+        "Regions": null,
+        "WorstBins": [
+          {
+            "Bounds": [
+              -40,
+              0,
+              0
+            ],
+            "Stats": {
+              "n": 21,
+              "P95": 0.7425688967262807,
+              "Mean": 0.19462272890028204,
+              "Max": 0.8267719966688982,
+              "WithinHalf": 0.8571428571428571
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              -40,
+              -20
+            ],
+            "Stats": {
+              "n": 21,
+              "P95": 0.6681260813450743,
+              "Mean": 0.1694557539104299,
+              "Max": 0.8216557795939984,
+              "WithinHalf": 0.9047619047619048
+            }
+          },
+          {
+            "Bounds": [
+              -30,
+              -50,
+              -20
+            ],
+            "Stats": {
+              "n": 39,
+              "P95": 0.6495483239029631,
+              "Mean": 0.21367495945489884,
+              "Max": 0.7568461731749796,
+              "WithinHalf": 0.8461538461538461
+            }
+          },
+          {
+            "Bounds": [
+              40,
+              -40,
+              10
+            ],
+            "Stats": {
+              "n": 24,
+              "P95": 0.6293542005665859,
+              "Mean": 0.24221440154224771,
+              "Max": 0.6730203364065812,
+              "WithinHalf": 0.7916666666666666
+            }
+          },
+          {
+            "Bounds": [
+              30,
+              0,
+              -20
+            ],
+            "Stats": {
+              "n": 29,
+              "P95": 0.6191347851910312,
+              "Mean": 0.20401288667186246,
+              "Max": 0.6798100436884033,
+              "WithinHalf": 0.896551724137931
+            }
+          },
+          {
+            "Bounds": [
+              -50,
+              -40,
+              10
+            ],
+            "Stats": {
+              "n": 25,
+              "P95": 0.603395158846557,
+              "Mean": 0.23529052764279823,
+              "Max": 0.762452766368175,
+              "WithinHalf": 0.84
+            }
+          },
+          {
+            "Bounds": [
+              -40,
+              40,
+              -20
+            ],
+            "Stats": {
+              "n": 21,
+              "P95": 0.581352893021555,
+              "Mean": 0.2342724162503427,
+              "Max": 0.5951813443759891,
+              "WithinHalf": 0.8095238095238095
+            }
+          },
+          {
+            "Bounds": [
+              30,
+              -50,
+              10
+            ],
+            "Stats": {
+              "n": 21,
+              "P95": 0.5798970078071681,
+              "Mean": 0.21487287134478109,
+              "Max": 0.5854664259470511,
+              "WithinHalf": 0.8571428571428571
+            }
+          },
+          {
+            "Bounds": [
+              30,
+              40,
+              -20
+            ],
+            "Stats": {
+              "n": 20,
+              "P95": 0.5793699001750581,
+              "Mean": 0.2253586569429724,
+              "Max": 0.684673739246963,
+              "WithinHalf": 0.85
+            }
+          },
+          {
+            "Bounds": [
+              -40,
+              -50,
+              10
+            ],
+            "Stats": {
+              "n": 27,
+              "P95": 0.5786383625590381,
+              "Mean": 0.21046242322792602,
+              "Max": 0.7929385712725258,
+              "WithinHalf": 0.8518518518518519
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              30,
+              -20
+            ],
+            "Stats": {
+              "n": 23,
+              "P95": 0.5548594992853149,
+              "Mean": 0.20609911303194411,
+              "Max": 0.6774727438453458,
+              "WithinHalf": 0.782608695652174
+            }
+          },
+          {
+            "Bounds": [
+              -50,
+              10,
+              -20
+            ],
+            "Stats": {
+              "n": 39,
+              "P95": 0.5423119600232077,
+              "Mean": 0.20753295223797416,
+              "Max": 0.7946067764023645,
+              "WithinHalf": 0.8974358974358975
+            }
+          },
+          {
+            "Bounds": [
+              30,
+              -50,
+              -20
+            ],
+            "Stats": {
+              "n": 20,
+              "P95": 0.538682546897211,
+              "Mean": 0.17124522108368584,
+              "Max": 0.6385902374023252,
+              "WithinHalf": 0.9
+            }
+          },
+          {
+            "Bounds": [
+              30,
+              -10,
+              10
+            ],
+            "Stats": {
+              "n": 28,
+              "P95": 0.5381503157114135,
+              "Mean": 0.2096011439553563,
+              "Max": 0.7328665011760819,
+              "WithinHalf": 0.8928571428571429
+            }
+          },
+          {
+            "Bounds": [
+              40,
+              10,
+              10
+            ],
+            "Stats": {
+              "n": 30,
+              "P95": 0.5355185269945768,
+              "Mean": 0.20083183281586395,
+              "Max": 0.5477020482754597,
+              "WithinHalf": 0.8666666666666667
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              40,
+              10
+            ],
+            "Stats": {
+              "n": 36,
+              "P95": 0.5278728731921749,
+              "Mean": 0.19401029100252562,
+              "Max": 0.6098581389153145,
+              "WithinHalf": 0.8888888888888888
+            }
+          },
+          {
+            "Bounds": [
+              -50,
+              20,
+              10
+            ],
+            "Stats": {
+              "n": 38,
+              "P95": 0.5267851194971618,
+              "Mean": 0.1514790352546052,
+              "Max": 0.5724280768902021,
+              "WithinHalf": 0.9210526315789473
+            }
+          },
+          {
+            "Bounds": [
+              -40,
+              -20,
+              10
+            ],
+            "Stats": {
+              "n": 31,
+              "P95": 0.5229682334533444,
+              "Mean": 0.1401755310676765,
+              "Max": 0.7057952104912762,
+              "WithinHalf": 0.9032258064516129
+            }
+          },
+          {
+            "Bounds": [
+              10,
+              10,
+              -20
+            ],
+            "Stats": {
+              "n": 30,
+              "P95": 0.5129385120199063,
+              "Mean": 0.16313379336068837,
+              "Max": 0.644016352896582,
+              "WithinHalf": 0.9
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              -20,
+              -20
+            ],
+            "Stats": {
+              "n": 40,
+              "P95": 0.5116953880108341,
+              "Mean": 0.22971105714318757,
+              "Max": 0.5827555627378194,
+              "WithinHalf": 0.925
+            }
+          }
+        ],
+        "SampleCount": 10000
+      },
+      "Passed": false,
+      "Warnings": [
+        "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+        "The local collapse guards stopped above the requested triangle target."
+      ],
+      "Transform": {
+        "Scale": 1.5771488952636719,
+        "Center": [
+          0,
+          0,
+          23
+        ]
+      },
+      "SourceUnitsP95": 0.6300136065835855,
+      "NormalizedTolerance": 0.6336397280457445,
+      "Curves": 5602,
+      "Controls": 35125,
+      "Attempts": 2,
+      "CurvatureGuides": 0,
+      "Thickness": {
+        "Samples": 4096,
+        "OpposedHits": 3874,
+        "P05": 5.706623767400937,
+        "P10": 6.838874276900383,
+        "P25": 8.187511858647284,
+        "Median": 17.626229131046998,
+        "P90": 29.16655500196741
+      },
+      "MeasurementMS": 227.963417,
+      "SolveMS": 394.300375,
+      "ElapsedMS": 1392.395,
+      "RecipeBytes": 298527,
+      "STLBytes": 272784,
+      "TriangleGoal": 2662,
+      "SourceUnitGoal": 0.9993441970825194,
+      "SelectedAngles": [
+        0,
+        0,
+        0
+      ],
+      "Parallel": {
+        "CandidatePairs": 0,
+        "AcceptedPairs": 0,
+        "TranslationPairs": 0,
+        "OffsetPairs": 0,
+        "StraightPairs": 0,
+        "NormalPairs": 0,
+        "Curves": 0,
+        "MatchedControls": 0,
+        "Pairs": null
+      },
+      "MeasurementTopology": {
+        "Vertices": 4430,
+        "Triangles": 8872,
+        "Edges": 13308,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": -6
+      },
+      "Options": {
+        "ThinAware": true,
+        "CompleteCells": false,
+        "CurvatureOnly": false,
+        "CurvatureSeeds": 0,
+        "SourceDetail": false,
+        "SourceCollapseError": 0,
+        "SourceFeatureAngle": 0,
+        "SourceFeatureWeight": 0,
+        "SourceRepairLimit": 0,
+        "Target": 2662,
+        "Spacing": 1.04,
+        "Grid": 1.3,
+        "Support": 3.445,
+        "Tolerance": 0.6336397280457445,
+        "Attempts": 2,
+        "DetailSamples": 10000,
+        "AbsoluteTolerance": 0.9993441970825195,
+        "FitTolerance": 0.14,
+        "Quantization": 128,
+        "Padding": 3.7895000000000003,
+        "CollapseError": 0.11,
+        "MinDot": 0.65,
+        "AngleX": 0,
+        "AngleY": 0,
+        "AngleZ": 0,
+        "AngleStep": 15,
+        "AngleSearch": false,
+        "HermiteQEF": false,
+        "Slab": true,
+        "CleanSource": false,
+        "PairMode": 0,
+        "PairResidual": 0,
+        "PairSeparation": 0,
+        "PairWorsening": 0,
+        "PairStrength": 0,
+        "RepairHoles": false,
+        "RepairPerimeter": 0,
+        "TinyComponent": 0,
+        "PlanarOptimize": false,
+        "PlanarBand": 0,
+        "PlanarMinArea": 0,
+        "PlanarMaxEdge": 0,
+        "PlanarMaxError": 0,
+        "PlanarGoalUnits": 0,
+        "PlanarReserve": 0
+      },
+      "PlanarRegions": null,
+      "PlanarRegionErrors": null,
+      "PlanarTrianglesReallocated": 0
+    },
+    {
+      "Mode": "",
+      "SourcePinchedVertices": 0,
+      "SourceWindingErrors": 0,
+      "OutputPinchedVertices": 0,
+      "OutputWindingErrors": 0,
+      "SourceCrossingsBefore": 0,
+      "SourceRepairMaxMove": 0,
+      "SourceSelectedWeight": 0,
+      "Input": {
+        "Vertices": 1639,
+        "Triangles": 3322,
+        "Edges": 4983,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": -22
+      },
+      "Output": {
+        "Vertices": 1800,
+        "Triangles": 3640,
+        "Edges": 5460,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 2,
+        "Euler": -20
+      },
+      "Validation": {
+        "Held": {
+          "n": 43658,
+          "P95": 0.3181758450946643,
+          "Mean": 0.07963249773173284,
+          "Max": 1.0493320780026594,
+          "WithinHalf": 0.993952998305007
+        },
+        "Reverse": {
+          "n": 3640,
+          "P95": 0.31355220446565824,
+          "Mean": 0.12402156953294448,
+          "Max": 1.3933033117912454,
+          "WithinHalf": 0.996978021978022
+        },
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "Crossings": 0,
+        "Components": 2,
+        "Passed": false
+      },
+      "Detail": {
+        "Area": {
+          "n": 10000,
+          "P95": 0.3202134904666036,
+          "Mean": 0.08245262356495044,
+          "Max": 0.9856923420046314,
+          "WithinHalf": 0.9941
+        },
+        "HighCurvature": {
+          "n": 500,
+          "P95": 0.3737135855899235,
+          "Mean": 0.10720788386318184,
+          "Max": 0.9856923420046314,
+          "WithinHalf": 0.978
+        },
+        "ReverseArea": {
+          "n": 5000,
+          "P95": 0.22963651069491336,
+          "Mean": 0.06416408845079984,
+          "Max": 1.1691568149533742,
+          "WithinHalf": 0.9994
+        },
+        "Regions": null,
+        "WorstBins": [
+          {
+            "Bounds": [
+              -20,
+              30,
+              -10
+            ],
+            "Stats": {
+              "n": 112,
+              "P95": 0.46966513381140856,
+              "Mean": 0.13078857446699013,
+              "Max": 0.9856923420046314,
+              "WithinHalf": 0.9553571428571429
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              20,
+              0
+            ],
+            "Stats": {
+              "n": 89,
+              "P95": 0.4554044002236831,
+              "Mean": 0.13394513416710932,
+              "Max": 0.6363684666796093,
+              "WithinHalf": 0.9662921348314607
+            }
+          },
+          {
+            "Bounds": [
+              -20,
+              40,
+              -10
+            ],
+            "Stats": {
+              "n": 114,
+              "P95": 0.4532031170447899,
+              "Mean": 0.11408659831160145,
+              "Max": 0.8793657070404841,
+              "WithinHalf": 0.9473684210526315
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              10,
+              0
+            ],
+            "Stats": {
+              "n": 50,
+              "P95": 0.4454774371459783,
+              "Mean": 0.10113260465144792,
+              "Max": 0.5677921641623513,
+              "WithinHalf": 0.98
+            }
+          },
+          {
+            "Bounds": [
+              -30,
+              20,
+              -20
+            ],
+            "Stats": {
+              "n": 81,
+              "P95": 0.435151496301341,
+              "Mean": 0.105841991802907,
+              "Max": 0.5313553918994839,
+              "WithinHalf": 0.9876543209876543
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              -50,
+              -10
+            ],
+            "Stats": {
+              "n": 122,
+              "P95": 0.4210070197019798,
+              "Mean": 0.0996490400743769,
+              "Max": 0.5184221318982598,
+              "WithinHalf": 0.9918032786885246
+            }
+          },
+          {
+            "Bounds": [
+              -20,
+              30,
+              -20
+            ],
+            "Stats": {
+              "n": 95,
+              "P95": 0.40063242211153033,
+              "Mean": 0.1043232497805213,
+              "Max": 0.8077211737020991,
+              "WithinHalf": 0.9789473684210527
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              -30,
+              0
+            ],
+            "Stats": {
+              "n": 86,
+              "P95": 0.3946009046890251,
+              "Mean": 0.12339005052340773,
+              "Max": 0.5528359643137621,
+              "WithinHalf": 0.9883720930232558
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              -50,
+              -10
+            ],
+            "Stats": {
+              "n": 134,
+              "P95": 0.3939452344066755,
+              "Mean": 0.10121039773532368,
+              "Max": 0.5310074961805566,
+              "WithinHalf": 0.9850746268656716
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              -30,
+              10
+            ],
+            "Stats": {
+              "n": 39,
+              "P95": 0.3879494216379877,
+              "Mean": 0.0918882448886926,
+              "Max": 0.5336721875357471,
+              "WithinHalf": 0.9743589743589743
+            }
+          },
+          {
+            "Bounds": [
+              -30,
+              30,
+              -20
+            ],
+            "Stats": {
+              "n": 58,
+              "P95": 0.3846230285865927,
+              "Mean": 0.10244883425164288,
+              "Max": 0.5361325056477132,
+              "WithinHalf": 0.9827586206896551
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              -20,
+              0
+            ],
+            "Stats": {
+              "n": 44,
+              "P95": 0.3728561140270796,
+              "Mean": 0.12452324979245603,
+              "Max": 0.5449384927361263,
+              "WithinHalf": 0.9545454545454546
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              20,
+              0
+            ],
+            "Stats": {
+              "n": 83,
+              "P95": 0.3686124346869277,
+              "Mean": 0.10635571677984362,
+              "Max": 0.6710904607895449,
+              "WithinHalf": 0.963855421686747
+            }
+          },
+          {
+            "Bounds": [
+              -30,
+              -20,
+              -20
+            ],
+            "Stats": {
+              "n": 79,
+              "P95": 0.36692631206366366,
+              "Mean": 0.12283263624713765,
+              "Max": 0.4812387379260507,
+              "WithinHalf": 1
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              -40,
+              -10
+            ],
+            "Stats": {
+              "n": 111,
+              "P95": 0.3592015698993372,
+              "Mean": 0.08350764781303774,
+              "Max": 0.5029622462777846,
+              "WithinHalf": 0.990990990990991
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              20,
+              10
+            ],
+            "Stats": {
+              "n": 35,
+              "P95": 0.3565635009981772,
+              "Mean": 0.10418973626775473,
+              "Max": 0.3890012552637083,
+              "WithinHalf": 1
+            }
+          },
+          {
+            "Bounds": [
+              -20,
+              -50,
+              -10
+            ],
+            "Stats": {
+              "n": 76,
+              "P95": 0.3559009093233268,
+              "Mean": 0.07187316739170777,
+              "Max": 0.49008719939005013,
+              "WithinHalf": 1
+            }
+          },
+          {
+            "Bounds": [
+              -30,
+              -30,
+              -10
+            ],
+            "Stats": {
+              "n": 130,
+              "P95": 0.3548617576478392,
+              "Mean": 0.10252873643818446,
+              "Max": 0.4721444905676599,
+              "WithinHalf": 1
+            }
+          },
+          {
+            "Bounds": [
+              -10,
+              -20,
+              0
+            ],
+            "Stats": {
+              "n": 47,
+              "P95": 0.346886014880083,
+              "Mean": 0.0956128118038793,
+              "Max": 0.4490109065124604,
+              "WithinHalf": 1
+            }
+          },
+          {
+            "Bounds": [
+              0,
+              10,
+              0
+            ],
+            "Stats": {
+              "n": 44,
+              "P95": 0.3440271483627655,
+              "Mean": 0.11499851483493462,
+              "Max": 0.4912582662823241,
+              "WithinHalf": 1
+            }
+          }
+        ],
+        "SampleCount": 10000
+      },
+      "Passed": false,
+      "Warnings": [
+        "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+        "The reconstruction is not smaller than this input triangle mesh.",
+        "The local collapse guards stopped above the requested triangle target."
+      ],
+      "Transform": {
+        "Scale": 3.607740783691406,
+        "Center": [
+          0,
+          80.39704895019531,
+          -4
+        ]
+      },
+      "SourceUnitsP95": 1.155247269044545,
+      "NormalizedTolerance": 0.277,
+      "Curves": 2692,
+      "Controls": 22684,
+      "Attempts": 2,
+      "CurvatureGuides": 0,
+      "Thickness": {
+        "Samples": 4096,
+        "OpposedHits": 4092,
+        "P05": 3.9914169488772697,
+        "P10": 3.9914174775595517,
+        "P25": 4.989271979120005,
+        "Median": 9.531214208976621,
+        "P90": 23.675226642140352
+      },
+      "MeasurementMS": 330.856208,
+      "SolveMS": 158.746375,
+      "ElapsedMS": 900.447209,
+      "RecipeBytes": 177769,
+      "STLBytes": 182084,
+      "TriangleGoal": 997,
+      "SourceUnitGoal": 0.9993441970825196,
+      "SelectedAngles": [
+        0,
+        0,
+        0
+      ],
+      "Parallel": {
+        "CandidatePairs": 0,
+        "AcceptedPairs": 0,
+        "TranslationPairs": 0,
+        "OffsetPairs": 0,
+        "StraightPairs": 0,
+        "NormalPairs": 0,
+        "Curves": 0,
+        "MatchedControls": 0,
+        "Pairs": null
+      },
+      "MeasurementTopology": {
+        "Vertices": 1639,
+        "Triangles": 3322,
+        "Edges": 4983,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": -22
+      },
+      "Options": {
+        "ThinAware": true,
+        "CompleteCells": false,
+        "CurvatureOnly": false,
+        "CurvatureSeeds": 0,
+        "SourceDetail": false,
+        "SourceCollapseError": 0,
+        "SourceFeatureAngle": 0,
+        "SourceFeatureWeight": 0,
+        "SourceRepairLimit": 0,
+        "Target": 997,
+        "Spacing": 0.8864000000000001,
+        "Grid": 1.108,
+        "Support": 2.9362000000000004,
+        "Tolerance": 0.277,
+        "Attempts": 2,
+        "DetailSamples": 10000,
+        "AbsoluteTolerance": 0.9993441970825195,
+        "FitTolerance": 0.14,
+        "Quantization": 128,
+        "Padding": 3.22982,
+        "CollapseError": 0.11,
+        "MinDot": 0.65,
+        "AngleX": 0,
+        "AngleY": 0,
+        "AngleZ": 0,
+        "AngleStep": 15,
+        "AngleSearch": false,
+        "HermiteQEF": false,
+        "Slab": true,
+        "CleanSource": false,
+        "PairMode": 0,
+        "PairResidual": 0,
+        "PairSeparation": 0,
+        "PairWorsening": 0,
+        "PairStrength": 0,
+        "RepairHoles": false,
+        "RepairPerimeter": 0,
+        "TinyComponent": 0,
+        "PlanarOptimize": false,
+        "PlanarBand": 0,
+        "PlanarMinArea": 0,
+        "PlanarMaxEdge": 0,
+        "PlanarMaxError": 0,
+        "PlanarGoalUnits": 0,
+        "PlanarReserve": 0
+      },
+      "PlanarRegions": null,
+      "PlanarRegionErrors": null,
+      "PlanarTrianglesReallocated": 0
+    }
+  ],
+  "crossings": 517,
+  "curvatureP95": 0.9749728449190809,
+  "elapsedMS": 4174.84,
+  "goal": 0.9993441970825195,
+  "input": {
+    "Vertices": 13533,
+    "Triangles": 27134,
+    "Edges": 40701,
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 3,
+    "Euler": -34
+  },
+  "output": {
+    "Vertices": 7251,
+    "Triangles": 14566,
+    "Edges": 21849,
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 4,
+    "Euler": -32
+  },
+  "pinched": 0,
+  "reverseP95": 0.718754644310177,
+  "winding": 0,
+  "worstP95": 1.5904810579277293
+}
