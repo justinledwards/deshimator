@@ -34,3 +34,14 @@ go run ./cmd/deshimator pack -in /path/to/turbine.stl -out turbine-test -target 
 go run ./cmd/fieldaudit -in turbine-test.dsh.gz
 go test ./solver ./cmd/...
 ```
+
+## 15:12 resolution of issue #1: closed lattice boundaries and automatic precision
+All five open loops of the 20k thickness-aware candidate lay near x = -0.09 mm at an extremal source face. Refined variants also had holes close to source envelope extrema. Padding the lattice beyond its sample support resolved this: padded raw-field audit has 949,264 triangles, 0 boundary/nonmanifold/degenerate/duplicate edges or faces, 1 component, Euler 0, zero fan/winding defects, before target simplification or repair. This isolates clipping by the lattice boundary from missing source geometry or simplification.
+- Padded precision experiment with explicit settings: 30,000 triangles, source P95 .051169 mm, high-curvature .096959, worst region .084860, all topology gates pass, source-free DSH replay byte-for-byte matches output.
+- Final **automatic** policy uses measured P10 times .44 for lattice, .42 for section spacing and 1.26 for support, at least 1.1× support padding, error-goal-relative fit and collapse thresholds and quantization. Ratios are empirical and need external validation; this is opt-in and no exact turbine dimensions or preselected regions are coded. No manual grid, section, support, padding, fit or collapse settings used:
+```sh
+go run ./cmd/deshimator pack -in /path/to/turbine.stl -out auto-precision -target 30000 -thin-aware -goal-units .1 -attempts 3 -detail 25000
+go run ./cmd/deshimator unpack -in auto-precision.dsh.gz -out replay.stl
+```
+- Actual: 100,922 -> 30,000 faces (70.27% reduction), source P95 .0516425 mm, reverse P95 .0512595, high curvature .0949689, worst-region .0839497, 25.90s. 15,000 vertices, 45,000 edges, boundary 0, nonmanifold 0, duplicates 0, degenerates 0, intersections 0, pinched 0, winding 0, one component, Euler 0. Replayed from compressed source-free DSH in 10.62s and SHA-256 identical (see auto-precision-replay.sha256). DSH is 1,669,933 bytes, STL 1,500,084 bytes; many sections are still used (not efficient spline-only design-intent encoding). **Issue #1 original raw-STL reproducer resolved**, not proof that all thin meshes pass.
+- Remaining #2: intrinsic mapped spline reconstruction (rather than dense sections) and better hub pruning. #3: general operation sequencing/residual refinement on unseen shapes.

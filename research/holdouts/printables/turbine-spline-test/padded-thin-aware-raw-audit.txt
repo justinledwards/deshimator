@@ -1,0 +1,1 @@
+raw topology (no target collapse, no topology repair): {Vertices:474632 Triangles:949264 Edges:1423896 Boundary:0 NonManifold:0 Degenerate:0 DuplicateFaces:0 Components:1 Euler:0}; pinched=0 winding=0

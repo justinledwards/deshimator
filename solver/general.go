@@ -329,15 +329,20 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		if refTopo.Boundary == 0 && refTopo.NonManifold == 0 {
 			thickness = MeasureThickness(measurementSource, 4096)
 			if thickness.OpposedHits >= int(.8*float64(thickness.Samples)) && thickness.P10 > 0 {
-				if .45*thickness.P10 < .24 {
+				if .44*thickness.P10 < .24 {
 					thinWarning = "Estimated thin walls require a lattice below the supported minimum; accuracy is not guaranteed."
 				}
-				step := max(.24, .45*thickness.P10)
+				step := max(.24, .44*thickness.P10)
 				if step < o.Grid {
 					o.Grid = step
-					o.Spacing = min(o.Spacing, max(.25, step))
-					o.Support = min(o.Support, max(.24, 1.1*thickness.P10))
-					o.FitTolerance = min(o.FitTolerance, max(.005, .05*thickness.P10))
+					o.Spacing = min(o.Spacing, max(.25, .42*thickness.P10))
+					o.Support = min(o.Support, max(.24, 1.26*thickness.P10))
+					o.FitTolerance = min(o.FitTolerance, max(.005, min(.05*thickness.P10, .6*o.Tolerance)))
+					o.CollapseError = min(o.CollapseError, max(.001, .6*o.Tolerance))
+					o.Quantization = max(o.Quantization, min(2048, math.Pow(2, math.Ceil(math.Log2(16/o.Tolerance)))))
+					// A small default voxel-margin clips supported contours at the
+					// extremal surfaces. Keep the entire local field inside the grid.
+					o.Padding = max(o.Padding, 1.1*o.Support)
 					o.Slab = true
 				}
 			} else {
