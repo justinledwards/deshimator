@@ -1,0 +1,16 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+{'degree': 2, 'knots': [], 'p95': 0.19640798760745423, 'max': 0.20098294599412725, 'rms': 0.12591630414518842}
+{'degree': 3, 'knots': [], 'p95': 0.19563768251273533, 'max': 0.20319152174503685, 'rms': 0.11503007542469436}
+{'degree': 4, 'knots': [], 'p95': 0.04107096684645501, 'max': 0.04238319728602136, 'rms': 0.027315414418468152}
+{'degree': 5, 'knots': [], 'p95': 0.013617958846528742, 'max': 0.01673114530369979, 'rms': 0.007704709613200744}
+{'degree': 6, 'knots': [], 'p95': 0.010692878399894032, 'max': 0.012104866176994022, 'rms': 0.006948675183198728}
+{'degree': 7, 'knots': [], 'p95': 0.0036690136055444354, 'max': 0.004488351862633522, 'rms': 0.002309493052033433}
+{'degree': 3, 'knots': [np.float64(0.38)], 'p95': 0.0031442457949733436, 'max': 0.0035127424403320617, 'rms': 0.0019845782049330756}
+{'degree': 3, 'knots': [np.float64(0.38), np.float64(0.5)], 'p95': 0.00196269031091294, 'max': 0.0025560064779135416, 'rms': 0.0009470394516467092}
+{'degree': 3, 'knots': [np.float64(0.28), np.float64(0.4), np.float64(0.52)], 'p95': 0.002102335601554905, 'max': 0.002673832556780553, 'rms': 0.0010396881132564825}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

@@ -1,0 +1,22 @@
+66 measured chains in 283.5465ms
+region 321 support 441 n=12/12 r 0.00100034 mad 0.001 p90 0.002 fit 0.0009 accepted true
+region 321 support 404 n=12/12 r 0.00100111 mad 0.002 p90 0.027 fit 0.0009 accepted true
+region 321 support 20 n=5/5 r 0.00100181 mad 0.000 p90 0.001 fit 0.0007 accepted true
+region 321 support 20 n=5/5 r 0.00100053 mad 0.000 p90 0.001 fit 0.0007 accepted true
+region 322 support 43 n=12/12 r 0.000199608 mad 0.004 p90 0.007 fit 0.0053 accepted true
+region 322 support 497 n=12/12 r 0.000199724 mad 0.004 p90 0.010 fit 0.0047 accepted true
+region 322 support 404 n=7/8 r 0.000200398 mad 0.003 p90 0.022 fit 0.0042 accepted true
+region 322 support 404 n=11/12 r 0.00020074 mad 0.005 p90 0.058 fit 0.0125 accepted true
+region 324 support 576 n=11/12 r 0.000202225 mad 0.011 p90 0.090 fit 0.0129 accepted true
+region 324 support 576 n=12/12 r 0.000200647 mad 0.002 p90 0.018 fit 0.0044 accepted true
+region 324 support 576 n=12/12 r 0.00020088 mad 0.005 p90 0.009 fit 0.0032 accepted true
+region 324 support 576 n=10/12 r 0.000199725 mad 0.004 p90 0.026 fit 0.0056 accepted true
+region 324 support 561 n=9/9 r 0.000200569 mad 0.004 p90 0.010 fit 0.0049 accepted true
+region 324 support 31 n=7/7 r 0.000198459 mad 0.004 p90 0.047 fit 0.0079 accepted true
+region 327 support 847 n=12/12 r 9.97123e-05 mad 0.005 p90 0.010 fit 0.0061 accepted true
+region 330 support 859 n=12/12 r 0.000753835 mad 0.001 p90 0.002 fit 0.0008 accepted true
+region 330 support 860 n=12/12 r 0.000753721 mad 0.001 p90 0.003 fit 0.0008 accepted true
+region 333 support 66 n=12/12 r 0.000402967 mad 0.003 p90 0.006 fit 0.0034 accepted true
+region 333 support 860 n=12/12 r 0.00040302 mad 0.003 p90 0.006 fit 0.0034 accepted true
+region 337 support 858 n=5/8 r 0.000786019 mad 0.048 p90 0.087 fit 0.0008 accepted true
+region 340 support 858 n=7/12 r 0.00081078 mad 0.020 p90 0.024 fit 0.0009 accepted true

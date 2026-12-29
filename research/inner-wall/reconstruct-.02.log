@@ -1,0 +1,10 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+direct boundary 1
+generated 2386 3602
+{'forward_regions': {'area': 489.14061566091857, 'coverage_100': 0.9997997003739507, 'coverage_050': 0.9996975698107605, 'coverage_025': 0.9987057975052382, 'p95': 0.01481459941715002, 'max': 0.6001631617546082, 'normal_10': 0.9994081099413068, 'oriented_normal': 0.999531774173368}, 'reverse_regions': {'area': 490.6325874019273, 'coverage_100': 0.999908036281223, 'coverage_050': 0.9984374654774987, 'coverage_025': 0.9975507966344795, 'p95': 0.015091531910002232, 'max': 0.4854748547077179, 'normal_10': 0.9997574558478773, 'oriented_normal': 0.9996834323318898}, 'reverse_full': {'area': 490.6325874019273, 'coverage_100': 1.0, 'coverage_050': 0.9999399209817079, 'coverage_025': 0.9997270729427895, 'p95': 0.014996152371168137, 'max': 0.09629079699516296, 'normal_10': 0.9995075097355927, 'oriented_normal': 0.999456191159931}}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

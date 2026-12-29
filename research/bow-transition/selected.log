@@ -1,0 +1,18 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+selected 40 region 330 new area 8.8566 gross 8.8566 triangles 10
+selected 2 region 321 new area 15.503 gross 15.503 triangles 18
+selected 42 region 333 new area 12.216 gross 12.216 triangles 24
+selected 3 region 321 new area 20.2319 gross 20.2319 triangles 54
+selected 35 region 324 new area 3.8955 gross 3.8955 triangles 176
+selected 44 region 337 new area 0.3145 gross 0.3145 triangles 104
+selected 26 region 324 new area 1.606 gross 2.9586 triangles 800
+selected 39 region 327 new area 0.2695 gross 0.2695 triangles 352
+selected 36 region 327 new area 0.5494 gross 0.5494 triangles 768
+selected 37 region 327 new area 0.27 gross 0.27 triangles 384
+added 63.712207384131354 selected 10 triangles 2690 total coverage 84.9869313316579
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

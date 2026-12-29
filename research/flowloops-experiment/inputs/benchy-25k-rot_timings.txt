@@ -1,0 +1,5 @@
+Field: 59 ms
+Tracing: 58240 ms
+Surfacing: 21121 ms
+Total: 79420 ms
+Edge Mesh Length: 7249.9

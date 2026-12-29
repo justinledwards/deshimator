@@ -1,0 +1,18 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+rail guide [[30.825000762939453, 0.0001, 25.89299964904785], [30.823409189962632, 0.1, 25.923999404907228], [30.811966850068245, 0.25, 25.889623141583456], [30.772400287389495, 0.5, 25.87760076542694], [30.60939331276702, 1.0, 25.847549529590992], [30.315155827935584, 1.5, 25.744742565530494], [29.9699795012776, 2.0, 25.657473132822233], [29.24190337737326, 3.0, 25.427458899330897], [28.456688484615295, 4.0, 25.214832086393855], [27.607799827574873, 5.0, 24.934580296039734]]
+normal plane Y 0.0001 [('hull_to_rail', 0.2008, 0.00048), ('lower_round', 0.1998, 0.00059), ('upper_round', 0.1998, 0.00059)]
+normal plane Y 0.1 [('hull_to_rail', 0.1979, 0.00076), ('lower_round', 0.1987, 0.00089), ('upper_round', 0.1994, 0.00079)]
+normal plane Y 0.25 [('hull_to_rail', 0.2016, 0.0004), ('lower_round', 0.2007, 0.00061), ('upper_round', 0.202, 0.00096)]
+normal plane Y 0.5 [('hull_to_rail', 0.1993, 0.00043), ('lower_round', 0.2001, 0.00076), ('upper_round', 0.1995, 0.00049)]
+normal plane Y 1.0 [('hull_to_rail', 0.2107, 0.00151), ('lower_round', 0.2, 0.00063), ('upper_round', 0.1973, 0.00039)]
+normal plane Y 1.5 [('hull_to_rail', 0.1998, 0.00043), ('lower_round', 0.2005, 0.00091), ('upper_round', 0.2008, 0.00065)]
+normal plane Y 2.0 [('hull_to_rail', 0.1988, 0.00065), ('lower_round', 0.1987, 0.00067), ('upper_round', 0.1992, 0.00057)]
+normal plane Y 3.0 [('hull_to_rail', 0.2014, 0.00034), ('lower_round', 0.1996, 0.00067), ('upper_round', 0.1977, 0.00053)]
+normal plane Y 4.0 [('hull_to_rail', 0.2185, 0.0025), ('lower_round', 0.2023, 0.00088), ('upper_round', 0.2001, 0.00081)]
+normal plane Y 5.0 [('hull_to_rail', 0.2029, 0.00055), ('lower_round', 0.1995, 0.0007), ('upper_round', 0.1995, 0.00084)]
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

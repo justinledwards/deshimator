@@ -1,0 +1,195 @@
+{
+  "classes": [
+    "sharp",
+    "bevel",
+    "fillet",
+    "noncircular_blend"
+  ],
+  "degradationLevels": {
+    "0.001": {
+      "N": 400,
+      "Accuracy": 0.775,
+      "Brier": 0.3840435512487595,
+      "LogLoss": 0.6879256055119591,
+      "HighConfidenceAccuracy": 0.9112426035502958,
+      "MeanVertices": 7.575,
+      "HighConfidenceN": 169,
+      "MeanConfidence": 0.7301790917207728,
+      "Confusion": [
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          100,
+          0,
+          0
+        ],
+        [
+          0,
+          34,
+          50,
+          16
+        ],
+        [
+          0,
+          22,
+          18,
+          60
+        ]
+      ]
+    },
+    "0.01": {
+      "N": 400,
+      "Accuracy": 0.73,
+      "Brier": 0.5047661791213727,
+      "LogLoss": 0.8665480249492833,
+      "HighConfidenceAccuracy": 0.8648648648648649,
+      "MeanVertices": 4.6475,
+      "HighConfidenceN": 37,
+      "MeanConfidence": 0.5105894794219703,
+      "Confusion": [
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          80,
+          20,
+          0
+        ],
+        [
+          3,
+          0,
+          94,
+          3
+        ],
+        [
+          5,
+          5,
+          72,
+          18
+        ]
+      ]
+    },
+    "0.035": {
+      "N": 400,
+      "Accuracy": 0.5425,
+      "Brier": 0.6514847312268683,
+      "LogLoss": 1.1695506594360956,
+      "HighConfidenceAccuracy": 0,
+      "MeanVertices": 3.7575,
+      "HighConfidenceN": 0,
+      "MeanConfidence": 0.3517849901274988,
+      "Confusion": [
+        [
+          100,
+          0,
+          0,
+          0
+        ],
+        [
+          18,
+          24,
+          58,
+          0
+        ],
+        [
+          5,
+          2,
+          93,
+          0
+        ],
+        [
+          17,
+          1,
+          82,
+          0
+        ]
+      ]
+    }
+  },
+  "development": {
+    "N": 480,
+    "Accuracy": 0.6875,
+    "Brier": 0.5067479588625889,
+    "LogLoss": 0.8890968893960576,
+    "HighConfidenceAccuracy": 0.9146341463414634,
+    "MeanVertices": 5.235416666666667,
+    "HighConfidenceN": 82,
+    "MeanConfidence": 0.5359623045940137,
+    "Confusion": [
+      [
+        120,
+        0,
+        0,
+        0
+      ],
+      [
+        8,
+        90,
+        22,
+        0
+      ],
+      [
+        5,
+        15,
+        91,
+        9
+      ],
+      [
+        6,
+        10,
+        75,
+        29
+      ]
+    ]
+  },
+  "development_seed": 7741,
+  "prior": "equal class; known ideal support angle, normalized span 1",
+  "temperature": 1,
+  "test": {
+    "N": 1200,
+    "Accuracy": 0.6825,
+    "Brier": 0.5134314871990001,
+    "LogLoss": 0.9080080966324453,
+    "HighConfidenceAccuracy": 0.9029126213592233,
+    "MeanVertices": 5.326666666666667,
+    "HighConfidenceN": 206,
+    "MeanConfidence": 0.530851187090081,
+    "Confusion": [
+      [
+        300,
+        0,
+        0,
+        0
+      ],
+      [
+        18,
+        204,
+        78,
+        0
+      ],
+      [
+        8,
+        36,
+        237,
+        19
+      ],
+      [
+        22,
+        28,
+        172,
+        78
+      ]
+    ]
+  },
+  "test_cases_per_class_per_level": 100,
+  "test_seed": 91871
+}

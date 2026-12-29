@@ -18,6 +18,10 @@ type featureCrease struct {
 // Detect true source-mesh crease chains independently of slice orientation.
 // No reference regions or trained classifier are consulted.
 func straightFeaturePaths(m triMesh) []FeatureStraightPath {
+	return traceStraightGraph(m, featureCreaseGraph(m))
+}
+
+func featureCreaseGraph(m triMesh) map[int][]int {
 	edges := map[[2]int]featureCrease{}
 	for _, f := range m.f {
 		n := cross(sub(m.p[f[1]], m.p[f[0]]), sub(m.p[f[2]], m.p[f[0]]))
@@ -46,9 +50,12 @@ func straightFeaturePaths(m triMesh) []FeatureStraightPath {
 			adj[b] = append(adj[b], a)
 		}
 	}
-	return traceStraightGraph(m, adj)
+	return adj
 }
 func traceStraightGraph(m triMesh, adj map[int][]int) []FeatureStraightPath {
+	return traceStraightGraphWithSeen(m, adj, map[[2]int]bool{})
+}
+func traceStraightGraphWithSeen(m triMesh, adj map[int][]int, seen map[[2]int]bool) []FeatureStraightPath {
 	nodes := make([]int, 0, len(adj))
 	for a := range adj {
 		nodes = append(nodes, a)
@@ -70,7 +77,6 @@ func traceStraightGraph(m triMesh, adj map[int][]int) []FeatureStraightPath {
 		}
 		return c
 	}
-	seen := map[[2]int]bool{}
 	var out []FeatureStraightPath
 	trace := func(a, b int) {
 		p := []Vec{m.p[a]}

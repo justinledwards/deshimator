@@ -1,0 +1,50 @@
+{
+  "center_measured": [
+    30.63671013453807,
+    25.498431309335903
+  ],
+  "radius_measured": 0.20077306419800903,
+  "stem_tangent_measured": [
+    30.437490573855083,
+    25.521131797600283
+  ],
+  "rail_tangent_measured": [
+    30.577999114990234,
+    25.690692880785434
+  ],
+  "stem_fit_x_error_at_tangent": -0.0009035809175088616,
+  "stem_tangent_angle_error_deg": 3.1617884560272103,
+  "ledge_tangent_angle_error_deg": 0.37864690179881677,
+  "unfilleted_intersection": [
+    30.443977395136603,
+    25.650732953208653
+  ],
+  "extension_height_mm": 0.12960115560836982,
+  "extension_x_mm": 0.0064868212815198945,
+  "predicted_center": [
+    30.63564530625764,
+    25.499179985403998
+  ],
+  "predicted_stem_tangent": [
+    30.435987242158102,
+    25.510870042718885
+  ],
+  "predicted_rail_tangent": [
+    30.57849933549451,
+    25.69084202657423
+  ],
+  "center_error_mm": 0.001301681651458338,
+  "predicted_stem_tangent_error_mm": 0.010371288224567135,
+  "predicted_rail_tangent_error_mm": 0.0005219818188528076,
+  "rail_slope": 0.2981600864428668,
+  "rail_endpoints": [
+    [
+      30.577999114990234,
+      25.690692880785434
+    ],
+    [
+      30.683000564575195,
+      25.722000122070312
+    ]
+  ]
+}

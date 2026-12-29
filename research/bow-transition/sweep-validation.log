@@ -1,0 +1,53 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+321 0 radius 1.0005 reverse 0.03397 normal 1.0 accepted True
+321 1 radius 1.0005 reverse 0.01743 normal 1.0 accepted True
+321 2 radius 1.0005 reverse 0.01707 normal 1.0 accepted True
+321 3 radius 1.0005 reverse 0.01799 normal 0.988 accepted True
+322 4 radius 0.1997 reverse 0.00484 normal 0.834 accepted False
+322 5 radius 0.1997 reverse 0.01183 normal 0.818 accepted False
+322 6 radius 0.1997 reverse 0.01041 normal 0.793 accepted False
+322 7 radius 0.1997 reverse 0.00492 normal 0.81 accepted False
+322 8 radius 0.1997 reverse 0.00428 normal 0.822 accepted False
+322 9 radius 0.1997 reverse 0.00389 normal 0.84 accepted False
+322 10 radius 0.1997 reverse 0.00687 normal 0.803 accepted False
+322 11 radius 0.1997 reverse 0.00898 normal 0.789 accepted False
+322 12 radius 0.1997 reverse 0.00568 normal 0.874 accepted False
+322 13 radius 0.1997 reverse 0.00517 normal 0.816 accepted False
+322 14 radius 0.1997 reverse 0.00761 normal 0.848 accepted False
+322 15 radius 0.1997 reverse 0.00603 normal 0.934 accepted False
+322 16 radius 0.1997 reverse 0.00982 normal 0.923 accepted False
+322 17 radius 0.1997 reverse 0.00688 normal 0.827 accepted False
+322 18 radius 0.1997 reverse 0.00501 normal 0.862 accepted False
+322 19 radius 0.1997 reverse 0.00936 normal 0.865 accepted False
+322 20 radius 0.1997 reverse 0.00656 normal 0.872 accepted False
+322 21 radius 0.1997 reverse 0.0058 normal 0.846 accepted False
+324 22 radius 0.1997 reverse 0.01627 normal 0.869 accepted False
+324 23 radius 0.1997 reverse 0.00407 normal 0.875 accepted False
+324 24 radius 0.1997 reverse 0.00696 normal 0.868 accepted False
+324 25 radius 0.1997 reverse 0.00425 normal 0.832 accepted False
+324 26 radius 0.1997 reverse 0.01081 normal 0.846 accepted False
+324 27 radius 0.1997 reverse 0.00445 normal 0.775 accepted False
+324 28 radius 0.1997 reverse 0.01059 normal 0.852 accepted False
+324 29 radius 0.1997 reverse 0.00676 normal 0.835 accepted False
+324 30 radius 0.1997 reverse 0.00403 normal 0.909 accepted False
+324 31 radius 0.1997 reverse 0.00351 normal 0.929 accepted False
+324 32 radius 0.1997 reverse 0.01273 normal 0.913 accepted False
+324 33 radius 0.1997 reverse 0.00499 normal 0.932 accepted False
+324 34 radius 0.1997 reverse 0.00414 normal 0.842 accepted False
+324 35 radius 0.1997 reverse 0.00856 normal 0.807 accepted False
+327 36 radius 0.0997 reverse 0.00745 normal 0.775 accepted False
+327 37 radius 0.0997 reverse 0.00889 normal 0.773 accepted False
+327 38 radius 0.0997 reverse 0.01011 normal 0.884 accepted False
+327 39 radius 0.0997 reverse 0.0087 normal 0.807 accepted False
+330 40 radius 0.7537 reverse 0.00804 normal 1.0 accepted True
+330 41 radius 0.7537 reverse 0.00841 normal 1.0 accepted True
+333 42 radius 0.403 reverse 0.01522 normal 0.58 accepted False
+333 43 radius 0.403 reverse 0.0135 normal 0.58 accepted False
+337 44 radius 0.786 reverse 0.0076 normal 0.998 accepted True
+accepted 7 of 45 triangles 118 gross area (not unique) 99.39226595127954
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

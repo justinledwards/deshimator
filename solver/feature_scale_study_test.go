@@ -48,6 +48,10 @@ func TestStraightFeatureChainAndPlanarBorder(t *testing.T) {
 	for _, v := range f {
 		scan.Index = append(scan.Index, v[:]...)
 	}
+	prediction := PredictMirrorCreases(scan, MirrorPlane{Vec{0, 1, 0}, 1.5}, .025)
+	if !prediction.ExactGeometryEqual || prediction.Predicted == 0 {
+		t.Fatalf("directed crease prediction mismatch: %+v", prediction)
+	}
 	base := FeatureSearchParallelStudy(scan, 24, .1, 64, .64, 1)
 	base.Milliseconds = 0
 	for _, w := range []int{2, 3} {

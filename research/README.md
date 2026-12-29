@@ -5,7 +5,7 @@ The goal is to recover the *intended geometry*, then encode and reconstruct from
 
 ## Public benchmark data and privacy
 
-The figures and reference samples here use the classic [3DBenchy](https://www.3dbenchy.com/3dbenchy/) model, by Daniel Norée and Paulo Kiefe at Creative Tools; [the classic source is CC0](https://www.3dbenchy.com/license/). The original mesh is not bundled; use the original high-resolution binary STL (225,706 faces, SHA-256 `6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e`). Other versions may not match the coordinates or reference points. Figures are Deshimator research diagnostics, not official replacement models. Feature reference data was derived from a separate geometric classifier's crease report and inspected planar boundaries; it is not exhaustive annotated ground truth. The classifier itself is a separate project and is not bundled here. No human head/ear scans, extracted anatomical geometry, individual participant measurements, private datasets or generated human visualizations are included. Some aggregate organic-surface results and timings below describe private test inputs without publishing those inputs.
+The figures and reference samples here use the classic [3DBenchy](https://www.3dbenchy.com/3dbenchy/) model, by Daniel Norée and Paulo Kiefe at Creative Tools; [the classic source is CC0](https://www.3dbenchy.com/license/). The original mesh is not bundled; use the original high-resolution binary STL (225,706 faces, SHA-256 `6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e`). Other versions may not match the coordinates or reference points. Figures are Deshimator research diagnostics, not official replacement models. Feature reference data was derived from a separate geometric classifier's crease report and inspected planar boundaries; it is not exhaustive annotated ground truth. The independent classifier is now included as a standalone experimental Go module under meshfeatures/ for reproducibility; the production app does not depend on it. No human head/ear scans, extracted anatomical geometry, individual participant measurements, private datasets or generated human visualizations are included. Some aggregate organic-surface results and timings below describe private test inputs without publishing those inputs.
 
 ## 1. Multiscale path discovery
 
@@ -97,3 +97,41 @@ All benchmark results in this branch are from the public Benchy or aggregate non
 * [Towards optimal locality in mesh indexings](https://users.informatik.uni-halle.de/~ahyjb/meshind.pdf) relates Hilbert ordering to locality, not shape semantics.
 
 The proposed minimum-curvature-variation subsolver is not implemented yet. Keep explicitly sharp creases and true inflections, bounded source distance, periodic closure, stable frames and independent intersection checks.
+
+## 6. Surface recovery and minimal 3D guide networks (Dec 29, later)
+* [Symmetry-aided feature prediction](feature-predict/README.md)
+* [Ruled gunwale sweep and measured thickness](feature-ruled/README.md): candidate profile laws, including failures.
+* [Area-weighted surface ledger](surface-ledger/README.md), including Parquet tables at ZSTD19: 89.93% validated individually generated surface area, **not** a fully unified reconstruction.
+* [Hull loft hypotheses](hull-quadric/README.md): simple quadric rejected, source-free adaptive reconstruction verified; bow/inner-wall experiments retained separately.
+* [FlowLoops baseline and sparse bow stem](flowloops-experiment/README.md): actual upstream algorithm path export and documented failed reconstruction; own curvature-aligned guide paths and sparse C2 spline selection.
+* [Support-only predicted bow fillet](bow-transition/README.md): extrapolated support intersection, shared radius search, withheld triangle validation and compact mesh replay. Fixed .2 mm is a measured Benchy-specific hypothesis, not a universal default. Five guide frames and 88 triangles passed <.01 mm bidirectional P95 on this portion. Future work: query global shared surface seams and select a minimal connected network of nonplanar guides. Do not confuse section probes with design curves, or a valid isolated strip with a manifold whole.
+* [Independent Go classifier research module](meshfeatures/README.md) and [benchmark results](meshfeatures/results/README.md): compact forest, scale-aware swept features, calibration, and actual field tracing.
+
+![Direct curvature-following hull candidates](hull-quadric/synthwave/Benchy-curvature-guide-comparison.png)
+![Independent extrapolation of tangent fillet](bow-transition/Benchy-bow-fillet-extrapolation.png)
+
+### Reproduce the bow fillet experiment
+Set BENCHY_STL to the original CC0 STL described above (not included).
+Use Blender's NumPy/mathutils for numeric tests. From the bow-transition directory:
+```sh
+export BENCHY_STL=/path/to/3DBenchy.stl
+export BENCHY_REPORT=../meshfeatures/results/benchy.json.gz
+blender -b --factory-startup --python predict-fillet-sweep.py
+blender -b --factory-startup --python validate-predicted-sweep.py
+blender -b --factory-startup --python replay-predicted-sweep.py -- predicted-sweep-recipe-compact.json /tmp/beny-sweep.json
+cmp predicted-sweep-mesh-compact.json /tmp/beny-sweep.json
+```
+For the independent stem experiment, generate the original rotated OBJ into
+flowloops-experiment/inputs/ with the nested meshfeatures module's
+cmd/exportflowobj (which excludes degenerate and duplicate faces). Run
+bow-stem.py there via Blender, followed by score-pruning.py with Python.
+The large upstream FlowLoops code/dependencies, input OBJ and build binaries
+are deliberately not redistributed; the exported paths, upstream revision,
+headless patch, benchmark log and figure are retained.
+
+Source-free replay of the compact predicted sweep mesh reproduced SHA256
+b688d0b70958c98617412905372600e50f8a697c0dcc7e0307d0fd39a2d6e91c.
+Pruning support is a paired block-bootstrap estimate subject to the requested
+tolerance and marginal-loss bound, not a calibrated probability of CAD intent;
+do not prune on a score without independently testing the whole regenerated
+surface and topology.

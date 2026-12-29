@@ -1,0 +1,17 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+Y 0.0001 [('hull_to_rail_blend', 0.2008, 0.00048, 66.5), ('lower_rail_round', 0.1998, 0.00059, 88.8), ('upper_rail_round', 0.1998, 0.00059, 90.0)]
+Y 0.1 [('hull_to_rail_blend', 0.1989, 0.00044, 67.0), ('lower_rail_round', 0.1989, 0.0008, 90.5), ('upper_rail_round', 0.1988, 0.00083, 90.5)]
+Y 0.25 [('hull_to_rail_blend', 0.2033, 0.00039, 66.1), ('lower_rail_round', 0.2005, 0.00067, 88.6), ('upper_rail_round', 0.2018, 0.0006, 84.2)]
+Y 0.5 [('hull_to_rail_blend', 0.2073, 0.00069, 69.3), ('lower_rail_round', 0.2022, 0.00089, 88.0), ('upper_rail_round', 0.2026, 0.00114, 87.0)]
+Y 1 [('hull_to_rail_blend', 0.2305, 0.00091, 72.7), ('lower_rail_round', 0.2035, 0.00093, 75.0), ('upper_rail_round', 0.2184, 0.00126, 77.0)]
+Y 1.5 [('hull_to_rail_blend', 0.2431, 0.00134, 69.0), ('lower_rail_round', 0.1755, 0.00102, 38.1), ('upper_rail_round', 0.258, 0.00084, 29.4)]
+Y 2 [('hull_to_rail_blend', 0.2469, 0.00153, 81.8)]
+Y 3 [('hull_to_rail_blend', 0.2588, 0.00153, 67.5)]
+Y 4 [('hull_to_rail_blend', 0.2642, 0.00148, 66.6)]
+Y 5 [('hull_to_rail_blend', 0.2715, 0.00211, 68.5)]
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

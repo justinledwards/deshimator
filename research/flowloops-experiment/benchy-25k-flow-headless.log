@@ -1,0 +1,223 @@
+Settings: loaded ./build/loopweaver_settings.txt
+Loading:../inputs/benchy-25k-rot.obj
+Read:12492 vertices
+Read:25000 faces
+Loaded 25000 faces 12492 vertices
+Target size 0 Connectivity size 25000
+Reconstructed size 0 SolvedConnectivity size 0
+Updating face color mode 0
+CLEANING MESH
+Sitll 35 folds
+Performed:3 unfold steps
+Target size 0 Connectivity size 18823
+Reconstructed size 0 SolvedConnectivity size 0
+Updating face color mode 0
+*** INITIALIZATION ***
+*** REFINE AND SPLIT ***
+*** SPLIT FEATURES ***
+*** INIT GRAPHS ***
+NON Mapped 71 Features (maybe border)
+[Decompose] added (event 5): 265 paths, 93 patches, 42 unsolved
+[Decompose] added (event 10): 270 paths, 96 patches, 44 unsolved
+[Decompose] added (event 15): 275 paths, 100 patches, 46 unsolved
+[Decompose] added (event 20): 280 paths, 105 patches, 48 unsolved
+[Decompose] added (event 25): 285 paths, 108 patches, 49 unsolved
+[Decompose] added (event 30): 290 paths, 111 patches, 51 unsolved
+[Decompose] added (event 35): 295 paths, 116 patches, 54 unsolved
+[Decompose] added (event 40): 300 paths, 118 patches, 55 unsolved
+[Decompose] added (event 45): 305 paths, 124 patches, 60 unsolved
+[Decompose] added (event 50): 310 paths, 127 patches, 62 unsolved
+[Decompose] added (event 55): 315 paths, 131 patches, 66 unsolved
+[Decompose] added (event 60): 320 paths, 135 patches, 69 unsolved
+[Decompose] added (event 65): 325 paths, 138 patches, 71 unsolved
+[Decompose] added (event 70): 330 paths, 143 patches, 74 unsolved
+[Decompose] added (event 75): 335 paths, 149 patches, 77 unsolved
+[Decompose] added (event 80): 340 paths, 153 patches, 79 unsolved
+[Decompose] added (event 85): 345 paths, 158 patches, 84 unsolved
+[Decompose] added (event 90): 350 paths, 163 patches, 89 unsolved
+[Decompose] added (event 95): 355 paths, 167 patches, 92 unsolved
+[Decompose] added (event 100): 360 paths, 172 patches, 97 unsolved
+[Decompose] added (event 105): 365 paths, 178 patches, 102 unsolved
+[Decompose] added (event 110): 370 paths, 183 patches, 106 unsolved
+[Decompose] added (event 115): 375 paths, 191 patches, 113 unsolved
+[Decompose] added (event 120): 380 paths, 221 patches, 127 unsolved
+[Decompose] added (event 125): 385 paths, 236 patches, 133 unsolved
+[Decompose] added (event 130): 390 paths, 252 patches, 138 unsolved
+[Decompose] added (event 135): 395 paths, 273 patches, 145 unsolved
+[Decompose] added (event 140): 400 paths, 305 patches, 157 unsolved
+[Decompose] added (event 145): 405 paths, 317 patches, 159 unsolved
+[Decompose] added (event 150): 410 paths, 347 patches, 158 unsolved
+[Decompose] added (event 155): 415 paths, 352 patches, 162 unsolved
+[Decompose] added (event 160): 420 paths, 370 patches, 165 unsolved
+[Decompose] added (event 165): 425 paths, 376 patches, 167 unsolved
+[Decompose] added (event 170): 430 paths, 386 patches, 170 unsolved
+[Decompose] added (event 175): 435 paths, 393 patches, 175 unsolved
+[Decompose] added (event 180): 440 paths, 412 patches, 176 unsolved
+[Decompose] added (event 185): 445 paths, 417 patches, 176 unsolved
+[Decompose] added (event 190): 450 paths, 428 patches, 172 unsolved
+[Decompose] added (event 195): 455 paths, 435 patches, 171 unsolved
+[Decompose] added (event 200): 460 paths, 448 patches, 168 unsolved
+[Decompose] added (event 205): 465 paths, 468 patches, 172 unsolved
+[Decompose] added (event 210): 470 paths, 489 patches, 167 unsolved
+[Decompose] added (event 215): 475 paths, 502 patches, 166 unsolved
+[Decompose] added (event 220): 480 paths, 526 patches, 167 unsolved
+[Decompose] added (event 225): 485 paths, 537 patches, 163 unsolved
+[Decompose] added (event 230): 490 paths, 549 patches, 159 unsolved
+[Decompose] added (event 235): 495 paths, 574 patches, 156 unsolved
+[Decompose] added (event 240): 500 paths, 600 patches, 152 unsolved
+[Decompose] added (event 245): 505 paths, 620 patches, 152 unsolved
+[Decompose] added (event 250): 510 paths, 629 patches, 152 unsolved
+[Decompose] added (event 255): 515 paths, 647 patches, 149 unsolved
+[Decompose] added (event 260): 520 paths, 671 patches, 151 unsolved
+[Decompose] added (event 265): 525 paths, 680 patches, 151 unsolved
+[Decompose] added (event 270): 530 paths, 694 patches, 151 unsolved
+[Decompose] added (event 275): 535 paths, 712 patches, 152 unsolved
+[Decompose] added (event 280): 540 paths, 722 patches, 151 unsolved
+[Decompose] added (event 285): 545 paths, 729 patches, 154 unsolved
+[Decompose] added (event 290): 550 paths, 742 patches, 155 unsolved
+[Decompose] added (event 295): 555 paths, 749 patches, 149 unsolved
+[Decompose] added (event 300): 560 paths, 767 patches, 149 unsolved
+[Decompose] added (event 305): 565 paths, 777 patches, 150 unsolved
+[Decompose] added (event 310): 570 paths, 784 patches, 150 unsolved
+[Decompose] added (event 315): 575 paths, 793 patches, 149 unsolved
+[Decompose] added (event 320): 580 paths, 816 patches, 153 unsolved
+[Decompose] added (event 325): 585 paths, 823 patches, 152 unsolved
+[Decompose] added (event 330): 590 paths, 831 patches, 151 unsolved
+[Decompose] added (event 335): 595 paths, 837 patches, 153 unsolved
+[Decompose] added (event 340): 600 paths, 843 patches, 153 unsolved
+[Decompose] added (event 345): 605 paths, 856 patches, 151 unsolved
+[Decompose] added (event 350): 610 paths, 864 patches, 150 unsolved
+[Decompose] added (event 355): 615 paths, 880 patches, 149 unsolved
+[Decompose] added (event 360): 620 paths, 896 patches, 148 unsolved
+[Decompose] added (event 365): 625 paths, 904 patches, 148 unsolved
+[Decompose] added (event 370): 630 paths, 913 patches, 148 unsolved
+[Decompose] added (event 375): 635 paths, 920 patches, 147 unsolved
+[Decompose] removed (event 380): 634 paths, 920 patches, 148 unsolved
+[Decompose] removed (event 385): 629 paths, 909 patches, 148 unsolved
+[Decompose] removed (event 390): 624 paths, 897 patches, 148 unsolved
+[Decompose] removed (event 395): 619 paths, 887 patches, 148 unsolved
+[Decompose] removed (event 400): 614 paths, 878 patches, 148 unsolved
+[Decompose] removed (event 405): 609 paths, 869 patches, 148 unsolved
+[Decompose] removed (event 410): 604 paths, 854 patches, 148 unsolved
+[Decompose] removed (event 415): 599 paths, 840 patches, 148 unsolved
+[Decompose] removed (event 420): 594 paths, 821 patches, 148 unsolved
+[Decompose] removed (event 425): 589 paths, 808 patches, 148 unsolved
+[Decompose] removed (event 430): 584 paths, 792 patches, 148 unsolved
+[Decompose] removed (event 435): 579 paths, 780 patches, 148 unsolved
+[Decompose] removed (event 440): 574 paths, 772 patches, 148 unsolved
+[Decompose] removed (event 445): 569 paths, 745 patches, 148 unsolved
+[Decompose] removed (event 450): 564 paths, 731 patches, 148 unsolved
+[Decompose] removed (event 455): 559 paths, 715 patches, 148 unsolved
+[Decompose] added (event 460): 558 paths, 714 patches, 146 unsolved
+[Decompose] added (event 465): 563 paths, 729 patches, 143 unsolved
+[Decompose] added (event 470): 568 paths, 738 patches, 142 unsolved
+[Decompose] added (event 475): 573 paths, 746 patches, 142 unsolved
+[Decompose] added (event 480): 578 paths, 751 patches, 141 unsolved
+[Decompose] added (event 485): 583 paths, 759 patches, 141 unsolved
+[Decompose] added (event 490): 588 paths, 774 patches, 134 unsolved
+[Decompose] added (event 495): 593 paths, 790 patches, 132 unsolved
+[Decompose] added (event 500): 598 paths, 801 patches, 133 unsolved
+[Decompose] added (event 505): 603 paths, 820 patches, 134 unsolved
+[Decompose] added (event 510): 608 paths, 826 patches, 133 unsolved
+[Decompose] added (event 515): 613 paths, 831 patches, 132 unsolved
+[Decompose] added (event 520): 618 paths, 840 patches, 133 unsolved
+[Decompose] added (event 525): 623 paths, 848 patches, 131 unsolved
+[Decompose] removed (event 530): 622 paths, 844 patches, 131 unsolved
+[Decompose] removed (event 535): 617 paths, 837 patches, 131 unsolved
+[Decompose] removed (event 540): 612 paths, 822 patches, 131 unsolved
+[Decompose] removed (event 545): 607 paths, 807 patches, 131 unsolved
+[Decompose] removed (event 550): 602 paths, 797 patches, 131 unsolved
+[Decompose] removed (event 555): 601 paths, 794 patches, 128 unsolved
+[Decompose] added (event 560): 606 paths, 806 patches, 128 unsolved
+[Decompose] added (event 565): 611 paths, 819 patches, 126 unsolved
+[Decompose] added (event 570): 616 paths, 825 patches, 127 unsolved
+[Decompose] added (event 575): 621 paths, 834 patches, 125 unsolved
+[Decompose] added (event 580): 626 paths, 847 patches, 125 unsolved
+[Decompose] added (event 585): 631 paths, 854 patches, 124 unsolved
+[Decompose] removed (event 590): 632 paths, 855 patches, 123 unsolved
+[Decompose] removed (event 595): 627 paths, 845 patches, 123 unsolved
+[Decompose] removed (event 600): 622 paths, 835 patches, 123 unsolved
+[Decompose] added (event 605): 621 paths, 833 patches, 120 unsolved
+[Decompose] added (event 610): 626 paths, 847 patches, 119 unsolved
+[Decompose] added (event 615): 629 paths, 851 patches, 120 unsolved
+[Decompose] removed (event 620): 628 paths, 849 patches, 119 unsolved
+[Decompose] removed (event 625): 629 paths, 851 patches, 117 unsolved
+[Decompose] removed (event 630): 624 paths, 846 patches, 117 unsolved
+[Decompose] removed (event 635): 619 paths, 837 patches, 117 unsolved
+[Relax] round 0: 600 paths processed, 8 moved
+[Relax] round 1: 65 paths processed, 1 moved
+[Relax] round 2: 14 paths processed, 1 moved
+[Relax] round 3: 14 paths processed, 1 moved
+[Relax] round 4: 14 paths processed, 0 moved
+[Relax] 11 moves in 5 rounds, 42 tested, 12901 ms
+[Relax] path spacing (graph distance): average 77.3574 -> 77.7095, minimum 14.9829 -> 14.9829
+[Relax] patches not satisfying the conditions: 156
+[Relax] time: distances 15.427 s, tracing 1.12688 s, moves 1.12301 s, state 0.39721 s
+[Relax] not moved: already_visited 3 attached_fixed 25 attached_invalid 4 attached_is_host 4 concave_spike_end 144 conditions 8 different_ends 12 fail_detour 87 fail_direct 241 fail_end 60 fail_segment 325 fixed 173 invalid_path 14 no_gain 165 shift_not_available 7237 short 165 trace_fail 713 unsolved_patch 23
+[Relax] removed 1 paths after the relaxation
+[Relax] round 0: 599 paths processed, 0 moved
+[Relax] 0 moves in 1 rounds, 24 tested, 10209 ms
+[Relax] path spacing (graph distance): average 77.8568 -> 77.8568, minimum 14.9829 -> 14.9829
+[Relax] patches not satisfying the conditions: 156
+[Relax] time: distances 14.0717 s, tracing 0.947122 s, moves 0.169528 s, state 0.316153 s
+[Relax] not moved: attached_fixed 18 attached_invalid 2 attached_is_host 4 concave_spike_end 111 conditions 2 different_ends 8 fail_detour 80 fail_direct 170 fail_end 49 fail_segment 285 fixed 155 invalid_path 10 no_gain 128 shift_not_available 5901 short 152 trace_fail 584 unsolved_patch 22
+[Relax] removed 0 paths after the relaxation
+WARNING: Removed 2 Non Topologically-Correct Patches
+
+<<< Decompose TIMINGS (sec) >>>
+* Init: 0.436292
+* Tracing 2.29899
+* Adding: 14.5264
+* Updating Conditions: 6.03006
+* Updating Patches: 7.63318
+* Updating Distances: 0.020177
+* Check Conflicts: 0.007477
+* Time Remove: 7.03272
+* Time Relax: 42.2788
+TOTAL : 23.4589
+
+<<< Primal patch STRUCTURE >>>
+* There are :833 Patches
+* Corners Num:3 Patch Num:110
+* Corners Num:4 Patch Num:646
+* Corners Num:5 Patch Num:54
+* Corners Num:6 Patch Num:23
+* Spikes Number:1
+* Concave Number:14
+
+<<< Condition satisying STATS >>>
+* Unsatistied Condition single_bound 0
+* Unsatistied Condition disk_like 0
+* Unsatistied Condition dual_meshing 0
+* Unsatistied Condition num_sides 0
+* Unsatistied Condition side_curvature 42
+* Unsatistied Condition side_curvature_bezier 60
+* Unsatistied Condition loop_recon_local 83
+Target size 0 Connectivity size 38240
+Reconstructed size 0 SolvedConnectivity size 0
+Updating face color mode 0
+Target size 0 Connectivity size 38240
+Reconstructed size 0 SolvedConnectivity size 0
+Updating face color mode 0
+[Surfacing] start: 833 patches, original meshing, 10 iterations
+Error: Unable to write cycle normal data file.
+[Surfacing] curve/cycle/normal data written (1115 ms), solving 833 patches...
+Error: Could not open normal curve file: benchy-25k-rot.normalcurve
+[CurveSurfacing] WARNING: iteration 1 diverging (normals flipped on 3.581099% of free vertices), keeping iteration 0
+[CurveSurfacing] 833 cycles, 27620 vertices: 0/10 iterations, last move 0% bbox, max flipped 3.5811%, diverged: normals flipped on 3.581099% of free vertices (2074 ms)
+[Surfacing] done in 3472 ms: 0 iterations, diverged: normals flipped on 3.581099% of free vertices; max dist target->solved 0.0446474 solved->target 0.031589 (x diag), max normal err 180 / 180 deg
+[Surfacing] WARNING: the solver was deforming the mesh, result taken before the divergence
+Target size 0 Connectivity size 38240
+Reconstructed size 0 SolvedConnectivity size 37403
+Updating face color mode 0
+Target size 0 Connectivity size 76480
+Reconstructed size 0 SolvedConnectivity size 74806
+Updating face color mode 0
+Target size 0 Connectivity size 76480
+Reconstructed size 0 SolvedConnectivity size 74806
+Updating face color mode 0
+*** Edge Mesh Length: 7249.9
+Sharp paths: 422 of 1236
+Saved loops: 1236 paths, 0 border loops (26 holes not on the input border skipped)
+Saving:../inputs/benchy-25k-rot.path_embed
+Saving:../inputs/benchy-25k-rot.path

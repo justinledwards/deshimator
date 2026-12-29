@@ -1,0 +1,11 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: <blender-build>/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+REVERSE GATE {'area': 1593.0084974453184, 'coverage_100': 0.9949094680459513, 'coverage_050': 0.9631657964207346, 'coverage_025': 0.8300380920775707, 'p95': 0.04557081311941147, 'max': 0.16492506861686707, 'normal_10': 0.9903008038929432, 'oriented_normal': 0.9990131198701391} attributed regions 8
+region 576 added 1533.031 cumulative 1549.46
+region 603 added 3.524 cumulative 3.524
+ADDED area mm2 1536.5549769283523 total solved percent 84.31137618953285 regions 2 recipe bytes 2525
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

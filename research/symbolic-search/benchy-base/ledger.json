@@ -1,0 +1,1123 @@
+{
+  "Candidates": [
+    {
+      "ID": "seed-00",
+      "Parent": "",
+      "Specialist": "oriented-sections",
+      "Round": 0,
+      "Metrics": {
+        "ForwardP95": 0.14706997302157304,
+        "ReverseP95": 0.11228941802511108,
+        "WorstCellP95": 0.39678098606755074,
+        "Coverage": 0.8958333333333334,
+        "Score": 7.16850249119445,
+        "Bytes": 212915,
+        "Curves": 2689,
+        "Controls": 22210,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 4000,
+          "Triangles": 8000,
+          "Edges": 12017,
+          "Boundary": 34,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": -17
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 632.410583,
+      "ResidualCells": 101
+    },
+    {
+      "ID": "seed-01",
+      "Parent": "",
+      "Specialist": "oriented-sections",
+      "Round": 0,
+      "Metrics": {
+        "ForwardP95": 0.14979436689830025,
+        "ReverseP95": 0.11081691613831054,
+        "WorstCellP95": 0.28223798394617283,
+        "Coverage": 0.8976666666666666,
+        "Score": 6.099932531477777,
+        "Bytes": 232320,
+        "Curves": 2772,
+        "Controls": 23410,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 4001,
+          "Triangles": 8000,
+          "Edges": 12020,
+          "Boundary": 40,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": -19
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 653.324542,
+      "ResidualCells": 103
+    },
+    {
+      "ID": "seed-02",
+      "Parent": "",
+      "Specialist": "oriented-sections",
+      "Round": 0,
+      "Metrics": {
+        "ForwardP95": 0.14783870605552107,
+        "ReverseP95": 0.11161846188452984,
+        "WorstCellP95": 0.2915770329425172,
+        "Coverage": 0.8974166666666666,
+        "Score": 6.029863109726239,
+        "Bytes": 273253,
+        "Curves": 2931,
+        "Controls": 26443,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3999,
+          "Triangles": 8000,
+          "Edges": 12012,
+          "Boundary": 24,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -13
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 659.693834,
+      "ResidualCells": 106
+    },
+    {
+      "ID": "seed-03",
+      "Parent": "",
+      "Specialist": "oriented-sections",
+      "Round": 0,
+      "Metrics": {
+        "ForwardP95": 0.14937077019462078,
+        "ReverseP95": 0.11103637167056468,
+        "WorstCellP95": 0.2835374531127705,
+        "Coverage": 0.9005,
+        "Score": 6.233588856716979,
+        "Bytes": 245282,
+        "Curves": 2831,
+        "Controls": 24280,
+        "Triangles": 7998,
+        "Topology": {
+          "Vertices": 4004,
+          "Triangles": 7998,
+          "Edges": 12023,
+          "Boundary": 52,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": -21
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 649.41475,
+      "ResidualCells": 100
+    },
+    {
+      "ID": "seed-04",
+      "Parent": "",
+      "Specialist": "cross-section-families-xy",
+      "Round": 0,
+      "Metrics": {
+        "ForwardP95": 0.159993481964944,
+        "ReverseP95": 0.12262990866536465,
+        "WorstCellP95": 0.3147461739914129,
+        "Coverage": 0.88875,
+        "Score": 6.999917663472327,
+        "Bytes": 139891,
+        "Curves": 1768,
+        "Controls": 14548,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 4015,
+          "Triangles": 8000,
+          "Edges": 12039,
+          "Boundary": 78,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": -24
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 551.176042,
+      "ResidualCells": 106
+    },
+    {
+      "ID": "seed-05",
+      "Parent": "",
+      "Specialist": "cross-section-families-xz",
+      "Round": 0,
+      "Metrics": {
+        "ForwardP95": 0.15633677901497517,
+        "ReverseP95": 0.1274361100297191,
+        "WorstCellP95": 0.350545813407635,
+        "Coverage": 0.8835,
+        "Score": 9.172549626786747,
+        "Bytes": 149026,
+        "Curves": 1857,
+        "Controls": 15510,
+        "Triangles": 7996,
+        "Topology": {
+          "Vertices": 4008,
+          "Triangles": 7996,
+          "Edges": 12022,
+          "Boundary": 58,
+          "NonManifold": 1,
+          "Degenerate": 1,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": -18
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 565.996292,
+      "ResidualCells": 107
+    },
+    {
+      "ID": "r01-seed-02-residual-migration",
+      "Parent": "seed-02 + seed-01",
+      "Specialist": "residual-migration",
+      "Round": 1,
+      "Metrics": {
+        "ForwardP95": 0.1466796485088582,
+        "ReverseP95": 0.11521391306220713,
+        "WorstCellP95": 0.2984730590582019,
+        "Coverage": 0.8980833333333333,
+        "Score": 6.032112001871158,
+        "Bytes": 326851,
+        "Curves": 3517,
+        "Controls": 31959,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3996,
+          "Triangles": 8000,
+          "Edges": 12007,
+          "Boundary": 14,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -11
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 733.926917,
+      "ResidualCells": 100
+    },
+    {
+      "ID": "r01-seed-02-regional-crossover",
+      "Parent": "seed-02 + seed-01",
+      "Specialist": "regional-crossover",
+      "Round": 1,
+      "Metrics": {
+        "ForwardP95": 0.14814494055496286,
+        "ReverseP95": 0.11569501330171306,
+        "WorstCellP95": 0.3024465354877944,
+        "Coverage": 0.8964166666666666,
+        "Score": 6.13644890863609,
+        "Bytes": 362337,
+        "Curves": 3904,
+        "Controls": 35507,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3997,
+          "Triangles": 8000,
+          "Edges": 12009,
+          "Boundary": 18,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -12
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 767.089167,
+      "ResidualCells": 107
+    },
+    {
+      "ID": "r01-seed-02-compression",
+      "Parent": "seed-02 + seed-01",
+      "Specialist": "compression",
+      "Round": 1,
+      "Metrics": {
+        "ForwardP95": 0.14724513412566012,
+        "ReverseP95": 0.11577282357858795,
+        "WorstCellP95": 0.2915770329425172,
+        "Coverage": 0.8983333333333333,
+        "Score": 6.125225397327728,
+        "Bytes": 271909,
+        "Curves": 2909,
+        "Controls": 26333,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 4001,
+          "Triangles": 8000,
+          "Edges": 12015,
+          "Boundary": 30,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -14
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 695.973125,
+      "ResidualCells": 106
+    },
+    {
+      "ID": "r01-seed-01-residual-migration",
+      "Parent": "seed-01 + seed-03",
+      "Specialist": "residual-migration",
+      "Round": 1,
+      "Metrics": {
+        "ForwardP95": 0.15026228521041568,
+        "ReverseP95": 0.11147112861438721,
+        "WorstCellP95": 0.2995368549366432,
+        "Coverage": 0.89625,
+        "Score": 6.113417153986414,
+        "Bytes": 279878,
+        "Curves": 3326,
+        "Controls": 28069,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3996,
+          "Triangles": 8000,
+          "Edges": 12011,
+          "Boundary": 22,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": -15
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 709.8225,
+      "ResidualCells": 105
+    },
+    {
+      "ID": "r01-seed-01-regional-crossover",
+      "Parent": "seed-01 + seed-03",
+      "Specialist": "regional-crossover",
+      "Round": 1,
+      "Metrics": {
+        "ForwardP95": 0.14925101535212423,
+        "ReverseP95": 0.11628501449392045,
+        "WorstCellP95": 0.29478838054747136,
+        "Coverage": 0.8988333333333334,
+        "Score": 6.150540377498604,
+        "Bytes": 319399,
+        "Curves": 3734,
+        "Controls": 31930,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3997,
+          "Triangles": 8000,
+          "Edges": 12013,
+          "Boundary": 26,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": -16
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 736.51425,
+      "ResidualCells": 102
+    },
+    {
+      "ID": "r01-seed-01-compression",
+      "Parent": "seed-01 + seed-03",
+      "Specialist": "compression",
+      "Round": 1,
+      "Metrics": {
+        "ForwardP95": 0.14919372580674614,
+        "ReverseP95": 0.11520079904773271,
+        "WorstCellP95": 0.28223798394617283,
+        "Coverage": 0.898,
+        "Score": 6.137467077715392,
+        "Bytes": 230934,
+        "Curves": 2743,
+        "Controls": 23284,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 4001,
+          "Triangles": 8000,
+          "Edges": 12020,
+          "Boundary": 40,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": -19
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 651.414667,
+      "ResidualCells": 99
+    },
+    {
+      "ID": "r01-seed-03-residual-migration",
+      "Parent": "seed-03 + seed-02",
+      "Specialist": "residual-migration",
+      "Round": 1,
+      "Metrics": {
+        "ForwardP95": 0.14456558739724973,
+        "ReverseP95": 0.11075222791759477,
+        "WorstCellP95": 0.2675891904887812,
+        "Coverage": 0.9038333333333334,
+        "Score": 6.033154955482956,
+        "Bytes": 299466,
+        "Curves": 3397,
+        "Controls": 29621,
+        "Triangles": 7998,
+        "Topology": {
+          "Vertices": 4006,
+          "Triangles": 7998,
+          "Edges": 12023,
+          "Boundary": 52,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -19
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 710.591334,
+      "ResidualCells": 99
+    },
+    {
+      "ID": "r01-seed-03-regional-crossover",
+      "Parent": "seed-03 + seed-02",
+      "Specialist": "regional-crossover",
+      "Round": 1,
+      "Metrics": {
+        "ForwardP95": 0.14540649012295273,
+        "ReverseP95": 0.11233466767780202,
+        "WorstCellP95": 0.2683345089568943,
+        "Coverage": 0.8995833333333333,
+        "Score": 5.93190867342599,
+        "Bytes": 345086,
+        "Curves": 3857,
+        "Controls": 34037,
+        "Triangles": 7998,
+        "Topology": {
+          "Vertices": 4002,
+          "Triangles": 7998,
+          "Edges": 12016,
+          "Boundary": 38,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -16
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 748.727,
+      "ResidualCells": 98
+    },
+    {
+      "ID": "r01-seed-03-compression",
+      "Parent": "seed-03 + seed-02",
+      "Specialist": "compression",
+      "Round": 1,
+      "Metrics": {
+        "ForwardP95": 0.14855085028574405,
+        "ReverseP95": 0.11225737208363945,
+        "WorstCellP95": 0.28344879102114146,
+        "Coverage": 0.90125,
+        "Score": 6.236306612423975,
+        "Bytes": 243288,
+        "Curves": 2790,
+        "Controls": 24100,
+        "Triangles": 7998,
+        "Topology": {
+          "Vertices": 4004,
+          "Triangles": 7998,
+          "Edges": 12023,
+          "Boundary": 52,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 1,
+          "Euler": -21
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 619.745791,
+      "ResidualCells": 100
+    },
+    {
+      "ID": "r02-r01-seed-03-regional-crossover-residual-migration",
+      "Parent": "r01-seed-03-regional-crossover + seed-02",
+      "Specialist": "residual-migration",
+      "Round": 2,
+      "Metrics": {
+        "ForwardP95": 0.14512369392102004,
+        "ReverseP95": 0.10957417871224774,
+        "WorstCellP95": 0.2960864585929523,
+        "Coverage": 0.9015,
+        "Score": 6.227771841609826,
+        "Bytes": 411497,
+        "Curves": 4547,
+        "Controls": 40425,
+        "Triangles": 7998,
+        "Topology": {
+          "Vertices": 4004,
+          "Triangles": 7998,
+          "Edges": 12018,
+          "Boundary": 42,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -16
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 809.106542,
+      "ResidualCells": 102
+    },
+    {
+      "ID": "r02-r01-seed-03-regional-crossover-regional-crossover",
+      "Parent": "r01-seed-03-regional-crossover + seed-02",
+      "Specialist": "regional-crossover",
+      "Round": 2,
+      "Metrics": {
+        "ForwardP95": 0.14454586750262402,
+        "ReverseP95": 0.11450254235700055,
+        "WorstCellP95": 0.2960864585929523,
+        "Coverage": 0.9004166666666666,
+        "Score": 6.270585209447301,
+        "Bytes": 405827,
+        "Curves": 4476,
+        "Controls": 39889,
+        "Triangles": 7998,
+        "Topology": {
+          "Vertices": 4004,
+          "Triangles": 7998,
+          "Edges": 12018,
+          "Boundary": 42,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -16
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 806.207375,
+      "ResidualCells": 100
+    },
+    {
+      "ID": "r02-r01-seed-03-regional-crossover-compression",
+      "Parent": "r01-seed-03-regional-crossover + seed-02",
+      "Specialist": "compression",
+      "Round": 2,
+      "Metrics": {
+        "ForwardP95": 0.1446284131927255,
+        "ReverseP95": 0.11439293691802303,
+        "WorstCellP95": 0.2683345089568943,
+        "Coverage": 0.8985833333333333,
+        "Score": 5.944534040626121,
+        "Bytes": 343866,
+        "Curves": 3831,
+        "Controls": 33931,
+        "Triangles": 7998,
+        "Topology": {
+          "Vertices": 4002,
+          "Triangles": 7998,
+          "Edges": 12016,
+          "Boundary": 38,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -16
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 751.908,
+      "ResidualCells": 102
+    },
+    {
+      "ID": "r02-seed-02-residual-migration",
+      "Parent": "seed-02 + r01-seed-02-residual-migration",
+      "Specialist": "residual-migration",
+      "Round": 2,
+      "Metrics": {
+        "ForwardP95": 0.1479604492349262,
+        "ReverseP95": 0.10918015861287621,
+        "WorstCellP95": 0.2830786898018427,
+        "Coverage": 0.9,
+        "Score": 5.911683518409676,
+        "Bytes": 333774,
+        "Curves": 3517,
+        "Controls": 32400,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3998,
+          "Triangles": 8000,
+          "Edges": 12011,
+          "Boundary": 22,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -13
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 731.497,
+      "ResidualCells": 104
+    },
+    {
+      "ID": "r02-seed-02-regional-crossover",
+      "Parent": "seed-02 + r01-seed-02-residual-migration",
+      "Specialist": "regional-crossover",
+      "Round": 2,
+      "Metrics": {
+        "ForwardP95": 0.14741083295551768,
+        "ReverseP95": 0.11601588158002737,
+        "WorstCellP95": 0.3071301974223881,
+        "Coverage": 0.896,
+        "Score": 6.244992219433721,
+        "Bytes": 407348,
+        "Curves": 4262,
+        "Controls": 39731,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3999,
+          "Triangles": 8000,
+          "Edges": 12012,
+          "Boundary": 24,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -13
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 789.332875,
+      "ResidualCells": 102
+    },
+    {
+      "ID": "r02-seed-02-compression",
+      "Parent": "seed-02 + r01-seed-02-residual-migration",
+      "Specialist": "compression",
+      "Round": 2,
+      "Metrics": {
+        "ForwardP95": 0.14724513412566012,
+        "ReverseP95": 0.11577282357858795,
+        "WorstCellP95": 0.2915770329425172,
+        "Coverage": 0.8983333333333333,
+        "Score": 6.125225397327728,
+        "Bytes": 271909,
+        "Curves": 2909,
+        "Controls": 26333,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 4001,
+          "Triangles": 8000,
+          "Edges": 12015,
+          "Boundary": 30,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -14
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 675.039292,
+      "ResidualCells": 106
+    },
+    {
+      "ID": "r02-r01-seed-02-residual-migration-residual-migration",
+      "Parent": "r01-seed-02-residual-migration + r01-seed-03-regional-crossover",
+      "Specialist": "residual-migration",
+      "Round": 2,
+      "Metrics": {
+        "ForwardP95": 0.14874787119896707,
+        "ReverseP95": 0.11459088322522845,
+        "WorstCellP95": 0.28809009708527034,
+        "Coverage": 0.8988333333333334,
+        "Score": 5.951250412251902,
+        "Bytes": 387733,
+        "Curves": 4220,
+        "Controls": 37987,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3996,
+          "Triangles": 8000,
+          "Edges": 12007,
+          "Boundary": 14,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -11
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 767.083125,
+      "ResidualCells": 104
+    },
+    {
+      "ID": "r02-r01-seed-02-residual-migration-regional-crossover",
+      "Parent": "r01-seed-02-residual-migration + r01-seed-03-regional-crossover",
+      "Specialist": "regional-crossover",
+      "Round": 2,
+      "Metrics": {
+        "ForwardP95": 0.14577173328396745,
+        "ReverseP95": 0.1105902543884329,
+        "WorstCellP95": 0.2753640642949178,
+        "Coverage": 0.8985833333333333,
+        "Score": 5.76318710014583,
+        "Bytes": 464074,
+        "Curves": 4970,
+        "Controls": 45590,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3996,
+          "Triangles": 8000,
+          "Edges": 12007,
+          "Boundary": 14,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -11
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 837.94975,
+      "ResidualCells": 96
+    },
+    {
+      "ID": "r02-r01-seed-02-residual-migration-compression",
+      "Parent": "r01-seed-02-residual-migration + r01-seed-03-regional-crossover",
+      "Specialist": "compression",
+      "Round": 2,
+      "Metrics": {
+        "ForwardP95": 0.14681413806317067,
+        "ReverseP95": 0.1132200694233209,
+        "WorstCellP95": 0.2984730590582019,
+        "Coverage": 0.8980833333333333,
+        "Score": 6.013340944599735,
+        "Bytes": 325689,
+        "Curves": 3494,
+        "Controls": 31857,
+        "Triangles": 8000,
+        "Topology": {
+          "Vertices": 3996,
+          "Triangles": 8000,
+          "Edges": 12007,
+          "Boundary": 14,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 2,
+          "Euler": -11
+        },
+        "WithinGoal": false
+      },
+      "SolveMS": 685.657208,
+      "ResidualCells": 98
+    }
+  ],
+  "Frontier": [
+    "r02-r01-seed-02-residual-migration-regional-crossover",
+    "r02-seed-02-residual-migration",
+    "r01-seed-03-regional-crossover",
+    "r02-r01-seed-03-regional-crossover-compression",
+    "r02-r01-seed-02-residual-migration-residual-migration",
+    "r02-r01-seed-02-residual-migration-compression",
+    "seed-02",
+    "r01-seed-02-residual-migration",
+    "r01-seed-03-residual-migration",
+    "seed-01",
+    "r01-seed-01-residual-migration",
+    "r01-seed-02-compression",
+    "r02-seed-02-compression",
+    "r01-seed-01-compression",
+    "r02-r01-seed-03-regional-crossover-residual-migration",
+    "seed-03",
+    "r01-seed-03-compression",
+    "r02-r01-seed-03-regional-crossover-regional-crossover",
+    "seed-04",
+    "seed-00",
+    "seed-05"
+  ],
+  "Winner": "r02-r01-seed-02-residual-migration-regional-crossover",
+  "Certified": false,
+  "Test": {
+    "Area": {
+      "n": 24000,
+      "P95": 0.14380434471017728,
+      "Mean": 0.04063162463437772,
+      "Max": 1.2643052345441188,
+      "WithinHalf": 0.9970416666666667
+    },
+    "HighCurvature": {
+      "n": 1200,
+      "P95": 0.21081824685740763,
+      "Mean": 0.07362803019682612,
+      "Max": 0.34989186406092815,
+      "WithinHalf": 0.9983333333333333
+    },
+    "ReverseArea": {
+      "n": 12000,
+      "P95": 0.11111514514323621,
+      "Mean": 0.033701792807569686,
+      "Max": 0.4922057099100865,
+      "WithinHalf": 0.9998333333333334
+    },
+    "Regions": null,
+    "WorstBins": [
+      {
+        "Bounds": [
+          -10,
+          -10,
+          20
+        ],
+        "Stats": {
+          "n": 252,
+          "P95": 0.36650541611329907,
+          "Mean": 0.06657038038947463,
+          "Max": 1.1394696364567016,
+          "WithinHalf": 0.9404761904761905
+        }
+      },
+      {
+        "Bounds": [
+          0,
+          0,
+          -20
+        ],
+        "Stats": {
+          "n": 62,
+          "P95": 0.285662247088576,
+          "Mean": 0.12232149663022822,
+          "Max": 0.3210899454995282,
+          "WithinHalf": 0.9354838709677419
+        }
+      },
+      {
+        "Bounds": [
+          0,
+          -10,
+          -20
+        ],
+        "Stats": {
+          "n": 60,
+          "P95": 0.28009459812320237,
+          "Mean": 0.09821215713778264,
+          "Max": 0.3119212815948149,
+          "WithinHalf": 0.9833333333333333
+        }
+      },
+      {
+        "Bounds": [
+          10,
+          0,
+          10
+        ],
+        "Stats": {
+          "n": 87,
+          "P95": 0.250318223531296,
+          "Mean": 0.08190289401725855,
+          "Max": 0.2927908749734115,
+          "WithinHalf": 1
+        }
+      },
+      {
+        "Bounds": [
+          -10,
+          0,
+          20
+        ],
+        "Stats": {
+          "n": 269,
+          "P95": 0.24043949360898914,
+          "Mean": 0.07362349085346169,
+          "Max": 1.2643052345441188,
+          "WithinHalf": 0.9553903345724907
+        }
+      },
+      {
+        "Bounds": [
+          0,
+          -10,
+          -10
+        ],
+        "Stats": {
+          "n": 32,
+          "P95": 0.2365929965154143,
+          "Mean": 0.095531526716178,
+          "Max": 0.2563995899726351,
+          "WithinHalf": 1
+        }
+      },
+      {
+        "Bounds": [
+          10,
+          0,
+          -20
+        ],
+        "Stats": {
+          "n": 137,
+          "P95": 0.23570524888942437,
+          "Mean": 0.06673503369799869,
+          "Max": 0.33963233962331857,
+          "WithinHalf": 0.9708029197080292
+        }
+      },
+      {
+        "Bounds": [
+          -20,
+          -10,
+          -20
+        ],
+        "Stats": {
+          "n": 217,
+          "P95": 0.2348186285318496,
+          "Mean": 0.06416414024289512,
+          "Max": 0.3602405466405873,
+          "WithinHalf": 0.9861751152073732
+        }
+      },
+      {
+        "Bounds": [
+          0,
+          0,
+          -30
+        ],
+        "Stats": {
+          "n": 154,
+          "P95": 0.2343467899675114,
+          "Mean": 0.03840678038061832,
+          "Max": 0.29644560752001103,
+          "WithinHalf": 1
+        }
+      },
+      {
+        "Bounds": [
+          -20,
+          -10,
+          0
+        ],
+        "Stats": {
+          "n": 98,
+          "P95": 0.22858042713732327,
+          "Mean": 0.0899895424310408,
+          "Max": 0.292286913147861,
+          "WithinHalf": 1
+        }
+      },
+      {
+        "Bounds": [
+          -20,
+          0,
+          -30
+        ],
+        "Stats": {
+          "n": 150,
+          "P95": 0.22366373759118172,
+          "Mean": 0.058527343010211945,
+          "Max": 0.39011631276885883,
+          "WithinHalf": 0.9933333333333333
+        }
+      },
+      {
+        "Bounds": [
+          -30,
+          -10,
+          -30
+        ],
+        "Stats": {
+          "n": 238,
+          "P95": 0.22193140680816753,
+          "Mean": 0.057333471204047075,
+          "Max": 0.34989186406092815,
+          "WithinHalf": 0.9915966386554622
+        }
+      },
+      {
+        "Bounds": [
+          10,
+          -10,
+          10
+        ],
+        "Stats": {
+          "n": 80,
+          "P95": 0.2205670774767375,
+          "Mean": 0.078684854357858,
+          "Max": 0.31878858831995743,
+          "WithinHalf": 0.9875
+        }
+      },
+      {
+        "Bounds": [
+          -10,
+          -10,
+          -30
+        ],
+        "Stats": {
+          "n": 170,
+          "P95": 0.2175195065073493,
+          "Mean": 0.0470328001922459,
+          "Max": 0.33721681722570773,
+          "WithinHalf": 0.9941176470588236
+        }
+      },
+      {
+        "Bounds": [
+          -20,
+          0,
+          -20
+        ],
+        "Stats": {
+          "n": 197,
+          "P95": 0.21745909113186296,
+          "Mean": 0.05888575628356447,
+          "Max": 0.35205585725944866,
+          "WithinHalf": 0.9796954314720813
+        }
+      },
+      {
+        "Bounds": [
+          20,
+          -10,
+          10
+        ],
+        "Stats": {
+          "n": 53,
+          "P95": 0.21565456503308178,
+          "Mean": 0.08237561988023973,
+          "Max": 0.3572828378492792,
+          "WithinHalf": 0.9811320754716981
+        }
+      },
+      {
+        "Bounds": [
+          0,
+          10,
+          -10
+        ],
+        "Stats": {
+          "n": 60,
+          "P95": 0.2108417984622553,
+          "Mean": 0.07233696191451355,
+          "Max": 0.23949765726675812,
+          "WithinHalf": 1
+        }
+      },
+      {
+        "Bounds": [
+          10,
+          -10,
+          -20
+        ],
+        "Stats": {
+          "n": 131,
+          "P95": 0.2057648626217178,
+          "Mean": 0.06384061463313731,
+          "Max": 0.2893562631461544,
+          "WithinHalf": 1
+        }
+      },
+      {
+        "Bounds": [
+          -30,
+          -10,
+          -20
+        ],
+        "Stats": {
+          "n": 167,
+          "P95": 0.2048193580578203,
+          "Mean": 0.05429628381637454,
+          "Max": 0.26434380541618135,
+          "WithinHalf": 1
+        }
+      },
+      {
+        "Bounds": [
+          0,
+          0,
+          -10
+        ],
+        "Stats": {
+          "n": 31,
+          "P95": 0.20437322280501766,
+          "Mean": 0.11530430540149443,
+          "Max": 0.22716228556857004,
+          "WithinHalf": 1
+        }
+      }
+    ],
+    "SampleCount": 24000
+  },
+  "TestGoalMM": 0.1,
+  "ElapsedMS": 11662.122833,
+  "Config": {
+    "Step": 0.85,
+    "Support": 2.25,
+    "SampleStep": 0.3825,
+    "Offset": [
+      0.6,
+      0.2,
+      0.4
+    ],
+    "Simplify": {
+      "FeatureAngle": 0,
+      "FeatureWeight": 0,
+      "Rounds": 32,
+      "MaxTriangles": 8000,
+      "MaxError": 0.11,
+      "MaxEdge": 4.52,
+      "MinDot": 0.65,
+      "Planes": null,
+      "PlanarOnly": false,
+      "PlanarPost": false,
+      "PlanarReserve": 0,
+      "PlanarMaxEdge": 0,
+      "PlanarMaxError": 0
+    },
+    "Workers": 1,
+    "Slab": false,
+    "OutputScale": 0.6000100135803222,
+    "OutputCenter": [
+      0.8245000839233398,
+      0,
+      24
+    ],
+    "Dense": false,
+    "HermiteQEF": false,
+    "Padding": 0,
+    "Repair": {
+      "Enabled": false,
+      "MaxPerimeter": 0,
+      "TinyComponent": 0
+    }
+  }
+}

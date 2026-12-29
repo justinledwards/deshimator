@@ -1,0 +1,92 @@
+[
+  {
+    "operation": "remove one spline knot",
+    "from_knots": 2,
+    "to_knots": 1,
+    "p95_richer": 0.00196269031091294,
+    "p95_simpler": 0.0031442457949733436,
+    "target": 0.005,
+    "allowed_loss": 0.00125,
+    "bootstrap_support": 0.458
+  },
+  {
+    "operation": "remove one spline knot",
+    "from_knots": 2,
+    "to_knots": 1,
+    "p95_richer": 0.00196269031091294,
+    "p95_simpler": 0.0031442457949733436,
+    "target": 0.01,
+    "allowed_loss": 0.0025,
+    "bootstrap_support": 1.0
+  },
+  {
+    "operation": "remove one spline knot",
+    "from_knots": 2,
+    "to_knots": 1,
+    "p95_richer": 0.00196269031091294,
+    "p95_simpler": 0.0031442457949733436,
+    "target": 0.1,
+    "allowed_loss": 0.025,
+    "bootstrap_support": 1.0
+  },
+  {
+    "operation": "remove one spline knot",
+    "from_knots": 1,
+    "to_knots": 0,
+    "p95_richer": 0.0031442457949733436,
+    "p95_simpler": 0.19563768251273533,
+    "target": 0.005,
+    "allowed_loss": 0.00125,
+    "bootstrap_support": 0.0
+  },
+  {
+    "operation": "remove one spline knot",
+    "from_knots": 1,
+    "to_knots": 0,
+    "p95_richer": 0.0031442457949733436,
+    "p95_simpler": 0.19563768251273533,
+    "target": 0.01,
+    "allowed_loss": 0.0025,
+    "bootstrap_support": 0.0
+  },
+  {
+    "operation": "remove one spline knot",
+    "from_knots": 1,
+    "to_knots": 0,
+    "p95_richer": 0.0031442457949733436,
+    "p95_simpler": 0.19563768251273533,
+    "target": 0.1,
+    "allowed_loss": 0.025,
+    "bootstrap_support": 0.0
+  },
+  {
+    "operation": "remove one spline knot",
+    "from_knots": 3,
+    "to_knots": 2,
+    "p95_richer": 0.002102335601554905,
+    "p95_simpler": 0.00196269031091294,
+    "target": 0.005,
+    "allowed_loss": 0.00125,
+    "bootstrap_support": 1.0
+  },
+  {
+    "operation": "remove one spline knot",
+    "from_knots": 3,
+    "to_knots": 2,
+    "p95_richer": 0.002102335601554905,
+    "p95_simpler": 0.00196269031091294,
+    "target": 0.01,
+    "allowed_loss": 0.0025,
+    "bootstrap_support": 1.0
+  },
+  {
+    "operation": "remove one spline knot",
+    "from_knots": 3,
+    "to_knots": 2,
+    "p95_richer": 0.002102335601554905,
+    "p95_simpler": 0.00196269031091294,
+    "target": 0.1,
+    "allowed_loss": 0.025,
+    "bootstrap_support": 1.0
+  }
+]

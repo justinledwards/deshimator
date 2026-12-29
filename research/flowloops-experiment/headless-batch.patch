@@ -1,0 +1,17 @@
+diff --git a/main.cpp b/main.cpp
+index 9433cd8..4e70594 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -3340,6 +3340,12 @@ int main(int argc, char *argv[]) {
+     exit(0);
+   }
+ 
++  // Research batch runs without a window when no macOS GUI session is available.
++  if (do_Batch_compute) {
++    ProcessAll();
++    return 0;
++  }
++
+   InitGLFW_Window();
+ 
+   InitIMGui();

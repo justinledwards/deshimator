@@ -1,0 +1,57 @@
+# LoopWeaver default settings: name value  (# comment)
+# delete this file to write it again with the compiled defaults
+
+# --- decomposition ---
+use_symmetry 1                            # cut with the symmetry plane x=0
+sharp_angle 35                            # sharp features angle (degrees)
+feature_erode_steps 3                     # sharp features cleaning
+feature_dilate_steps 3                    # sharp features cleaning
+field_smoothness 100                      # cross field smoothness
+clean_mesh 1                              # collapse bad faces and solve folds
+sampling_density 6000                     # number of tracing samples
+dynamic_update 1                          # retrace the candidates
+split_when_final_remove 0
+complete_all_features 0
+relax_paths 1                             # spread the paths at the end
+relax_max_step 3                          # max seed shift of the relaxation (graph steps)
+relax_max_rounds 10
+relax_remove_after 1                      # try to remove paths after the relaxation, then relax again
+progress_every 5                          # progress message every N added/removed paths (-1 none)
+
+# --- conditions ---
+min_sides 2
+max_sides 6
+cc_ability -1                             # -1 not used
+single_patch_sing 0
+match_sing_values 0
+loop_reconstruction_cond 1
+loop_reconstruction_local 1               # local (per patch) version
+reconstruction_error 0.003                # max distance (x bbox diagonal)
+use_normal_error 1
+normal_angle_error 20                     # degrees
+normal_angle_error_percent 0.5            # fraction of faces allowed over the angle
+cond_thin_plate_only 0
+cond_use_original_tessellation 1
+cond_remesh_edge_factor -1                # -1 no remesh
+cond_resample_paths 1
+cond_subsample_factor 1
+side_curvature_cond 1
+max_side_angle 120                        # degrees
+side_smooth_steps 10                      # Taubin steps on the sides before measuring the angle (0: none)
+gaussian_curvature_cond 0                 # developability of the patches
+max_gaussian_curvature 90                 # total absolute Gaussian curvature of a patch (degrees)
+gaussian_defect_smooth 5                  # diffusion steps of the angle defect before measuring
+bezier_error_cond 1
+max_bezier_error 0.2                      # percent of bbox diagonal
+normal_approximation_cond 0
+normal_approx_error 20                    # degrees
+normal_approx_percent 0.2
+
+# --- final reconstruction ---
+final_one_patch_at_a_time 0               # 0: global
+final_thin_plate_only 0
+final_iterations 10
+final_use_original_tessellation 1
+final_remesh_edge_factor -1               # -1 no remesh
+final_resample_paths 0
+final_subsample_factor 1

@@ -1,0 +1,25 @@
+seed-00 oriented-sections fwd 0.1471 rev 0.1123 worst 0.3968 bytes 212915 coverage 89.58% boundary 34
+seed-01 oriented-sections fwd 0.1498 rev 0.1108 worst 0.2822 bytes 232320 coverage 89.77% boundary 40
+seed-02 oriented-sections fwd 0.1478 rev 0.1116 worst 0.2916 bytes 273253 coverage 89.74% boundary 24
+seed-03 oriented-sections fwd 0.1494 rev 0.1110 worst 0.2835 bytes 245282 coverage 90.05% boundary 52
+seed-04 cross-section-families-xy fwd 0.1600 rev 0.1226 worst 0.3147 bytes 139891 coverage 88.88% boundary 78
+seed-05 cross-section-families-xz fwd 0.1563 rev 0.1274 worst 0.3505 bytes 149026 coverage 88.35% boundary 58
+r01-seed-02-residual-migration residual-migration fwd 0.1467 rev 0.1152 worst 0.2985 bytes 326851 coverage 89.81% boundary 14
+r01-seed-02-regional-crossover regional-crossover fwd 0.1481 rev 0.1157 worst 0.3024 bytes 362337 coverage 89.64% boundary 18
+r01-seed-02-compression compression fwd 0.1472 rev 0.1158 worst 0.2916 bytes 271909 coverage 89.83% boundary 30
+r01-seed-01-residual-migration residual-migration fwd 0.1503 rev 0.1115 worst 0.2995 bytes 279878 coverage 89.62% boundary 22
+r01-seed-01-regional-crossover regional-crossover fwd 0.1493 rev 0.1163 worst 0.2948 bytes 319399 coverage 89.88% boundary 26
+r01-seed-01-compression compression fwd 0.1492 rev 0.1152 worst 0.2822 bytes 230934 coverage 89.80% boundary 40
+r01-seed-03-residual-migration residual-migration fwd 0.1446 rev 0.1108 worst 0.2676 bytes 299466 coverage 90.38% boundary 52
+r01-seed-03-regional-crossover regional-crossover fwd 0.1454 rev 0.1123 worst 0.2683 bytes 345086 coverage 89.96% boundary 38
+r01-seed-03-compression compression fwd 0.1486 rev 0.1123 worst 0.2834 bytes 243288 coverage 90.12% boundary 52
+r02-r01-seed-03-regional-crossover-residual-migration residual-migration fwd 0.1451 rev 0.1096 worst 0.2961 bytes 411497 coverage 90.15% boundary 42
+r02-r01-seed-03-regional-crossover-regional-crossover regional-crossover fwd 0.1445 rev 0.1145 worst 0.2961 bytes 405827 coverage 90.04% boundary 42
+r02-r01-seed-03-regional-crossover-compression compression fwd 0.1446 rev 0.1144 worst 0.2683 bytes 343866 coverage 89.86% boundary 38
+r02-seed-02-residual-migration residual-migration fwd 0.1480 rev 0.1092 worst 0.2831 bytes 333774 coverage 90.00% boundary 22
+r02-seed-02-regional-crossover regional-crossover fwd 0.1474 rev 0.1160 worst 0.3071 bytes 407348 coverage 89.60% boundary 24
+r02-seed-02-compression compression fwd 0.1472 rev 0.1158 worst 0.2916 bytes 271909 coverage 89.83% boundary 30
+r02-r01-seed-02-residual-migration-residual-migration residual-migration fwd 0.1487 rev 0.1146 worst 0.2881 bytes 387733 coverage 89.88% boundary 14
+r02-r01-seed-02-residual-migration-regional-crossover regional-crossover fwd 0.1458 rev 0.1106 worst 0.2754 bytes 464074 coverage 89.86% boundary 14
+r02-r01-seed-02-residual-migration-compression compression fwd 0.1468 rev 0.1132 worst 0.2985 bytes 325689 coverage 89.81% boundary 14
+winner r02-r01-seed-02-residual-migration-regional-crossover stages=24 overall 0.1438 reverse 0.1111 goal-pass=false wall=11662.1ms

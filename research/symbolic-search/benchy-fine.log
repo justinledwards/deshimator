@@ -1,0 +1,19 @@
+seed-00 oriented-sections fwd 0.0992 rev 0.0729 worst 0.2152 bytes 372848 coverage 95.07% boundary 66
+seed-01 oriented-sections fwd 0.0979 rev 0.0713 worst 0.2049 bytes 406351 coverage 95.15% boundary 58
+seed-02 oriented-sections fwd 0.0986 rev 0.0763 worst 0.1897 bytes 485370 coverage 95.12% boundary 34
+seed-03 oriented-sections fwd 0.1027 rev 0.0769 worst 0.2021 bytes 433479 coverage 94.75% boundary 26
+seed-04 cross-section-families-xy fwd 0.0996 rev 0.0748 worst 0.2202 bytes 245991 coverage 95.03% boundary 108
+seed-05 cross-section-families-xz fwd 0.1003 rev 0.0817 worst 0.2175 bytes 259595 coverage 94.97% boundary 174
+r01-seed-00-residual-migration residual-migration fwd 0.1007 rev 0.0775 worst 0.2165 bytes 420479 coverage 94.97% boundary 66
+r01-seed-00-regional-crossover regional-crossover fwd 0.1001 rev 0.0771 worst 0.2071 bytes 412928 coverage 94.98% boundary 66
+r01-seed-00-compression compression fwd 0.1001 rev 0.0753 worst 0.2051 bytes 359331 coverage 94.99% boundary 94
+r01-seed-00-residual-new-sections residual-new-sections fwd 0.0990 rev 0.0768 worst 0.1846 bytes 380685 coverage 95.09% boundary 60
+r01-seed-04-residual-migration residual-migration fwd 0.1005 rev 0.0768 worst 0.2137 bytes 292697 coverage 94.96% boundary 82
+r01-seed-04-regional-crossover regional-crossover fwd 0.1008 rev 0.0781 worst 0.2109 bytes 313011 coverage 94.92% boundary 92
+r01-seed-04-compression compression fwd 0.1097 rev 0.0783 worst 0.4983 bytes 235054 coverage 94.27% boundary 760
+r01-seed-04-residual-new-sections residual-new-sections fwd 0.1018 rev 0.0792 worst 0.2289 bytes 254581 coverage 94.91% boundary 106
+r01-seed-05-residual-migration residual-migration fwd 0.1042 rev 0.0816 worst 0.2249 bytes 313832 coverage 94.70% boundary 134
+r01-seed-05-regional-crossover regional-crossover fwd 0.1028 rev 0.0760 worst 0.2187 bytes 340987 coverage 94.76% boundary 134
+r01-seed-05-compression compression fwd 0.1008 rev 0.0820 worst 0.2175 bytes 251089 coverage 94.91% boundary 442
+r01-seed-05-residual-new-sections residual-new-sections fwd 0.1030 rev 0.0786 worst 0.2160 bytes 266715 coverage 94.77% boundary 162
+winner r01-seed-00-residual-new-sections stages=18 overall 0.0976 reverse 0.0749 goal-pass=false wall=18423.2ms

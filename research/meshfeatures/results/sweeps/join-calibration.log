@@ -1,0 +1,4 @@
+epsilon 0.001 vertices 7.6 accuracy 77.5% confidence 73.0% high confidence 169 91.1%
+epsilon 0.010 vertices 4.6 accuracy 73.0% confidence 51.1% high confidence 37 86.5%
+epsilon 0.035 vertices 3.8 accuracy 54.2% confidence 35.2% high confidence 0 0.0%
+best temperature 1.000, heldout {N:1200 Accuracy:0.6825 Brier:0.5134314871990001 LogLoss:0.9080080966324453 HighConfidenceAccuracy:0.9029126213592233 MeanVertices:5.326666666666667 HighConfidenceN:206 MeanConfidence:0.530851187090081 Confusion:[[300 0 0 0] [18 204 78 0] [8 36 237 19] [22 28 172 78]]}
