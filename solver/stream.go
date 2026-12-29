@@ -34,6 +34,9 @@ func validateGrid(r Recipe, c Config) error {
 	if !finite(c.Repair.MaxPerimeter) || c.Repair.MaxPerimeter < 0 || c.Repair.MaxPerimeter > 20 || !finite(c.Repair.TinyComponent) || c.Repair.TinyComponent < 0 || c.Repair.TinyComponent > 2 {
 		return fmt.Errorf("invalid bounded repair limits")
 	}
+	if !finite(c.Simplify.BoundaryError) || c.Simplify.BoundaryError < 0 || c.Simplify.BoundaryError > .25 {
+		return fmt.Errorf("invalid boundary collapse tolerance")
+	}
 	if len(c.Simplify.Planes) > 12 || !finite(c.Simplify.PlanarMaxEdge) || c.Simplify.PlanarMaxEdge < 0 || c.Simplify.PlanarMaxEdge > 100 || !finite(c.Simplify.PlanarMaxError) || c.Simplify.PlanarMaxError < 0 || c.Simplify.PlanarMaxError > 1 || c.Simplify.PlanarReserve < 0 || c.Simplify.PlanarReserve > 500000 {
 		return fmt.Errorf("invalid planar constraints")
 	}
@@ -43,6 +46,39 @@ func validateGrid(r Recipe, c Config) error {
 		}
 	}
 
+	if b := c.BoundaryTrim; b != nil {
+		if support < .2 || support > 20 {
+			return fmt.Errorf("invalid boundary support")
+		}
+		if !finite(b.Scale) || !finite(b.NormalScale) || b.Scale <= 0 || b.NormalScale <= 0 || len(b.Curves) == 0 || len(b.Curves) > 256 {
+			return fmt.Errorf("invalid measured boundary")
+		}
+		n, length := 0, 0.
+		for _, g := range b.Curves {
+			if !finite(g.Length) || g.Length <= 0 || len(g.Controls) < 4 || len(g.Controls) != len(g.Normals) {
+				return fmt.Errorf("invalid measured boundary curve")
+			}
+			n += len(g.Controls)
+			length += g.Length
+			for _, v := range g.Controls {
+				for k, x := range v {
+					if !finite(x) || x != math.Round(x) || x/b.Scale < r.Lo[k]-20 || x/b.Scale > r.Hi[k]+20 {
+						return fmt.Errorf("boundary control outside supported domain")
+					}
+				}
+			}
+			for _, v := range g.Normals {
+				for _, x := range v {
+					if !finite(x) || x != math.Round(x) || math.Abs(x/b.NormalScale) > 10 {
+						return fmt.Errorf("invalid boundary conormal")
+					}
+				}
+			}
+		}
+		if n > 1200 || length/.18 > 20000 {
+			return fmt.Errorf("boundary sample budget exceeded")
+		}
+	}
 	volume := 1.
 	for i := 0; i < 3; i++ {
 		if !finite(r.Lo[i]) || !finite(r.Hi[i]) || r.Hi[i] < r.Lo[i] || !finite(c.Offset[i]) {

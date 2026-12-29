@@ -33,8 +33,10 @@ type Config struct {
 	OutputCenter              Vec
 	Dense                     bool
 	HermiteQEF                bool
+	CompleteCells             bool // experimental: preserve entire sign-crossing cell connectivity
 	Padding                   float64
 	Repair                    RepairConfig
+	BoundaryTrim              *MeasuredBoundary `json:",omitempty"`
 }
 type Mesh struct {
 	Position             []float64 `json:"position"`
@@ -540,7 +542,7 @@ func fieldFromSamples(r Recipe, c Config, pts []sample) Mesh {
 				for i, e := range edges {
 					a, b := ids[e[0]], ids[e[1]]
 					u, v := float64(vals[a]), float64(vals[b])
-					if !finite(u) || !finite(v) || (u < 0) == (v < 0) || math.Min(float64(dist[a]), float64(dist[b])) > c.Support*.68 {
+					if !finite(u) || !finite(v) || (u < 0) == (v < 0) || (!c.CompleteCells && math.Min(float64(dist[a]), float64(dist[b])) > c.Support*.68) {
 						continue
 					}
 					t := u / (u - v)
@@ -617,7 +619,7 @@ func fieldFromSamples(r Recipe, c Config, pts []sample) Mesh {
 						q = qefCell(points, list, values, q)
 					}
 					p := pos(float64(x)+q[0], float64(y)+q[1], float64(z)+q[2])
-					if !s.withinDistance(p, c.Support*.68) {
+					if !c.CompleteCells && !s.withinDistance(p, c.Support*.68) {
 						continue
 					}
 					vi := len(P)
@@ -703,7 +705,7 @@ func fieldFromSamples(r Recipe, c Config, pts []sample) Mesh {
 	m.Grid = dims
 	m.RollingSlabs = slab
 	m.LatticeBytes = storage * 56
-	return m
+	return trimMeasuredBoundary(m, c.BoundaryTrim, c.Support)
 }
 func compact(P []Vec, F [][3]int) Mesh {
 	used := make([]bool, len(P))

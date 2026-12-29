@@ -18,6 +18,7 @@ type SimplifyConfig struct {
 	PlanarOnly                    bool
 	PlanarPost                    bool
 	PlanarReserve                 int
+	BoundaryError                 float64 `json:",omitempty"`
 	PlanarMaxEdge, PlanarMaxError float64
 }
 type quadric [10]float64
@@ -154,6 +155,10 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 		inc[i] = incBacking[i*8 : i*8 : i*8+8]
 	}
 	ext, used := make([]bool, len(P)), make([]bool, len(P))
+	var boundaryAdj [][]int
+	if c.BoundaryError > 0 {
+		boundaryAdj = make([][]int, len(P))
+	}
 	drop := make([]int, len(P))
 	candidates := make([]candidate, 0, len(F)*2)
 	order := make([]int, 0, len(F)*2)
@@ -161,6 +166,9 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 		edges = edges[:0]
 		clear(lookup)
 		clear(ext)
+		for i := range boundaryAdj {
+			boundaryAdj[i] = boundaryAdj[i][:0]
+		}
 		clear(used)
 		for i := range P {
 			adj[i] = adj[i][:0]
@@ -233,14 +241,23 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 			if v.count != 2 {
 				ext[v.key[0]] = true
 				ext[v.key[1]] = true
+				if v.count == 1 && len(boundaryAdj) > 0 {
+					a, b := v.key[0], v.key[1]
+					boundaryAdj[a] = append(boundaryAdj[a], b)
+					boundaryAdj[b] = append(boundaryAdj[b], a)
+				}
 			}
 		}
 
 		for _, v := range edges {
-			if v.count != 2 {
+			boundary := v.count == 1 && len(boundaryAdj) > 0
+			if v.count != 2 && !boundary {
 				continue
 			}
 			a, b := v.key[0], v.key[1]
+			if boundary && (len(boundaryAdj[a]) != 2 || len(boundaryAdj[b]) != 2) {
+				continue
+			}
 			planar := len(planeID) > 0 && planeID[a] > 0 && planeID[a] == planeID[b]
 			if c.PlanarOnly && !planar {
 				continue
@@ -254,7 +271,7 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 					tolerance = c.PlanarMaxError
 				}
 			}
-			if ext[a] || ext[b] || norm(sub(P[a], P[b])) > limit {
+			if (!boundary && (ext[a] || ext[b])) || norm(sub(P[a], P[b])) > limit {
 				continue
 			}
 			common := 0
@@ -263,7 +280,7 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 					common++
 				}
 			}
-			if common != 2 {
+			if (!boundary && common != 2) || (boundary && common != 1) {
 				continue
 			}
 			var q quadric
@@ -273,10 +290,46 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 			mid := mul(add(P[a], P[b]), .5)
 			p := P[a]
 			e := qerr(q, p)
-			for _, opt := range [2]Vec{P[b], mid} {
-				if x := qerr(q, opt); x < e {
-					e = x
-					p = opt
+			if boundary {
+				// Collapse only to an existing boundary point, and only when the
+				// deleted point is very close to its replacement chord.
+				// This preserves sampled extrema and avoids moving a sharp corner.
+				next := func(a, b int) int {
+					if boundaryAdj[a][0] == b {
+						return boundaryAdj[a][1]
+					}
+					return boundaryAdj[a][0]
+				}
+				fits := func(keep, drop int) bool {
+					j := next(drop, keep)
+					if j == keep {
+						return false
+					}
+					a, b := P[keep], P[j]
+					d := sub(b, a)
+					den := dot(d, d)
+					if den < 1e-15 {
+						return false
+					}
+					v := sub(P[drop], a)
+					t := max(0., min(1., dot(v, d)/den))
+					return norm(sub(v, mul(d, t))) <= c.BoundaryError
+				}
+				fa, fb := fits(a, b), fits(b, a)
+				if !fa && !fb {
+					continue
+				}
+				eb := qerr(q, P[b])
+				if !fa || (fb && eb < e) {
+					p = P[b]
+					e = eb
+				}
+			} else {
+				for _, opt := range [2]Vec{P[b], mid} {
+					if x := qerr(q, opt); x < e {
+						e = x
+						p = opt
+					}
 				}
 			}
 			if e <= tolerance*tolerance*math.Max(1, q[0]+q[4]+q[7]) {
@@ -298,6 +351,7 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 			return i - j
 		})
 		change := 0
+		facesRemoved := 0
 		for _, ci := range order {
 			v := candidates[ci]
 			a, b, p := v.a, v.b, v.p
@@ -354,7 +408,11 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 			}
 			change++
 			collapsed++
-			if len(F)-change*2 <= c.MaxTriangles {
+			facesRemoved += 2
+			if len(boundaryAdj) > 0 && ext[a] && ext[b] {
+				facesRemoved--
+			}
+			if len(F)-facesRemoved <= c.MaxTriangles {
 				break
 			}
 		}

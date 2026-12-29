@@ -27,6 +27,8 @@ type options struct{ solver.BuildOptions }
 
 func opts(f *flag.FlagSet) *options {
 	o := &options{}
+	f.BoolVar(&o.BoundaryTrim, "boundary-trim", false, "experimental measured open-boundary trim")
+	f.BoolVar(&o.AutoStructural, "auto-structural", false, "try verified analytical extrusion before the generic curve field")
 	f.BoolVar(&o.SourceDetail, "source-detail", false, "simplify original surface with exact seam cleanup (STL only)")
 	f.Float64Var(&o.SourceCollapseError, "source-collapse-error", .045, "normalized source-detail collapse error")
 	f.Float64Var(&o.SourceFeatureAngle, "source-feature-angle", 28, "crease angle used for optional feature weighting")
@@ -37,6 +39,7 @@ func opts(f *flag.FlagSet) *options {
 	f.Float64Var(&o.Grid, "grid", 1.3, "normalized lattice spacing")
 	f.Float64Var(&o.Support, "support", 0, "normalized field support (0=automatic)")
 	f.Float64Var(&o.Tolerance, "tolerance", .5, "normalized area/local P95 target")
+	f.Float64Var(&o.RelativeTolerance, "relative-goal", 0, "fraction of rotation-invariant intrinsic extent (0 off; goal-units overrides)")
 	f.Float64Var(&o.AbsoluteTolerance, "goal-units", 0, "absolute P95 target in input units, overrides tolerance (0=off)")
 	f.Float64Var(&o.FitTolerance, "fit-tolerance", .14, "normalized spline fitting tolerance")
 	f.Float64Var(&o.Quantization, "quantization", 128, "position control quantization steps per normalized unit")
@@ -95,9 +98,9 @@ func output(prefix string, r solver.BuildResult) error {
 		return e
 	}
 	if r.Report.Mode == "source-detail" {
-		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; source-detail STL only; passed=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, r.Report.Passed)
+		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; source-detail STL only; geometry-passed=%v; target-met=%v; accepted=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, r.Report.GeometryPassed, r.Report.TargetMet, r.Report.Accepted)
 	} else {
-		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; %d-byte recipe; passed=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, len(r.DSH), r.Report.Passed)
+		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; %d-byte recipe; geometry-passed=%v; target-met=%v; accepted=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, len(r.DSH), r.Report.GeometryPassed, r.Report.TargetMet, r.Report.Accepted)
 	}
 	return nil
 }
@@ -221,7 +224,7 @@ func unpack(args []string) {
 }
 func queryOptions(q url.Values) (solver.BuildOptions, error) {
 	o := solver.BuildOptions{}
-	for k, v := range map[string]*float64{"source-collapse-error": &o.SourceCollapseError, "source-feature-angle": &o.SourceFeatureAngle, "source-feature-weight": &o.SourceFeatureWeight, "source-repair-limit": &o.SourceRepairLimit, "spacing": &o.Spacing, "grid": &o.Grid, "support": &o.Support, "tolerance": &o.Tolerance, "goal-units": &o.AbsoluteTolerance, "fit-tolerance": &o.FitTolerance, "quantization": &o.Quantization, "padding": &o.Padding, "collapse-error": &o.CollapseError, "min-dot": &o.MinDot, "angle-x": &o.AngleX, "angle-y": &o.AngleY, "angle-z": &o.AngleZ, "angle-step": &o.AngleStep, "pair-residual": &o.PairResidual, "pair-separation": &o.PairSeparation, "pair-worsening": &o.PairWorsening, "pair-strength": &o.PairStrength, "repair-perimeter": &o.RepairPerimeter, "tiny-component": &o.TinyComponent, "planar-band": &o.PlanarBand, "planar-min-area": &o.PlanarMinArea, "planar-max-edge": &o.PlanarMaxEdge, "planar-max-error": &o.PlanarMaxError, "planar-goal-units": &o.PlanarGoalUnits} {
+	for k, v := range map[string]*float64{"source-collapse-error": &o.SourceCollapseError, "source-feature-angle": &o.SourceFeatureAngle, "source-feature-weight": &o.SourceFeatureWeight, "source-repair-limit": &o.SourceRepairLimit, "spacing": &o.Spacing, "grid": &o.Grid, "support": &o.Support, "tolerance": &o.Tolerance, "goal-units": &o.AbsoluteTolerance, "relative-goal": &o.RelativeTolerance, "fit-tolerance": &o.FitTolerance, "quantization": &o.Quantization, "padding": &o.Padding, "collapse-error": &o.CollapseError, "min-dot": &o.MinDot, "angle-x": &o.AngleX, "angle-y": &o.AngleY, "angle-z": &o.AngleZ, "angle-step": &o.AngleStep, "pair-residual": &o.PairResidual, "pair-separation": &o.PairSeparation, "pair-worsening": &o.PairWorsening, "pair-strength": &o.PairStrength, "repair-perimeter": &o.RepairPerimeter, "tiny-component": &o.TinyComponent, "planar-band": &o.PlanarBand, "planar-min-area": &o.PlanarMinArea, "planar-max-edge": &o.PlanarMaxEdge, "planar-max-error": &o.PlanarMaxError, "planar-goal-units": &o.PlanarGoalUnits} {
 		if s := q.Get(k); s != "" {
 			n, e := strconv.ParseFloat(s, 64)
 			if e != nil {
@@ -239,7 +242,7 @@ func queryOptions(q url.Values) (solver.BuildOptions, error) {
 			*v = n
 		}
 	}
-	for k, v := range map[string]*bool{"source-detail": &o.SourceDetail, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
+	for k, v := range map[string]*bool{"boundary-trim": &o.BoundaryTrim, "auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
 		if raw := q.Get(k); raw != "" {
 			b, e := strconv.ParseBool(raw)
 			if e != nil {

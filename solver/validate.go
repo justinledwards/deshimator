@@ -164,7 +164,16 @@ func segmentTriangle(a, b Vec, t tri) bool {
 	r := f * dot(e2, q)
 	return r > 1e-7 && r < 1-1e-7
 }
-func (t *tree) crossings() int {
+func (t *tree) crossings() int { return t.crossingAudit(nil) }
+
+// CrossingLocations returns intersection pair centroids for diagnostics.
+// Values are in the coordinates of the supplied mesh.
+func CrossingLocations(p []float64, idx []int) []Vec {
+	var loc []Vec
+	makeTree(p, idx).crossingAudit(func(a, b Vec) { loc = append(loc, mul(add(a, b), .5)) })
+	return loc
+}
+func (t *tree) crossingAudit(report func(Vec, Vec)) int {
 	count := 0
 	for i, a := range t.t {
 		var visit func(*node)
@@ -198,6 +207,9 @@ func (t *tree) crossings() int {
 				}
 				if segmentTriangle(a.a, a.b, b) || segmentTriangle(a.b, a.c, b) || segmentTriangle(a.c, a.a, b) || segmentTriangle(b.a, b.b, a) || segmentTriangle(b.b, b.c, a) || segmentTriangle(b.c, b.a, a) {
 					count++
+					if report != nil {
+						report(a.center, b.center)
+					}
 				}
 			}
 		}
@@ -211,8 +223,10 @@ type DistStats struct {
 	P95, Mean, Max, WithinHalf float64
 }
 type Validation struct {
-	Held, Reverse                                            DistStats
+	Held, Forward, Reverse                                   DistStats
 	Boundary, NonManifold, Degenerate, Crossings, Components int
+	Euler, DuplicateFaces, Pinched, Winding                  int
+	ReferenceTopology                                        Topology
 	Passed                                                   bool
 }
 
@@ -234,7 +248,7 @@ func stats(a []float64) DistStats {
 }
 func Validate(scan Scan, held []Vec, m Mesh) Validation {
 	v := Validation{}
-	if m.Triangles == 0 {
+	if len(m.Index) == 0 || len(scan.Index) == 0 {
 		return v
 	}
 	mt := makeTree(m.Position, m.Index)
@@ -244,46 +258,43 @@ func Validate(scan Scan, held []Vec, m Mesh) Validation {
 		d[i] = mt.distance(p)
 	}
 	v.Held = stats(d)
-	d = make([]float64, len(mt.t))
-	edges := map[edgeKey]int{}
-	parent := make([]int, m.Vertices)
-	for i := range parent {
-		parent[i] = i
-	}
-	root := func(i int) int {
-		for parent[i] != i {
-			parent[i] = parent[parent[i]]
-			i = parent[i]
+	// With no explicit held-out samples, take deterministic source-center
+	// probes instead of treating the complete validator as a reverse-only test.
+	if len(held) == 0 {
+		count := min(4096, len(st.t))
+		forward := make([]float64, count)
+		for i := 0; i < count; i++ {
+			j := int((float64(i) + .5) * float64(len(st.t)) / float64(count))
+			forward[i] = mt.distance(st.t[j].center)
 		}
-		return i
+		v.Forward = stats(forward)
+	} else {
+		v.Forward = v.Held
 	}
+	d = make([]float64, len(mt.t))
 	for i, t := range mt.t {
 		d[i] = st.distance(t.center)
-		if norm(cross(sub(t.b, t.a), sub(t.c, t.a))) < 1e-7 {
-			v.Degenerate++
-		}
-		for j, a := range t.ids {
-			b := t.ids[(j+1)%3]
-			edges[edge(a, b)]++
-			parent[root(b)] = root(a)
-		}
-	}
-	roots := map[int]bool{}
-	for i := range parent {
-		roots[root(i)] = true
-	}
-	v.Components = len(roots)
-	for _, n := range edges {
-		if n == 1 {
-			v.Boundary++
-		}
-		if n > 2 {
-			v.NonManifold++
-		}
 	}
 	v.Reverse = stats(d)
+	out := TopologyOf(m.Position, m.Index)
+	ref := TopologyOf(scan.Position, scan.Index)
+	v.ReferenceTopology = ref
+	v.Boundary = out.Boundary
+	v.NonManifold = out.NonManifold
+	v.Degenerate = out.Degenerate
+	v.Components = out.Components
+	v.Euler = out.Euler
+	v.DuplicateFaces = out.DuplicateFaces
+	v.Pinched, v.Winding = ManifoldFans(m.Index, len(m.Position)/3)
+	rf, rw := ManifoldFans(scan.Index, len(scan.Position)/3)
 	v.Crossings = mt.crossings()
-	v.Passed = v.Held.N > 0 && v.Held.P95 <= .5 && v.Reverse.P95 <= .5 && v.Degenerate == 0 && v.NonManifold == 0 && v.Crossings == 0 && v.Components == 1
+	topologyOK := ref.Components == out.Components && ref.Euler == out.Euler && out.NonManifold == 0 && out.Degenerate == 0 && out.DuplicateFaces == 0 && v.Pinched == 0 && v.Winding == 0 && rf == 0 && rw == 0 && ref.NonManifold == 0 && ref.Degenerate == 0 && ref.DuplicateFaces == 0 && v.Crossings == 0
+	if ref.Boundary == 0 {
+		topologyOK = topologyOK && out.Boundary == 0
+	} else {
+		topologyOK = topologyOK && out.Boundary > 0
+	}
+	v.Passed = topologyOK && v.Forward.N > 0 && v.Forward.P95 <= .5 && v.Reverse.P95 <= .5
 	return v
 }
 func WriteSTL(w io.Writer, m Mesh) error {

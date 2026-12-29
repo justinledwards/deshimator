@@ -1,10 +1,12 @@
-# Deshimator 0.3.2 — general mesh reconstruction (research preview)
+# Deshimator 0.3.3 — general mesh reconstruction (research preview)
 
 A standalone, native Go tool for fitting compact oriented cubic spline
-measurements to a mesh and regenerating a new triangle surface. Version 0.3.2
+measurements to a mesh and regenerating a new triangle surface. Version 0.3.3
 also offers optional source-preserving STL simplification. No anatomical
 assumptions, training data, GPU inference, external service, or bundled
 source mesh. The examples are analytic surfaces generated on demand.
+
+See [release notes](RELEASE-NOTES.md) for scoped new features and limitations.
 
 ## Run the local app
 
@@ -45,9 +47,11 @@ The Precision preset is an experimental starting point, not a guaranteed
 0.1 mm result. Absolute P95 in source units overrides relative percent
 of longest extent. STL commonly uses millimeters but contains no units.
 Area, reverse, high-curvature and populated local-bin P95 must meet the
-goal together; P95 is not a maximum or pointwise guarantee.
+goal along with axis endpoints/span and applicable material volume; P95 is not a maximum or pointwise guarantee.
 
 - Triangle target, candidate attempts and independent validation sample count.
+- Optional intrinsic relative goal (`-relative-goal`), a fraction rather than percentage. Absolute source-unit goal overrides it.
+- Optional verified straight extrusion/through-hole reconstruction (`-auto-structural`) and measured intentional open-boundary trim (`-boundary-trim`); both are off by default. Unsupported trim is explicitly skipped.
 - Section spacing, cubic fit tolerance and quantization.
 - Fixed section-frame rotations or bounded global orientation search; the
   selected rotation is reported. The curve file stores world-space controls.
@@ -125,7 +129,7 @@ should be tested separately, not assumed equivalent to the input asset.
    distance and populated local bins. For closed sources the component count,
    Euler characteristic and closure must match; reject nonmanifold,
    degenerate, duplicate or proper intersecting output triangles.
-5. Store the curve-only DSHM2 container (gzip + delta-coded integers),
+5. Store the curve-only DSHM2 container (gzip + delta-coded integers), or DSHM3 for measured trim; DSHX1 stores analytic extrusions,
    including exact solver settings, original scale and center. Reconstruction
    restores original dimensions / position. Import exports the same binary
    STL when using the same solver version and settings.

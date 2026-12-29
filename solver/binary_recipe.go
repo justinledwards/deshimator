@@ -36,7 +36,7 @@ func EncodeBinaryRecipe(w io.Writer, r Recipe) error {
 		return e
 	}
 	for _, c := range r.Curves {
-		if len(c.Controls) != len(c.Normals) || len(c.Controls) < 4 {
+		if len(c.Controls) != len(c.Normals) || len(c.Controls) < 4 || c.Axis < 0 || c.Axis > 3 {
 			return fmt.Errorf("bad curve")
 		}
 		flags := byte(c.Axis)
@@ -107,9 +107,10 @@ func ReadBinarySamples(in io.Reader, c Config) (Recipe, []sample, StreamStats, e
 			return bad(e)
 		}
 		q := Curve{Axis: int(flags & 3), Closed: flags&4 != 0}
-		if q.Axis > 2 {
-			return bad(fmt.Errorf("invalid axis"))
+		if flags&^7 != 0 {
+			return bad(fmt.Errorf("invalid curve flags"))
 		}
+		// Axis 3 denotes an intrinsic, non-planar guide; same control encoding.
 		for _, p := range []*float64{&q.Length, &q.Offset} {
 			if e = binary.Read(b, binary.LittleEndian, p); e != nil {
 				return bad(e)
@@ -171,6 +172,7 @@ func SolveBinaryStream(in io.Reader, c Config) (Result, error) {
 }
 
 var containerMagic = [8]byte{'D', 'S', 'H', 'M', '2', 0, 0, 0}
+var containerMagic3 = [8]byte{'D', 'S', 'H', 'M', '3', 0, 0, 0}
 
 // EncodeDeshimator adds exact reconstruction settings to the version-1
 // control stream. Version 2 is self-contained, with no sidecar needed.
@@ -179,7 +181,14 @@ func EncodeDeshimator(w io.Writer, r Recipe, c Config) error {
 	if e != nil {
 		return e
 	}
-	if _, e = w.Write(containerMagic[:]); e != nil {
+	if len(settings) > 65536 {
+		return fmt.Errorf("Deshimator settings exceed supported size")
+	}
+	header := containerMagic
+	if c.BoundaryTrim != nil || c.Simplify.BoundaryError > 0 || c.CompleteCells {
+		header = containerMagic3
+	}
+	if _, e = w.Write(header[:]); e != nil {
 		return e
 	}
 	if e = binary.Write(w, binary.LittleEndian, uint32(len(settings))); e != nil {
@@ -197,7 +206,14 @@ func SolveDeshimator(in io.Reader, override *Config) (Result, Config, error) {
 		return Result{}, Config{}, e
 	}
 	var cfg Config
-	if bytes.Equal(h, containerMagic[:]) {
+	if bytes.Equal(h, extrusionMagic[:]) {
+		if override != nil {
+			return Result{}, cfg, fmt.Errorf("analytic extrusion rejects field overrides")
+		}
+		b.Discard(8)
+		return solveExtrusionContainer(b)
+	}
+	if bytes.Equal(h, containerMagic[:]) || bytes.Equal(h, containerMagic3[:]) {
 		b.Discard(8)
 		var n uint32
 		if e = binary.Read(b, binary.LittleEndian, &n); e != nil || n == 0 || n > 65536 {

@@ -85,6 +85,10 @@ func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	// For large invalid inputs, don't launch costly repair on arbitrary holes.
 	// Keep their topology visible as provisional rather than inventing geometry.
 	refFans, refWinding := ManifoldFans(q.Index, len(q.Position)/3)
+	sourceCrossings := -1
+	if closedForVolume(original) && refFans == 0 && refWinding == 0 {
+		sourceCrossings = makeTree(s.Position, s.Index).crossings()
+	}
 	base := Mesh{Position: q.Position, Index: q.Index, Vertices: len(q.Position) / 3, Triangles: len(q.Index) / 3}
 	weights := []float64{0}
 	if o.SourceFeatureWeight > 0 {
@@ -97,6 +101,8 @@ func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	var bt Topology
 	var bestPass bool
 	var bestFans, bestWinding int
+	var bestDimensions DimensionReport
+	var bestVolume VolumeReport
 	var before int
 	var maxMove, selected, solveMS float64
 	attempts := 0
@@ -132,10 +138,15 @@ func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 		if original.Boundary == 0 && ref.Boundary != 0 {
 			topologyOK = false
 		}
-		accuracy := d.Area.P95 <= o.Tolerance && d.ReverseArea.P95 <= o.Tolerance && d.HighCurvature.P95 <= o.Tolerance && local <= o.Tolerance
+		dim := CompareDimensions(s, normMesh, tr, o.Tolerance)
+		vol := CompareVolume(s, normMesh, original, t, refFans, refWinding, fans, winding, max(0, sourceCrossings)+v.Crossings, tr, o.Tolerance)
+		accuracy := dim.Applicable && dim.Passed && (!vol.Applicable || vol.Passed) && d.Area.P95 <= o.Tolerance && d.ReverseArea.P95 <= o.Tolerance && d.HighCurvature.P95 <= o.Tolerance && local <= o.Tolerance
 		pass := topologyOK && accuracy
 		v.Passed = pass
-		score := d.Area.P95 + d.ReverseArea.P95 + d.HighCurvature.P95 + local
+		score := d.Area.P95 + d.ReverseArea.P95 + d.HighCurvature.P95 + local + dim.MaxError/tr.Scale
+		if vol.Applicable {
+			score += vol.EquivalentDisplacement / tr.Scale
+		}
 		if !topologyOK {
 			score += 100 + float64(t.NonManifold+t.Degenerate+t.DuplicateFaces+v.Crossings)*10 + float64(absInt(t.Boundary-ref.Boundary))
 		}
@@ -143,12 +154,19 @@ func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 		if (pass && !bestPass) || (pass == bestPass && score < bestScore) {
 			bestScore = score
 			bestFans, bestWinding = fans, winding
+			bestDimensions, bestVolume = dim, vol
 			best, bd, bv, bt, bestPass, before, maxMove, selected, solveMS = physical, d, v, t, pass, old, move, w, duration
 		}
 	}
 	if best.Triangles == 0 {
 		return out, fmt.Errorf("no source-detail surface")
 	}
+	normBest := best
+	normBest.Position = append([]float64(nil), best.Position...)
+	for i := range normBest.Position {
+		normBest.Position[i] = (normBest.Position[i] - tr.Center[i%3]) / tr.Scale
+	}
+	occupancy := CompareOccupancy(s, normBest, tr, bestVolume, 32)
 	var stl bytes.Buffer
 	if e = WriteSTL(&stl, best); e != nil {
 		return out, e
@@ -160,6 +178,12 @@ func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	if bestFans > 0 || bestWinding > 0 {
 		warnings = append(warnings, "Disconnected vertex fans or inconsistent winding remain; touching solids may need separation or a finite-width connection.")
 	}
+	if !bestDimensions.Passed {
+		warnings = append(warnings, "Source/output axis bounds or spans exceed the declared error goal.")
+	}
+	if bestVolume.Applicable && !bestVolume.Passed {
+		warnings = append(warnings, "Enclosed volume drift exceeds the declared surface-equivalent tolerance.")
+	}
 	if !bestPass {
 		warnings = append(warnings, "Provisional: topology or surface-error gate failed. Inspect before use.")
 	}
@@ -169,7 +193,8 @@ func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	if best.Triangles > o.Target {
 		warnings = append(warnings, "Collapse guards stopped above the triangle target.")
 	}
-	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: bestFans, SourceWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
+	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
+	finalizeBuildFlags(&out)
 	// Indexed source preview; keep the browser response bounded.
 	if original.Triangles <= 250000 {
 		p := append([]float64(nil), s.Position...)
