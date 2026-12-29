@@ -1,5 +1,7 @@
 # Deshimator 0.3.2 — general mesh reconstruction (research preview)
 
+On the `research` branch: see [the release-porting ledger](RELEASE-PORTING.md) for experimental features and the pending stable release.
+
 A standalone, native Go tool for fitting compact oriented cubic spline
 measurements to a mesh and regenerating a new triangle surface. Version 0.3.2
 also offers optional source-preserving STL simplification. No anatomical

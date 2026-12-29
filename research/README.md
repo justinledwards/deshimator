@@ -1,5 +1,5 @@
 # Deshimator feature-discovery research
-December 2026. This branch is for experimental detectors and reproducible measurements, not the released reconstruction pipeline. The production `Build`, DSH format, and web defaults are unchanged.
+December 2026. This branch is for experimental detectors and reproducible measurements, not the stable released reconstruction pipeline. As of 2026-12-29 it also contains candidate solver/format/UI changes not yet ported to `main`. See the [release-porting ledger](../RELEASE-PORTING.md) for status, evidence, dependencies, and release gates.
 
 The goal is to recover the *intended geometry*, then encode and reconstruct from a small set of meaningful paths and primitives: planar regions, clear creases, smooth transitions, curved profiles, small relief, and verified symmetry. A small nearest-feature distance is not final reconstruction error, nor does it prove semantic precision.
 
