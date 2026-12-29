@@ -1,0 +1,30 @@
+{
+  "input": "ceramic-pot",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 1078,
+  "input_triangles": 3592,
+  "input_sha256": "bb73367b52c744e11c66b7e3432db8d56c71bdbf41fbecb4fd2461d892525327",
+  "argv": [
+    "./bin/deshimator-4f85703",
+    "pack",
+    "-in",
+    "./inputs/cc0/ceramic-pot.stl",
+    "-out",
+    "./runs/4f85703/g0003615/optin/ceramic-pot/ceramic-pot",
+    "-target",
+    "1078",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.0003615",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 1.43
+}

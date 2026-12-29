@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/sourcedetail/LowPoly_Trenchy/LowPoly_Trenchy: 79964 -> 23988 triangles; area P95 0.02586 source units; source-detail STL only; geometry-passed=true; target-met=true; accepted=true

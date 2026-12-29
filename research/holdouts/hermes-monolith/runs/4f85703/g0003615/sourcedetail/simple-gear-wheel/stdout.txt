@@ -1,0 +1,1 @@
+./runs/4f85703/g0003615/sourcedetail/simple-gear-wheel/simple-gear-wheel: 3072 -> 922 triangles; area P95 2.3808e-15 source units; source-detail STL only; geometry-passed=false; target-met=true; accepted=false

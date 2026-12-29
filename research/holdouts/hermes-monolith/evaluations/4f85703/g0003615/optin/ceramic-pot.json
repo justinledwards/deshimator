@@ -1,0 +1,130 @@
+{
+  "input": "ceramic-pot",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 1078,
+  "exit": 0,
+  "wall_s": 1.43,
+  "input_triangles": 3592,
+  "report_exists": true,
+  "stl_exists": true,
+  "dsh_exists": true,
+  "passed": false,
+  "geometry_passed": false,
+  "target_met": false,
+  "reduced": false,
+  "accepted": false,
+  "source_free": true,
+  "boundary_trim_applied": false,
+  "mode": "curve-field",
+  "triangle_goal": 1078,
+  "output_triangles": 3982,
+  "warnings": [
+    "Measured boundary trim skipped: input has no open boundary.",
+    "Structural extrusion candidate rejected: no verified straight extrusion axis and supported profile; trying general curve field.",
+    "Source/output axis bounds or spans exceed the declared error goal.",
+    "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+    "The reconstruction is not smaller than this input triangle mesh.",
+    "The local collapse guards stopped above the requested triangle target."
+  ],
+  "output_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": -2
+  },
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": -2
+  },
+  "strict_topology_pass": true,
+  "normalized_tolerance": 0.036153079828506296,
+  "source_unit_goal": 0.036153079828506296,
+  "area_p95_units": 0.19985990621792157,
+  "area_p95_pass": false,
+  "worst_local_p95_units": 0.4116327707516495,
+  "worst_local_ratio": 11.385828612783405,
+  "worst_local_pass": false,
+  "reverse_area_p95_units": 0.18760064915366154,
+  "high_curvature_p95_units": 0.3227471674046123,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": false,
+    "MaxError": 0.6392068695438979,
+    "Goal": 0.036153079828506296,
+    "InputSpan": [
+      100,
+      56.63471159338951,
+      76.45746994018555
+    ],
+    "OutputSpan": [
+      99.3607931304561,
+      56.4787827187799,
+      76.34510865877195
+    ],
+    "SpanDelta": [
+      -0.6392068695438979,
+      -0.15592887460961435,
+      -0.11236128141359814
+    ]
+  },
+  "volume": {
+    "Applicable": true,
+    "Passed": true,
+    "InputVolume": 191246.91930156865,
+    "OutputVolume": 190555.6293514532,
+    "Delta": -691.2899501154607,
+    "RelativeChangePercent": -0.3614646200001772,
+    "AllowedVolumeError": 751.7175002099154,
+    "Goal": 0.036153079828506296,
+    "Reason": ""
+  },
+  "occupancy": {
+    "Applicable": true,
+    "EstimatedAdded": 329.6543193581292,
+    "EstimatedMissing": 994.5823386926372,
+    "EstimatedXOR": 1324.2366580507664,
+    "EquivalentDisplacement": 0.0636877997345741,
+    "Goal": 0.036153079828506296
+  },
+  "boundary_loops": {
+    "src": 0,
+    "out": 0,
+    "bad": 0
+  },
+  "independent": {
+    "src_bounds_min": [
+      -50.000004,
+      -0.134364,
+      -38.174202
+    ],
+    "src_bounds_max": [
+      49.999996,
+      56.500347,
+      38.283268
+    ],
+    "out_bounds_min": [
+      -49.72179,
+      -0.175918,
+      -38.143669
+    ],
+    "out_bounds_max": [
+      49.639004,
+      56.302864,
+      38.201439
+    ],
+    "bbox_max_abs_delta": 0.360992,
+    "src_volume": 191246.919,
+    "out_volume": 190555.63
+  },
+  "replay_ok": true,
+  "replay_exit": 0
+}

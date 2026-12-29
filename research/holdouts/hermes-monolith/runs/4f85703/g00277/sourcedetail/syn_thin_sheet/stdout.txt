@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/sourcedetail/syn_thin_sheet/syn_thin_sheet: 12 -> 12 triangles; area P95 1.1719e-14 source units; source-detail STL only; geometry-passed=true; target-met=false; accepted=false

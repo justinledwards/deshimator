@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/default/syn_exact_box/syn_exact_box: 12 -> 872 triangles; area P95 0.063303 source units; 41685-byte recipe; geometry-passed=false; target-met=false; accepted=false

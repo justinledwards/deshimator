@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/sourcedetail/food-apple-01/food-apple-01: 7012 -> 6136 triangles; area P95 0.021007 source units; source-detail STL only; geometry-passed=true; target-met=false; accepted=false

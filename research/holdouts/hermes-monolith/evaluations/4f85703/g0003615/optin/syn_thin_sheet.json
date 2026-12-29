@@ -1,0 +1,127 @@
+{
+  "input": "syn_thin_sheet",
+  "family": "synthetic",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 4,
+  "exit": 0,
+  "wall_s": 0.08,
+  "input_triangles": 12,
+  "report_exists": true,
+  "stl_exists": true,
+  "dsh_exists": true,
+  "passed": true,
+  "geometry_passed": true,
+  "target_met": false,
+  "reduced": false,
+  "accepted": false,
+  "source_free": true,
+  "boundary_trim_applied": false,
+  "mode": "analytic-extrusion",
+  "triangle_goal": 4,
+  "output_triangles": 12,
+  "warnings": [
+    "Verified straight extrusion preserves geometry but exceeds the requested triangle budget.",
+    "Input already has minimal or nearly minimal extrusion tessellation; no triangle reduction.",
+    "Measured open-boundary trim not applicable to verified closed analytic extrusion."
+  ],
+  "output_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": 2
+  },
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": 2
+  },
+  "strict_topology_pass": true,
+  "normalized_tolerance": 0.04263133496990675,
+  "source_unit_goal": 0.034105067975925406,
+  "area_p95_units": 2.3437142008433856e-14,
+  "area_p95_pass": true,
+  "worst_local_p95_units": 3.5950934718225426e-14,
+  "worst_local_ratio": 1.0541229457042282e-12,
+  "worst_local_pass": true,
+  "reverse_area_p95_units": 1.464821375527116e-14,
+  "high_curvature_p95_units": 2.5433559371059917e-14,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": true,
+    "MaxError": 0,
+    "Goal": 0.034105067975925406,
+    "InputSpan": [
+      80,
+      50,
+      0.800000011920929
+    ],
+    "OutputSpan": [
+      80,
+      50,
+      0.800000011920929
+    ],
+    "SpanDelta": [
+      0,
+      0,
+      0
+    ]
+  },
+  "volume": {
+    "Applicable": true,
+    "Passed": true,
+    "InputVolume": 3200.0000476837167,
+    "OutputVolume": 3200.0000476837167,
+    "Delta": 0,
+    "RelativeChangePercent": 0,
+    "AllowedVolumeError": 279.9343980521024,
+    "Goal": 0.034105067975925406,
+    "Reason": ""
+  },
+  "occupancy": {
+    "Applicable": true,
+    "EstimatedAdded": 7.579122627712129e-14,
+    "EstimatedMissing": 7.579122627712129e-14,
+    "EstimatedXOR": 1.5158245255424257e-13,
+    "EquivalentDisplacement": 1.8467647721369783e-17,
+    "Goal": 0.034105067975925406
+  },
+  "boundary_loops": {
+    "src": 0,
+    "out": 0,
+    "bad": 0
+  },
+  "independent": {
+    "src_bounds_min": [
+      -40.0,
+      -25.0,
+      -0.4
+    ],
+    "src_bounds_max": [
+      40.0,
+      25.0,
+      0.4
+    ],
+    "out_bounds_min": [
+      -40.0,
+      -25.0,
+      -0.4
+    ],
+    "out_bounds_max": [
+      40.0,
+      25.0,
+      0.4
+    ],
+    "bbox_max_abs_delta": 0.0,
+    "src_volume": 3200.0,
+    "out_volume": 3200.0
+  },
+  "replay_ok": true,
+  "replay_exit": 0
+}

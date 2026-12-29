@@ -1,0 +1,29 @@
+{
+  "input": "syn_exact_box",
+  "family": "synthetic",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "sourcedetail",
+  "target": 4,
+  "input_triangles": 12,
+  "input_sha256": "86faa933b956bbcb40398cf9bdb69c3280f20cf99da76b152b545ede13d35828",
+  "argv": [
+    "./bin/deshimator-4f85703",
+    "pack",
+    "-in",
+    "./inputs/synthetic/syn_exact_box.stl",
+    "-out",
+    "./runs/4f85703/g0003615/sourcedetail/syn_exact_box/syn_exact_box",
+    "-target",
+    "4",
+    "-source-detail",
+    "-relative-goal",
+    "0.0003615",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 0.29
+}

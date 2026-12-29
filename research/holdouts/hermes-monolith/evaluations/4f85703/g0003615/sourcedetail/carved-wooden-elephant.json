@@ -1,0 +1,125 @@
+{
+  "input": "carved-wooden-elephant",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "sourcedetail",
+  "target": 826,
+  "exit": 0,
+  "wall_s": 0.18,
+  "input_triangles": 2752,
+  "report_exists": true,
+  "stl_exists": true,
+  "dsh_exists": false,
+  "passed": false,
+  "geometry_passed": false,
+  "target_met": false,
+  "reduced": true,
+  "accepted": false,
+  "source_free": false,
+  "boundary_trim_applied": false,
+  "mode": "source-detail",
+  "triangle_goal": 826,
+  "output_triangles": 2726,
+  "warnings": [
+    "Source-detail simplification preserves source triangles rather than reconstructing splines; STL export only, no DSH curve recipe.",
+    "Provisional: topology or surface-error gate failed. Inspect before use.",
+    "Collapse guards stopped above the triangle target."
+  ],
+  "output_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": -2
+  },
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": -2
+  },
+  "strict_topology_pass": true,
+  "normalized_tolerance": 0.0482846922883575,
+  "source_unit_goal": 0.0482846922883575,
+  "area_p95_units": 5.555939894464154e-15,
+  "area_p95_pass": true,
+  "worst_local_p95_units": 0.05820779464827019,
+  "worst_local_ratio": 1.205512386837875,
+  "worst_local_pass": false,
+  "reverse_area_p95_units": 5.526636244048097e-15,
+  "high_curvature_p95_units": 7.508588603726681e-15,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": true,
+    "MaxError": 0,
+    "Goal": 0.0482846922883575,
+    "InputSpan": [
+      100,
+      88.06367510557175,
+      52.715646743774414
+    ],
+    "OutputSpan": [
+      100,
+      88.06367510557175,
+      52.715646743774414
+    ],
+    "SpanDelta": [
+      0,
+      0,
+      0
+    ]
+  },
+  "volume": {
+    "Applicable": true,
+    "Passed": true,
+    "InputVolume": 95027.60582917296,
+    "OutputVolume": 95026.58483858293,
+    "Delta": -1.0209905900264857,
+    "RelativeChangePercent": -0.0010744147251924633,
+    "AllowedVolumeError": 901.3945226118899,
+    "Goal": 0.0482846922883575,
+    "Reason": ""
+  },
+  "occupancy": {
+    "Applicable": true,
+    "EstimatedAdded": 0.6014781089033229,
+    "EstimatedMissing": 2.260290387506407,
+    "EstimatedXOR": 2.86176849640973,
+    "EquivalentDisplacement": 0.00015329537487011646,
+    "Goal": 0.0482846922883575
+  },
+  "boundary_loops": {
+    "src": 0,
+    "out": 0,
+    "bad": 0
+  },
+  "independent": {
+    "src_bounds_min": [
+      -56.391495,
+      -0.554642,
+      -22.457451
+    ],
+    "src_bounds_max": [
+      43.608505,
+      87.509033,
+      30.258196
+    ],
+    "out_bounds_min": [
+      -56.391495,
+      -0.554642,
+      -22.457451
+    ],
+    "out_bounds_max": [
+      43.608505,
+      87.509033,
+      30.258196
+    ],
+    "bbox_max_abs_delta": 0.0,
+    "src_volume": 95027.606,
+    "out_volume": 95026.585
+  }
+}

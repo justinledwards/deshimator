@@ -1,0 +1,30 @@
+{
+  "input": "rubber-duck-toy",
+  "family": "cc0",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "variant": "optin",
+  "target": 1286,
+  "input_triangles": 4288,
+  "input_sha256": "c832cda14061305e7c03dc2cb6936da557bccae0955babdd18839a5eaa6354f2",
+  "argv": [
+    "./bin/deshimator-4f85703",
+    "pack",
+    "-in",
+    "./inputs/cc0/rubber-duck-toy.stl",
+    "-out",
+    "./runs/4f85703/g00277/optin/rubber-duck-toy/rubber-duck-toy",
+    "-target",
+    "1286",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.00277",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 1.48
+}

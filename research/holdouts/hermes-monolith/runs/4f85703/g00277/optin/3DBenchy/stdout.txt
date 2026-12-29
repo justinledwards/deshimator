@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/optin/3DBenchy/3DBenchy: 225706 -> 30000 triangles; area P95 0.22375 source units; 147538-byte recipe; geometry-passed=false; target-met=true; accepted=false

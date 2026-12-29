@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/sourcedetail/syn_annular_bore/syn_annular_bore: 512 -> 512 triangles; area P95 3.3835e-15 source units; source-detail STL only; geometry-passed=true; target-met=false; accepted=false

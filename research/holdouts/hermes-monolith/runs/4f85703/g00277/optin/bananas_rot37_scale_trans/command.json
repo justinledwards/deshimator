@@ -1,0 +1,30 @@
+{
+  "input": "bananas_rot37_scale_trans",
+  "family": "cc0-transformed",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "variant": "optin",
+  "target": 14060,
+  "input_triangles": 46868,
+  "input_sha256": "bb0563aac90a0ae16456697483f87bef467f225b9e7f3a92009ca6289dd9b8c9",
+  "argv": [
+    "./bin/deshimator-4f85703",
+    "pack",
+    "-in",
+    "./inputs/cc0_transformed/bananas_rot37_scale_trans.stl",
+    "-out",
+    "./runs/4f85703/g00277/optin/bananas_rot37_scale_trans/bananas_rot37_scale_trans",
+    "-target",
+    "14060",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.00277",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 1.52
+}

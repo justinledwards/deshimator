@@ -1,0 +1,127 @@
+{
+  "input": "3DTrenchy",
+  "family": "cc0",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "variant": "default",
+  "target": 30000,
+  "exit": 0,
+  "wall_s": 5.43,
+  "input_triangles": 315260,
+  "report_exists": true,
+  "stl_exists": true,
+  "dsh_exists": true,
+  "passed": false,
+  "geometry_passed": false,
+  "target_met": true,
+  "reduced": true,
+  "accepted": false,
+  "source_free": true,
+  "boundary_trim_applied": false,
+  "mode": "curve-field",
+  "triangle_goal": 30000,
+  "output_triangles": 29836,
+  "warnings": [
+    "Source/output axis bounds or spans exceed the declared error goal.",
+    "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+    "Input contains invalid topology; it was not silently treated as a valid shell."
+  ],
+  "output_topology": {
+    "Boundary": 38,
+    "NonManifold": 59,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 7,
+    "Euler": -66
+  },
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 1,
+    "DuplicateFaces": 0,
+    "Components": 4,
+    "Euler": 4
+  },
+  "strict_topology_pass": false,
+  "normalized_tolerance": 0.3279076784456834,
+  "source_unit_goal": 0.2735794563489568,
+  "area_p95_units": 0.46345323468803507,
+  "area_p95_pass": false,
+  "worst_local_p95_units": 1.4074728982574072,
+  "worst_local_ratio": 5.144658583070447,
+  "worst_local_pass": false,
+  "reverse_area_p95_units": 0.34715673139271486,
+  "high_curvature_p95_units": 0.6469083615627464,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": false,
+    "MaxError": 0.9114606324840295,
+    "Goal": 0.2735794563489568,
+    "InputSpan": [
+      33.405802965164185,
+      83.43185424804688,
+      34.00000762939453
+    ],
+    "OutputSpan": [
+      33.41935441485839,
+      83.39997565443251,
+      34.91146826187856
+    ],
+    "SpanDelta": [
+      0.013551449694205076,
+      -0.031878593614365514,
+      0.9114606324840295
+    ]
+  },
+  "volume": {
+    "Applicable": false,
+    "Passed": false,
+    "InputVolume": 0,
+    "OutputVolume": 0,
+    "Delta": 0,
+    "RelativeChangePercent": 0,
+    "AllowedVolumeError": 0,
+    "Goal": 0,
+    "Reason": "volume requires closed, consistently wound, non-intersecting solids"
+  },
+  "occupancy": {
+    "Applicable": false,
+    "EstimatedAdded": 0,
+    "EstimatedMissing": 0,
+    "EstimatedXOR": 0,
+    "EquivalentDisplacement": 0,
+    "Goal": 0
+  },
+  "boundary_loops": {
+    "src": 0,
+    "out": 0,
+    "bad": 0
+  },
+  "independent": {
+    "src_bounds_min": [
+      -2.608558,
+      373.511169,
+      64.000351
+    ],
+    "src_bounds_max": [
+      30.797245,
+      456.943024,
+      98.000359
+    ],
+    "out_bounds_min": [
+      -2.618156,
+      373.598053,
+      63.391788
+    ],
+    "out_bounds_max": [
+      30.801199,
+      456.998016,
+      98.303261
+    ],
+    "bbox_max_abs_delta": 0.608562,
+    "src_volume": 40127.125,
+    "out_volume": 40620.811
+  },
+  "replay_ok": true,
+  "replay_exit": 0
+}

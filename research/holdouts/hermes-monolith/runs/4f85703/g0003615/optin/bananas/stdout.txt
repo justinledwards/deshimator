@@ -1,0 +1,1 @@
+./runs/4f85703/g0003615/optin/bananas/bananas: 46868 -> 11768 triangles; area P95 0.55258 source units; 41082-byte recipe; geometry-passed=false; target-met=true; accepted=false

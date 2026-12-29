@@ -1,0 +1,1 @@
+./runs/4f85703/g0003615/optin/rubber-duck-toy/rubber-duck-toy: 4288 -> 3400 triangles; area P95 0.17392 source units; 93080-byte recipe; geometry-passed=false; target-met=false; accepted=false

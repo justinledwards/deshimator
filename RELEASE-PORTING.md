@@ -68,3 +68,6 @@ These have reproducible positive and negative tests; retain opt-in settings unti
 
 ### 5:28 PM ET update — variable section sweeps
 - Research-only DSHS2 adds measured, linearly varying two-axis taper and twist along planar circular arcs. Five independent positive fixtures, three extra integrated normal pack/unpack cases, four negative/unsupported cases (including asymmetric cap centroid drift), physical STL validation and exact replay. The smallest compressed recipes are 421–481 bytes. [Evidence and limitations](research/VARIABLE-SWEEP-EXPERIMENT.md). Arbitrary guide paths, nonlinear taper, shifting profile centroids and mixed operations remain unresolved.
+
+### 5:29 PM ET — independent release candidate audit complete
+- Hermes completed all 120 runs on 20 models at two goals and three modes; 80/80 source-free STL replays were exact. Opt-in accepted 2/40 (same external gear at both goals), default 0/40, source-detail 3/40. Geometry-only opt-in 8/40, source-detail 23/40. [Complete independent report, scripts, row-level evidence](research/holdouts/hermes-monolith/REPORT-release-candidate.md). Release candidate remains separate, main untouched. Mixed feature segmentation and generic closed-surface reconstruction still need work.

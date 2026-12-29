@@ -1,0 +1,30 @@
+{
+  "input": "bananas",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 14060,
+  "input_triangles": 46868,
+  "input_sha256": "1b0225fc0ad109d1af24560e92117ed0de9f5f0b83b0848efbb5b9df72cf19b0",
+  "argv": [
+    "./bin/deshimator-4f85703",
+    "pack",
+    "-in",
+    "./inputs/cc0/bananas.stl",
+    "-out",
+    "./runs/4f85703/g0003615/optin/bananas/bananas",
+    "-target",
+    "14060",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.0003615",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 1.24
+}

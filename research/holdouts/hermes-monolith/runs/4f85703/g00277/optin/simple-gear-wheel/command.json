@@ -1,0 +1,30 @@
+{
+  "input": "simple-gear-wheel",
+  "family": "cc0",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "variant": "optin",
+  "target": 922,
+  "input_triangles": 3072,
+  "input_sha256": "59e3ef9b9754ad22822b6d8026f1efe456d5ffd4039e176faa58dcec63241150",
+  "argv": [
+    "./bin/deshimator-4f85703",
+    "pack",
+    "-in",
+    "./inputs/cc0/simple-gear-wheel.stl",
+    "-out",
+    "./runs/4f85703/g00277/optin/simple-gear-wheel/simple-gear-wheel",
+    "-target",
+    "922",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.00277",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 0.29
+}

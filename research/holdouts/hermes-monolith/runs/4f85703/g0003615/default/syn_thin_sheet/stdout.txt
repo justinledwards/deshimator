@@ -1,0 +1,1 @@
+./runs/4f85703/g0003615/default/syn_thin_sheet/syn_thin_sheet: 12 -> 240 triangles; area P95 0.20822 source units; 20483-byte recipe; geometry-passed=false; target-met=false; accepted=false

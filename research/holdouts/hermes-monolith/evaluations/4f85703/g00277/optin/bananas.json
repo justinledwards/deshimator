@@ -1,0 +1,128 @@
+{
+  "input": "bananas",
+  "family": "cc0",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "variant": "optin",
+  "target": 14060,
+  "exit": 0,
+  "wall_s": 1.27,
+  "input_triangles": 46868,
+  "report_exists": true,
+  "stl_exists": true,
+  "dsh_exists": true,
+  "passed": false,
+  "geometry_passed": false,
+  "target_met": true,
+  "reduced": true,
+  "accepted": false,
+  "source_free": true,
+  "boundary_trim_applied": false,
+  "mode": "curve-field",
+  "triangle_goal": 14060,
+  "output_triangles": 11768,
+  "warnings": [
+    "Measured boundary trim skipped: input has no open boundary.",
+    "Structural extrusion candidate rejected: source has surface intersections; trying general curve field.",
+    "Source/output axis bounds or spans exceed the declared error goal.",
+    "Provisional: at least one topology or surface-error gate failed. Inspect before use."
+  ],
+  "output_topology": {
+    "Boundary": 310,
+    "NonManifold": 22,
+    "Degenerate": 3,
+    "DuplicateFaces": 0,
+    "Components": 8,
+    "Euler": -70
+  },
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 9,
+    "Euler": 18
+  },
+  "strict_topology_pass": false,
+  "normalized_tolerance": 0.34822271201721744,
+  "source_unit_goal": 0.34822271201721744,
+  "area_p95_units": 0.5525772762445139,
+  "area_p95_pass": false,
+  "worst_local_p95_units": 1.0482439704574174,
+  "worst_local_ratio": 3.010268814417792,
+  "worst_local_pass": false,
+  "reverse_area_p95_units": 0.7025257747920504,
+  "high_curvature_p95_units": 0.6217899024863968,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": false,
+    "MaxError": 0.6443187182531602,
+    "Goal": 0.34822271201721744,
+    "InputSpan": [
+      100,
+      40.67448043823242,
+      29.793333053588867
+    ],
+    "OutputSpan": [
+      100.04014245889636,
+      40.03016171997926,
+      29.771501775016254
+    ],
+    "SpanDelta": [
+      0.04014245889635504,
+      -0.6443187182531602,
+      -0.02183127857261269
+    ]
+  },
+  "volume": {
+    "Applicable": false,
+    "Passed": false,
+    "InputVolume": 0,
+    "OutputVolume": 0,
+    "Delta": 0,
+    "RelativeChangePercent": 0,
+    "AllowedVolumeError": 0,
+    "Goal": 0,
+    "Reason": "volume requires closed, consistently wound, non-intersecting solids"
+  },
+  "occupancy": {
+    "Applicable": false,
+    "EstimatedAdded": 0,
+    "EstimatedMissing": 0,
+    "EstimatedXOR": 0,
+    "EquivalentDisplacement": 0,
+    "Goal": 0
+  },
+  "boundary_loops": {
+    "src": 0,
+    "out": 0,
+    "bad": 0
+  },
+  "independent": {
+    "src_bounds_min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "src_bounds_max": [
+      100.0,
+      40.67448,
+      29.793333
+    ],
+    "out_bounds_min": [
+      -0.021766,
+      0.237267,
+      -0.054622
+    ],
+    "out_bounds_max": [
+      100.018379,
+      40.267429,
+      29.716879
+    ],
+    "bbox_max_abs_delta": 0.407051,
+    "src_volume": 8037.314,
+    "out_volume": 10688.513
+  },
+  "replay_ok": true,
+  "replay_exit": 0
+}

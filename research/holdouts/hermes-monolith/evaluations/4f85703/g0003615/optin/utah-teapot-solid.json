@@ -1,0 +1,129 @@
+{
+  "input": "utah-teapot-solid",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 2831,
+  "exit": 0,
+  "wall_s": 0.9,
+  "input_triangles": 9438,
+  "report_exists": true,
+  "stl_exists": true,
+  "dsh_exists": true,
+  "passed": false,
+  "geometry_passed": false,
+  "target_met": false,
+  "reduced": true,
+  "accepted": false,
+  "source_free": true,
+  "boundary_trim_applied": false,
+  "mode": "curve-field",
+  "triangle_goal": 2831,
+  "output_triangles": 2862,
+  "warnings": [
+    "Measured boundary trim skipped: input has no open boundary.",
+    "Structural extrusion candidate rejected: source has surface intersections; trying general curve field.",
+    "Source/output axis bounds or spans exceed the declared error goal.",
+    "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+    "The local collapse guards stopped above the requested triangle target."
+  ],
+  "output_topology": {
+    "Boundary": 4,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 2,
+    "Euler": 1
+  },
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": 0
+  },
+  "strict_topology_pass": false,
+  "normalized_tolerance": 0.040455734979431314,
+  "source_unit_goal": 0.007110603850899251,
+  "area_p95_units": 0.04361362702791464,
+  "area_p95_pass": false,
+  "worst_local_p95_units": 0.31122290331606595,
+  "worst_local_ratio": 43.768842962149655,
+  "worst_local_pass": false,
+  "reverse_area_p95_units": 0.19216258682705326,
+  "high_curvature_p95_units": 0.7530234279304556,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": false,
+    "MaxError": 0.04406481915587257,
+    "Goal": 0.007110603850899251,
+    "InputSpan": [
+      17.57625675201416,
+      10.927038192749023,
+      8.571527458727362
+    ],
+    "OutputSpan": [
+      17.596554856346177,
+      10.88297337359315,
+      8.556783975152817
+    ],
+    "SpanDelta": [
+      0.020298104332017175,
+      -0.04406481915587257,
+      -0.014743483574545024
+    ]
+  },
+  "volume": {
+    "Applicable": false,
+    "Passed": false,
+    "InputVolume": 0,
+    "OutputVolume": 0,
+    "Delta": 0,
+    "RelativeChangePercent": 0,
+    "AllowedVolumeError": 0,
+    "Goal": 0,
+    "Reason": "volume requires closed, consistently wound, non-intersecting solids"
+  },
+  "occupancy": {
+    "Applicable": false,
+    "EstimatedAdded": 0,
+    "EstimatedMissing": 0,
+    "EstimatedXOR": 0,
+    "EquivalentDisplacement": 0,
+    "Goal": 0
+  },
+  "boundary_loops": {
+    "src": 0,
+    "out": 0,
+    "bad": 0
+  },
+  "independent": {
+    "src_bounds_min": [
+      -8.16389,
+      -5.369761,
+      0.0
+    ],
+    "src_bounds_max": [
+      9.412367,
+      5.557278,
+      8.571527
+    ],
+    "out_bounds_min": [
+      -8.144419,
+      -5.346029,
+      0.006281
+    ],
+    "out_bounds_max": [
+      9.452137,
+      5.536944,
+      8.563066
+    ],
+    "bbox_max_abs_delta": 0.03977,
+    "src_volume": 526.507,
+    "out_volume": 522.08
+  },
+  "replay_ok": true,
+  "replay_exit": 0
+}

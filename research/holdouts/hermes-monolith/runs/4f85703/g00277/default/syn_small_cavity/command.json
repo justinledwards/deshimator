@@ -1,0 +1,28 @@
+{
+  "input": "syn_small_cavity",
+  "family": "synthetic",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "variant": "default",
+  "target": 20,
+  "input_triangles": 68,
+  "input_sha256": "3af5018947bce8a6df3f138600db1253f1797f8c58c91baf3ec61a1eea6e386d",
+  "argv": [
+    "./bin/deshimator-4f85703",
+    "pack",
+    "-in",
+    "./inputs/synthetic/syn_small_cavity.stl",
+    "-out",
+    "./runs/4f85703/g00277/default/syn_small_cavity/syn_small_cavity",
+    "-target",
+    "20",
+    "-relative-goal",
+    "0.00277",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 1.05
+}

@@ -1,0 +1,29 @@
+{
+  "input": "3DBenchy_rot37_scale_trans",
+  "family": "cc0-transformed",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "variant": "sourcedetail",
+  "target": 30000,
+  "input_triangles": 225706,
+  "input_sha256": "65e42bdbf4727b6593b934b1c3d97591ec85b8f7f42be74d0042d14a45de4f92",
+  "argv": [
+    "./bin/deshimator-4f85703",
+    "pack",
+    "-in",
+    "./inputs/cc0_transformed/3DBenchy_rot37_scale_trans.stl",
+    "-out",
+    "./runs/4f85703/g00277/sourcedetail/3DBenchy_rot37_scale_trans/3DBenchy_rot37_scale_trans",
+    "-target",
+    "30000",
+    "-source-detail",
+    "-relative-goal",
+    "0.00277",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 6.21
+}

@@ -1,0 +1,30 @@
+{
+  "input": "3DBenchy",
+  "family": "cc0",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "variant": "optin",
+  "target": 30000,
+  "input_triangles": 225706,
+  "input_sha256": "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e",
+  "argv": [
+    "./bin/deshimator-4f85703",
+    "pack",
+    "-in",
+    "./inputs/cc0/3DBenchy.stl",
+    "-out",
+    "./runs/4f85703/g00277/optin/3DBenchy/3DBenchy",
+    "-target",
+    "30000",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.00277",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 5.6
+}

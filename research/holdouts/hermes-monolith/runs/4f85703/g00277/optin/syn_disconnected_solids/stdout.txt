@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/optin/syn_disconnected_solids/syn_disconnected_solids: 344 -> 724 triangles; area P95 0.35056 source units; 14225-byte recipe; geometry-passed=false; target-met=false; accepted=false

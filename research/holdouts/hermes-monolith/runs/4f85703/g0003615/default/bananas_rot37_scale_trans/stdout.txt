@@ -1,0 +1,1 @@
+./runs/4f85703/g0003615/default/bananas_rot37_scale_trans/bananas_rot37_scale_trans: 46868 -> 14060 triangles; area P95 1.5215 source units; 61620-byte recipe; geometry-passed=false; target-met=true; accepted=false

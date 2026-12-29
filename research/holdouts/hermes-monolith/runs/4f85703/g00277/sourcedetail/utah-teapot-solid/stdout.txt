@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/sourcedetail/utah-teapot-solid/utah-teapot-solid: 9438 -> 4928 triangles; area P95 0.0089472 source units; source-detail STL only; geometry-passed=true; target-met=false; accepted=false

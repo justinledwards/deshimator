@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/optin/3DBenchy_rot37_scale_trans/3DBenchy_rot37_scale_trans: 225706 -> 30000 triangles; area P95 0.74154 source units; 200463-byte recipe; geometry-passed=false; target-met=true; accepted=false

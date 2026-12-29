@@ -1,0 +1,1 @@
+./runs/4f85703/g00277/sourcedetail/croissant/croissant: 1990 -> 1960 triangles; area P95 4.467e-15 source units; source-detail STL only; geometry-passed=true; target-met=false; accepted=false
