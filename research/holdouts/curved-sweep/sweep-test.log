@@ -1,0 +1,47 @@
+=== RUN   TestCurvedSweepDiscovery
+=== RUN   TestCurvedSweepDiscovery/round
+    curved_sweep_test.go:130: triangles 30912 → 1882; circle true; 455 bytes; source/reverse/curv/worst P95 0.06929/0.06871/0.02828/0.08212 (normalized); bounds 0.01334; volume -0.40280%; angle 1.570000; elapsed 101.534416ms
+=== RUN   TestCurvedSweepDiscovery/rectangle
+    curved_sweep_test.go:130: triangles 1288 → 140; circle false; 549 bytes; source/reverse/curv/worst P95 0.06220/0.06227/0.05545/0.06777 (normalized); bounds 0.00000; volume -0.08485%; angle 1.220000; elapsed 32.295583ms
+=== RUN   TestCurvedSweepDiscovery/oblique-small
+    curved_sweep_test.go:130: triangles 1288 → 132; circle false; 590 bytes; source/reverse/curv/worst P95 0.05961/0.05936/0.05302/0.06483 (normalized); bounds 0.01939; volume -0.09590%; angle 1.220000; elapsed 36.33825ms
+=== RUN   TestCurvedSweepDiscovery/oblique-large
+    curved_sweep_test.go:130: triangles 30912 → 1468; circle true; 464 bytes; source/reverse/curv/worst P95 0.07061/0.07036/0.02791/0.08124 (normalized); bounds 0.03851; volume -0.71008%; angle 2.040000; elapsed 96.807958ms
+=== RUN   TestCurvedSweepDiscovery/taper
+    curved_sweep_test.go:94: rejected candidates=0 elapsed=649.75µs
+=== RUN   TestCurvedSweepDiscovery/twist
+    curved_sweep_test.go:94: rejected candidates=0 elapsed=567.292µs
+=== RUN   TestCurvedSweepDiscovery/nonplanar
+    curved_sweep_test.go:94: rejected candidates=3 elapsed=162.514917ms
+--- PASS: TestCurvedSweepDiscovery (0.45s)
+    --- PASS: TestCurvedSweepDiscovery/round (0.11s)
+    --- PASS: TestCurvedSweepDiscovery/rectangle (0.03s)
+    --- PASS: TestCurvedSweepDiscovery/oblique-small (0.04s)
+    --- PASS: TestCurvedSweepDiscovery/oblique-large (0.10s)
+    --- PASS: TestCurvedSweepDiscovery/taper (0.00s)
+    --- PASS: TestCurvedSweepDiscovery/twist (0.00s)
+    --- PASS: TestCurvedSweepDiscovery/nonplanar (0.16s)
+=== RUN   TestCurvedSweepSTLPack
+=== RUN   TestCurvedSweepSTLPack/circle-oblique
+    curved_sweep_test.go:243: elapsed 249.771083ms; 30912→1254 triangles (budget 9273); STL 1545684→62784 bytes; packet 551 B; normalized goal 0.28383; physical target 0.074470, P95 fwd/rev/curv/worst 0.020133/0.020053/0.006988/0.023193, bounds 0.020073, volume -0.51893%
+=== RUN   TestCurvedSweepSTLPack/rectangle-oblique
+    curved_sweep_test.go:243: elapsed 78.037708ms; 1288→132 triangles (budget 386); STL 64484→6684 bytes; packet 653 B; normalized goal 0.28732; physical target 0.070156, P95 fwd/rev/curv/worst 0.014559/0.014491/0.012938/0.015832, bounds 0.004738, volume -0.09588%
+=== RUN   TestCurvedSweepSTLPack/small-rotated
+    curved_sweep_test.go:243: elapsed 70.304333ms; 1288→156 triangles (budget 386); STL 64484→7884 bytes; packet 661 B; normalized goal 0.28253; physical target 0.007537, P95 fwd/rev/curv/worst 0.001634/0.001622/0.001451/0.001769, bounds 0.001549, volume -0.13270%
+=== RUN   TestCurvedSweepSTLPack/reverse-bend
+    curved_sweep_test.go:243: elapsed 69.088375ms; 1288→148 triangles (budget 386); STL 64484→7484 bytes; packet 664 B; normalized goal 0.30744; physical target 0.087799, P95 fwd/rev/curv/worst 0.019331/0.019117/0.017154/0.020932, bounds 0.000671, volume -0.12674%
+=== RUN   TestCurvedSweepSTLPack/inward-winding-normalized
+    curved_sweep_test.go:243: elapsed 72.127416ms; 1288→148 triangles (budget 386); STL 64484→7484 bytes; packet 660 B; normalized goal 0.28164; physical target 0.088731, P95 fwd/rev/curv/worst 0.019793/0.019674/0.017511/0.021422, bounds 0.007690, volume -0.12981%
+=== RUN   TestCurvedSweepSTLPack/inconsistent-cap-winding
+    curved_sweep_test.go:198: rejected in 325.458µs
+--- PASS: TestCurvedSweepSTLPack (1.69s)
+    --- PASS: TestCurvedSweepSTLPack/circle-oblique (1.20s)
+    --- PASS: TestCurvedSweepSTLPack/rectangle-oblique (0.12s)
+    --- PASS: TestCurvedSweepSTLPack/small-rotated (0.11s)
+    --- PASS: TestCurvedSweepSTLPack/reverse-bend (0.11s)
+    --- PASS: TestCurvedSweepSTLPack/inward-winding-normalized (0.11s)
+    --- PASS: TestCurvedSweepSTLPack/inconsistent-cap-winding (0.04s)
+=== RUN   TestCurvedSweepBudget
+--- PASS: TestCurvedSweepBudget (0.02s)
+PASS
+ok  	deshimator/solver	2.260s

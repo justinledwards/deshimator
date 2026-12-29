@@ -28,7 +28,7 @@ type options struct{ solver.BuildOptions }
 func opts(f *flag.FlagSet) *options {
 	o := &options{}
 	f.BoolVar(&o.BoundaryTrim, "boundary-trim", false, "experimental measured open-boundary trim")
-	f.BoolVar(&o.AutoStructural, "auto-structural", false, "try verified analytic extrusion or stepped prismatic construction before the generic curve field")
+	f.BoolVar(&o.AutoStructural, "auto-structural", false, "try verified analytic extrusion, stepped solids or capped constant-profile arc sweep before the generic curve field")
 	f.BoolVar(&o.SourceDetail, "source-detail", false, "simplify original surface with exact seam cleanup (STL only)")
 	f.Float64Var(&o.SourceCollapseError, "source-collapse-error", .045, "normalized source-detail collapse error")
 	f.Float64Var(&o.SourceFeatureAngle, "source-feature-angle", 28, "crease angle used for optional feature weighting")

@@ -1,0 +1,44 @@
+[
+  {
+    "fixture": "asymmetric-pentagon",
+    "input_triangles": 1810,
+    "output_triangles": 186,
+    "target": 543,
+    "goal": 0.11281959622725704,
+    "p95": 0.017263085743485732,
+    "worst_p95": 0.01841993319912215,
+    "dimension_error": 0.019668579101562684,
+    "volume_percent": -0.11128482564820874,
+    "recipe_bytes": 461,
+    "replay": true,
+    "accepted": true
+  },
+  {
+    "fixture": "circle",
+    "input_triangles": 30912,
+    "output_triangles": 1254,
+    "target": 9273,
+    "goal": 0.07446983514048797,
+    "p95": 0.020133710163304872,
+    "worst_p95": 0.02343012185516575,
+    "dimension_error": 0.02007293701171875,
+    "volume_percent": -0.5189312007477337,
+    "recipe_bytes": 379,
+    "replay": true,
+    "accepted": true
+  },
+  {
+    "fixture": "trapezoid-small",
+    "input_triangles": 1288,
+    "output_triangles": 180,
+    "target": 386,
+    "goal": 0.011062763291274251,
+    "p95": 0.0021835038725107297,
+    "worst_p95": 0.0022957452902880844,
+    "dimension_error": 5.340576171919409e-05,
+    "volume_percent": -0.15218760397096034,
+    "recipe_bytes": 443,
+    "replay": true,
+    "accepted": true
+  }
+]
