@@ -1,0 +1,191 @@
+[
+  {
+    "Workers": 1,
+    "Round": 0,
+    "Milliseconds": 454.668,
+    "AllocBytes": 361867304,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 2,
+    "Round": 0,
+    "Milliseconds": 286.813,
+    "AllocBytes": 361797712,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 3,
+    "Round": 0,
+    "Milliseconds": 288.556,
+    "AllocBytes": 361798096,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 2,
+    "Round": 1,
+    "Milliseconds": 287.265,
+    "AllocBytes": 361797536,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 3,
+    "Round": 1,
+    "Milliseconds": 293.909,
+    "AllocBytes": 361907520,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 1,
+    "Round": 1,
+    "Milliseconds": 458.592,
+    "AllocBytes": 361851456,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 3,
+    "Round": 2,
+    "Milliseconds": 288.894,
+    "AllocBytes": 361742928,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 1,
+    "Round": 2,
+    "Milliseconds": 456.29,
+    "AllocBytes": 361796704,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 2,
+    "Round": 2,
+    "Milliseconds": 287.216,
+    "AllocBytes": 361742944,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 1,
+    "Round": 3,
+    "Milliseconds": 459.232,
+    "AllocBytes": 361851248,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 2,
+    "Round": 3,
+    "Milliseconds": 286.826,
+    "AllocBytes": 361797184,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 3,
+    "Round": 3,
+    "Milliseconds": 289.662,
+    "AllocBytes": 361907088,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 2,
+    "Round": 4,
+    "Milliseconds": 287.244,
+    "AllocBytes": 361852144,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 3,
+    "Round": 4,
+    "Milliseconds": 288.439,
+    "AllocBytes": 361906848,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 1,
+    "Round": 4,
+    "Milliseconds": 458.371,
+    "AllocBytes": 361687392,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 3,
+    "Round": 5,
+    "Milliseconds": 289.656,
+    "AllocBytes": 361803720,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 1,
+    "Round": 5,
+    "Milliseconds": 459.117,
+    "AllocBytes": 361851312,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 2,
+    "Round": 5,
+    "Milliseconds": 287.906,
+    "AllocBytes": 361852080,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 1,
+    "Round": 6,
+    "Milliseconds": 465.453,
+    "AllocBytes": 361796576,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 2,
+    "Round": 6,
+    "Milliseconds": 288.416,
+    "AllocBytes": 361742496,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 3,
+    "Round": 6,
+    "Milliseconds": 290.13,
+    "AllocBytes": 361742432,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 2,
+    "Round": 7,
+    "Milliseconds": 288.491,
+    "AllocBytes": 361796944,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 3,
+    "Round": 7,
+    "Milliseconds": 289.616,
+    "AllocBytes": 361742672,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 1,
+    "Round": 7,
+    "Milliseconds": 460.365,
+    "AllocBytes": 361796832,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 3,
+    "Round": 8,
+    "Milliseconds": 289.449,
+    "AllocBytes": 361688560,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 1,
+    "Round": 8,
+    "Milliseconds": 462.891,
+    "AllocBytes": 361851312,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  },
+  {
+    "Workers": 2,
+    "Round": 8,
+    "Milliseconds": 288.324,
+    "AllocBytes": 361796976,
+    "Hash": "6f66d77db16e83f411b468a26a14fe819b69be8013f1295fa434cc02e5655640"
+  }
+]

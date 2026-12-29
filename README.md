@@ -213,3 +213,7 @@ go run ./cmd/deshimator pack -source-detail -in model.stl -out result -target 25
 This branch operates on the normalized original surface with area-weighted quadric simplification, not a spline field. Exact duplicate/repeated-index faces are removed, and collinear T-junction seam faces guide edge subdivision rather than leaving holes. A bounded optional vertex search repairs detected proper intersections without flipping neighboring triangles; the source surface is retained as the distance reference. Pinched vertices, winding, component count, boundary count and Euler topology are checked, including after float32 STL roundtrip. Repair is limited; arbitrary holes or touching shells are not silently bridged. The accuracy goal is a sampled percentile, not a maximum-distance guarantee. Unmet gates are prominently provisional.
 
 Advanced source-only options include collapse error, maximum untangle movement (0 disables), crease angle and optional weight. A positive alternate crease weight tests another candidate and retains the one with the better validated result; it is not always beneficial. Curve parameters are ignored in this mode. Source-detail does not emit a DSH recipe. Geometry-only, no textures or rigging.
+
+### Research branch
+
+See [feature-discovery research](research/README.md) for experimental detectors, reproducible benchmarks, and Benchy diagnostics. These are not enabled in the production solver.

@@ -1,0 +1,17 @@
+{
+  "Plane": {
+    "Normal": [
+      0,
+      1,
+      0
+    ],
+    "Offset": 0
+  },
+  "TotalLength": 5740.091919034746,
+  "PairedLength": 2239.9743974420053,
+  "StrictLength": 2010.3334040212787,
+  "Milliseconds": 13.582,
+  "Hypotheses": 13,
+  "PairCount": 152,
+  "StrictPairCount": 132
+}
