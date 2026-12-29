@@ -59,3 +59,23 @@ syn_small_protrusion         g00277    sourcedetail geom=True tgt=False acc=Fals
 syn_thin_sheet               g00277    sourcedetail geom=True tgt=False acc=False replay=None worst=0.0
 utah-teapot-solid            g00277    sourcedetail geom=True tgt=False acc=False replay=None worst=0.0122
 3DBenchy                     g00277    sourcefree   geom=False tgt=True acc=False replay=True worst=0.5154
+3DBenchy_rot37_scale_trans   g00277    sourcefree   geom=False tgt=True acc=False replay=True worst=1.5904
+3DTrenchy                    g00277    sourcefree   geom=False tgt=True acc=False replay=True worst=1.2252
+LowPoly_Trenchy              g00277    sourcefree   geom=False tgt=True acc=False replay=True worst=1.4702
+bananas                      g00277    sourcefree   geom=False tgt=True acc=False replay=True worst=0.9639
+bananas_rot37_scale_trans    g00277    sourcefree   geom=False tgt=True acc=False replay=True worst=3.2159
+carved-wooden-elephant       g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.4982
+ceramic-pot                  g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.4116
+ceramic-pot_rot37_scale_trans g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=1.1746
+croissant                    g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.5414
+food-apple-01                g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=1.1024
+rubber-duck-toy              g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.3438
+simple-gear-wheel            g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.0146
+syn_annular_bore             g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.2936
+syn_disconnected_solids      g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.5721
+syn_exact_box                g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.2055
+syn_small_cavity             g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.2051
+syn_small_protrusion         g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.2266
+syn_thin_sheet               g00277    sourcefree   geom=True tgt=False acc=False replay=True worst=0.2044
+utah-teapot-solid            g00277    sourcefree   geom=False tgt=False acc=False replay=True worst=0.3112
+evaluated 80
