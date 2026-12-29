@@ -46,7 +46,7 @@ for e in D['Enclosures']:
   if match is None:continue
   i,j=match;thickness=e['Thicknesses'][i];p.update(AttachmentWall=j,AttachmentExtension=.05*thickness,AttachmentBasePad=.075*thickness)
   name=put('raised-'+str(p['TopPlane']),'raised_parent',p);parent=node('add-'+name,'union',[parent,name],['defer_to_hull_join_if_invalid']);attached.append(p)
- prev=node('base-trim-'+key,'subtract',[parent,'deck'])
+ prev=node('base-trim-'+key,'subtract',[parent,'deck']);nodes[-1]['parameters']={'baseOverlap':.025*min(e['Thicknesses']),'direction':K['up']}
  if rp:
   rid=put('roof-'+str(rp['TopPlane']),'roof_plate',rp)
   prev=node('roof-join-'+key,'union',[prev,rid])
@@ -69,7 +69,7 @@ for e in D['Enclosures']:
  for t in trims:
   q=t['operation']
   if q['HostPlane'] not in links:continue
-  name=put('trim-'+str(q['Plane']),'trim',q);prev=node('add-'+name,'union',[prev,name])
+  q=dict(q);q['HostOverlap']=min(e['Thicknesses'])*.025;name=put('trim-'+str(q['Plane']),'trim',q);prev=node('add-'+name,'union',[prev,name])
  cavityWalls=set(c['operation']['UpperWalls']+c['operation']['LowerWalls']+[c['operation']['StepPlane']])
  for q in D['Revolved']:
   k='-'.join(map(str,q['CylinderRegions']));accepted=next((x for x in revolved if x['key']==k),None)

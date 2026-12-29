@@ -1481,7 +1481,8 @@
         },
         "Opening": null,
         "Valid": true,
-        "Reason": "proud profile projected to parallel host support"
+        "Reason": "proud profile projected to parallel host support",
+        "HostOverlap": 0.049996840228721334
       }
     },
     "trim-55": {
@@ -1673,7 +1674,8 @@
         },
         "Opening": null,
         "Valid": true,
-        "Reason": "opposed arch/plane/area verified; mirrored profile requires native boundary validation"
+        "Reason": "opposed arch/plane/area verified; mirrored profile requires native boundary validation",
+        "HostOverlap": 0.049996840228721334
       }
     },
     "trim-82": {
@@ -1785,7 +1787,8 @@
           "Reason": "projected parent intersections match observed aperture"
         },
         "Valid": true,
-        "Reason": "proud profile projected to parallel host support"
+        "Reason": "proud profile projected to parallel host support",
+        "HostOverlap": 0.049996840228721334
       }
     },
     "trim-98": {
@@ -2184,7 +2187,8 @@
           "Reason": "projected parent intersections match observed aperture"
         },
         "Valid": true,
-        "Reason": "proud profile projected to parallel host support"
+        "Reason": "proud profile projected to parallel host support",
+        "HostOverlap": 0.049996840228721334
       }
     },
     "revolve-1-3-5": {
@@ -13782,7 +13786,15 @@
       "dependsOn": [
         "add-raised-84",
         "deck"
-      ]
+      ],
+      "parameters": {
+        "baseOverlap": 0.049996840228721334,
+        "direction": [
+          -0.0,
+          -0.0,
+          1.0
+        ]
+      }
     },
     {
       "id": "roof-60",

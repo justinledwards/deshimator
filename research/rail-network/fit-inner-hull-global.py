@@ -4,7 +4,7 @@ angle and square-root normalized wall height (regularizes floor fillet).
 No per-section patches or original source triangles in the recipe."""
 import os,json,gzip,math,numpy as np
 from pathlib import Path
-K=json.load(open('automatic-deck-recipe.json'));cap=json.load(open('closed-cap-constrained.json'));top=np.array(cap['innerAttachment']);bottom=np.array(json.load(open('deck-trim-outlines.json'))['loops'][0]['points']);L=np.array(K['longitudinal']);C=np.array(K['cross']);U=np.array(K['up']);pole=4.
+K=json.load(open('automatic-deck-recipe.json'));cap=json.load(open('closed-cap-global-guide.json'));top=np.array(cap['innerAttachment']);bottom=np.array(json.load(open('deck-trim-outlines.json'))['loops'][0]['points']);L=np.array(K['longitudinal']);C=np.array(K['cross']);U=np.array(K['up']);pole=4.
 # Exact deck height evaluator, in fitted deck coordinates.
 def zdeck(x):
  x=np.asarray(x);z=np.full(x.shape,np.nan);ar=K['arcs'];ps=K['planes']
@@ -34,9 +34,13 @@ def basis(a,s,na,degree):
  for k in range(4):G[np.arange(len(a)),ids[:,k]]=w[:,k]
  Z=np.polynomial.chebyshev.chebvander(2*s-1,degree)*s[:,None]*(1-s[:,None]);return (G[:,:,None]*Z[:,None,:]).reshape(len(a),-1)
 train=np.arange(len(a))%4!=0;test=~train;out=[]
-for na,deg in [(32,4),(48,4),(64,4),(64,6)]:
+for na,deg,lam in [(48,4,.02),(64,6,.02),(64,6,.08),(64,6,.25),(64,6,1.0)]:
  G=basis(a,s,na,deg);w=np.ones(len(a));coef=None
+ # Tensor second-difference in periodic angular controls and a degree-aware
+ # ridge. Poorly observed coordinates revert toward the physical guide loft
+ # instead of growing huge oscillatory coefficients.
+ H=np.eye(na)*-2+np.roll(np.eye(na),1,axis=0)+np.roll(np.eye(na),-1,axis=0);smooth=np.kron(H,np.eye(deg+1));penalty=lam*(smooth.T@smooth+np.diag(np.tile((1+np.arange(deg+1)**2)*.1,na)))
  for _ in range(3):
-  Z=G[train]*np.sqrt(w[train,None]);y=(r-base)[train]*np.sqrt(w[train]);coef=np.linalg.lstsq(Z,y,rcond=1e-10)[0];e=G@coef+base-r;sig=max(.015,2*np.median(abs(e[train])));w=1/np.maximum(1,abs(e)/sig)
- e=abs(G@coef+base-r);rec={'angularControls':na,'degree':deg,'coefficients':coef.tolist(),'heldoutP95':float(np.percentile(e[test],95)),'heldoutWithin0p1':float(np.mean(e[test]<=.1)),'innerHeldoutP95':float(np.percentile(e[test&(labels!=321)],95)),'blendHeldoutP95':float(np.percentile(e[test&(labels==321)],95))};out.append(rec);print({k:v for k,v in rec.items()if k!='coefficients'},flush=True)
-best=min(out,key=lambda d:d['heldoutP95']+d['angularControls']*(d['degree']+1)*.000025);best.update({'pole':pole,'top':top.tolist(),'bottom':bottom.tolist(),'notes':'Global periodic cubic angle / sqrt-height regression, exact guide boundaries; no source triangles stored.'});Path('global-inner-hull-recipe.json').write_text(json.dumps(best,separators=(',',':')));print('selected',best['angularControls'],best['degree'],best['heldoutP95'],flush=True)
+  Z=G[train]*np.sqrt(w[train,None]);y=(r-base)[train]*np.sqrt(w[train]);coef=np.linalg.solve(Z.T@Z+penalty,Z.T@y);e=G@coef+base-r;sig=max(.015,2*np.median(abs(e[train])));w=1/np.maximum(1,abs(e)/sig)
+ e=abs(G@coef+base-r);rec={'angularControls':na,'degree':deg,'regularization':lam,'maxCoefficient':float(max(abs(coef))),'coefficients':coef.tolist(),'heldoutP95':float(np.percentile(e[test],95)),'heldoutWithin0p1':float(np.mean(e[test]<=.1)),'innerHeldoutP95':float(np.percentile(e[test&(labels!=321)],95)),'blendHeldoutP95':float(np.percentile(e[test&(labels==321)],95))};out.append(rec);print({k:v for k,v in rec.items()if k!='coefficients'},flush=True)
+best=min(out,key=lambda d:d['heldoutP95']+d['angularControls']*(d['degree']+1)*.000025);best.update({'pole':pole,'top':top.tolist(),'bottom':bottom.tolist(),'notes':'Global periodic cubic angle / sqrt-height regression, exact guide boundaries; no source triangles stored.'});Path('global-inner-hull-recipe.json').write_text(json.dumps(best,separators=(',',':')));Path('global-inner-regularized-candidates.json').write_text(json.dumps(out,separators=(',',':')));print('selected',best['angularControls'],best['degree'],best['heldoutP95'],flush=True)

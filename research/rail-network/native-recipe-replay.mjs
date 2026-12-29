@@ -49,7 +49,7 @@ function feature(f){const p=f.parameters;switch(f.kind){
  case'projected_cut':return profileCut(p);
  case'cylindrical_cut':{const d=unit(sub(p.CylinderEnd,p.CylinderStart));return cylinder(p.CylinderRadius,norm(sub(p.CylinderEnd,p.CylinderStart))+2*pad,{axis:d,at:sub(p.CylinderStart,mul(d,pad))})}
  case'open_arch_cut':return openCutter(p);
- case'trim':{let s=unwrap(extrude(solidFace(profileWire(p.OuterProfile)),p.Extrusion));return p.Opening?unwrap(cut(s,unwrap(extrude(solidFace(profileWire(p.Opening)),p.Extrusion)))):s}
+ case'trim':{const d=add(p.Extrusion,mul(unit(p.Extrusion),p.HostOverlap||0));let s=unwrap(extrude(solidFace(profileWire(p.OuterProfile)),d));return p.Opening?unwrap(cut(s,unwrap(extrude(solidFace(profileWire(p.Opening)),d)))):s}
  case'revolution':return revolution(p);
  case'raised_parent':return raised(p);
  case'axial_outer':return stackOuter(p);
@@ -65,6 +65,7 @@ for(const q of R.nodes){
  try{
   if(R.features[q.id]){const s=assert(feature(R.features[q.id]),'invalid '+q.id);objects.set(q.id,s);results.push({id:q.id,ok:true,ms:performance.now()-start});continue}
   let deps=q.dependsOn.map(x=>objects.get(x));let [a,b]=deps;if(deps.some(x=>!x))throw Error('dependency missing');
+ if(q.parameters?.baseOverlap)b=translate(b,mul(q.parameters.direction,-q.parameters.baseOverlap));
  if(q.operation==='roof_junction_fillet'){
   const rr=R.features[q.parameters.roofFeature].parameters,corners=rr.HostTopCorners,lo=corners[0].map((_,i)=>Math.min(...corners.map(p=>p[i]))),hi=corners[0].map((_,i)=>Math.max(...corners.map(p=>p[i])));
   const edges=edgeFinder().findAll(a).filter(e=>{const v=getVertices(e).map(vertexPosition);return v.length>0&&v.every(p=>Math.abs(dot(p,rr.TopNormal)-rr.BottomOffset)<scale*.00006&&p.every((x,i)=>x>=lo[i]-scale*.001&&x<=hi[i]+scale*.001))});
