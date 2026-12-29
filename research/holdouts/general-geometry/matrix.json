@@ -1,0 +1,152 @@
+[
+  {
+    "id": "3DBenchy",
+    "file": "inputs/cc0/3DBenchy.stl",
+    "sha256": "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e",
+    "triangles": 225706
+  },
+  {
+    "id": "3DTrenchy",
+    "file": "inputs/cc0/3DTrenchy.stl",
+    "sha256": "44c42574f4be3540006eb734753f2457253e878b13be6d2169d653ed827d4941",
+    "triangles": 315260
+  },
+  {
+    "id": "LowPoly_Trenchy",
+    "file": "inputs/cc0/LowPoly_Trenchy.stl",
+    "sha256": "2f3c14980757283a94816c0bf4cc2819931697cc759af0bec12f04dde3bea7af",
+    "triangles": 79964
+  },
+  {
+    "id": "bananas",
+    "file": "inputs/cc0/bananas.stl",
+    "sha256": "1b0225fc0ad109d1af24560e92117ed0de9f5f0b83b0848efbb5b9df72cf19b0",
+    "triangles": 46868
+  },
+  {
+    "id": "ceramic-pot",
+    "file": "inputs/cc0/ceramic-pot.stl",
+    "sha256": "bb73367b52c744e11c66b7e3432db8d56c71bdbf41fbecb4fd2461d892525327",
+    "triangles": 3592
+  },
+  {
+    "id": "simple-gear-wheel",
+    "file": "inputs/cc0/simple-gear-wheel.stl",
+    "sha256": "59e3ef9b9754ad22822b6d8026f1efe456d5ffd4039e176faa58dcec63241150",
+    "triangles": 3072
+  },
+  {
+    "id": "utah-teapot-solid",
+    "file": "inputs/cc0/utah-teapot-solid.stl",
+    "sha256": "0ba068b3ffd2a927b72d5037a163fcc17860bc474c06f0e85a78ad34faccce15",
+    "triangles": 9438
+  },
+  {
+    "id": "carved-wooden-elephant",
+    "file": "inputs/cc0/carved-wooden-elephant.stl",
+    "sha256": "31602fe1cd6b4284b6d46751a5e6716fca261f5a837fb63746e0caeb4a9507ff",
+    "triangles": 2752
+  },
+  {
+    "id": "croissant",
+    "file": "inputs/cc0/croissant.stl",
+    "sha256": "0a4534060417162de32ae9b3363d52f09978a594ef50fb25d8fda5d3f3a4bd52",
+    "triangles": 1990
+  },
+  {
+    "id": "rubber-duck-toy",
+    "file": "inputs/cc0/rubber-duck-toy.stl",
+    "sha256": "c832cda14061305e7c03dc2cb6936da557bccae0955babdd18839a5eaa6354f2",
+    "triangles": 4288
+  },
+  {
+    "id": "food-apple-01",
+    "file": "inputs/cc0/food-apple-01.stl",
+    "sha256": "99e9876f738485b9f3a6f047f8f94743816b4d393928c71ed2c65bcc6332c226",
+    "triangles": 7012
+  },
+  {
+    "id": "syn_exact_box",
+    "file": "inputs/synthetic/syn_exact_box.stl",
+    "sha256": "86faa933b956bbcb40398cf9bdb69c3280f20cf99da76b152b545ede13d35828",
+    "triangles": 12
+  },
+  {
+    "id": "syn_annular_bore",
+    "file": "inputs/synthetic/syn_annular_bore.stl",
+    "sha256": "e2a26c8201168167f6a1143f8d302e282dad61e5cc9babaffc75731ee7a493c3",
+    "triangles": 512
+  },
+  {
+    "id": "syn_disconnected_solids",
+    "file": "inputs/synthetic/syn_disconnected_solids.stl",
+    "sha256": "5cf59f56390d6dbdcb600b4e9fc4df9f640983bf5ea827babbb237ad3443fc12",
+    "triangles": 344
+  },
+  {
+    "id": "syn_thin_sheet",
+    "file": "inputs/synthetic/syn_thin_sheet.stl",
+    "sha256": "c1ee0102b1cb5a030079aa293bd9e8b901d0d54d52b73808780b1eb4c15f9dbc",
+    "triangles": 12
+  },
+  {
+    "id": "syn_small_protrusion",
+    "file": "inputs/synthetic/syn_small_protrusion.stl",
+    "sha256": "50ff7913cbddc12c0302fc503eb4859442c856a4305c7acc43c93003ceec5d6f",
+    "triangles": 68
+  },
+  {
+    "id": "syn_small_cavity",
+    "file": "inputs/synthetic/syn_small_cavity.stl",
+    "sha256": "3af5018947bce8a6df3f138600db1253f1797f8c58c91baf3ec61a1eea6e386d",
+    "triangles": 68
+  },
+  {
+    "id": "bananas_rot37_scale_trans",
+    "file": "inputs/cc0_transformed/bananas_rot37_scale_trans.stl",
+    "sha256": "bb0563aac90a0ae16456697483f87bef467f225b9e7f3a92009ca6289dd9b8c9",
+    "triangles": 46868
+  },
+  {
+    "id": "3DBenchy_rot37_scale_trans",
+    "file": "inputs/cc0_transformed/3DBenchy_rot37_scale_trans.stl",
+    "sha256": "65e42bdbf4727b6593b934b1c3d97591ec85b8f7f42be74d0042d14a45de4f92",
+    "triangles": 225706
+  },
+  {
+    "id": "ceramic-pot_rot37_scale_trans",
+    "file": "inputs/cc0_transformed/ceramic-pot_rot37_scale_trans.stl",
+    "sha256": "a8cd085bbfc07a8484d42972f119d264228f4f242b3eba665797086f6cdbf353",
+    "triangles": 3592
+  },
+  {
+    "id": "standard-armadillo",
+    "source_url": "https://raw.githubusercontent.com/alecjacobson/common-3d-test-models/8a4f8642acaf43f9cd7b67858a1502e1055ef202/data/armadillo.obj",
+    "sha256": "d2fd040334c12b16804fbcb9962391232cc24708244617f931baaa871210563e",
+    "file": "inputs/armadillo.obj"
+  },
+  {
+    "id": "standard-fandisk",
+    "source_url": "https://raw.githubusercontent.com/alecjacobson/common-3d-test-models/8a4f8642acaf43f9cd7b67858a1502e1055ef202/data/fandisk.obj",
+    "sha256": "ea5bab2fbf545b1915f0d9faf6cc61ff8c18e0d8174ad61f8e35de15d8f6e3f8",
+    "file": "inputs/fandisk.obj"
+  },
+  {
+    "id": "standard-rocker-arm",
+    "source_url": "https://raw.githubusercontent.com/alecjacobson/common-3d-test-models/8a4f8642acaf43f9cd7b67858a1502e1055ef202/data/rocker-arm.obj",
+    "sha256": "590257e6d01e689354821d807854306c3bfbb02d9cca73404d5a4924f105c287",
+    "file": "inputs/rocker-arm.obj"
+  },
+  {
+    "id": "standard-spot",
+    "source_url": "https://raw.githubusercontent.com/alecjacobson/common-3d-test-models/8a4f8642acaf43f9cd7b67858a1502e1055ef202/data/spot.obj",
+    "sha256": "0738b5e8608fed74e5e8c7aa8dd0af97b4b74f9f6cbf7aac84cd7e40b2e44a75",
+    "file": "inputs/spot.obj"
+  },
+  {
+    "id": "standard-stanford-bunny",
+    "source_url": "https://raw.githubusercontent.com/alecjacobson/common-3d-test-models/8a4f8642acaf43f9cd7b67858a1502e1055ef202/data/stanford-bunny.obj",
+    "sha256": "1eb35d1e21ce99e5ce911353b6be278990713448dd9e8f5c9387f9de39b32205",
+    "file": "inputs/stanford-bunny.obj"
+  }
+]
