@@ -1,11 +1,13 @@
 {
   "edgeCounts": {
-    "2": 201084
+    "2": 257820
   },
   "components": 1,
   "orientationConflicts": 0,
   "nonNeighborOverlaps": 0,
-  "signedVolume": 11041.749301922018,
-  "triangleCount": 134056,
+  "signedVolume": 11041.852339695448,
+  "triangleCount": 171880,
+  "redundantBoundarySliversRemoved": 2,
+  "removedArea": 1.2341617140914713e-06,
   "scope": "Hull-only base assembly; socket positive attachment/bore, flat interior cabin floor, upper cabin and badge not yet merged."
 }

@@ -36,7 +36,7 @@ func EncodeBinaryRecipe(w io.Writer, r Recipe) error {
 		return e
 	}
 	for _, c := range r.Curves {
-		if len(c.Controls) != len(c.Normals) || len(c.Controls) < 4 {
+		if len(c.Controls) != len(c.Normals) || len(c.Controls) < 4 || c.Axis < 0 || c.Axis > 3 {
 			return fmt.Errorf("bad curve")
 		}
 		flags := byte(c.Axis)
@@ -107,9 +107,10 @@ func ReadBinarySamples(in io.Reader, c Config) (Recipe, []sample, StreamStats, e
 			return bad(e)
 		}
 		q := Curve{Axis: int(flags & 3), Closed: flags&4 != 0}
-		if q.Axis > 2 {
-			return bad(fmt.Errorf("invalid axis"))
+		if flags&^7 != 0 {
+			return bad(fmt.Errorf("invalid curve flags"))
 		}
+		// Axis 3 denotes an intrinsic, non-planar guide; same control encoding.
 		for _, p := range []*float64{&q.Length, &q.Offset} {
 			if e = binary.Read(b, binary.LittleEndian, p); e != nil {
 				return bad(e)

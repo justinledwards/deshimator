@@ -177,6 +177,8 @@ func RestoreCoordinates(m *Mesh, c Config) {
 }
 
 type BuildOptions struct {
+	ThinAware, CompleteCells                                                        bool
+	CurvatureSeeds                                                                  int // experimental additional connected-surface guide budget
 	SourceDetail                                                                    bool
 	SourceCollapseError, SourceFeatureAngle, SourceFeatureWeight, SourceRepairLimit float64
 	Target                                                                          int
@@ -197,6 +199,7 @@ type BuildOptions struct {
 type BuildReport struct {
 	Mode                                       string
 	SourcePinchedVertices, SourceWindingErrors int
+	OutputPinchedVertices, OutputWindingErrors int
 	SourceCrossingsBefore                      int
 	SourceRepairMaxMove                        float64
 	SourceSelectedWeight                       float64
@@ -209,6 +212,8 @@ type BuildReport struct {
 	SourceUnitsP95                             float64
 	NormalizedTolerance                        float64
 	Curves, Controls, Attempts                 int
+	CurvatureGuides                            int
+	Thickness                                  ThicknessReport
 	MeasurementMS, SolveMS, ElapsedMS          float64
 	RecipeBytes, STLBytes                      int
 	TriangleGoal                               int
@@ -231,6 +236,9 @@ type BuildResult struct {
 }
 
 func Build(input Scan, o BuildOptions) (BuildResult, error) {
+	if o.CurvatureSeeds < 0 || o.CurvatureSeeds > 2048 {
+		return BuildResult{}, fmt.Errorf("curvature seed budget outside supported range")
+	}
 	if o.SourceDetail {
 		return BuildSourceDetail(input, o)
 	}
@@ -246,6 +254,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		measurementSource = CleanMeasurement(s)
 	}
 	refTopo := TopologyOf(measurementSource.Position, measurementSource.Index)
+	refFans, refWinding := ManifoldFans(measurementSource.Index, len(measurementSource.Position)/3)
 	if o.RepairHoles && refTopo.Boundary > 0 {
 		return out, fmt.Errorf("bounded closure repair is only available when the measurement reference is closed")
 	}
@@ -314,6 +323,30 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 			o.PlanarMaxError = .014
 		}
 	}
+	var thickness ThicknessReport
+	var thinWarning string
+	if o.ThinAware {
+		if refTopo.Boundary == 0 && refTopo.NonManifold == 0 {
+			thickness = MeasureThickness(measurementSource, 4096)
+			if thickness.OpposedHits >= int(.8*float64(thickness.Samples)) && thickness.P10 > 0 {
+				if .45*thickness.P10 < .24 {
+					thinWarning = "Estimated thin walls require a lattice below the supported minimum; accuracy is not guaranteed."
+				}
+				step := max(.24, .45*thickness.P10)
+				if step < o.Grid {
+					o.Grid = step
+					o.Spacing = min(o.Spacing, max(.25, step))
+					o.Support = min(o.Support, max(.24, 1.1*thickness.P10))
+					o.FitTolerance = min(o.FitTolerance, max(.005, .05*thickness.P10))
+					o.Slab = true
+				}
+			} else {
+				thinWarning = "Thickness estimate was inconclusive; unchanged lattice."
+			}
+		} else {
+			thinWarning = "Thickness estimate skipped for non-closed or non-manifold source."
+		}
+	}
 	if o.Attempts == 0 {
 		o.Attempts = 4
 	}
@@ -332,7 +365,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		return out, fmt.Errorf("invalid planar optimization parameters")
 	}
 	measurementMesh := RefineForMeasurement(measurementSource, max(2.5, o.Spacing*1.5))
-	cfg := Config{Step: o.Grid, Support: o.Support, SampleStep: min(.45, o.Grid*.45), HermiteQEF: o.HermiteQEF, Padding: o.Padding, Slab: o.Slab, Repair: RepairConfig{Enabled: o.RepairHoles, MaxPerimeter: o.RepairPerimeter, TinyComponent: o.TinyComponent}, Simplify: SimplifyConfig{Rounds: 32, MaxTriangles: o.Target, MaxError: o.CollapseError, MaxEdge: o.Grid * 2.6, MinDot: o.MinDot}}
+	cfg := Config{Step: o.Grid, Support: o.Support, SampleStep: min(.45, o.Grid*.45), HermiteQEF: o.HermiteQEF, CompleteCells: o.CompleteCells, Padding: o.Padding, Slab: o.Slab, Repair: RepairConfig{Enabled: o.RepairHoles, MaxPerimeter: o.RepairPerimeter, TinyComponent: o.TinyComponent}, Simplify: SimplifyConfig{Rounds: 32, MaxTriangles: o.Target, MaxError: o.CollapseError, MaxEdge: o.Grid * 2.6, MinDot: o.MinDot}}
 	if o.PlanarOptimize {
 		cfg.Simplify.Planes = DetectPlanarRegions(measurementSource, o.PlanarBand, o.PlanarMinArea, .97)
 		cfg.Simplify.PlanarPost = true
@@ -346,6 +379,18 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	}
 	edgeLimit := max(o.Grid*2.6, min(18., 2.5*math.Sqrt(area/float64(o.Target))))
 	var measure float64
+	var guidance []Curve
+	if o.CurvatureSeeds > 0 {
+		ms := time.Now()
+		g, err := DiscoverCurvatureGuides(measurementSource, o.CurvatureSeeds, .00025)
+		if err != nil {
+			return out, err
+		}
+		for _, c := range g.Guides {
+			guidance = append(guidance, Curve{Axis: 3, Length: c.Length, Controls: c.Controls, Normals: c.NormalControls, Closed: c.Termination[0] == "closed" || c.Termination[1] == "closed"})
+		}
+		measure += float64(time.Since(ms)) / 1e6
+	}
 	offsets := []Vec{{.2, .4, .6}, {0, 0, 0}, {.6, .2, .4}, {.4, .65, .2}}
 	base := Vec{o.AngleX, o.AngleY, o.AngleZ}
 	frames := []Vec{base}
@@ -364,6 +409,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	var bt Topology
 	var bd DetailReport
 	var bestPair ParallelReport
+	var bestFans, bestWinding int
 	var pass bool
 	tries := 0
 	var lastErr error
@@ -392,6 +438,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 				lastErr = e
 				continue
 			}
+			r.Curves = append(r.Curves, guidance...)
 			cachedFrame = angles
 			paired = Recipe{}
 			pairReport = ParallelReport{}
@@ -429,7 +476,8 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		v := Validate(s, held, m.Mesh)
 		t := TopologyOf(m.Mesh.Position, m.Mesh.Index)
 		d := ValidateDetail(s, m.Mesh, o.DetailSamples)
-		topologyOK := t.NonManifold == 0 && t.Degenerate == 0 && t.DuplicateFaces == 0 && v.Crossings == 0 && t.Components == refTopo.Components
+		fans, winding := ManifoldFans(m.Mesh.Index, m.Mesh.Vertices)
+		topologyOK := fans == 0 && winding == 0 && t.NonManifold == 0 && t.Degenerate == 0 && t.DuplicateFaces == 0 && v.Crossings == 0 && t.Components == refTopo.Components
 		if refTopo.Boundary == 0 {
 			topologyOK = topologyOK && t.Boundary == 0 && t.Euler == refTopo.Euler
 		} else {
@@ -440,16 +488,17 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 			local = d.WorstBins[0].Stats.P95
 		}
 		accuracy := d.Area.P95 <= o.Tolerance && d.ReverseArea.P95 <= o.Tolerance && d.HighCurvature.P95 <= o.Tolerance && local <= o.Tolerance
-		candidatePass := topologyOK && accuracy && refTopo.NonManifold == 0 && refTopo.Degenerate == 0 && refTopo.DuplicateFaces == 0
+		candidatePass := topologyOK && accuracy && refTopo.NonManifold == 0 && refTopo.Degenerate == 0 && refTopo.DuplicateFaces == 0 && refFans == 0 && refWinding == 0
 		score := d.Area.P95 + d.ReverseArea.P95 + d.HighCurvature.P95 + local
 		if !topologyOK {
-			score += 100 + float64(t.NonManifold+t.Degenerate+t.DuplicateFaces+v.Crossings)*10 + float64(absInt(t.Components-refTopo.Components))*10
+			score += 100 + float64(t.NonManifold+t.Degenerate+t.DuplicateFaces+v.Crossings+fans+winding)*10 + float64(absInt(t.Components-refTopo.Components))*10
 			if o.AngleSearch || o.RepairHoles || o.PairMode > 0 {
 				score += .005 * float64(t.Boundary)
 			}
 		}
 		if (candidatePass && !pass) || (candidatePass == pass && score < bestScore) {
 			bestScore = score
+			bestFans, bestWinding = fans, winding
 			best, bestCfg, bestRecipe, bestAngles, bv, bt, bd, bestPair, pass = m, cfg, chosen, angles, v, t, d, pr, candidatePass
 		}
 		if pass && !o.AngleSearch && o.PairMode == 0 {
@@ -505,6 +554,9 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		count += len(c.Controls)
 	}
 	warnings := []string{}
+	if thinWarning != "" {
+		warnings = append(warnings, thinWarning)
+	}
 	if o.PlanarOptimize && len(bestCfg.Simplify.Planes) == 0 {
 		warnings = append(warnings, "No sufficiently large near-planar source regions found.")
 	}
@@ -537,7 +589,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	if best.Mesh.Triangles > o.Target {
 		warnings = append(warnings, "The local collapse guards stopped above the requested triangle target.")
 	}
-	out = BuildResult{Mesh: best.Mesh, Report: BuildReport{Input: in, Output: bt, Validation: bv, Detail: bd, Passed: pass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Curves: len(bestRecipe.Curves), Controls: count, Attempts: tries, MeasurementMS: measure, SolveMS: best.TotalMS, ElapsedMS: float64(time.Since(start)) / 1e6, RecipeBytes: dsh.Len(), STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, SelectedAngles: bestAngles, Parallel: ParallelReport{Curves: bestPair.Curves, CandidatePairs: bestPair.CandidatePairs, AcceptedPairs: bestPair.AcceptedPairs, TranslationPairs: bestPair.TranslationPairs, OffsetPairs: bestPair.OffsetPairs, StraightPairs: bestPair.StraightPairs, NormalPairs: bestPair.NormalPairs, MatchedControls: bestPair.MatchedControls}, MeasurementTopology: refTopo, Options: o, PlanarRegions: bestCfg.Simplify.Planes, PlanarRegionErrors: planarErrors, PlanarTrianglesReallocated: best.Mesh.PlanarCollapsed * 2}, DSH: dsh.Bytes(), STL: stl.Bytes(), Config: bestCfg}
+	out = BuildResult{Mesh: best.Mesh, Report: BuildReport{Input: in, Output: bt, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, Validation: bv, Detail: bd, Passed: pass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Curves: len(bestRecipe.Curves), CurvatureGuides: len(guidance), Thickness: thickness, Controls: count, Attempts: tries, MeasurementMS: measure, SolveMS: best.TotalMS, ElapsedMS: float64(time.Since(start)) / 1e6, RecipeBytes: dsh.Len(), STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, SelectedAngles: bestAngles, Parallel: ParallelReport{Curves: bestPair.Curves, CandidatePairs: bestPair.CandidatePairs, AcceptedPairs: bestPair.AcceptedPairs, TranslationPairs: bestPair.TranslationPairs, OffsetPairs: bestPair.OffsetPairs, StraightPairs: bestPair.StraightPairs, NormalPairs: bestPair.NormalPairs, MatchedControls: bestPair.MatchedControls}, MeasurementTopology: refTopo, Options: o, PlanarRegions: bestCfg.Simplify.Planes, PlanarRegionErrors: planarErrors, PlanarTrianglesReallocated: best.Mesh.PlanarCollapsed * 2}, DSH: dsh.Bytes(), STL: stl.Bytes(), Config: bestCfg}
 	if in.Triangles <= 150000 {
 		out.Source = &Mesh{Position: input.Position, Index: input.Index, Vertices: len(input.Position) / 3, Triangles: len(input.Index) / 3}
 	}

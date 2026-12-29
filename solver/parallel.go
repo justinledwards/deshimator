@@ -218,12 +218,18 @@ func CoupleParallel(r Recipe, reference Scan, o ParallelOptions) (Recipe, Parall
 	}
 	grid := map[key][]int{}
 	for i, c := range r.Curves {
+		if c.Axis == 3 {
+			continue
+		}
 		data[i] = pairSample(c)
 		k := cell(data[i].center, c.Axis)
 		grid[k] = append(grid[k], i)
 	}
 	var candidates []pairCandidate
 	for i, c := range r.Curves {
+		if c.Axis == 3 {
+			continue
+		}
 		a := data[i]
 		k := cell(a.center, c.Axis)
 		for x := -1; x <= 1; x++ {

@@ -66,7 +66,24 @@ rings=[socketFoot,o+S['LipStart']*ax+S['OuterRadius']*directions]
 for t in np.linspace(0,math.pi/2,13)[1:]:rings.append(o+(S['LipStart']+S['LipRadius']*math.sin(t))*ax+(S['LipTopRadius']+S['LipRadius']*math.cos(t))*directions)
 rings.append(o+S['BoreMax']*ax+S['BoreRadius']*directions);rings.append(o+S['BoreMin']*ax+S['BoreRadius']*directions)
 ## Pole sleeve overlaps rear wall and needs positive attachment/trim, not a full ellipse in deck.
-V=np.array(V);F=np.array(F);E=defaultdict(list)
+V=np.array(V);F=np.array(F)
+# A constrained planar triangulation may create a redundant sliver along
+# a nearly collinear, subdivided boundary. Remove only triangles whose
+# incidence pattern proves that removing them restores all three edges:
+# one isolated chord (degree 1) and two already double-covered edges (3).
+# A scale-relative area bound prevents deleting real geometric features.
+sliverLimit=1e-8*np.sum((V.max(0)-V.min(0))**2);slivers=[]
+for _ in range(3):
+ count=Counter(tuple(sorted((int(a),int(b))))for f in F for a,b in zip(f,np.roll(f,-1)))
+ area=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)/2
+ bad=[]
+ for i in np.where(area<=sliverLimit)[0]:
+  f=F[i];e=[count[tuple(sorted((int(a),int(b))))]for a,b in zip(f,np.roll(f,-1))]
+  if sorted(e)==[1,3,3]:bad.append(int(i))
+ if not bad:break
+ slivers.extend(float(area[i])for i in bad);F=np.delete(F,bad,axis=0)
+print('redundant boundary slivers removed',len(slivers),'area',sum(slivers),flush=True)
+E=defaultdict(list)
 for i,f in enumerate(F):
  for a,b in zip(f,np.roll(f,-1)):E[tuple(sorted((int(a),int(b))))].append((i,a<b))
 counts=Counter(len(x)for x in E.values());print('closed hull edge degrees',dict(counts),'triangles',len(F),flush=True)
@@ -95,4 +112,4 @@ for i,j in pairs:
  if len(set(F[i])&set(F[j])):continue
  bad.append((i,j))
 print('connected components',comps,'orientation conflicts',contradictions,'signed volume',vol,'non-neighbor overlaps',len(bad),flush=True)
-result={'edgeCounts':dict(counts),'components':comps,'orientationConflicts':contradictions,'nonNeighborOverlaps':len(bad),'signedVolume':float(vol),'triangleCount':len(F),'scope':'Hull-only base assembly; socket positive attachment/bore, flat interior cabin floor, upper cabin and badge not yet merged.'};Path('global-hull-assembly-validation.json').write_text(json.dumps(result,indent=2));Path('global-hull-assembled.json').write_text(json.dumps({'vertices':V.tolist(),'faces':F.tolist(),'validation':result},separators=(',',':')))
+result={'edgeCounts':dict(counts),'components':comps,'orientationConflicts':contradictions,'nonNeighborOverlaps':len(bad),'signedVolume':float(vol),'triangleCount':len(F),'redundantBoundarySliversRemoved':len(slivers),'removedArea':sum(slivers),'scope':'Hull-only base assembly; socket positive attachment/bore, flat interior cabin floor, upper cabin and badge not yet merged.'};Path('global-hull-assembly-validation.json').write_text(json.dumps(result,indent=2));Path('global-hull-assembled.json').write_text(json.dumps({'vertices':V.tolist(),'faces':F.tolist(),'validation':result},separators=(',',':')))
