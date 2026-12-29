@@ -217,3 +217,78 @@ faceting on the stern wall: address longitudinal fillet tessellation,
 rather than declare a visually finished wall. See
 Benchy-bottom-corrected-cut.png, compare actual previous chord (pink),
 original (gold), and new actual boundary (cyan).
+
+## Generating-coordinate fillets, native CAD replay and bow parent (Dec 29, 11:48 ET)
+
+**Rear wall puckering:** the independent bottom edge was correct, but
+arbitrary angular CDT rows still zigzagged across the long rolling fillet.
+Rebuild the actual fillet's generating-coordinate (arc-u, longitudinal-v)
+lattice and explicitly constrain its cell edges. Remove unrelated hull-grid
+points inside the fillet. All shared boundary indices are retained;
+terminate the lattice at v=.985 for the existing rail trim.
+The earlier aft corner had forward/reverse geometry P95 .08231/.08035 mm
+and normal discrepancy P95 40.21/38.67 degrees. New aligned fillet:
+.00826/.00871 mm and 2.99/2.93 degrees, measured on 15,000 independently
+sampled area points in each direction. Actual bottom rear curve maximum
+error .00473 -> .001634; 250 outline nodes. With bottom: 21,592 triangles,
+10,967 vertices, 344 intentional boundary edges, zero nonmanifold,
+degenerate, duplicate, proper intersections. Actual faceted normals are
+rendered; no cosmetic vertex-normal averaging. A few adjacent seam
+artifacts persist in three-quarter view. See Benchy-fillet-flow-compare.png.
+
+**Native BRepJS validation:** tested installed 20.1.4/occt-wasm 5.6.0 and
+isolated current registry version 20.33.18/occt-wasm 5.31.0. No updates to
+the existing printer CAD project. Nine generated sharp trapezoidal
+profiles from the fitted cubic rear and ruled-height side supports,
+native smooth loft, then select two rear longitudinal edges geometrically
+and roll radius 2. Both versions produce valid one-solid results,
+fillet execution approximately 76–77 ms after initial kernel startup.
+Current native CAD result tessellated:
+- coarse tolerance .05 / angle .25: 530 triangles, corner fwd/rev P95
+  .02612/.02740 mm, normals 8.67/8.91 degrees.
+- fine .005 / angle .05: 8062 triangles, corner fwd/rev P95
+  .004189/.004237 mm, normals 2.82/2.88 degrees.
+- very fine .001 / angle .025: 35874 triangles, corner fwd/rev P95
+  .004669/.004715 mm, normals 2.11/2.10 degrees; excessive density
+  does not improve underlying fitted parent shape.
+The reverse max ~.053 includes a few samples at the artificially
+limited test-piece end; the test piece has no bore or transom lettering.
+BRepJS yields a notably cleaner edge-to-parent join, validating the
+advantage of native CAD operations. Native STEP export is generated
+from the recovered parameters, not from STL conversion. See
+Benchy-brepjs-stern-comparison.png and brepjs-stern-fillet.mjs. We use our
+solver for inverse geometry, CAD kernel for operations it handles well.
+Install in an isolated folder: npm install brepjs@20.33.18 occt-wasm@5.31.0;
+run with BREPJS_QUICK pointing to its node_modules/brepjs/dist/quick.js,
+or install dependencies alongside the script to resolve brepjs/quick.
+
+**Side/bow join:** original continuous classifier region 576 has a smooth
+profile, not the thin crease given by the former rail-angle correction.
+Worst join follows x=7.3 at z=1 to x=10.7 at z=19. Independently fit a
+physical-coordinate whole-sheet graph y(x,z), mirrored in y. Compare
+compact bivariate Chebyshev degrees on independent area-sampled train and
+test points: world x,z 5x8 degree (54 coefficients) achieves P95 .00105 mm;
+same size radial/guide parameterization is .02318 mm. No dense stored
+offset family or Gaussian patch. Restricted to measured support (x 4–17,
+|y| >2); solve ray-parent intersection, blend only at legitimate parent
+overlap; correct small rail mismatch near v>.8. Initial experiment without
+|y| domain gate distorted the bottom tip .156 mm; rejected. Gated version
+removes previous .27 mm spike, actual generated hull has fwd/rev
+P95 .016771/.013536, maximum .095147/.068649, 100% of 30k samples each
+direction <=.1 mm. Vertices also all <=.1 mm, max .09349, concentrated
+on rear parent. This is sampled hull-region error, not a global Hausdorff
+guarantee. With bottom and rail cap: 29,992 triangles, 15,167 vertices,
+344 intentional boundary edges, zero proper crossings/nonmanifold/
+degenerate/duplicates and one component. Inner shell and cabin not yet
+connected. See Benchy-bow-parent-comparison.png, old vertical scar
+removed without hiding it with smooth shading.
+
+**Native bow face:** BRepJS surfaceFromGrid converts evaluation points
+from the same 54 fitted parameters to one valid B-spline face. Test
+13x19 generated interpolation points (not stored offsets), build ~2 ms,
+tessellation .002 deflection/.05 rad, 12289 triangles, 3351 withheld
+source points P95 .00169 mm, max .00388, P95 normal discrepancy .678
+degrees. 9x13 and 21x29 have similar accuracy (.00208/.00188 P95).
+This is the untrimmed support, not yet joined to a solid; parent intersection
+and trimming must follow. Native CAD result gives strong support for
+using a geometry kernel to replay recovered operations.

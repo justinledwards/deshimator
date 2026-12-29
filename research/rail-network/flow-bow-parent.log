@@ -1,0 +1,16 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+shaft bracket failures 0
+hole chart bounds [38.26081256 16.2558403 ] [43.04041585 21.36740576]
+hole chart bounds [26.1159171 16.2558403] [30.8955204  21.36740576]
+hole chart bounds [102.95419821   1.47286053] [104.4322115    6.38239561]
+fillet strip 1 vmax 0.985 bottom [4.47657004 4.54954931] top [4.37929824 4.44843869]
+fillet strip -1 vmax 0.985 bottom [4.87710568 4.95008495] top [4.9782163  5.04735675]
+hull tris 13788 combined tris 17596 vertices 9093
+validation {'forward': {'p95': 0.016771368682384487, 'max': 0.09514692425727844, 'within_0p1': 1.0, 'rms': 0.013369154275725334}, 'reverse': {'p95': 0.01353644854389131, 'max': 0.06864888221025467, 'within_0p1': 1.0, 'rms': 0.007853764232430326}, 'vertices': {'p95': 0.012675390206277346, 'max': 0.0934886634349823, 'within_0p1': 1.0, 'rms': 0.008675918376482801}, 'triangles': 17596, 'hullTriangles': 13788}
+worst [([-27.448, -2.489, 5.377], np.float64(0.0935)), ([-27.448, 2.489, 5.377], np.float64(0.0935)), ([-27.448, 5.01, 5.377], np.float64(0.0934)), ([-27.448, -5.01, 5.377], np.float64(0.0933)), ([-28.295, -2.557, 7.618], np.float64(0.0932)), ([-28.296, -5.145, 7.618], np.float64(0.0931)), ([-28.296, 5.145, 7.618], np.float64(0.0931)), ([-27.449, 0.0, 5.377], np.float64(0.093)), ([-28.296, 0.0, 7.618], np.float64(0.0926)), ([-28.139, 2.544, 7.17], np.float64(0.0922)), ([-27.976, 2.531, 6.722], np.float64(0.0921)), ([-27.63, -5.039, 5.825], np.float64(0.0921)), ([-28.139, -5.12, 7.17], np.float64(0.092)), ([-27.63, 5.039, 5.825], np.float64(0.092)), ([-27.63, 0.0, 5.825], np.float64(0.0919))]
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

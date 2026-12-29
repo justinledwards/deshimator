@@ -1,0 +1,13 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+brepjs-stern-coarse corner faces 326
+{'triangles': 530, 'local_triangles': 326, 'forward': {'distance': {'P95': 0.026116918772459027, 'max': 0.04560928791761398, 'rms': 0.014425140228488075}, 'normal_degrees': {'P95': 8.674938700223153, 'max': 57.36367425001762, 'rms': 4.712061053213142}}, 'reverse': {'distance': {'P95': 0.027400955557823178, 'max': 0.05438107252120972, 'rms': 0.014926083132374906}, 'normal_degrees': {'P95': 8.908528597371706, 'max': 65.82057496461515, 'rms': 5.145633698846405}}}
+brepjs-stern-fine corner faces 5309
+{'triangles': 8062, 'local_triangles': 5309, 'forward': {'distance': {'P95': 0.004188997158780694, 'max': 0.0058478075079619884, 'rms': 0.0023156545537577774}, 'normal_degrees': {'P95': 2.815761412867624, 'max': 4.73030445584929, 'rms': 1.5271068243788868}}, 'reverse': {'distance': {'P95': 0.004236716218292713, 'max': 0.053476203233003616, 'rms': 0.002554676469692279}, 'normal_degrees': {'P95': 2.8771086332447537, 'max': 66.62861568087494, 'rms': 2.6676362238667894}}}
+brepjs-stern-very-fine corner faces 22490
+{'triangles': 35874, 'local_triangles': 22490, 'forward': {'distance': {'P95': 0.004669246124103665, 'max': 0.005969602148979902, 'rms': 0.002725188974845351}, 'normal_degrees': {'P95': 2.107193807122826, 'max': 3.5154596925127475, 'rms': 1.1858621124511495}}, 'reverse': {'distance': {'P95': 0.004715431132353842, 'max': 0.053452156484127045, 'rms': 0.0029317175235487863}, 'normal_degrees': {'P95': 2.0980882507682717, 'max': 66.62861568087494, 'rms': 2.1864998176170807}}}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

@@ -1,0 +1,10 @@
+ ArchWarn: ARCH_CACHE_LINE_SIZE != Arch_ObtainCacheLineSize()
+ Function: Arch_ValidateAssumptions
+     File: /Users/jonas/blender-dev-deps/build_darwin/deps_arm64/build/usd/src/external_usd/pxr/base/arch/assumptions.cpp
+     Line: 140
+9x13 {'triangles': 10670, 'heldout': {'p95': 0.002082700841128826, 'max': 0.00445186160504818, 'rms': 0.0010944068946376628, 'within_0p1': 1.0}, 'normal_degrees': {'p95': 0.7117720612281738, 'max': 3.048635179123956, 'rms': 0.40358051578086457, 'within_0p1': 0.06982990152193375}, 'samples': 3351}
+13x19 {'triangles': 12289, 'heldout': {'p95': 0.0016896118759177625, 'max': 0.003879920579493046, 'rms': 0.0009101436228971591, 'within_0p1': 1.0}, 'normal_degrees': {'p95': 0.6779341327564787, 'max': 2.9284822878323493, 'rms': 0.39998651818757425, 'within_0p1': 0.06953148313936139}, 'samples': 3351}
+21x29 {'triangles': 10946, 'heldout': {'p95': 0.0018826255109161139, 'max': 0.004389613401144743, 'rms': 0.0009924356535422013, 'within_0p1': 1.0}, 'normal_degrees': {'p95': 0.7455559495984954, 'max': 2.940050968695828, 'rms': 0.426340500780152, 'within_0p1': 0.05132796180244703}, 'samples': 3351}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
