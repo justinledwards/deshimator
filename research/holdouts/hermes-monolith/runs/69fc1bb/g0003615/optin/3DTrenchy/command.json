@@ -1,0 +1,30 @@
+{
+  "input": "3DTrenchy",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 30000,
+  "input_triangles": 315260,
+  "input_sha256": "44c42574f4be3540006eb734753f2457253e878b13be6d2169d653ed827d4941",
+  "argv": [
+    "./bin/deshimator-69fc1bb",
+    "pack",
+    "-in",
+    "./inputs/cc0/3DTrenchy.stl",
+    "-out",
+    "./runs/69fc1bb/g0003615/optin/3DTrenchy/3DTrenchy",
+    "-target",
+    "30000",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.0003615",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 8.81
+}

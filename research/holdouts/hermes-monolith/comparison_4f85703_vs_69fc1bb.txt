@@ -1,0 +1,82 @@
+rows 40 40 keys equal True
+
+===== g00277 comparison (4f85703 -> 69fc1bb)
+  3DBenchy                     4f: curve-field        g=False a=False t=30000 d=0.4080 | 69: curve-field        g=False a=False t=30000 d=0.4080 
+  3DBenchy_rot37_scale_trans   4f: curve-field        g=False a=False t=30000 d=0.9614 | 69: curve-field        g=False a=False t=30000 d=0.9614 
+  3DTrenchy                    4f: curve-field        g=False a=False t=29836 d=0.9115 | 69: curve-field        g=False a=False t=29836 d=0.9115 
+  LowPoly_Trenchy              4f: curve-field        g=False a=False t=23988 d=0.3108 | 69: curve-field        g=False a=False t=23988 d=0.3108 
+  bananas                      4f: curve-field        g=False a=False t=11768 d=0.6443 | 69: curve-field        g=False a=False t=11768 d=0.6443 
+  bananas_rot37_scale_trans    4f: curve-field        g=False a=False t=14060 d=1.9169 | 69: curve-field        g=False a=False t=14060 d=1.9169 
+  carved-wooden-elephant       4f: curve-field        g=False a=False t=4908 d=0.6922 | 69: curve-field        g=False a=False t=4908 d=0.6922 
+  ceramic-pot                  4f: curve-field        g=False a=False t=3982 d=0.6392 | 69: curve-field        g=False a=False t=3982 d=0.6392 
+  ceramic-pot_rot37_scale_trans 4f: curve-field        g=False a=False t=5852 d=1.5900 | 69: curve-field        g=False a=False t=5852 d=1.5900 
+  croissant                    4f: curve-field        g=False a=False t=2578 d=0.5119 | 69: curve-field        g=False a=False t=2578 d=0.5119 
+  food-apple-01                4f: curve-field        g=False a=False t=3378 d=0.4855 | 69: curve-field        g=False a=False t=3378 d=0.4855 
+  rubber-duck-toy              4f: curve-field        g=False a=False t=3400 d=0.4482 | 69: curve-field        g=False a=False t=3400 d=0.4482 
+  simple-gear-wheel            4f: analytic-extrusion g=True a=True t=676 d=0.0000 | 69: analytic-extrusion g=True a=True t=676 d=0.0000 
+  syn_annular_bore             4f: analytic-extrusion g=True a=False t=360 d=0.0000 | 69: analytic-extrusion g=True a=False t=360 d=0.0000 
+  syn_disconnected_solids      4f: curve-field        g=False a=False t=724 d=0.4993 | 69: curve-field        g=False a=False t=724 d=0.4993 
+  syn_exact_box                4f: analytic-extrusion g=True a=False t=12 d=0.0000 | 69: analytic-extrusion g=True a=False t=12 d=0.0000 
+  syn_small_cavity             4f: curve-field        g=False a=False t=712 d=0.2053 | 69: curve-field        g=False a=False t=712 d=0.2053 
+  syn_small_protrusion         4f: curve-field        g=False a=False t=694 d=0.2035 | 69: analytic-stepped   g=True a=False t=28 d=0.0000 mode curve-field->analytic-stepped; geometry_passed False->True; tris 694->28
+  syn_thin_sheet               4f: analytic-extrusion g=True a=False t=12 d=0.0000 | 69: analytic-extrusion g=True a=False t=12 d=0.0000 
+  utah-teapot-solid            4f: curve-field        g=False a=False t=2862 d=0.0441 | 69: curve-field        g=False a=False t=2862 d=0.0441 
+
+===== g0003615 comparison (4f85703 -> 69fc1bb)
+  3DBenchy                     4f: curve-field        g=False a=False t=30000 d=0.4080 | 69: curve-field        g=False a=False t=30000 d=0.4080 
+  3DBenchy_rot37_scale_trans   4f: curve-field        g=False a=False t=30000 d=0.9614 | 69: curve-field        g=False a=False t=30000 d=0.9614 
+  3DTrenchy                    4f: curve-field        g=False a=False t=29836 d=0.9115 | 69: curve-field        g=False a=False t=29836 d=0.9115 
+  LowPoly_Trenchy              4f: curve-field        g=False a=False t=23988 d=0.3108 | 69: curve-field        g=False a=False t=23988 d=0.3108 
+  bananas                      4f: curve-field        g=False a=False t=11768 d=0.6443 | 69: curve-field        g=False a=False t=11768 d=0.6443 
+  bananas_rot37_scale_trans    4f: curve-field        g=False a=False t=14060 d=1.9169 | 69: curve-field        g=False a=False t=14060 d=1.9169 
+  carved-wooden-elephant       4f: curve-field        g=False a=False t=4908 d=0.6922 | 69: curve-field        g=False a=False t=4908 d=0.6922 
+  ceramic-pot                  4f: curve-field        g=False a=False t=3982 d=0.6392 | 69: curve-field        g=False a=False t=3982 d=0.6392 
+  ceramic-pot_rot37_scale_trans 4f: curve-field        g=False a=False t=5852 d=1.5900 | 69: curve-field        g=False a=False t=5852 d=1.5900 
+  croissant                    4f: curve-field        g=False a=False t=2578 d=0.5119 | 69: curve-field        g=False a=False t=2578 d=0.5119 
+  food-apple-01                4f: curve-field        g=False a=False t=3378 d=0.4855 | 69: curve-field        g=False a=False t=3378 d=0.4855 
+  rubber-duck-toy              4f: curve-field        g=False a=False t=3400 d=0.4482 | 69: curve-field        g=False a=False t=3400 d=0.4482 
+  simple-gear-wheel            4f: analytic-extrusion g=True a=True t=768 d=0.0000 | 69: analytic-extrusion g=True a=True t=768 d=0.0000 
+  syn_annular_bore             4f: analytic-extrusion g=True a=False t=512 d=0.0000 | 69: analytic-extrusion g=True a=False t=512 d=0.0000 
+  syn_disconnected_solids      4f: curve-field        g=False a=False t=724 d=0.4993 | 69: curve-field        g=False a=False t=724 d=0.4993 
+  syn_exact_box                4f: analytic-extrusion g=True a=False t=12 d=0.0000 | 69: analytic-extrusion g=True a=False t=12 d=0.0000 
+  syn_small_cavity             4f: curve-field        g=False a=False t=712 d=0.2053 | 69: curve-field        g=False a=False t=712 d=0.2053 
+  syn_small_protrusion         4f: curve-field        g=False a=False t=694 d=0.2035 | 69: analytic-stepped   g=True a=False t=28 d=0.0000 mode curve-field->analytic-stepped; geometry_passed False->True; tris 694->28
+  syn_thin_sheet               4f: analytic-extrusion g=True a=False t=12 d=0.0000 | 69: analytic-extrusion g=True a=False t=12 d=0.0000 
+  utah-teapot-solid            4f: curve-field        g=False a=False t=2862 d=0.0441 | 69: curve-field        g=False a=False t=2862 d=0.0441 
+
+== aggregate (opt-in)
+  4f85703 g00277: geom=4/20 target=7/20 acc=1/20 dims=5/20 vol=8/8 wall_sum=37.1s elapsed_ms_sum=0
+     modes {'curve-field': 16, 'analytic-extrusion': 4}
+  4f85703 g0003615: geom=4/20 target=7/20 acc=1/20 dims=4/20 vol=7/8 wall_sum=36.9s elapsed_ms_sum=0
+     modes {'curve-field': 16, 'analytic-extrusion': 4}
+  69fc1bb g00277: geom=5/20 target=7/20 acc=1/20 dims=6/20 vol=9/9 wall_sum=41.7s elapsed_ms_sum=31333
+     modes {'curve-field': 15, 'analytic-extrusion': 4, 'analytic-stepped': 1}
+  69fc1bb g0003615: geom=5/20 target=7/20 acc=1/20 dims=5/20 vol=8/9 wall_sum=41.6s elapsed_ms_sum=31339
+     modes {'curve-field': 15, 'analytic-extrusion': 4, 'analytic-stepped': 1}
+
+== replay (69fc1bb)
+replay ok 40 / 40
+
+== strict topology failures 69fc1bb
+  ('3DBenchy', 'g0003615') {'Boundary': 32, 'NonManifold': 3, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 2, 'Euler': -25} in {'Boundary': 0, 'NonManifold': 502, 'Degenerate': 563, 'DuplicateFaces': 9, 'Components': 1, 'Euler': 277} wind 0 pinch 6
+  ('3DBenchy', 'g00277') {'Boundary': 32, 'NonManifold': 3, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 2, 'Euler': -25} in {'Boundary': 0, 'NonManifold': 502, 'Degenerate': 563, 'DuplicateFaces': 9, 'Components': 1, 'Euler': 277} wind 0 pinch 6
+  ('3DBenchy_rot37_scale_trans', 'g0003615') {'Boundary': 8, 'NonManifold': 1, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 3, 'Euler': -9} in {'Boundary': 0, 'NonManifold': 502, 'Degenerate': 552, 'DuplicateFaces': 9, 'Components': 1, 'Euler': 277} wind 0 pinch 2
+  ('3DBenchy_rot37_scale_trans', 'g00277') {'Boundary': 8, 'NonManifold': 1, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 3, 'Euler': -9} in {'Boundary': 0, 'NonManifold': 502, 'Degenerate': 552, 'DuplicateFaces': 9, 'Components': 1, 'Euler': 277} wind 0 pinch 2
+  ('3DTrenchy', 'g0003615') {'Boundary': 38, 'NonManifold': 59, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 7, 'Euler': -66} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 1, 'DuplicateFaces': 0, 'Components': 4, 'Euler': 4} wind 0 pinch 60
+  ('3DTrenchy', 'g00277') {'Boundary': 38, 'NonManifold': 59, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 7, 'Euler': -66} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 1, 'DuplicateFaces': 0, 'Components': 4, 'Euler': 4} wind 0 pinch 60
+  ('LowPoly_Trenchy', 'g0003615') {'Boundary': 4, 'NonManifold': 77, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 4, 'Euler': -104} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 3, 'DuplicateFaces': 0, 'Components': 3, 'Euler': 2} wind 0 pinch 77
+  ('LowPoly_Trenchy', 'g00277') {'Boundary': 4, 'NonManifold': 77, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 4, 'Euler': -104} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 3, 'DuplicateFaces': 0, 'Components': 3, 'Euler': 2} wind 0 pinch 77
+  ('bananas', 'g0003615') {'Boundary': 310, 'NonManifold': 22, 'Degenerate': 3, 'DuplicateFaces': 0, 'Components': 8, 'Euler': -70} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 9, 'Euler': 18} wind 0 pinch 16
+  ('bananas', 'g00277') {'Boundary': 310, 'NonManifold': 22, 'Degenerate': 3, 'DuplicateFaces': 0, 'Components': 8, 'Euler': -70} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 9, 'Euler': 18} wind 0 pinch 16
+  ('bananas_rot37_scale_trans', 'g0003615') {'Boundary': 443, 'NonManifold': 61, 'Degenerate': 2, 'DuplicateFaces': 0, 'Components': 8, 'Euler': -104} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 9, 'Euler': 18} wind 0 pinch 56
+  ('bananas_rot37_scale_trans', 'g00277') {'Boundary': 443, 'NonManifold': 61, 'Degenerate': 2, 'DuplicateFaces': 0, 'Components': 8, 'Euler': -104} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 9, 'Euler': 18} wind 0 pinch 56
+  ('carved-wooden-elephant', 'g0003615') {'Boundary': 4, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': -3} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': -2} wind 0 pinch 0
+  ('carved-wooden-elephant', 'g00277') {'Boundary': 4, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': -3} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': -2} wind 0 pinch 0
+  ('food-apple-01', 'g0003615') {'Boundary': 6, 'NonManifold': 1, 'Degenerate': 0, 'DuplicateFaces': 1, 'Components': 2, 'Euler': 2} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': -2} wind 0 pinch 0
+  ('food-apple-01', 'g00277') {'Boundary': 6, 'NonManifold': 1, 'Degenerate': 0, 'DuplicateFaces': 1, 'Components': 2, 'Euler': 2} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': -2} wind 0 pinch 0
+  ('syn_disconnected_solids', 'g0003615') {'Boundary': 92, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 3, 'Euler': -5} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 3, 'Euler': 6} wind 0 pinch 0
+  ('syn_disconnected_solids', 'g00277') {'Boundary': 92, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 3, 'Euler': -5} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 3, 'Euler': 6} wind 0 pinch 0
+  ('syn_small_cavity', 'g0003615') {'Boundary': 288, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': -9} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': 2} wind 0 pinch 0
+  ('syn_small_cavity', 'g00277') {'Boundary': 288, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': -9} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': 2} wind 0 pinch 0
+  ('utah-teapot-solid', 'g0003615') {'Boundary': 4, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 2, 'Euler': 1} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': 0} wind 0 pinch 0
+  ('utah-teapot-solid', 'g00277') {'Boundary': 4, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 2, 'Euler': 1} in {'Boundary': 0, 'NonManifold': 0, 'Degenerate': 0, 'DuplicateFaces': 0, 'Components': 1, 'Euler': 0} wind 0 pinch 0

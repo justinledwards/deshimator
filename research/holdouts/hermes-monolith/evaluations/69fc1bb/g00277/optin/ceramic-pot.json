@@ -1,0 +1,160 @@
+{
+  "input": "ceramic-pot",
+  "family": "cc0",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "variant": "optin",
+  "target": 1078,
+  "exit": 0,
+  "wall_s": 1.51,
+  "input_triangles": 3592,
+  "report_exists": true,
+  "stl_exists": true,
+  "dsh_exists": true,
+  "passed": false,
+  "geometry_passed": false,
+  "target_met": false,
+  "reduced": false,
+  "accepted": false,
+  "source_free": true,
+  "boundary_trim_applied": false,
+  "mode": "curve-field",
+  "triangle_goal": 1078,
+  "output_triangles": 3982,
+  "warnings": [
+    "Measured boundary trim skipped: input has no open boundary.",
+    "Structural extrusion candidate rejected: no verified straight extrusion axis and supported profile; stepped prismatic candidate rejected: no verified stepped prismatic solid: faces are not orthogonal cap planes plus axis-parallel side walls (draft, bevel/chamfer or freeform surface declined); curved sweep candidate rejected: input not one closed manifold disk sweep solid; variable sweep candidate rejected: input not closed solid; Surface of revolution candidate rejected: no verified closed surface of revolution candidate: multiple meridian profiles are not supported; trying general curve field.",
+    "Source/output axis bounds or spans exceed the declared error goal.",
+    "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+    "The reconstruction is not smaller than this input triangle mesh.",
+    "The local collapse guards stopped above the requested triangle target."
+  ],
+  "recipe_bytes": 91415,
+  "elapsed_ms": 1379.768053,
+  "stl_bytes": 199184,
+  "output_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": -2
+  },
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": -2
+  },
+  "output_winding_errors": 0,
+  "output_pinched_vertices": 0,
+  "validation": {
+    "Held": {
+      "n": 28077,
+      "P95": 0.21127364385539216,
+      "Mean": 0.07548749364286834,
+      "Max": 0.6718185026222693,
+      "WithinHalf": 0.999287673184457
+    },
+    "Forward": {
+      "n": 28077,
+      "P95": 0.21127364385539216,
+      "Mean": 0.07548749364286834,
+      "Max": 0.6718185026222693,
+      "WithinHalf": 0.999287673184457
+    },
+    "Reverse": {
+      "n": 3982,
+      "P95": 0.2576411372597472,
+      "Mean": 0.10352162568112624,
+      "Max": 0.4261176541127366,
+      "WithinHalf": 1
+    },
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "Crossings": 0,
+    "Components": 1,
+    "Euler": -2,
+    "DuplicateFaces": 0,
+    "Pinched": 0,
+    "Winding": 0,
+    "ReferenceTopology": {
+      "Vertices": 1794,
+      "Triangles": 3592,
+      "Edges": 5388,
+      "Boundary": 0,
+      "NonManifold": 0,
+      "Degenerate": 0,
+      "DuplicateFaces": 0,
+      "Components": 1,
+      "Euler": -2
+    },
+    "Passed": true
+  },
+  "strict_topology_pass": true,
+  "normalized_tolerance": 0.27702359923917685,
+  "source_unit_goal": 0.27702359923917685,
+  "area_p95_units": 0.19985990621792157,
+  "worst_local_p95_units": 0.4116327707516495,
+  "worst_local_ratio": 1.4859122900798558,
+  "reverse_area_p95_units": 0.18760064915366154,
+  "high_curvature_p95_units": 0.3227471674046123,
+  "area_p95_norm": 0.19985990621792157,
+  "reverse_p95_norm": 0.18760064915366154,
+  "high_curvature_p95_norm": 0.3227471674046123,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": false,
+    "MaxError": 0.6392068695438979,
+    "Goal": 0.27702359923917685,
+    "InputSpan": [
+      100,
+      56.63471159338951,
+      76.45746994018555
+    ],
+    "OutputSpan": [
+      99.3607931304561,
+      56.4787827187799,
+      76.34510865877195
+    ],
+    "SpanDelta": [
+      -0.6392068695438979,
+      -0.15592887460961435,
+      -0.11236128141359814
+    ]
+  },
+  "volume": {
+    "Applicable": true,
+    "Passed": true,
+    "InputVolume": 191246.91930156865,
+    "OutputVolume": 190555.6293514532,
+    "Delta": -691.2899501154607,
+    "RelativeChangePercent": -0.3614646200001772,
+    "AllowedVolumeError": 5760.048341857443,
+    "Goal": 0.27702359923917685,
+    "Reason": ""
+  },
+  "occupancy": {
+    "Applicable": true,
+    "EstimatedAdded": 329.6543193581292,
+    "EstimatedMissing": 994.5823386926372,
+    "EstimatedXOR": 1324.2366580507664,
+    "EquivalentDisplacement": 0.0636877997345741,
+    "Goal": 0.27702359923917685
+  },
+  "boundary_loops": {
+    "src": 0,
+    "out": 0,
+    "bad": 0
+  },
+  "independent": {
+    "bbox_max_abs_delta": 0.360992,
+    "src_volume": 191246.919,
+    "out_volume": 190555.63
+  },
+  "replay_ok": true,
+  "replay_exit": 0
+}

@@ -1,0 +1,159 @@
+{
+  "input": "3DBenchy_rot37_scale_trans",
+  "family": "cc0-transformed",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 30000,
+  "exit": 0,
+  "wall_s": 7.72,
+  "input_triangles": 225706,
+  "report_exists": true,
+  "stl_exists": true,
+  "dsh_exists": true,
+  "passed": false,
+  "geometry_passed": false,
+  "target_met": true,
+  "reduced": true,
+  "accepted": false,
+  "source_free": true,
+  "boundary_trim_applied": false,
+  "mode": "curve-field",
+  "triangle_goal": 30000,
+  "output_triangles": 30000,
+  "warnings": [
+    "Measured boundary trim skipped: input has no open boundary.",
+    "Structural extrusion candidate rejected: source has invalid vertex fans/winding; stepped prismatic candidate rejected: source has invalid vertex fans/winding; curved sweep candidate rejected: input not one closed manifold disk sweep solid; variable sweep candidate rejected: input not closed solid; Surface of revolution candidate rejected: revolution requires a clean single-component closed source; trying general curve field.",
+    "Source/output axis bounds or spans exceed the declared error goal.",
+    "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+    "Input contains invalid topology; it was not silently treated as a valid shell."
+  ],
+  "recipe_bytes": 200463,
+  "elapsed_ms": 6378.538349,
+  "stl_bytes": 1500084,
+  "output_topology": {
+    "Boundary": 8,
+    "NonManifold": 1,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 3,
+    "Euler": -9
+  },
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 502,
+    "Degenerate": 552,
+    "DuplicateFaces": 9,
+    "Components": 1,
+    "Euler": 277
+  },
+  "output_winding_errors": 0,
+  "output_pinched_vertices": 2,
+  "validation": {
+    "Held": {
+      "n": 39657,
+      "P95": 0.3785861869628899,
+      "Mean": 0.09445660591220505,
+      "Max": 1.621028287535301,
+      "WithinHalf": 0.9740020677307916
+    },
+    "Forward": {
+      "n": 39657,
+      "P95": 0.3785861869628899,
+      "Mean": 0.09445660591220505,
+      "Max": 1.621028287535301,
+      "WithinHalf": 0.9740020677307916
+    },
+    "Reverse": {
+      "n": 30000,
+      "P95": 0.3097827157842101,
+      "Mean": 0.08527361251352565,
+      "Max": 1.7030512394058446,
+      "WithinHalf": 0.9956666666666667
+    },
+    "Boundary": 8,
+    "NonManifold": 1,
+    "Degenerate": 0,
+    "Crossings": 0,
+    "Components": 3,
+    "Euler": -9,
+    "DuplicateFaces": 0,
+    "Pinched": 2,
+    "Winding": 0,
+    "ReferenceTopology": {
+      "Vertices": 112569,
+      "Triangles": 225706,
+      "Edges": 337998,
+      "Boundary": 0,
+      "NonManifold": 502,
+      "Degenerate": 552,
+      "DuplicateFaces": 9,
+      "Components": 1,
+      "Euler": 277
+    },
+    "Passed": false
+  },
+  "strict_topology_pass": false,
+  "normalized_tolerance": 0.04222231724953335,
+  "source_unit_goal": 0.08722604800933054,
+  "area_p95_units": 0.7415352639773594,
+  "worst_local_p95_units": 1.5903582509656509,
+  "worst_local_ratio": 18.232606970747213,
+  "reverse_area_p95_units": 0.26725965973620835,
+  "high_curvature_p95_units": 0.5476275653378625,
+  "area_p95_norm": 0.3589448092847148,
+  "reverse_p95_norm": 0.26725965973620835,
+  "high_curvature_p95_norm": 0.5476275653378625,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": false,
+    "MaxError": 0.9613789462132161,
+    "Goal": 0.08722604800933054,
+    "InputSpan": [
+      206.58754348754886,
+      177.02156448364258,
+      174.42881774902344
+    ],
+    "OutputSpan": [
+      206.87531278020927,
+      176.32257342277734,
+      173.46743880281022
+    ],
+    "SpanDelta": [
+      0.28776929266041407,
+      -0.6989910608652394,
+      -0.9613789462132161
+    ]
+  },
+  "volume": {
+    "Applicable": false,
+    "Passed": false,
+    "InputVolume": 0,
+    "OutputVolume": 0,
+    "Delta": 0,
+    "RelativeChangePercent": 0,
+    "AllowedVolumeError": 0,
+    "Goal": 0,
+    "Reason": "volume requires closed, consistently wound, non-intersecting solids"
+  },
+  "occupancy": {
+    "Applicable": false,
+    "EstimatedAdded": 0,
+    "EstimatedMissing": 0,
+    "EstimatedXOR": 0,
+    "EquivalentDisplacement": 0,
+    "Goal": 0
+  },
+  "boundary_loops": {
+    "src": 0,
+    "out": 0,
+    "bad": 0
+  },
+  "independent": {
+    "bbox_max_abs_delta": 0.532059,
+    "src_volume": 787681.046,
+    "out_volume": 785070.453
+  },
+  "replay_ok": true,
+  "replay_exit": 0
+}

@@ -1,0 +1,30 @@
+{
+  "input": "LowPoly_Trenchy",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 23989,
+  "input_triangles": 79964,
+  "input_sha256": "2f3c14980757283a94816c0bf4cc2819931697cc759af0bec12f04dde3bea7af",
+  "argv": [
+    "./bin/deshimator-69fc1bb",
+    "pack",
+    "-in",
+    "./inputs/cc0/LowPoly_Trenchy.stl",
+    "-out",
+    "./runs/69fc1bb/g0003615/optin/LowPoly_Trenchy/LowPoly_Trenchy",
+    "-target",
+    "23989",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.0003615",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 2.75
+}

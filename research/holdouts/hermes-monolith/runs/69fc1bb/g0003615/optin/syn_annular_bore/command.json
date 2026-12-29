@@ -1,0 +1,30 @@
+{
+  "input": "syn_annular_bore",
+  "family": "synthetic",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 154,
+  "input_triangles": 512,
+  "input_sha256": "e2a26c8201168167f6a1143f8d302e282dad61e5cc9babaffc75731ee7a493c3",
+  "argv": [
+    "./bin/deshimator-69fc1bb",
+    "pack",
+    "-in",
+    "./inputs/synthetic/syn_annular_bore.stl",
+    "-out",
+    "./runs/69fc1bb/g0003615/optin/syn_annular_bore/syn_annular_bore",
+    "-target",
+    "154",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.0003615",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 0.2
+}

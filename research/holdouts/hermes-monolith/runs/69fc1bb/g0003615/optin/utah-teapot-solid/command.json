@@ -1,0 +1,30 @@
+{
+  "input": "utah-teapot-solid",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 2831,
+  "input_triangles": 9438,
+  "input_sha256": "0ba068b3ffd2a927b72d5037a163fcc17860bc474c06f0e85a78ad34faccce15",
+  "argv": [
+    "./bin/deshimator-69fc1bb",
+    "pack",
+    "-in",
+    "./inputs/cc0/utah-teapot-solid.stl",
+    "-out",
+    "./runs/69fc1bb/g0003615/optin/utah-teapot-solid/utah-teapot-solid",
+    "-target",
+    "2831",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.0003615",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 0.94
+}

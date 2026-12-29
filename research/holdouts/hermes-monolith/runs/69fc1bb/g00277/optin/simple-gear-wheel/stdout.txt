@@ -1,0 +1,1 @@
+./runs/69fc1bb/g00277/optin/simple-gear-wheel/simple-gear-wheel: 3072 -> 676 triangles; area P95 1.1868e-11 source units; 2111-byte recipe; geometry-passed=true; target-met=true; accepted=true

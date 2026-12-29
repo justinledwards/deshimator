@@ -1,0 +1,30 @@
+{
+  "input": "croissant",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 597,
+  "input_triangles": 1990,
+  "input_sha256": "0a4534060417162de32ae9b3363d52f09978a594ef50fb25d8fda5d3f3a4bd52",
+  "argv": [
+    "./bin/deshimator-69fc1bb",
+    "pack",
+    "-in",
+    "./inputs/cc0/croissant.stl",
+    "-out",
+    "./runs/69fc1bb/g0003615/optin/croissant/croissant",
+    "-target",
+    "597",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.0003615",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 0.75
+}

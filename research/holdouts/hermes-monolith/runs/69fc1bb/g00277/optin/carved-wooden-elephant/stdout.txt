@@ -1,0 +1,1 @@
+./runs/69fc1bb/g00277/optin/carved-wooden-elephant/carved-wooden-elephant: 2752 -> 4908 triangles; area P95 0.21234 source units; 96904-byte recipe; geometry-passed=false; target-met=false; accepted=false

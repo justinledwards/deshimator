@@ -1,0 +1,1 @@
+./runs/69fc1bb/g0003615/optin/syn_small_protrusion/syn_small_protrusion: 68 -> 28 triangles; area P95 8.2863e-15 source units; 236-byte recipe; geometry-passed=true; target-met=false; accepted=false

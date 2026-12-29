@@ -1,0 +1,30 @@
+{
+  "input": "carved-wooden-elephant",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "variant": "optin",
+  "target": 826,
+  "input_triangles": 2752,
+  "input_sha256": "31602fe1cd6b4284b6d46751a5e6716fca261f5a837fb63746e0caeb4a9507ff",
+  "argv": [
+    "./bin/deshimator-69fc1bb",
+    "pack",
+    "-in",
+    "./inputs/cc0/carved-wooden-elephant.stl",
+    "-out",
+    "./runs/69fc1bb/g0003615/optin/carved-wooden-elephant/carved-wooden-elephant",
+    "-target",
+    "826",
+    "-auto-structural",
+    "-boundary-trim",
+    "-relative-goal",
+    "0.0003615",
+    "-attempts",
+    "3",
+    "-detail",
+    "25000"
+  ],
+  "exit": 0,
+  "wall_s": 1.19
+}
