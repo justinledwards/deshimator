@@ -36,6 +36,7 @@ type Config struct {
 	CompleteCells             bool // experimental: preserve entire sign-crossing cell connectivity
 	Padding                   float64
 	Repair                    RepairConfig
+	BoundaryTrim              *MeasuredBoundary `json:",omitempty"`
 }
 type Mesh struct {
 	Position             []float64 `json:"position"`
@@ -704,7 +705,7 @@ func fieldFromSamples(r Recipe, c Config, pts []sample) Mesh {
 	m.Grid = dims
 	m.RollingSlabs = slab
 	m.LatticeBytes = storage * 56
-	return m
+	return trimMeasuredBoundary(m, c.BoundaryTrim, c.Support)
 }
 func compact(P []Vec, F [][3]int) Mesh {
 	used := make([]bool, len(P))

@@ -177,6 +177,7 @@ func RestoreCoordinates(m *Mesh, c Config) {
 }
 
 type BuildOptions struct {
+	BoundaryTrim      bool    // experimental source-free measured open-boundary trim
 	AutoStructural    bool    // try verified analytic structure before generic field
 	RelativeTolerance float64 // fraction of rotation-invariant intrinsic extent; absolute argument wins
 
@@ -200,39 +201,40 @@ type BuildOptions struct {
 	PlanarReserve                                                                   int
 }
 type BuildReport struct {
-	SourceInputCrossings                                     int // -1 if invalid topology precludes a solid-volume check
-	Occupancy                                                OccupancyReport
-	Dimensions                                               DimensionReport
-	Volume                                                   VolumeReport
-	Mode                                                     string
-	SourcePinchedVertices, SourceWindingErrors               int
-	OutputPinchedVertices, OutputWindingErrors               int
-	SourceCrossingsBefore                                    int
-	SourceRepairMaxMove                                      float64
-	SourceSelectedWeight                                     float64
-	Input, Output                                            Topology
-	Validation                                               Validation
-	Detail                                                   DetailReport
-	Passed                                                   bool // legacy geometry-only gate
-	GeometryPassed, TargetMet, Reduced, Accepted, SourceFree bool
-	Warnings                                                 []string
-	Transform                                                CoordinateTransform
-	SourceUnitsP95                                           float64
-	NormalizedTolerance                                      float64
-	Curves, Controls, Attempts                               int
-	CurvatureGuides                                          int
-	Thickness                                                ThicknessReport
-	MeasurementMS, SolveMS, ElapsedMS                        float64
-	RecipeBytes, STLBytes                                    int
-	TriangleGoal                                             int
-	SourceUnitGoal                                           float64
-	SelectedAngles                                           Vec
-	Parallel                                                 ParallelReport
-	MeasurementTopology                                      Topology
-	Options                                                  BuildOptions
-	PlanarRegions                                            []PlaneRegion
-	PlanarRegionErrors                                       []map[string]DistStats
-	PlanarTrianglesReallocated                               int
+	SourceBoundaryLoops, OutputBoundaryLoops, OutputBoundaryBadVertices int
+	SourceInputCrossings                                                int // -1 if invalid topology precludes a solid-volume check
+	Occupancy                                                           OccupancyReport
+	Dimensions                                                          DimensionReport
+	Volume                                                              VolumeReport
+	Mode                                                                string
+	SourcePinchedVertices, SourceWindingErrors                          int
+	OutputPinchedVertices, OutputWindingErrors                          int
+	SourceCrossingsBefore                                               int
+	SourceRepairMaxMove                                                 float64
+	SourceSelectedWeight                                                float64
+	Input, Output                                                       Topology
+	Validation                                                          Validation
+	Detail                                                              DetailReport
+	Passed                                                              bool // legacy geometry-only gate
+	GeometryPassed, TargetMet, Reduced, Accepted, SourceFree            bool
+	Warnings                                                            []string
+	Transform                                                           CoordinateTransform
+	SourceUnitsP95                                                      float64
+	NormalizedTolerance                                                 float64
+	Curves, Controls, Attempts                                          int
+	CurvatureGuides                                                     int
+	Thickness                                                           ThicknessReport
+	MeasurementMS, SolveMS, ElapsedMS                                   float64
+	RecipeBytes, STLBytes                                               int
+	TriangleGoal                                                        int
+	SourceUnitGoal                                                      float64
+	SelectedAngles                                                      Vec
+	Parallel                                                            ParallelReport
+	MeasurementTopology                                                 Topology
+	Options                                                             BuildOptions
+	PlanarRegions                                                       []PlaneRegion
+	PlanarRegionErrors                                                  []map[string]DistStats
+	PlanarTrianglesReallocated                                          int
 }
 type BuildResult struct {
 	Mesh   Mesh        `json:"mesh"`
@@ -410,6 +412,17 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	}
 	measurementMesh := RefineForMeasurement(measurementSource, max(2.5, o.Spacing*1.5))
 	cfg := Config{Step: o.Grid, Support: o.Support, SampleStep: min(.45, o.Grid*.45), HermiteQEF: o.HermiteQEF, CompleteCells: o.CompleteCells, Padding: o.Padding, Slab: o.Slab, Repair: RepairConfig{Enabled: o.RepairHoles, MaxPerimeter: o.RepairPerimeter, TinyComponent: o.TinyComponent}, Simplify: SimplifyConfig{Rounds: 32, MaxTriangles: o.Target, MaxError: o.CollapseError, MaxEdge: o.Grid * 2.6, MinDot: o.MinDot}}
+	if o.BoundaryTrim {
+		if refTopo.Boundary == 0 || refTopo.NonManifold != 0 || refFans != 0 || refWinding != 0 {
+			return out, fmt.Errorf("measured boundary trim requires clean, oriented open surface")
+		}
+		cfg.Simplify.BoundaryError = min(.10, .15*o.Tolerance)
+		cfg.Simplify.Rounds = 64
+		cfg.BoundaryTrim, e = measureBoundary(measurementSource, min(o.FitTolerance, .25*o.Tolerance), o.Quantization)
+		if e != nil {
+			return out, e
+		}
+	}
 	if o.PlanarOptimize {
 		cfg.Simplify.Planes = DetectPlanarRegions(measurementSource, o.PlanarBand, o.PlanarMinArea, .97)
 		cfg.Simplify.PlanarPost = true
@@ -447,6 +460,10 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 			frames = append(frames, add(base, v))
 		}
 	}
+	sourceLoops, sourceBadBoundary := 0, 0
+	if o.BoundaryTrim {
+		sourceLoops, sourceBadBoundary = BoundaryLoopTopology(measurementSource.Index)
+	}
 	bestScore := math.Inf(1)
 	var best Result
 	var bestCfg Config
@@ -459,7 +476,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	var bestFans, bestWinding int
 	var bestDimensions DimensionReport
 	var bestVolume VolumeReport
-	var pass bool
+	var pass, strictPass bool
 	tries := 0
 	var lastErr error
 	cachedFrame := Vec{math.Inf(1), 0, 0}
@@ -548,6 +565,10 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		} else {
 			topologyOK = topologyOK && t.Boundary > 0
 		}
+		if o.BoundaryTrim {
+			loops, bad := BoundaryLoopTopology(m.Mesh.Index)
+			topologyOK = topologyOK && sourceBadBoundary == 0 && bad == 0 && loops == sourceLoops && t.Euler == refTopo.Euler
+		}
 		local := 0.
 		if len(d.WorstBins) > 0 {
 			local = d.WorstBins[0].Stats.P95
@@ -566,13 +587,15 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 				score += .005 * float64(t.Boundary)
 			}
 		}
-		if (candidatePass && !pass) || (candidatePass == pass && score < bestScore) {
+		candidateStrict := candidatePass && t.Triangles <= o.Target && t.Triangles < in.Triangles
+		if (candidateStrict && !strictPass) || (candidateStrict == strictPass && ((candidatePass && !pass) || (candidatePass == pass && score < bestScore))) {
+			strictPass = candidateStrict
 			bestScore = score
 			bestFans, bestWinding = fans, winding
 			bestDimensions, bestVolume = dim, vol
 			best, bestCfg, bestRecipe, bestAngles, bv, bt, bd, bestPair, pass = m, cfg, chosen, angles, v, t, d, pr, candidatePass
 		}
-		if pass && !o.AngleSearch && o.PairMode == 0 {
+		if strictPass && !o.AngleSearch && o.PairMode == 0 {
 			break
 		}
 	}
@@ -648,7 +671,11 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		warnings = append(warnings, "Provisional: at least one topology or surface-error gate failed. Inspect before use.")
 	}
 	if in.Boundary > 0 {
-		warnings = append(warnings, "Input is open. The solver does not guarantee exact boundary-loop correspondence.")
+		if o.BoundaryTrim {
+			warnings = append(warnings, "Measured open-boundary trim is experimental; loop count and Euler are checked, not exact pointwise boundary correspondence.")
+		} else {
+			warnings = append(warnings, "Input is open. The solver does not guarantee exact boundary-loop correspondence.")
+		}
 	}
 	if in.NonManifold > 0 || in.DuplicateFaces > 0 || in.Degenerate > 0 {
 		if o.CleanSource && refTopo.NonManifold == 0 && refTopo.Degenerate == 0 && refTopo.DuplicateFaces == 0 {
@@ -675,6 +702,10 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		out.Report.Mode = "intrinsic-only"
 	} else {
 		out.Report.Mode = "curve-field"
+	}
+	if o.BoundaryTrim {
+		out.Report.SourceBoundaryLoops = sourceLoops
+		out.Report.OutputBoundaryLoops, out.Report.OutputBoundaryBadVertices = BoundaryLoopTopology(best.Mesh.Index)
 	}
 	finalizeBuildFlags(&out)
 	if in.Triangles <= 150000 {

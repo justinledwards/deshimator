@@ -9,6 +9,7 @@ details{border:1px solid var(--rule);border-radius:6px;margin-top:12px;padding:1
 <p id="mode-note" class="hint">Curve-only reconstruction produces a self-contained DSH recipe and STL.</p>
 <label class="single">Triangle target (0 = auto)<input data-setting id="target" type="number" min="0" max="2000000" step="1" value="0"></label>
 <details id="advanced"><summary>Advanced goals &amp; parameters</summary>
+<label class="check"><input data-setting id="boundary-trim" type="checkbox"> Follow measured open boundaries (experimental; open scans only)</label>
 <div class="preset"><button type="button" id="precision">Precision preset</button><button type="button" id="reset-settings">Reset defaults</button></div>
 <p class="hint">All distances below are normalized to a longest extent of 100 unless labeled source units. P95 is a statistical goal, not a maximum error guarantee.</p>
 <div id="source-params" hidden><h4>Source-detail settings</h4>

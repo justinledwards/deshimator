@@ -180,6 +180,9 @@ func EncodeDeshimator(w io.Writer, r Recipe, c Config) error {
 	if e != nil {
 		return e
 	}
+	if len(settings) > 65536 {
+		return fmt.Errorf("Deshimator settings exceed supported size")
+	}
 	if _, e = w.Write(containerMagic[:]); e != nil {
 		return e
 	}
