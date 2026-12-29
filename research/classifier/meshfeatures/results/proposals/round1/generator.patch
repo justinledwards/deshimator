@@ -1,0 +1,81 @@
+--- shapes.go
++++ shapes.go
+@@ -237,21 +237,8 @@
+ 				return point{u * (1 + .4*v), height * v, b*math.Cos(2*u) + c*v*math.Sin(3*u)}
+ 			case 4:
+ 				return point{math.Sin(u * 1.75), height * v, (1.45 + a) * math.Cos(u*1.75)}
+-			case 5:
++			default:
+ 				return point{v * height * math.Cos(u*1.7), v * height * math.Sin(u*1.7), u * a}
+-			case 6:
+-				// Generalized extrusions with wide, noncircular profiles.
+-				t := u * (1.3 + width*.85)
+-				return point{math.Sin(t) + offset*math.Cos(t), height * v, (.9+2*a)*math.Cos(t) + c*math.Sin(2*t)}
+-			case 7:
+-				// Two rails with independently changing ruling direction.
+-				t := (1.1 + width) * u
+-				return point{v*math.Cos(t)*height + b*u*u, v*math.Sin(t)*height + c*math.Cos(2*u), u*a + .1*v}
+-			case 8:
+-				// Superposed polynomial and nonpolynomial extruded graph.
+-				return point{u, v * height, a*math.Exp(1.3*u) + b*u*u*u*u}
+-			default:
+-				return point{u + .18*v*math.Sin(u*2), v * (height + .18*math.Cos(2.8*u)), a*math.Sin(2.1*u) + v*b*math.Sin(1.3*u+offset)}
+ 			}
+ 		case 7:
+ 			if law%2 == 0 {
+@@ -272,14 +259,6 @@
+ 					beam = .91 - .35*u*u - .15*u*u*u - .16*math.Pow(u, 4)
+ 					rocker = c*u*u + .27*math.Pow(u, 4)
+ 					flare = .19 + 1.26*t - .63*t*t + .29*t*t*t
+-				case Expansion:
+-					beam = .78 + .13*math.Cos(3.1*u) - .11*u
+-					rocker = .13 * (u - offset) * (u - offset)
+-					flare = .13 + 1.4*t - .48*t*t
+-				case Challenge:
+-					beam = .43 + .53*(1-u*u)*(1+.18*u)
+-					rocker = .34 * math.Pow(math.Abs(u-offset), 2.7)
+-					flare = .09 + math.Sqrt(.06+t) - .08*t*t
+ 				}
+ 				return point{u * (2.2 + height), a*beam*flare + .04*t*t*math.Sin(2*u), rocker + t*(.6+b) + .13*t*u}
+ 			}
+@@ -299,12 +278,6 @@
+ 			if split == Holdout {
+ 				w, h = 1+a*.55*u, 1+b*math.Cos(2.5*u)+.12*u
+ 			}
+-			if split == Expansion {
+-				w, h = 1-.35*u*u+c*u, 1+.14*math.Cos(3*u)-b*u
+-			}
+-			if split == Challenge {
+-				w, h = 1+c*math.Sin(2.3*u)+.13*u, 1-a*.45*u+.12*math.Cos(2*u)
+-			}
+ 			return point{u * (1 + height), w*math.Cos(theta) + c*u*u, h * math.Sin(theta) * .65}
+ 		case 8:
+ 			if law%2 == 1 {
+@@ -323,12 +296,6 @@
+ 			if split == Holdout {
+ 				z = a*math.Exp(-5*((u-offset)*(u-offset)+v*v)) - b*math.Exp(-10*((u+.45)*(u+.45)+(v-.39)*(v-.39))) + .2*u*v
+ 			}
+-			if split == Expansion {
+-				z = a*math.Sin(3*u+.7*v)*math.Sin(3*v) + b*math.Cos(4*u-2*v)
+-			}
+-			if split == Challenge {
+-				z = b*math.Cos(4*u+3*v) + a*math.Sin(4*v-1.2*u) + c*u*v*v
+-			}
+ 			return point{u, v * height, z}
+ 		case 9:
+ 			// No single clear solver: a crease crossing a proposed patch,
+@@ -345,14 +312,6 @@
+ 				z = .55*a*math.Abs(u+.4) + b*math.Abs(u-.4)
+ 			case 5:
+ 				z = .001 * a * u * u * (1 + v*.28)
+-			case 6:
+-				z = .45*math.Abs(v-u*.3) + a*.15*u*u
+-			case 7:
+-				z = .0006 * a * math.Cos(u*2.7) * v
+-			case 8:
+-				z = .65*math.Abs(v+.4*u-offset) + c*u*u
+-			case 9:
+-				z = .00055 * a * (v*v - u*u)
+ 			}
+ 			return point{u, v * height, z}
+ 		}

@@ -1,0 +1,70 @@
+{
+  "modelSHA256": "97c4b08228df948217faeca218362db4f11152d85790195e3f2687c1c67a8593",
+  "training": {
+    "extraData": {
+      "split": "expansion",
+      "seed": 5413963,
+      "parents": 6000,
+      "laws": [
+        "edge-notch-plane",
+        "ramp-plane",
+        "edge-notch-cylinder",
+        "ramp-cylinder",
+        "edge-notch-cone",
+        "ramp-cone",
+        "edge-notch-sphere",
+        "ramp-sphere",
+        "edge-notch-torus",
+        "ramp-torus",
+        "bowed-rail",
+        "winding-rail",
+        "arc-extrusion",
+        "rotating-ruling",
+        "displaced-hull",
+        "bulged-stations",
+        "bent-graph",
+        "variable-rail",
+        "folded-join",
+        "shallow-warp"
+      ],
+      "cleanParentDigest": "a182cbb043fc6070c3db653d12d4d88237b5e2de004084dd992977554b1f4821"
+    },
+    "config": {
+      "trees": 24,
+      "maxDepth": 12,
+      "minLeaf": 6,
+      "columnsPerSplit": 9,
+      "seed": 791339
+    },
+    "data": {
+      "split": "training",
+      "seed": 2074183,
+      "parents": 11000,
+      "laws": [
+        "skew-sheet",
+        "wavy-sheet",
+        "skew-cylinder",
+        "wave-cylinder",
+        "skew-cone",
+        "wave-cone",
+        "skew-sphere",
+        "wave-sphere",
+        "skew-torus",
+        "wave-torus",
+        "rail-skew",
+        "rail-wave",
+        "wave-extrusion",
+        "twisted-pair",
+        "parabolic-hull",
+        "oval-stations",
+        "waves-and-peaks",
+        "varying-tube",
+        "v-join",
+        "shallow-arc"
+      ],
+      "cleanParentDigest": "e35c15926fe838b6d9fc6d91f254a7d495a0256db92ce4c5729c9cca7497795d"
+    },
+    "bytesCompact": 60035,
+    "bytesJSON": 211970
+  }
+}

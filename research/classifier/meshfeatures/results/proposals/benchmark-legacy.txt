@@ -1,0 +1,16 @@
+goos: darwin
+goarch: arm64
+pkg: meshfeatures/forest
+cpu: Apple M3
+BenchmarkActualForest/json_tree-8         	  335245	      1416 ns/op	      80 B/op	       1 allocs/op
+BenchmarkActualForest/json_tree-8         	  328993	      1441 ns/op	      80 B/op	       1 allocs/op
+BenchmarkActualForest/json_tree-8         	  334179	      1436 ns/op	      80 B/op	       1 allocs/op
+BenchmarkActualForest/json_tree-8         	  344526	      1413 ns/op	      80 B/op	       1 allocs/op
+BenchmarkActualForest/json_tree-8         	  335048	      1428 ns/op	      80 B/op	       1 allocs/op
+BenchmarkActualForest/compact_tree-8      	  545440	       839.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkActualForest/compact_tree-8      	  539323	       834.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkActualForest/compact_tree-8      	  579231	       831.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkActualForest/compact_tree-8      	  580773	       832.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkActualForest/compact_tree-8      	  580234	       829.5 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	meshfeatures/forest	4.936s

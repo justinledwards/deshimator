@@ -1,0 +1,42 @@
+{
+  "modelSHA256": "6878823323f90f87b2d9e0158e39143227e49e984a987c6c52e9044ea49d380c",
+  "training": {
+    "config": {
+      "trees": 36,
+      "maxDepth": 12,
+      "minLeaf": 6,
+      "columnsPerSplit": 9,
+      "seed": 791339
+    },
+    "data": {
+      "split": "training",
+      "seed": 2074183,
+      "parents": 11000,
+      "laws": [
+        "skew-sheet",
+        "wavy-sheet",
+        "skew-cylinder",
+        "wave-cylinder",
+        "skew-cone",
+        "wave-cone",
+        "skew-sphere",
+        "wave-sphere",
+        "skew-torus",
+        "wave-torus",
+        "rail-skew",
+        "rail-wave",
+        "wave-extrusion",
+        "twisted-pair",
+        "parabolic-hull",
+        "oval-stations",
+        "waves-and-peaks",
+        "varying-tube",
+        "v-join",
+        "shallow-arc"
+      ],
+      "cleanParentDigest": "e35c15926fe838b6d9fc6d91f254a7d495a0256db92ce4c5729c9cca7497795d"
+    },
+    "bytesCompact": 74123,
+    "bytesJSON": 261914
+  }
+}

@@ -71,3 +71,6 @@ These have reproducible positive and negative tests; retain opt-in settings unti
 
 ### 5:29 PM ET — independent release candidate audit complete
 - Hermes completed all 120 runs on 20 models at two goals and three modes; 80/80 source-free STL replays were exact. Opt-in accepted 2/40 (same external gear at both goals), default 0/40, source-detail 3/40. Geometry-only opt-in 8/40, source-detail 23/40. [Complete independent report, scripts, row-level evidence](research/holdouts/hermes-monolith/REPORT-release-candidate.md). Release candidate remains separate, main untouched. Mixed feature segmentation and generic closed-surface reconstruction still need work.
+
+### Classifier worker complete
+- Native Codex trained a separate pure-Go structural proposer. 60,035-byte weights, 89.19% top-one and 99.75% top-three on the reserved synthetic 1600-patch holdout. Offline package tests passed independently. Model is not yet in the reconstruction runtime: triangulation sensitivity means it should rank hypotheses only, with ordinary fit and replay gates intact. [Archived classifier and evaluation](research/classifier/README.md).

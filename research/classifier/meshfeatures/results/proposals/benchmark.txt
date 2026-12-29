@@ -1,0 +1,47 @@
+go version go1.27.4 darwin/arm64
+goos: darwin
+goarch: arm64
+pkg: meshfeatures/proposal
+cpu: Apple M3
+BenchmarkProposal/role_JSON-8         	  424852	       984.8 ns/op	      80 B/op	       1 allocs/op
+BenchmarkProposal/role_JSON-8         	  483376	       952.8 ns/op	      80 B/op	       1 allocs/op
+BenchmarkProposal/role_JSON-8         	  505246	      1019 ns/op	      80 B/op	       1 allocs/op
+BenchmarkProposal/role_JSON-8         	  432200	      1004 ns/op	      80 B/op	       1 allocs/op
+BenchmarkProposal/role_JSON-8         	  496951	       987.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkProposal/role_compact-8      	  544070	       856.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/role_compact-8      	  562200	       845.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/role_compact-8      	  578175	       846.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/role_compact-8      	  589646	       848.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/role_compact-8      	  569698	       862.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/structural_compact-8         	  957255	       461.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/structural_compact-8         	 1000000	       471.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/structural_compact-8         	  918645	       450.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/structural_compact-8         	 1000000	       432.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/structural_compact-8         	 1000000	       428.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/ranked-8                     	  692419	       611.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/ranked-8                     	  682216	       618.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/ranked-8                     	  704314	       637.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/ranked-8                     	  786326	       599.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/ranked-8                     	  699721	       623.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkProposal/all_fits-8                   	       1	 539039084 ns/op	       987.0 patches/op	 6423904 B/op	    9447 allocs/op
+BenchmarkProposal/all_fits-8                   	       1	 539210667 ns/op	       987.0 patches/op	 6423904 B/op	    9447 allocs/op
+BenchmarkProposal/all_fits-8                   	       1	 531360750 ns/op	       987.0 patches/op	 6423904 B/op	    9447 allocs/op
+BenchmarkProposal/all_fits-8                   	       1	 528897791 ns/op	       987.0 patches/op	 6423904 B/op	    9447 allocs/op
+BenchmarkProposal/all_fits-8                   	       1	 529269291 ns/op	       987.0 patches/op	 6423904 B/op	    9447 allocs/op
+BenchmarkProposal/all_inspect-8                	       1	 606011625 ns/op	       987.0 patches/op	10452400 B/op	   26894 allocs/op
+BenchmarkProposal/all_inspect-8                	       1	 606269083 ns/op	       987.0 patches/op	10452400 B/op	   26894 allocs/op
+BenchmarkProposal/all_inspect-8                	       1	 606540542 ns/op	       987.0 patches/op	10452400 B/op	   26894 allocs/op
+BenchmarkProposal/all_inspect-8                	       1	 604949459 ns/op	       987.0 patches/op	10452400 B/op	   26894 allocs/op
+BenchmarkProposal/all_inspect-8                	       1	 608055000 ns/op	       987.0 patches/op	10452400 B/op	   26894 allocs/op
+BenchmarkCompactLoad/role-8                    	   11803	     40574 ns/op	  223731 B/op	      51 allocs/op
+BenchmarkCompactLoad/role-8                    	   10000	     40276 ns/op	  223731 B/op	      51 allocs/op
+BenchmarkCompactLoad/role-8                    	   10000	     40602 ns/op	  223731 B/op	      51 allocs/op
+BenchmarkCompactLoad/role-8                    	   10000	     40525 ns/op	  223729 B/op	      51 allocs/op
+BenchmarkCompactLoad/role-8                    	   10000	     40214 ns/op	  223730 B/op	      51 allocs/op
+BenchmarkCompactLoad/structural-8              	   15945	     30117 ns/op	  167856 B/op	      79 allocs/op
+BenchmarkCompactLoad/structural-8              	   15745	     30323 ns/op	  167856 B/op	      79 allocs/op
+BenchmarkCompactLoad/structural-8              	   15916	     30239 ns/op	  167856 B/op	      79 allocs/op
+BenchmarkCompactLoad/structural-8              	   15936	     30010 ns/op	  167856 B/op	      79 allocs/op
+BenchmarkCompactLoad/structural-8              	   16165	     29727 ns/op	  167856 B/op	      79 allocs/op
+PASS
+ok  	meshfeatures/proposal	21.662s
