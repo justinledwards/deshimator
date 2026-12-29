@@ -1,0 +1,32 @@
+{
+  "radius": 0.20103471197491357,
+  "centerMeasuredXZ": [
+    -27.2771632246804,
+    10.526826303530619
+  ],
+  "centerProjectedXZ": [
+    -27.2771632246804,
+    10.527183294846976
+  ],
+  "topTangentXZ": [
+    -27.268995815651998,
+    10.728052030215622
+  ],
+  "wallTangentXZ": [
+    -27.08345775777928,
+    10.580971281530394
+  ],
+  "topNormalXZ": [
+    0.04062685965108605,
+    0.9991743883201226
+  ],
+  "wallNormalXZ": [
+    0.963542390257917,
+    0.2675557178907977
+  ],
+  "fadeY": [
+    8.35,
+    9.03
+  ],
+  "scope": "Rear inner lip direct arc fitted independently and projected to exact top support; straight rear parent only."
+}
