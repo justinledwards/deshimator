@@ -185,3 +185,35 @@ and magnified aft corners (gold reference, pink earlier spline, cyan
 analytic prediction). See operation-graph.json for the provisional
 construction dependencies and rejected proposals. Full-solid validation
 and independent surface coverage still required.
+
+## Boundary gate correction (Dec 29, 11:34 ET)
+
+The user identified a remaining wrong cut at both bottom rear corners.
+Although the analytic fillet prediction had .001956 mm P95, the actual
+tessellated bottom reused angles from the rail and skipped almost the entire
+rear arc: straight chord (-23.3336,6.6005) to (-25.0017,4.6204). The
+measured source-to-polyline worst error was .570555 mm, and P95 .569531 mm.
+Global area statistics had hidden this local failure. Consequently all
+future operation fits must validate the final output boundary and actual
+surface normals, not just the underlying continuous model.
+
+Independent original bottom support fits extend x=-25 and
+y=±(.06x+8) to virtual corners (-25,±6.5). Unconstrained horizontal
+circle fit radius 1.692/1.693 mm, P95 ~.0027; forced planar tangent
+circle radius ~1.727 mm, P95 ~.0075. Neither is the actual rolling
+radius. The independent 3D normal cuts show 2.0 mm as reported above,
+and the horizontal cross-section is oblique.
+
+New experiment: choose actual bottom and intermediate tessellation
+independently from the upper rail, refine only aft intervals to .005 mm
+sag, add the actual projected tangent curve crossing at z=0 rather than
+snapping to a nearest old vertex. Bottom nodes 200 -> 232. Actual
+rear arc source-to-output-edge P95 .0039513, max .0047306 mm. Whole
+trimmed hull 13118 triangles, bidirectional P95 .03351/.02455,
+99.61%/99.9867% within .1 mm. With bottom relief 17096 triangles,
+8719 vertices, 344 intended open edges, one component, zero proper
+crossings/nonmanifold/degenerate/duplicate faces. Still visible
+faceting on the stern wall: address longitudinal fillet tessellation,
+rather than declare a visually finished wall. See
+Benchy-bottom-corrected-cut.png, compare actual previous chord (pink),
+original (gold), and new actual boundary (cyan).
