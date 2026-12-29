@@ -1,0 +1,33 @@
+{
+  "areaP95": 0.04323753309505493,
+  "crossings": 76,
+  "crossingsChecked": true,
+  "curvatureP95": 0.03116799246298341,
+  "elapsedMS": 6388.035,
+  "input": {
+    "Vertices": 50461,
+    "Triangles": 100922,
+    "Edges": 151383,
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": 0
+  },
+  "output": {
+    "Vertices": 277788,
+    "Triangles": 555588,
+    "Edges": 833367,
+    "Boundary": 0,
+    "NonManifold": 15,
+    "Degenerate": 12,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": 9
+  },
+  "pinched": 3,
+  "reverseP95": 0.04290151160012785,
+  "winding": 15,
+  "worstP95": 0.07060293796337924
+}

@@ -164,7 +164,16 @@ func segmentTriangle(a, b Vec, t tri) bool {
 	r := f * dot(e2, q)
 	return r > 1e-7 && r < 1-1e-7
 }
-func (t *tree) crossings() int {
+func (t *tree) crossings() int { return t.crossingAudit(nil) }
+
+// CrossingLocations returns intersection pair centroids for diagnostics.
+// Values are in the coordinates of the supplied mesh.
+func CrossingLocations(p []float64, idx []int) []Vec {
+	var loc []Vec
+	makeTree(p, idx).crossingAudit(func(a, b Vec) { loc = append(loc, mul(add(a, b), .5)) })
+	return loc
+}
+func (t *tree) crossingAudit(report func(Vec, Vec)) int {
 	count := 0
 	for i, a := range t.t {
 		var visit func(*node)
@@ -198,6 +207,9 @@ func (t *tree) crossings() int {
 				}
 				if segmentTriangle(a.a, a.b, b) || segmentTriangle(a.b, a.c, b) || segmentTriangle(a.c, a.a, b) || segmentTriangle(b.a, b.b, a) || segmentTriangle(b.b, b.c, a) || segmentTriangle(b.c, b.a, a) {
 					count++
+					if report != nil {
+						report(a.center, b.center)
+					}
 				}
 			}
 		}

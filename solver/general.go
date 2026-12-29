@@ -177,7 +177,7 @@ func RestoreCoordinates(m *Mesh, c Config) {
 }
 
 type BuildOptions struct {
-	ThinAware, CompleteCells                                                        bool
+	ThinAware, CompleteCells, CurvatureOnly                                         bool
 	CurvatureSeeds                                                                  int // experimental additional connected-surface guide budget
 	SourceDetail                                                                    bool
 	SourceCollapseError, SourceFeatureAngle, SourceFeatureWeight, SourceRepairLimit float64
@@ -385,6 +385,9 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	edgeLimit := max(o.Grid*2.6, min(18., 2.5*math.Sqrt(area/float64(o.Target))))
 	var measure float64
 	var guidance []Curve
+	if o.CurvatureOnly && o.CurvatureSeeds == 0 {
+		o.CurvatureSeeds = 72
+	}
 	if o.CurvatureSeeds > 0 {
 		ms := time.Now()
 		g, err := DiscoverCurvatureGuides(measurementSource, o.CurvatureSeeds, .00025)
@@ -437,7 +440,23 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		angles := frames[j%len(frames)]
 		if angles != cachedFrame {
 			ms := time.Now()
-			r, held, e = MeasureOriented(measurementMesh, o.Spacing, o.FitTolerance, angles)
+			if o.CurvatureOnly {
+				if len(guidance) == 0 {
+					return out, fmt.Errorf("no intrinsic guide curves fit")
+				}
+				r = Recipe{}
+				r.Lo = Vec{math.Inf(1), math.Inf(1), math.Inf(1)}
+				r.Hi = Vec{math.Inf(-1), math.Inf(-1), math.Inf(-1)}
+				for i, v := range measurementSource.Position {
+					k := i % 3
+					r.Lo[k] = min(r.Lo[k], v)
+					r.Hi[k] = max(r.Hi[k], v)
+				}
+				held = nil
+				e = nil
+			} else {
+				r, held, e = MeasureOriented(measurementMesh, o.Spacing, o.FitTolerance, angles)
+			}
 			measure += float64(time.Since(ms)) / 1e6
 			if e != nil {
 				lastErr = e

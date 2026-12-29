@@ -49,6 +49,7 @@ func opts(f *flag.FlagSet) *options {
 	f.Float64Var(&o.AngleStep, "angle-step", 15, "angle search step degrees")
 	f.BoolVar(&o.CompleteCells, "complete-cells", false, "experimental keep all finite sign-crossing edges")
 	f.BoolVar(&o.ThinAware, "thin-aware", false, "experimental measured-thickness lattice sizing")
+	f.BoolVar(&o.CurvatureOnly, "curvature-only", false, "experimental guide-only reconstruction, no planar sections")
 	f.IntVar(&o.CurvatureSeeds, "curvature-seeds", 0, "experimental additional intrinsic surface-guide seed budget (0 off)")
 	f.BoolVar(&o.AngleSearch, "angle-search", false, "evaluate candidate section frames")
 	f.BoolVar(&o.HermiteQEF, "hermite", false, "experimental Hermite corner solve")
@@ -242,7 +243,7 @@ func queryOptions(q url.Values) (solver.BuildOptions, error) {
 			*v = n
 		}
 	}
-	for k, v := range map[string]*bool{"source-detail": &o.SourceDetail, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize, "thin-aware": &o.ThinAware, "complete-cells": &o.CompleteCells} {
+	for k, v := range map[string]*bool{"source-detail": &o.SourceDetail, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize, "thin-aware": &o.ThinAware, "complete-cells": &o.CompleteCells, "curvature-only": &o.CurvatureOnly} {
 		if raw := q.Get(k); raw != "" {
 			b, e := strconv.ParseBool(raw)
 			if e != nil {
