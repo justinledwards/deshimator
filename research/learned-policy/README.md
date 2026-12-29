@@ -32,3 +32,7 @@ The synthetic generators and public CC0 fixture manifests are included. No human
 ## Recommendation
 
 Keep the compact learned **ranking** experiments available, not enabled by default. Prioritize region/feature proposals while keeping geometric tests the arbiter. The local ranking result is promising but the deterministic retry is still equally effective at strict acceptance, and the external bottleneck is structural coverage, mixed surfaces and invalid source topology. Compare future held-out improvements with this frozen benchmark, not with just training results.
+
+## Independent Linux reproduction failure
+
+[Hermes follow-up](INDEPENDENT-LINUX-AUDIT.md): all frozen artifacts hash-verified, but the same retraining command yields different weight bytes and 18/280 default ranking differences on Linux/amd64; localcheck compares against the original arm64 baseline and aborts after eight cases. Positive CLI STL matches, recipe bytes differ. Keep research-only; no cross-platform reproducibility claim.
