@@ -1,0 +1,134 @@
+{
+  "input": "3DTrenchy",
+  "family": "cc0",
+  "goal": "g0003615",
+  "goal_rel": 0.0003615,
+  "mode": "sourcefree",
+  "target": 30000,
+  "exit": 0,
+  "wall_s": 6.72,
+  "input_triangles": 315260,
+  "passed": false,
+  "geometry_passed": false,
+  "target_met": true,
+  "reduced": true,
+  "accepted": false,
+  "source_free": true,
+  "mode_report": "curve-field",
+  "triangle_goal": 30000,
+  "output_triangles": 30000,
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 1,
+    "DuplicateFaces": 0,
+    "Components": 4,
+    "Euler": 4
+  },
+  "output_topology": {
+    "Boundary": 14,
+    "NonManifold": 54,
+    "Degenerate": 4,
+    "DuplicateFaces": 0,
+    "Components": 8,
+    "Euler": -105
+  },
+  "warnings": [
+    "Source/output axis bounds or spans exceed the declared error goal.",
+    "Provisional: at least one topology or surface-error gate failed. Inspect before use.",
+    "Input contains invalid topology; it was not silently treated as a valid shell."
+  ],
+  "strict_topology_pass": false,
+  "normalized_tolerance": 0.04279372771051067,
+  "source_unit_goal": 0.03570360053073931,
+  "area_p95_units": 0.3983495625396548,
+  "area_p95_pass": false,
+  "reverse_area_p95_units": 0.31760234432747847,
+  "high_curvature_p95_units": 0.5517198845589405,
+  "worst_local_p95_norm": 1.1622963497842975,
+  "worst_local_p95_units": 0.9697253964824042,
+  "worst_local_pass": false,
+  "worst_local_ratio": 27.160437100664712,
+  "validation_held_p95_units": 0.4012196604314498,
+  "validation_reverse_p95_units": 0.26580226540554774,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": false,
+    "MaxError": 0.4282507817350165,
+    "Goal": 0.03570360053073931,
+    "InputSpan": [
+      33.405802965164185,
+      83.43185424804688,
+      34.00000762939453
+    ],
+    "OutputSpan": [
+      33.40011045001919,
+      83.41329308842988,
+      34.42825841112955
+    ],
+    "SpanDelta": [
+      -0.005692515144993138,
+      -0.01856115961699345,
+      0.4282507817350165
+    ]
+  },
+  "volume": {
+    "Applicable": false,
+    "Passed": false,
+    "InputVolume": 0,
+    "OutputVolume": 0,
+    "Delta": 0,
+    "RelativeChangePercent": 0,
+    "AllowedVolumeError": 0,
+    "Goal": 0
+  },
+  "occupancy": {
+    "Applicable": false,
+    "Resolution": 32,
+    "EstimatedAdded": 0,
+    "EstimatedMissing": 0,
+    "EstimatedXOR": 0,
+    "AxisXORSpread": 0,
+    "ResolutionXORSpread": 0,
+    "EquivalentDisplacement": 0,
+    "Goal": 0
+  },
+  "thickness": {
+    "Samples": 4096,
+    "OpposedHits": 3574,
+    "P10": 2.5838463233364988
+  },
+  "independent": {
+    "src_bounds_min": [
+      -2.608558,
+      373.511169,
+      64.000351
+    ],
+    "src_bounds_max": [
+      30.797245,
+      456.943024,
+      98.000359
+    ],
+    "out_bounds_min": [
+      -2.604543,
+      373.613983,
+      63.705933
+    ],
+    "out_bounds_max": [
+      30.795567,
+      457.027283,
+      98.134193
+    ],
+    "bbox_max_abs_delta": 0.294418,
+    "src_volume": 40127.125,
+    "out_volume": 40363.075,
+    "report_input_volume": 0,
+    "report_output_volume": 0
+  },
+  "replay": {
+    "ok": true,
+    "exit": 0,
+    "replay_sha256": "9390a1ceb9edddd7b9486fd8a9b4f9d5e72132441dfb84c6724c4a87704e4320",
+    "stl_sha256": "9390a1ceb9edddd7b9486fd8a9b4f9d5e72132441dfb84c6724c4a87704e4320"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "input": "3DTrenchy",
+  "family": "cc0",
+  "goal": "g00277",
+  "goal_rel": 0.00277,
+  "mode": "sourcedetail",
+  "target": 30000,
+  "exit": 0,
+  "wall_s": 4.08,
+  "input_triangles": 315260,
+  "passed": false,
+  "geometry_passed": false,
+  "target_met": true,
+  "reduced": true,
+  "accepted": false,
+  "source_free": false,
+  "mode_report": "source-detail",
+  "triangle_goal": 30000,
+  "output_triangles": 29999,
+  "input_topology": {
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 1,
+    "DuplicateFaces": 0,
+    "Components": 4,
+    "Euler": 4
+  },
+  "output_topology": {
+    "Boundary": 3,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 4,
+    "Euler": 3
+  },
+  "warnings": [
+    "Source-detail simplification preserves source triangles rather than reconstructing splines; STL export only, no DSH curve recipe.",
+    "Input exact duplicates and collinear seam defects were cleaned; topology is compared to cleaned input and distance to original.",
+    "Provisional: topology or surface-error gate failed. Inspect before use.",
+    "Source has open boundaries. No automatic cap or hole fill was applied."
+  ],
+  "strict_topology_pass": false,
+  "normalized_tolerance": 0.3279076784456834,
+  "source_unit_goal": 0.2735794563489568,
+  "area_p95_units": 0.03016269216650698,
+  "area_p95_pass": true,
+  "reverse_area_p95_units": 0.03622784752015852,
+  "high_curvature_p95_units": 0.037150413664547535,
+  "worst_local_p95_norm": 0.12147235390917993,
+  "worst_local_p95_units": 0.10134663726517867,
+  "worst_local_pass": true,
+  "worst_local_ratio": 0.3704468113859717,
+  "validation_held_p95_units": 0.0,
+  "validation_reverse_p95_units": 0.03307217555152817,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": true,
+    "MaxError": 0.00244140625,
+    "Goal": 0.2735794563489568,
+    "InputSpan": [
+      33.405802965164185,
+      83.43185424804688,
+      34.00000762939453
+    ],
+    "OutputSpan": [
+      33.40351891517639,
+      83.42941284179688,
+      34.00000762939453
+    ],
+    "SpanDelta": [
+      -0.0022840499877929688,
+      -0.00244140625,
+      0
+    ]
+  },
+  "volume": {
+    "Applicable": false,
+    "Passed": false,
+    "InputVolume": 0,
+    "OutputVolume": 0,
+    "Delta": 0,
+    "RelativeChangePercent": 0,
+    "AllowedVolumeError": 0,
+    "Goal": 0
+  },
+  "occupancy": {
+    "Applicable": false,
+    "Resolution": 32,
+    "EstimatedAdded": 0,
+    "EstimatedMissing": 0,
+    "EstimatedXOR": 0,
+    "AxisXORSpread": 0,
+    "ResolutionXORSpread": 0,
+    "EquivalentDisplacement": 0,
+    "Goal": 0
+  },
+  "thickness": {
+    "Samples": 0,
+    "OpposedHits": 0,
+    "P10": 0
+  },
+  "independent": {
+    "src_bounds_min": [
+      -2.608558,
+      373.511169,
+      64.000351
+    ],
+    "src_bounds_max": [
+      30.797245,
+      456.943024,
+      98.000359
+    ],
+    "out_bounds_min": [
+      -2.608557,
+      373.513611,
+      64.000351
+    ],
+    "out_bounds_max": [
+      30.794962,
+      456.943024,
+      98.000359
+    ],
+    "bbox_max_abs_delta": 0.002441,
+    "src_volume": 40127.125,
+    "out_volume": 40090.599,
+    "report_input_volume": 0,
+    "report_output_volume": 0
+  },
+  "replay": null
+}

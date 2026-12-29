@@ -1,0 +1,107 @@
+[
+  {
+    "id": "chamfered_box",
+    "file": "inputs/falsification/chamfered_box.stl",
+    "sha256": "b451555831ea60fb062c1b8ee479f755bfd54b5f1673fbe058d7c20b864d1dc0",
+    "triangles": 44,
+    "watertight": true,
+    "volume": 23964.0,
+    "bounds": [
+      [
+        -20.0,
+        -15.0,
+        -10.0
+      ],
+      [
+        20.0,
+        15.0,
+        10.0
+      ]
+    ],
+    "note": "40x30x20 box with all 12 edges chamfered 3 mm (convex hull, 24 verts)"
+  },
+  {
+    "id": "stepped_block",
+    "file": "inputs/falsification/stepped_block.stl",
+    "sha256": "9ea1c6f0e48cc6f6c07e4b54938e1ca15513565fe5091ecffcf7c3ebafa833fc",
+    "triangles": 68,
+    "watertight": true,
+    "volume": 16320.0,
+    "bounds": [
+      [
+        -20.0,
+        -15.0,
+        -10.0
+      ],
+      [
+        20.0,
+        15.0,
+        10.0
+      ]
+    ],
+    "note": "two-tier step: 40x30x10 base + 24x18x10 upper block"
+  },
+  {
+    "id": "drafted_block",
+    "file": "inputs/falsification/drafted_block.stl",
+    "sha256": "e42492affbff9ae48bdbafbea26228389e5d0ce4962a4ad47fecc734bed14ead",
+    "triangles": 12,
+    "watertight": true,
+    "volume": 17666.667,
+    "bounds": [
+      [
+        -20.0,
+        -15.0,
+        -10.0
+      ],
+      [
+        20.0,
+        15.0,
+        10.0
+      ]
+    ],
+    "note": "tapered block: 40x30 bottom -> 30x20 top over 20 mm (10 deg draft)"
+  },
+  {
+    "id": "hollow_box",
+    "file": "inputs/falsification/hollow_box.stl",
+    "sha256": "256a69448b98b6ac465574fcdb4536ff5da20f8bb62e8e0fff62ef0767af0a8a",
+    "triangles": 24,
+    "watertight": true,
+    "volume": 15552.0,
+    "bounds": [
+      [
+        -20.0,
+        -15.0,
+        -10.0
+      ],
+      [
+        20.0,
+        15.0,
+        10.0
+      ]
+    ],
+    "note": "40x30x20 outer box with fully enclosed 32x22x12 internal cavity"
+  },
+  {
+    "id": "open_tube",
+    "file": "inputs/falsification/open_tube.stl",
+    "sha256": "b8f327b04dd4f6573f6d263aff686fba351272831352658ade75d3b6a493d01e",
+    "triangles": 192,
+    "watertight": false,
+    "volume": 31576.896,
+    "bounds": [
+      [
+        -20.0,
+        -20.0,
+        0.0
+      ],
+      [
+        20.0,
+        20.0,
+        30.0
+      ]
+    ],
+    "note": "annulus outer/inner walls only, no caps (open boundary)"
+  }
+]

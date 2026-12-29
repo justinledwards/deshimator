@@ -1,0 +1,266 @@
+[
+  {
+    "id": "syn_exact_box",
+    "family": "synthetic",
+    "file": "inputs/synthetic/syn_exact_box.stl",
+    "sha256": "86faa933b956bbcb40398cf9bdb69c3280f20cf99da76b152b545ede13d35828",
+    "bytes": 684,
+    "triangles": 12,
+    "vertices": 8,
+    "bbox_min": [
+      -20.0,
+      -15.0,
+      -10.0
+    ],
+    "bbox_max": [
+      20.0,
+      15.0,
+      10.0
+    ],
+    "extent": [
+      40.0,
+      30.0,
+      20.0
+    ],
+    "watertight": true,
+    "winding_consistent": true,
+    "components": 1,
+    "volume": 24000.0,
+    "note": "axis-aligned 40x30x20 box, 12 triangles, exact planar faces"
+  },
+  {
+    "id": "syn_annular_bore",
+    "family": "synthetic",
+    "file": "inputs/synthetic/syn_annular_bore.stl",
+    "sha256": "e2a26c8201168167f6a1143f8d302e282dad61e5cc9babaffc75731ee7a493c3",
+    "bytes": 25684,
+    "triangles": 512,
+    "vertices": 256,
+    "bbox_min": [
+      -20.0,
+      -20.0,
+      -15.0
+    ],
+    "bbox_max": [
+      20.0,
+      20.0,
+      15.0
+    ],
+    "extent": [
+      40.0,
+      40.0,
+      30.0
+    ],
+    "watertight": true,
+    "winding_consistent": true,
+    "components": 1,
+    "volume": 31616.409,
+    "note": "closed annular cylinder (through bore r=8, r_out=20, h=30)"
+  },
+  {
+    "id": "syn_disconnected_solids",
+    "family": "synthetic",
+    "file": "inputs/synthetic/syn_disconnected_solids.stl",
+    "sha256": "5cf59f56390d6dbdcb600b4e9fc4df9f640983bf5ea827babbb237ad3443fc12",
+    "bytes": 17284,
+    "triangles": 344,
+    "vertices": 178,
+    "bbox_min": [
+      -55.0,
+      -10.0,
+      -10.0
+    ],
+    "bbox_max": [
+      55.0,
+      10.0,
+      14.0
+    ],
+    "extent": [
+      110.0,
+      20.0,
+      24.0
+    ],
+    "watertight": true,
+    "winding_consistent": true,
+    "components": 3,
+    "volume": 12472.0868,
+    "note": "3 disconnected closed solids (box, icosphere, box)"
+  },
+  {
+    "id": "syn_thin_sheet",
+    "family": "synthetic",
+    "file": "inputs/synthetic/syn_thin_sheet.stl",
+    "sha256": "c1ee0102b1cb5a030079aa293bd9e8b901d0d54d52b73808780b1eb4c15f9dbc",
+    "bytes": 684,
+    "triangles": 12,
+    "vertices": 8,
+    "bbox_min": [
+      -40.0,
+      -25.0,
+      -0.4
+    ],
+    "bbox_max": [
+      40.0,
+      25.0,
+      0.4
+    ],
+    "extent": [
+      80.0,
+      50.0,
+      0.8
+    ],
+    "watertight": true,
+    "winding_consistent": true,
+    "components": 1,
+    "volume": 3200.0,
+    "note": "thin plate 80x50x0.8 mm (12 tris)"
+  },
+  {
+    "id": "syn_small_protrusion",
+    "family": "synthetic",
+    "file": "inputs/synthetic/syn_small_protrusion.stl",
+    "sha256": "50ff7913cbddc12c0302fc503eb4859442c856a4305c7acc43c93003ceec5d6f",
+    "bytes": 3484,
+    "triangles": 68,
+    "vertices": 36,
+    "bbox_min": [
+      -20.0,
+      -15.0,
+      -6.0
+    ],
+    "bbox_max": [
+      20.0,
+      15.0,
+      8.0
+    ],
+    "extent": [
+      40.0,
+      30.0,
+      14.0
+    ],
+    "watertight": true,
+    "winding_consistent": true,
+    "components": 1,
+    "volume": 14432.0,
+    "note": "40x30x12 box + 4x4x2 boss on top center"
+  },
+  {
+    "id": "syn_small_cavity",
+    "family": "synthetic",
+    "file": "inputs/synthetic/syn_small_cavity.stl",
+    "sha256": "3af5018947bce8a6df3f138600db1253f1797f8c58c91baf3ec61a1eea6e386d",
+    "bytes": 3484,
+    "triangles": 68,
+    "vertices": 36,
+    "bbox_min": [
+      -20.0,
+      -15.0,
+      -6.0
+    ],
+    "bbox_max": [
+      20.0,
+      15.0,
+      6.0
+    ],
+    "extent": [
+      40.0,
+      30.0,
+      12.0
+    ],
+    "watertight": true,
+    "winding_consistent": true,
+    "components": 1,
+    "volume": 14368.0,
+    "note": "40x30x12 box with 4x4x2 blind pocket in top center"
+  },
+  {
+    "id": "bananas_rot37_scale_trans",
+    "family": "cc0-transformed",
+    "file": "inputs/cc0_transformed/bananas_rot37_scale_trans.stl",
+    "sha256": "bb0563aac90a0ae16456697483f87bef467f225b9e7f3a92009ca6289dd9b8c9",
+    "bytes": 2343484,
+    "triangles": 46868,
+    "vertices": 23452,
+    "bbox_min": [
+      83.060822,
+      -32.060631,
+      -15.149478
+    ],
+    "bbox_max": [
+      383.190369,
+      270.058167,
+      171.693542
+    ],
+    "extent": [
+      300.129547,
+      302.118797,
+      186.84302
+    ],
+    "watertight": true,
+    "winding_consistent": true,
+    "components": 9,
+    "volume": 407114.0518,
+    "note": "bananas with Rz47*Ry21*Rx33, scale 3.7, translate (123.4,-56.7,89.1)",
+    "source": "bananas"
+  },
+  {
+    "id": "3DBenchy_rot37_scale_trans",
+    "family": "cc0-transformed",
+    "file": "inputs/cc0_transformed/3DBenchy_rot37_scale_trans.stl",
+    "sha256": "65e42bdbf4727b6593b934b1c3d97591ec85b8f7f42be74d0042d14a45de4f92",
+    "bytes": 11285384,
+    "triangles": 225706,
+    "vertices": 112569,
+    "bbox_min": [
+      54.813091,
+      -162.868851,
+      66.637604
+    ],
+    "bbox_max": [
+      261.400635,
+      14.152714,
+      241.066422
+    ],
+    "extent": [
+      206.587543,
+      177.021564,
+      174.428818
+    ],
+    "watertight": false,
+    "winding_consistent": true,
+    "components": null,
+    "volume": 787681.0458,
+    "note": "3DBenchy with Rz47*Ry21*Rx33, scale 3.7, translate (123.4,-56.7,89.1)",
+    "source": "3DBenchy"
+  },
+  {
+    "id": "ceramic-pot_rot37_scale_trans",
+    "family": "cc0-transformed",
+    "file": "inputs/cc0_transformed/ceramic-pot_rot37_scale_trans.stl",
+    "sha256": "a8cd085bbfc07a8484d42972f119d264228f4f242b3eba665797086f6cdbf353",
+    "bytes": 179684,
+    "triangles": 3592,
+    "vertices": 1794,
+    "bbox_min": [
+      -70.781494,
+      -136.389709,
+      -15.109563
+    ],
+    "bbox_max": [
+      230.72464,
+      157.133911,
+      286.581421
+    ],
+    "extent": [
+      301.506134,
+      293.523621,
+      301.690984
+    ],
+    "watertight": true,
+    "winding_consistent": true,
+    "components": 1,
+    "volume": 9687230.2081,
+    "note": "ceramic-pot with Rz47*Ry21*Rx33, scale 3.7, translate (123.4,-56.7,89.1)",
+    "source": "ceramic-pot"
+  }
+]

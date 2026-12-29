@@ -1,0 +1,546 @@
+{
+  "accepted": false,
+  "areaP95": 4.17407333848978e-15,
+  "crossings": 0,
+  "curvatureP95": 1.468647325911884e-15,
+  "dimensions": {
+    "Applicable": true,
+    "Passed": true,
+    "InputMin": [
+      -7.196152210235596,
+      -6.464101791381836,
+      0
+    ],
+    "InputMax": [
+      7.196152210235596,
+      6.464101791381836,
+      3
+    ],
+    "InputSpan": [
+      14.392304420471191,
+      12.928203582763672,
+      3
+    ],
+    "OutputMin": [
+      -7.196152210235596,
+      -6.464101791381836,
+      0
+    ],
+    "OutputMax": [
+      7.196152210235596,
+      6.464101791381836,
+      3
+    ],
+    "OutputSpan": [
+      14.392304420471191,
+      12.928203582763672,
+      3
+    ],
+    "MinDelta": [
+      0,
+      0,
+      0
+    ],
+    "MaxDelta": [
+      0,
+      0,
+      0
+    ],
+    "SpanDelta": [
+      0,
+      0,
+      0
+    ],
+    "MaxError": 0,
+    "Goal": 0.04080464893884095
+  },
+  "discovery": {
+    "Candidates": 1,
+    "Axis": [
+      0,
+      0,
+      1
+    ],
+    "CapAreaFraction": 0.6153846153693578,
+    "SourceProfileVertices": 8,
+    "ProfileParameters": 8,
+    "Result": {
+      "SourceInputCrossings": 0,
+      "Occupancy": {
+        "Applicable": false,
+        "Reason": "",
+        "Resolution": 0,
+        "Axes": [
+          {
+            "Rays": 0,
+            "ValidRays": 0,
+            "AmbiguousRays": 0,
+            "SourceVolume": 0,
+            "OutputVolume": 0,
+            "AddedVolume": 0,
+            "MissingVolume": 0,
+            "XORVolume": 0
+          },
+          {
+            "Rays": 0,
+            "ValidRays": 0,
+            "AmbiguousRays": 0,
+            "SourceVolume": 0,
+            "OutputVolume": 0,
+            "AddedVolume": 0,
+            "MissingVolume": 0,
+            "XORVolume": 0
+          },
+          {
+            "Rays": 0,
+            "ValidRays": 0,
+            "AmbiguousRays": 0,
+            "SourceVolume": 0,
+            "OutputVolume": 0,
+            "AddedVolume": 0,
+            "MissingVolume": 0,
+            "XORVolume": 0
+          }
+        ],
+        "CoarseAxes": [
+          {
+            "Rays": 0,
+            "ValidRays": 0,
+            "AmbiguousRays": 0,
+            "SourceVolume": 0,
+            "OutputVolume": 0,
+            "AddedVolume": 0,
+            "MissingVolume": 0,
+            "XORVolume": 0
+          },
+          {
+            "Rays": 0,
+            "ValidRays": 0,
+            "AmbiguousRays": 0,
+            "SourceVolume": 0,
+            "OutputVolume": 0,
+            "AddedVolume": 0,
+            "MissingVolume": 0,
+            "XORVolume": 0
+          },
+          {
+            "Rays": 0,
+            "ValidRays": 0,
+            "AmbiguousRays": 0,
+            "SourceVolume": 0,
+            "OutputVolume": 0,
+            "AddedVolume": 0,
+            "MissingVolume": 0,
+            "XORVolume": 0
+          }
+        ],
+        "EstimatedAdded": 0,
+        "EstimatedMissing": 0,
+        "EstimatedXOR": 0,
+        "AxisXORSpread": 0,
+        "ResolutionXORSpread": 0,
+        "EquivalentDisplacement": 0,
+        "Goal": 0
+      },
+      "Dimensions": {
+        "Applicable": false,
+        "Passed": false,
+        "InputMin": [
+          0,
+          0,
+          0
+        ],
+        "InputMax": [
+          0,
+          0,
+          0
+        ],
+        "InputSpan": [
+          0,
+          0,
+          0
+        ],
+        "OutputMin": [
+          0,
+          0,
+          0
+        ],
+        "OutputMax": [
+          0,
+          0,
+          0
+        ],
+        "OutputSpan": [
+          0,
+          0,
+          0
+        ],
+        "MinDelta": [
+          0,
+          0,
+          0
+        ],
+        "MaxDelta": [
+          0,
+          0,
+          0
+        ],
+        "SpanDelta": [
+          0,
+          0,
+          0
+        ],
+        "MaxError": 0,
+        "Goal": 0
+      },
+      "Volume": {
+        "Applicable": false,
+        "Passed": false,
+        "InputVolume": 0,
+        "OutputVolume": 0,
+        "Delta": 0,
+        "RelativeChangePercent": 0,
+        "InputSurfaceArea": 0,
+        "EquivalentDisplacement": 0,
+        "Goal": 0,
+        "AllowedVolumeError": 0,
+        "Reason": ""
+      },
+      "Mode": "",
+      "SourcePinchedVertices": 0,
+      "SourceWindingErrors": 0,
+      "OutputPinchedVertices": 0,
+      "OutputWindingErrors": 0,
+      "SourceCrossingsBefore": 0,
+      "SourceRepairMaxMove": 0,
+      "SourceSelectedWeight": 0,
+      "Input": {
+        "Vertices": 0,
+        "Triangles": 0,
+        "Edges": 0,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 0,
+        "Euler": 0
+      },
+      "Output": {
+        "Vertices": 0,
+        "Triangles": 0,
+        "Edges": 0,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 0,
+        "Euler": 0
+      },
+      "Validation": {
+        "Held": {
+          "n": 0,
+          "P95": 0,
+          "Mean": 0,
+          "Max": 0,
+          "WithinHalf": 0
+        },
+        "Forward": {
+          "n": 0,
+          "P95": 0,
+          "Mean": 0,
+          "Max": 0,
+          "WithinHalf": 0
+        },
+        "Reverse": {
+          "n": 0,
+          "P95": 0,
+          "Mean": 0,
+          "Max": 0,
+          "WithinHalf": 0
+        },
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "Crossings": 0,
+        "Components": 0,
+        "Euler": 0,
+        "DuplicateFaces": 0,
+        "Pinched": 0,
+        "Winding": 0,
+        "ReferenceTopology": {
+          "Vertices": 0,
+          "Triangles": 0,
+          "Edges": 0,
+          "Boundary": 0,
+          "NonManifold": 0,
+          "Degenerate": 0,
+          "DuplicateFaces": 0,
+          "Components": 0,
+          "Euler": 0
+        },
+        "Passed": false
+      },
+      "Detail": {
+        "Area": {
+          "n": 0,
+          "P95": 0,
+          "Mean": 0,
+          "Max": 0,
+          "WithinHalf": 0
+        },
+        "HighCurvature": {
+          "n": 0,
+          "P95": 0,
+          "Mean": 0,
+          "Max": 0,
+          "WithinHalf": 0
+        },
+        "ReverseArea": {
+          "n": 0,
+          "P95": 0,
+          "Mean": 0,
+          "Max": 0,
+          "WithinHalf": 0
+        },
+        "Regions": null,
+        "WorstBins": null,
+        "SampleCount": 0
+      },
+      "Passed": false,
+      "GeometryPassed": false,
+      "TargetMet": false,
+      "Reduced": false,
+      "Accepted": false,
+      "SourceFree": false,
+      "Warnings": null,
+      "Transform": {
+        "Scale": 0,
+        "Center": [
+          0,
+          0,
+          0
+        ]
+      },
+      "SourceUnitsP95": 0,
+      "NormalizedTolerance": 0,
+      "Curves": 0,
+      "Controls": 0,
+      "Attempts": 0,
+      "CurvatureGuides": 0,
+      "Thickness": {
+        "Samples": 0,
+        "OpposedHits": 0,
+        "P05": 0,
+        "P10": 0,
+        "P25": 0,
+        "Median": 0,
+        "P90": 0
+      },
+      "MeasurementMS": 0,
+      "SolveMS": 0,
+      "ElapsedMS": 0,
+      "RecipeBytes": 0,
+      "STLBytes": 0,
+      "TriangleGoal": 0,
+      "SourceUnitGoal": 0,
+      "SelectedAngles": [
+        0,
+        0,
+        0
+      ],
+      "Parallel": {
+        "CandidatePairs": 0,
+        "AcceptedPairs": 0,
+        "TranslationPairs": 0,
+        "OffsetPairs": 0,
+        "StraightPairs": 0,
+        "NormalPairs": 0,
+        "Curves": 0,
+        "MatchedControls": 0,
+        "Pairs": null
+      },
+      "MeasurementTopology": {
+        "Vertices": 0,
+        "Triangles": 0,
+        "Edges": 0,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 0,
+        "Euler": 0
+      },
+      "Options": {
+        "RelativeTolerance": 0,
+        "ThinAware": false,
+        "CompleteCells": false,
+        "CurvatureOnly": false,
+        "CurvatureSeeds": 0,
+        "SourceDetail": false,
+        "SourceCollapseError": 0,
+        "SourceFeatureAngle": 0,
+        "SourceFeatureWeight": 0,
+        "SourceRepairLimit": 0,
+        "Target": 0,
+        "Spacing": 0,
+        "Grid": 0,
+        "Support": 0,
+        "Tolerance": 0,
+        "Attempts": 0,
+        "DetailSamples": 0,
+        "AbsoluteTolerance": 0,
+        "FitTolerance": 0,
+        "Quantization": 0,
+        "Padding": 0,
+        "CollapseError": 0,
+        "MinDot": 0,
+        "AngleX": 0,
+        "AngleY": 0,
+        "AngleZ": 0,
+        "AngleStep": 0,
+        "AngleSearch": false,
+        "HermiteQEF": false,
+        "Slab": false,
+        "CleanSource": false,
+        "PairMode": 0,
+        "PairResidual": 0,
+        "PairSeparation": 0,
+        "PairWorsening": 0,
+        "PairStrength": 0,
+        "RepairHoles": false,
+        "RepairPerimeter": 0,
+        "TinyComponent": 0,
+        "PlanarOptimize": false,
+        "PlanarBand": 0,
+        "PlanarMinArea": 0,
+        "PlanarMaxEdge": 0,
+        "PlanarMaxError": 0,
+        "PlanarGoalUnits": 0,
+        "PlanarReserve": 0
+      },
+      "PlanarRegions": null,
+      "PlanarRegionErrors": null,
+      "PlanarTrianglesReallocated": 0
+    }
+  },
+  "geometryPass": true,
+  "goal": 0.04080464893884095,
+  "input": {
+    "Vertices": 8,
+    "Triangles": 12,
+    "Edges": 18,
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": 2
+  },
+  "occupancy": {
+    "Applicable": true,
+    "Reason": "sampled diagnostic; not an exact boolean gate",
+    "Resolution": 32,
+    "Axes": [
+      {
+        "Rays": 1024,
+        "ValidRays": 1024,
+        "AmbiguousRays": 0,
+        "SourceVolume": 287.96055466407023,
+        "OutputVolume": 287.96055466407023,
+        "AddedVolume": 9.729220456384e-15,
+        "MissingVolume": 1.8704359755225428e-14,
+        "XORVolume": 2.843358021160943e-14
+      },
+      {
+        "Rays": 1024,
+        "ValidRays": 1024,
+        "AmbiguousRays": 0,
+        "SourceVolume": 287.9834493364655,
+        "OutputVolume": 287.98344933646547,
+        "AddedVolume": 6.2415254715529755e-15,
+        "MissingVolume": 3.7337312023156696e-14,
+        "XORVolume": 4.357883749470967e-14
+      },
+      {
+        "Rays": 1024,
+        "ValidRays": 1024,
+        "AmbiguousRays": 0,
+        "SourceVolume": 287.27671906918926,
+        "OutputVolume": 287.27671906918965,
+        "AddedVolume": 2.605524694725604e-14,
+        "MissingVolume": 2.5968144494790995e-14,
+        "XORVolume": 5.2023391442047034e-14
+      }
+    ],
+    "CoarseAxes": [
+      {
+        "Rays": 256,
+        "ValidRays": 256,
+        "AmbiguousRays": 0,
+        "SourceVolume": 288.12695815717694,
+        "OutputVolume": 288.1269581571769,
+        "AddedVolume": 1.0980777305339099e-14,
+        "MissingVolume": 1.8988804493624313e-14,
+        "XORVolume": 2.9969581798963415e-14
+      },
+      {
+        "Rays": 256,
+        "ValidRays": 256,
+        "AmbiguousRays": 0,
+        "SourceVolume": 288.0136403434602,
+        "OutputVolume": 288.0136403434602,
+        "AddedVolume": 5.044963593586861e-15,
+        "MissingVolume": 3.565969993073789e-14,
+        "XORVolume": 4.0704663524324756e-14
+      },
+      {
+        "Rays": 256,
+        "ValidRays": 256,
+        "AmbiguousRays": 0,
+        "SourceVolume": 290.0023046391076,
+        "OutputVolume": 290.00230463910793,
+        "AddedVolume": 2.5735871288218767e-14,
+        "MissingVolume": 2.6781100717794447e-14,
+        "XORVolume": 5.251697200601322e-14
+      }
+    ],
+    "EstimatedAdded": 1.4008664291731005e-14,
+    "EstimatedMissing": 2.7336605424391042e-14,
+    "EstimatedXOR": 4.1345269716122043e-14,
+    "AxisXORSpread": 2.3589811230437604e-14,
+    "ResolutionXORSpread": 2.874173970384916e-15,
+    "EquivalentDisplacement": 1.325168903922292e-16,
+    "Goal": 0.04080464893884095
+  },
+  "output": {
+    "Vertices": 8,
+    "Triangles": 12,
+    "Edges": 18,
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": 2
+  },
+  "pinched": 0,
+  "reduced": false,
+  "reverseP95": 1.888416253621388e-14,
+  "target": 4,
+  "targetMet": false,
+  "volume": {
+    "Applicable": true,
+    "Passed": true,
+    "InputVolume": 287.99999939204116,
+    "OutputVolume": 287.99999939204116,
+    "Delta": 0,
+    "RelativeChangePercent": 0,
+    "InputSurfaceArea": 311.9999993491134,
+    "EquivalentDisplacement": 0,
+    "Goal": 0.04080464893884095,
+    "AllowedVolumeError": 12.731050442359177,
+    "Reason": ""
+  },
+  "winding": 0,
+  "worstP95": 7.235637601052862e-15
+}
