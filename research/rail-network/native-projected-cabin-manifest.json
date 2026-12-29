@@ -1,0 +1,33 @@
+[
+  {
+    "key": "10",
+    "valid": true,
+    "triangles": 63694,
+    "steps": [
+      {
+        "desc": "trim 16",
+        "tol": 0
+      },
+      {
+        "desc": "trim 55",
+        "tol": 0
+      },
+      {
+        "desc": "trim 82",
+        "tol": 0.0008285751723283417
+      },
+      {
+        "desc": "trim 98",
+        "tol": 0
+      },
+      {
+        "desc": "revolved attachment 1-3-5",
+        "tol": 0
+      }
+    ],
+    "errors": [
+      "unjoined raised attachment 84"
+    ],
+    "roofPending": true
+  }
+]

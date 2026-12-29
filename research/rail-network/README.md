@@ -444,3 +444,26 @@ nonplanar guide curves, native cavity projected/trimmed against deck,
 perform outer fillet after thickness, cut automatically detected bores,
 then verify the complete closed solid instead of reporting partial fits
 as a successful reconstruction. Research remains modular for Go port.
+
+### Projected construction graph and source-free native replay (Dec 29)
+
+`cmd/operationdiscover` takes a triangle STL and its aligned analytic classifier report. It extends adjacent support planes to virtual intersections; tests rolling-cylinder tangency even across a fragmented region; finds aperture loops, projected outlines, planar stops, cylindrical cuts, drafts, nested stepped cavities, enclosure supports, raised contours, open arch openings, trim surrounds, coaxial revolutions, roof plates, and axial stacks. It uses scale-relative geometric thresholds and the region adjacency graph, rather than fixed part names or region IDs. Latest Benchy run: 56 aperture loops, 26 projected outer profiles, 32 accepted of 57 fillet candidates (nine across fragmented gaps), one stepped cavity/enclosure, three open-arch candidates, four trim surrounds, two coaxial revolution candidates, one roof and one axial stack in approximately 1.6 seconds. The transformed STL and correspondingly rotated, translated, 1.7× scaled, randomly relabeled classifier report yield identical candidate counts (`projected-operations-invariance.json`). This verifies discovery with transformed input evidence, not independent reclassification. Unit tests cover support-plane projection and degenerate intersections.
+
+The native BRepJS experiments validate candidate shapes against the mesh, not just native topology. The 9 mm blind pocket has sub-micrometre sampled P95 side error; the 2.3 mm window cut has ~0.00028 mm P95. A stepped inner cabin cavity reaches ~0.00029 mm P95; the unroofed outer cabin and inside wall P95 are ~0.00041 and 0.00109 mm. Four trim surrounds have <=0.00042 mm P95 on their validated top and reverse samples. The three-cylinder steering-wheel meridian achieves 0.00092 mm P95; the separate rear-window coaxial hypothesis was rejected (11.12 mm P95 despite a valid solid). The roof recovers a 3.008 mm plate, 1.400 mm corner fillets and 0.400 mm edge fillets (0.00081 mm P95). The chimney recovers a conical blank, circular rolling transitions, cylindrical lip and separate blind bore (0.00104 mm P95). The raised holder draft is independently validated but its Boolean attachment is not yet valid.
+
+The canonical **editable construction recipe** is `native-construction-recipe.json` (72,305 bytes JSON / 13,786 bytes gzip at this checkpoint). It describes 17 features and 33 ordered nodes; geometry is instantiated in memory by `native-recipe-replay.mjs`. The 31 successful nodes produce a single valid upper-assembly solid with 145,056 triangles at the default fine tessellation setting. Two nodes are explicitly deferred: holder union and its dependent pocket subtraction. The native full outer hull/inner shell connection, small embossed lettering, and graph alternative search remain unfinished. This graph is a validated candidate dependency ordering, not proof of the original designer's exact CAD history. Fine tessellation is an output choice rather than part of the recipe size. A clean-directory replay with only recipe and interpreter, plus the pinned geometry library, reproduced byte-identical vertex/triangle JSON; no source mesh, classifier, or STEP input was present. Native STEP is **optional**, not the canonical format or an intermediate.
+
+Replay (Node.js, pinned BRepJS + OCCT dependencies):
+
+```sh
+mkdir -p /tmp/deshimator-native-replay
+cp native-construction-recipe.json native-recipe-replay.mjs /tmp/deshimator-native-replay/
+cp native-recipe-package.json /tmp/deshimator-native-replay/package.json
+cd /tmp/deshimator-native-replay
+npm install
+node native-recipe-replay.mjs native-construction-recipe.json construction-replay
+# Optional STEP interchange output:
+node native-recipe-replay.mjs native-construction-recipe.json construction-replay --step
+```
+
+`RECIPE_DEFLECTION` and `RECIPE_ANGULAR` control mesh output resolution independently of the recovered design. The manifest lists every successful or deferred operation. The earlier individual replay/validation scripts remain as experimental evidence. `Benchy-projected-meeting-neon.png` and rear view render exclusively derived construction outlines and profiles, with 3× supersampling resolved to 2560×1600. Nearly parallel trim tangents sometimes meet outside the part: the diagnostic uses the validated rounded contour in those cases, rather than showing an extrapolation as a real edge. No text reconstruction is claimed in this diagnostic. Source is the public CC0 classic 3DBenchy; no head scans or anatomical source geometry are included.

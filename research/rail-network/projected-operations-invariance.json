@@ -1,0 +1,126 @@
+{
+  "summary": {
+    "apertures": 56,
+    "axial_stack_candidates": 1,
+    "axial_stack_projected": 1,
+    "blind_cut_to_plane": 1,
+    "cavity_candidates": 2,
+    "cavity_projected": 1,
+    "cylindrical_aperture": 3,
+    "cylindrical_blind_cut_to_plane": 4,
+    "cylindrical_through_cut_to_plane": 2,
+    "enclosure_candidates": 1,
+    "enclosure_projected": 1,
+    "fillet_accepted": 32,
+    "fillet_candidates": 57,
+    "fillet_projected_across_gap": 9,
+    "open_cut_candidates": 3,
+    "open_cut_projected": 3,
+    "outer_profiles": 26,
+    "projected_outer_profile": 26,
+    "raised_candidates": 1,
+    "raised_projected": 1,
+    "revolution_candidates": 2,
+    "revolution_projected": 2,
+    "roof_plate_candidates": 1,
+    "roof_plate_projected": 1,
+    "rounded_through_cut_to_plane": 2,
+    "trim_projected": 4
+  },
+  "transformedSummary": {
+    "apertures": 56,
+    "axial_stack_candidates": 1,
+    "blind_cut_to_plane": 1,
+    "cavity_candidates": 2,
+    "cavity_projected": 1,
+    "cylindrical_aperture": 3,
+    "cylindrical_blind_cut_to_plane": 4,
+    "cylindrical_through_cut_to_plane": 2,
+    "enclosure_candidates": 1,
+    "enclosure_projected": 1,
+    "fillet_accepted": 32,
+    "fillet_candidates": 57,
+    "fillet_projected_across_gap": 9,
+    "open_cut_candidates": 3,
+    "open_cut_projected": 3,
+    "outer_profiles": 26,
+    "projected_outer_profile": 26,
+    "raised_candidates": 1,
+    "raised_projected": 1,
+    "revolution_candidates": 2,
+    "revolution_projected": 2,
+    "roof_plate_candidates": 1,
+    "roof_plate_projected": 1,
+    "rounded_through_cut_to_plane": 2,
+    "trim_projected": 4
+  },
+  "identicalCounts": false,
+  "counts": {
+    "AxialStacks": {
+      "original": 1,
+      "transformed": 1
+    },
+    "RoofPlates": {
+      "original": 1,
+      "transformed": 1
+    },
+    "Trims": {
+      "original": 4,
+      "transformed": 4
+    },
+    "Revolved": {
+      "original": 2,
+      "transformed": 2
+    },
+    "OpenCuts": {
+      "original": 3,
+      "transformed": 3
+    },
+    "Enclosures": {
+      "original": 1,
+      "transformed": 1
+    },
+    "Cavities": {
+      "original": 2,
+      "transformed": 2
+    },
+    "Raised": {
+      "original": 1,
+      "transformed": 1
+    },
+    "Fillets": {
+      "original": 57,
+      "transformed": 57
+    },
+    "Cuts": {
+      "original": 82,
+      "transformed": 82
+    }
+  },
+  "recovered": [
+    {
+      "plane": 98,
+      "stop": 99,
+      "depthOriginalUnits": 2.300068297794235,
+      "P95OriginalUnits": 0.000614473214302683,
+      "kind": "rounded_through_cut_to_plane"
+    },
+    {
+      "plane": 99,
+      "stop": 98,
+      "depthOriginalUnits": 2.3001204636720094,
+      "P95OriginalUnits": 0.0008593240693672359,
+      "kind": "rounded_through_cut_to_plane"
+    },
+    {
+      "plane": 84,
+      "stop": 86,
+      "depthOriginalUnits": 9.0,
+      "P95OriginalUnits": 1.4971969987124879e-06,
+      "kind": "blind_cut_to_plane"
+    }
+  ],
+  "scale": 1.7,
+  "elapsedMS": 1552.637,
+  "scope": "Rotated, translated, scaled mesh and correspondingly transformed and randomly relabeled classifier report; not independent reclassification."
+}

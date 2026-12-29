@@ -1,0 +1,188 @@
+{
+  "recipe": "DeshimatorConstructionRecipe-0.1",
+  "steps": [
+    {
+      "id": "deck",
+      "ok": true,
+      "ms": 23.90108299999997
+    },
+    {
+      "id": "host-10",
+      "ok": true,
+      "ms": 104.896792
+    },
+    {
+      "id": "base-trim-10",
+      "ok": true,
+      "ms": 117.36654199999998
+    },
+    {
+      "id": "roof-60",
+      "ok": true,
+      "ms": 71.71449999999999
+    },
+    {
+      "id": "roof-join-10",
+      "ok": true,
+      "ms": 103.19008299999996
+    },
+    {
+      "id": "cavity-10",
+      "ok": true,
+      "ms": 78.93091700000002
+    },
+    {
+      "id": "cavity-cut-10",
+      "ok": true,
+      "ms": 48.99166700000001
+    },
+    {
+      "id": "opening-82-177",
+      "ok": true,
+      "ms": 1.714749999999981
+    },
+    {
+      "id": "subtract-opening-82-177",
+      "ok": true,
+      "ms": 55.07099999999991
+    },
+    {
+      "id": "opening-98-99",
+      "ok": true,
+      "ms": 7.416084000000069
+    },
+    {
+      "id": "subtract-opening-98-99",
+      "ok": true,
+      "ms": 124.86741600000005
+    },
+    {
+      "id": "arch-9-55",
+      "ok": true,
+      "ms": 1.6488749999999754
+    },
+    {
+      "id": "subtract-arch-9-55",
+      "ok": true,
+      "ms": 61.09133300000008
+    },
+    {
+      "id": "arch-13-16",
+      "ok": true,
+      "ms": 1.5953749999998763
+    },
+    {
+      "id": "subtract-arch-13-16",
+      "ok": true,
+      "ms": 62.22312499999998
+    },
+    {
+      "id": "trim-16",
+      "ok": true,
+      "ms": 9.413958000000093
+    },
+    {
+      "id": "add-trim-16",
+      "ok": true,
+      "ms": 180.61433399999987
+    },
+    {
+      "id": "trim-55",
+      "ok": true,
+      "ms": 8.68208299999992
+    },
+    {
+      "id": "add-trim-55",
+      "ok": true,
+      "ms": 183.62095900000008
+    },
+    {
+      "id": "trim-82",
+      "ok": true,
+      "ms": 113.22716700000001
+    },
+    {
+      "id": "add-trim-82",
+      "ok": true,
+      "ms": 265.31875000000014
+    },
+    {
+      "id": "trim-98",
+      "ok": true,
+      "ms": 46.6556250000001
+    },
+    {
+      "id": "add-trim-98",
+      "ok": true,
+      "ms": 142.2903749999998
+    },
+    {
+      "id": "revolve-1-3-5",
+      "ok": true,
+      "ms": 3.289291999999932
+    },
+    {
+      "id": "add-revolve-1-3-5",
+      "ok": true,
+      "ms": 101.92174999999997
+    },
+    {
+      "id": "raised-84",
+      "ok": true,
+      "ms": 23.362750000000233
+    },
+    {
+      "id": "add-raised-84",
+      "ok": false,
+      "deferred": true,
+      "reason": "join deferred; preserve separate validated feature"
+    },
+    {
+      "id": "pocket-84",
+      "ok": true,
+      "ms": 0.9909170000000813
+    },
+    {
+      "id": "subtract-pocket-84",
+      "ok": false,
+      "deferred": true,
+      "reason": "raised attachment deferred"
+    },
+    {
+      "id": "axial-73",
+      "ok": true,
+      "ms": 1.5818749999998545
+    },
+    {
+      "id": "add-axial-73",
+      "ok": true,
+      "ms": 92.59500000000025
+    },
+    {
+      "id": "axial-bore-73",
+      "ok": true,
+      "ms": 0.23483299999998053
+    },
+    {
+      "id": "subtract-axial-bore-73",
+      "ok": true,
+      "ms": 89.18120799999997
+    }
+  ],
+  "shapes": [
+    {
+      "id": "subtract-axial-bore-73",
+      "valid": true,
+      "triangles": 145056
+    }
+  ],
+  "deferred": [
+    "add-raised-84"
+  ],
+  "unresolved": [
+    "native complete outer hull and inner cavity join",
+    "raised attachment may require hull union before pocket",
+    "small unsupported lettering/embossings",
+    "unvalidated candidate operation graphs"
+  ]
+}

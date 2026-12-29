@@ -1,0 +1,50 @@
+[
+  {
+    "key": "84-86",
+    "kind": "blind_cut_to_plane",
+    "plane": 84,
+    "stopPlane": 86,
+    "walls": [
+      88,
+      89,
+      85,
+      87
+    ],
+    "depth": 9,
+    "valid": true,
+    "triangles": 12,
+    "ms": 59.72891699999997,
+    "sourceWallValidation": {
+      "p95": 9.830249609876773e-07,
+      "max": 1.9073486328125e-06,
+      "median": 1.1920928955078125e-07,
+      "within0p1": 1.0
+    }
+  },
+  {
+    "key": "98-99",
+    "kind": "rounded_through_cut_to_plane",
+    "plane": 98,
+    "stopPlane": 99,
+    "walls": [
+      269,
+      103,
+      271,
+      101,
+      270,
+      102,
+      268,
+      100
+    ],
+    "depth": 2.3000682977942355,
+    "valid": true,
+    "triangles": 1584,
+    "ms": 138.856083,
+    "sourceWallValidation": {
+      "p95": 0.0002818672102876007,
+      "max": 0.0014987540198490024,
+      "median": 2.384185791015625e-07,
+      "within0p1": 1.0
+    }
+  }
+]

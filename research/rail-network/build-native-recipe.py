@@ -1,0 +1,79 @@
+"""Select independently validated native feature hypotheses and emit a
+compact editable construction graph. Evidence region IDs are references,
+not rules. The graph explicitly marks unsupported operations."""
+import json
+from pathlib import Path
+D=json.load(open('auto-projected-operations.json'));K=json.load(open('automatic-deck-recipe.json'))
+def validated(file,metric,limit=.1,coverage=.99):
+ out=[]
+ for r in json.load(open(file)):
+  if not r.get('valid'):continue
+  q=r.get(metric,{})
+  if q.get('p95',1e9)<=limit and q.get('within0p1',0)>=coverage:out.append(r)
+ return out
+trims=[r for r in json.load(open('native-projected-trims-validation.json')) if r['valid'] and min(r['validation']['reverse']['within0p1'],r['validation']['forwardTop']['within0p1'])>=.99]
+revolved=validated('native-projected-revolutions-validation.json','sourceValidation')
+raised=validated('native-projected-raised-validation.json','outerValidation')
+roof=validated('native-projected-roofs-validation.json','validation')
+stack=validated('native-projected-stacks-validation.json','sourceValidation')
+cavity=validated('native-projected-cavities-validation.json','sourceWallValidation')
+# Region-set matching is by graph relations, not names or fixed IDs.
+features={'deck':{'kind':'deck_support','parameters':K}}
+steps=[];nodes=[]
+def put(name,kind,p):features[name]={'kind':kind,'parameters':p};nodes.append({'id':name,'operation':kind,'dependsOn':[]});return name
+def node(name,op,args,alternate=None):
+ r={'id':name,'operation':op,'dependsOn':args}
+ if alternate:r['alternates']=alternate
+ nodes.append(r)
+ return name
+put('deck','deck_support',K)
+for e in D['Enclosures']:
+ if not e['Valid']:continue
+ key=str(e['CeilingPlane']);c=next((x for x in cavity if x['operation']['CeilingPlane']==e['CeilingPlane']),None)
+ if not c:continue
+ rp=next((x['operation'] for x in roof if x['operation']['CeilingPlane']==e['CeilingPlane']),None)
+ core='host-'+key
+ put(core,'rounded_enclosure_support',{'enclosure':e,'topCorners':rp['HostTopCorners'] if rp else e['TopCorners']})
+ prev=node('base-trim-'+key,'subtract',[core,'deck'])
+ if rp:
+  rid=put('roof-'+str(rp['TopPlane']),'roof_plate',rp)
+  prev=node('roof-join-'+key,'union',[prev,rid])
+ cid=put('cavity-'+key,'stepped_cavity',c['operation'])
+ prev=node('cavity-cut-'+key,'subtract',[prev,cid])
+ links=set(e['InnerWalls']+[j for g in e['OuterPlaneGroups'] for j in g]);seen=set()
+ for q in D['Cuts']:
+  if not q['Accepted'] or q['StopPlane'] is None or 'through_cut' not in q['Kind'] or not links.intersection((q['Plane'],q['StopPlane'])):continue
+  pair=tuple(sorted((q['Plane'],q['StopPlane'])))
+  if pair in seen:continue
+  seen.add(pair);cutid=put('opening-'+'-'.join(map(str,pair)),'cylindrical_cut' if q['CylinderRadius']>0 else 'projected_cut',q)
+  prev=node('subtract-'+cutid,'subtract',[prev,cutid])
+ for q in D['OpenCuts']:
+  if not q['Valid'] or not links.intersection((q['Plane'],q['OppositePlane'])):continue
+  pair=tuple(sorted((q['Plane'],q['OppositePlane'])))
+  if pair in seen:continue
+  seen.add(pair);cutid=put('arch-'+'-'.join(map(str,pair)),'open_arch_cut',q);prev=node('subtract-'+cutid,'subtract',[prev,cutid])
+ for t in trims:
+  q=t['operation']
+  if q['HostPlane'] not in links:continue
+  name=put('trim-'+str(q['Plane']),'trim',q);prev=node('add-'+name,'union',[prev,name])
+ cavityWalls=set(c['operation']['UpperWalls']+c['operation']['LowerWalls']+[c['operation']['StepPlane']])
+ for q in D['Revolved']:
+  k='-'.join(map(str,q['CylinderRegions']));accepted=next((x for x in revolved if x['key']==k),None)
+  if not accepted or not cavityWalls.intersection(q.get('AttachmentRegions') or []):continue
+  name=put('revolve-'+k,'revolution',q);prev=node('add-'+name,'union',[prev,name])
+ for x in raised:
+  p=x['operation']
+  if not links.intersection(p['TopWalls']):continue
+  name=put('raised-'+str(p['TopPlane']),'raised_parent',p)
+  prev=node('add-'+name,'union',[prev,name],['defer_to_hull_join_if_invalid'])
+  q=next((q for q in D['Cuts'] if q['Accepted'] and q['Plane']==p['TopPlane'] and q['StopPlane']==p['HoleStopPlane']),None)
+  if q:
+   cid=put('pocket-'+str(q['Plane']),'projected_cut',q);prev=node('subtract-'+cid,'subtract_if_attached',[prev,cid],['defer_to_hull_join'])
+ for x in stack:
+  q=x['operation']
+  if not rp or q['AttachmentPlane']!=rp['TopPlane']:continue
+  name=put('axial-'+str(q['Regions'][0]),'axial_outer',q);prev=node('add-'+name,'union',[prev,name])
+  name=put('axial-bore-'+str(q['BoreRegion']),'axial_blind_bore',q);prev=node('subtract-'+name,'subtract',[prev,name])
+ steps.append(prev)
+recipe={'schema':'DeshimatorConstructionRecipe-0.1','sourceDiagonal':D['Diagonal'],'features':features,'nodes':nodes,'outputs':steps,'unresolved':['native complete outer hull and inner cavity join','raised attachment may require hull union before pocket','small unsupported lettering/embossings','unvalidated candidate operation graphs'],'notes':'Canonical recipe only; no stored triangles or STEP required to regenerate. Region numbers are source-evidence references, not input-specific recognition rules.'}
+Path('native-construction-recipe.json').write_text(json.dumps(recipe,indent=2));print('features',len(features),'nodes',len(nodes),'bytes',Path('native-construction-recipe.json').stat().st_size)
