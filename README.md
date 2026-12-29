@@ -1,7 +1,8 @@
-# Deshimator 0.3.1 — general mesh reconstruction (research preview)
+# Deshimator 0.3.2 — general mesh reconstruction (research preview)
 
 A standalone, native Go tool for fitting compact oriented cubic spline
-measurements to a mesh and regenerating a new triangle surface. No anatomical
+measurements to a mesh and regenerating a new triangle surface. Version 0.3.2
+also offers optional source-preserving STL simplification. No anatomical
 assumptions, training data, GPU inference, external service, or bundled
 source mesh. The examples are analytic surfaces generated on demand.
 
@@ -19,7 +20,8 @@ ASCII PLY or indexed mesh JSON into the app, set a triangle target or
 leave it at automatic, and click Reconstruct. The app also imports
 self-contained `.dsh` / `.dsh.gz` files, exports a binary STL, exports the
 curve file and exports its validation report. It shows a side-by-side
-original/reconstruction view for source meshes up to 150k triangles.
+original/reconstruction view for source meshes up to 150k triangles
+(250k in preserve-source-detail mode).
 A browser with WebGPU or WebGL2 is needed for the viewer; the solver is CPU-only.
 No Node, Python, Blender or network calls are required.
 
@@ -198,3 +200,16 @@ region. In a measured irregular planar termination, the new constrained
 method reclaimed about 500 triangles at an unchanged 15,000 total,
 with planar-region P95 around 0.053 source units and closed topology.
 This is a statistical result, not a maximum-error guarantee.
+
+## Preserve source detail (0.3.2 preview)
+
+When fidelity of very small CAD relief, fillets and sharp edges matters more than producing a self-contained curve recipe, select **Preserve source detail (STL only)** in the viewer. Drop an STL, OBJ, PLY or indexed mesh JSON; choose triangle target and desired P95 accuracy in the original units; click **Preserve detail**. Download the STL and validation JSON. The unselected default is still the curve-only pipeline with DSH export.
+
+CLI equivalent:
+```sh
+go run ./cmd/deshimator pack -source-detail -in model.stl -out result -target 25000 -goal-units 0.1
+```
+
+This branch operates on the normalized original surface with area-weighted quadric simplification, not a spline field. Exact duplicate/repeated-index faces are removed, and collinear T-junction seam faces guide edge subdivision rather than leaving holes. A bounded optional vertex search repairs detected proper intersections without flipping neighboring triangles; the source surface is retained as the distance reference. Pinched vertices, winding, component count, boundary count and Euler topology are checked, including after float32 STL roundtrip. Repair is limited; arbitrary holes or touching shells are not silently bridged. The accuracy goal is a sampled percentile, not a maximum-distance guarantee. Unmet gates are prominently provisional.
+
+Advanced source-only options include collapse error, maximum untangle movement (0 disables), crease angle and optional weight. A positive alternate crease weight tests another candidate and retains the one with the better validated result; it is not always beneficial. Curve parameters are ignored in this mode. Source-detail does not emit a DSH recipe. Geometry-only, no textures or rigging.

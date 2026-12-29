@@ -11,6 +11,7 @@ type PlaneRegion struct {
 	AreaFraction         float64
 }
 type SimplifyConfig struct {
+	FeatureAngle, FeatureWeight   float64
 	Rounds, MaxTriangles          int
 	MaxError, MaxEdge, MinDot     float64
 	Planes                        []PlaneRegion
@@ -104,6 +105,43 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 		for _, i := range f {
 			for j, ix := range qi {
 				Q[i][j] += area * plane[ix[0]] * plane[ix[1]]
+			}
+		}
+	}
+	if c.FeatureWeight > 0 && c.FeatureAngle > 0 {
+		// Crease quadrics constrain vertices to the intersection line of
+		// adjacent planes. Scale by edge length squared so constraints do
+		// not depend merely on triangle area.
+		type faceEdge struct {
+			n     Vec
+			count int
+		}
+		edgeFaces := map[edgeKey]faceEdge{}
+		addPlane := func(i int, n Vec, p Vec, w float64) {
+			pl := [4]float64{n[0], n[1], n[2], -dot(n, p)}
+			for j, ij := range qi {
+				Q[i][j] += w * pl[ij[0]] * pl[ij[1]]
+			}
+		}
+		for _, f := range F {
+			n := unit(cross(sub(P[f[1]], P[f[0]]), sub(P[f[2]], P[f[0]])))
+			for j, a := range f {
+				b := f[(j+1)%3]
+				k := edge(a, b)
+				prev := edgeFaces[k]
+				if prev.count == 1 && dot(prev.n, n) < math.Cos(c.FeatureAngle*math.Pi/180) {
+					u := sub(P[b], P[a])
+					l := norm(u)
+					if l > 0 {
+						w := c.FeatureWeight * l * l
+						for _, fn := range []Vec{n, prev.n} {
+							v := unit(cross(u, fn))
+							addPlane(a, v, P[a], w)
+							addPlane(b, v, P[a], w)
+						}
+					}
+				}
+				edgeFaces[k] = faceEdge{n, prev.count + 1}
 			}
 		}
 	}

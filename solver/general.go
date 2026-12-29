@@ -177,42 +177,49 @@ func RestoreCoordinates(m *Mesh, c Config) {
 }
 
 type BuildOptions struct {
-	Target                                                                        int
-	Spacing, Grid, Support, Tolerance                                             float64
-	Attempts                                                                      int
-	DetailSamples                                                                 int
-	AbsoluteTolerance, FitTolerance, Quantization, Padding, CollapseError, MinDot float64
-	AngleX, AngleY, AngleZ, AngleStep                                             float64
-	AngleSearch, HermiteQEF, Slab, CleanSource                                    bool
-	PairMode                                                                      int
-	PairResidual, PairSeparation, PairWorsening, PairStrength                     float64
-	RepairHoles                                                                   bool
-	RepairPerimeter, TinyComponent                                                float64
-	PlanarOptimize                                                                bool
-	PlanarBand, PlanarMinArea, PlanarMaxEdge, PlanarMaxError, PlanarGoalUnits     float64
-	PlanarReserve                                                                 int
+	SourceDetail                                                                    bool
+	SourceCollapseError, SourceFeatureAngle, SourceFeatureWeight, SourceRepairLimit float64
+	Target                                                                          int
+	Spacing, Grid, Support, Tolerance                                               float64
+	Attempts                                                                        int
+	DetailSamples                                                                   int
+	AbsoluteTolerance, FitTolerance, Quantization, Padding, CollapseError, MinDot   float64
+	AngleX, AngleY, AngleZ, AngleStep                                               float64
+	AngleSearch, HermiteQEF, Slab, CleanSource                                      bool
+	PairMode                                                                        int
+	PairResidual, PairSeparation, PairWorsening, PairStrength                       float64
+	RepairHoles                                                                     bool
+	RepairPerimeter, TinyComponent                                                  float64
+	PlanarOptimize                                                                  bool
+	PlanarBand, PlanarMinArea, PlanarMaxEdge, PlanarMaxError, PlanarGoalUnits       float64
+	PlanarReserve                                                                   int
 }
 type BuildReport struct {
-	Input, Output                     Topology
-	Validation                        Validation
-	Detail                            DetailReport
-	Passed                            bool
-	Warnings                          []string
-	Transform                         CoordinateTransform
-	SourceUnitsP95                    float64
-	NormalizedTolerance               float64
-	Curves, Controls, Attempts        int
-	MeasurementMS, SolveMS, ElapsedMS float64
-	RecipeBytes, STLBytes             int
-	TriangleGoal                      int
-	SourceUnitGoal                    float64
-	SelectedAngles                    Vec
-	Parallel                          ParallelReport
-	MeasurementTopology               Topology
-	Options                           BuildOptions
-	PlanarRegions                     []PlaneRegion
-	PlanarRegionErrors                []map[string]DistStats
-	PlanarTrianglesReallocated        int
+	Mode                                       string
+	SourcePinchedVertices, SourceWindingErrors int
+	SourceCrossingsBefore                      int
+	SourceRepairMaxMove                        float64
+	SourceSelectedWeight                       float64
+	Input, Output                              Topology
+	Validation                                 Validation
+	Detail                                     DetailReport
+	Passed                                     bool
+	Warnings                                   []string
+	Transform                                  CoordinateTransform
+	SourceUnitsP95                             float64
+	NormalizedTolerance                        float64
+	Curves, Controls, Attempts                 int
+	MeasurementMS, SolveMS, ElapsedMS          float64
+	RecipeBytes, STLBytes                      int
+	TriangleGoal                               int
+	SourceUnitGoal                             float64
+	SelectedAngles                             Vec
+	Parallel                                   ParallelReport
+	MeasurementTopology                        Topology
+	Options                                    BuildOptions
+	PlanarRegions                              []PlaneRegion
+	PlanarRegionErrors                         []map[string]DistStats
+	PlanarTrianglesReallocated                 int
 }
 type BuildResult struct {
 	Mesh   Mesh        `json:"mesh"`
@@ -224,6 +231,9 @@ type BuildResult struct {
 }
 
 func Build(input Scan, o BuildOptions) (BuildResult, error) {
+	if o.SourceDetail {
+		return BuildSourceDetail(input, o)
+	}
 	start := time.Now()
 	var out BuildResult
 	s, tr, e := Normalize(input)
