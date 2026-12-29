@@ -528,5 +528,9 @@
     8.55
   ],
   "pole": 4.0,
-  "scope": "Independent rolling circle fit, exact deck tangent, projected tangent wall; center masked by socket, extrapolate original uninterrupted rear parent before reattaching socket."
+  "scope": "Independent rolling circle fit, exact deck tangent, projected tangent wall; center masked by socket, extrapolate original uninterrupted rear parent before reattaching socket.",
+  "supportRegionIds": [
+    711,
+    810
+  ]
 }

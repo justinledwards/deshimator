@@ -1,0 +1,680 @@
+{
+  "Sockets": null,
+  "Reliefs": null,
+  "AxialStacks": null,
+  "RoofPlates": null,
+  "Trims": null,
+  "Revolved": null,
+  "OpenCuts": null,
+  "Enclosures": null,
+  "Cavities": null,
+  "Triangles": 28,
+  "Regions": 9,
+  "Diagonal": 25.92296279363144,
+  "Fillets": null,
+  "Cuts": [
+    {
+      "PlaneNormal": [
+        -0,
+        -1,
+        -0
+      ],
+      "PlaneOffset": -0,
+      "Plane": 0,
+      "Walls": [
+        1,
+        3,
+        2,
+        8
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          20,
+          0,
+          0
+        ],
+        [
+          20,
+          0,
+          4
+        ],
+        [
+          0.19999999999999998,
+          0,
+          4
+        ],
+        [
+          0.19999999999999998,
+          0,
+          0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 0,
+      "ReverseP95": 2.7755575615628914e-17,
+      "Area": 79.19999999999999,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        -0,
+        -0,
+        -1
+      ],
+      "PlaneOffset": -0,
+      "Plane": 1,
+      "Walls": [
+        0,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          20,
+          -0,
+          -0
+        ],
+        [
+          20,
+          15.9,
+          -0
+        ],
+        [
+          19.9,
+          16,
+          -0
+        ],
+        [
+          0.16999999999999918,
+          16,
+          -0
+        ],
+        [
+          -0,
+          15.83,
+          -0
+        ],
+        [
+          -0,
+          0.2,
+          0
+        ],
+        [
+          0.19999999999999998,
+          -0,
+          0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 0,
+      "ReverseP95": 1.7763568394002505e-15,
+      "Area": 319.96055,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        0,
+        0,
+        1
+      ],
+      "PlaneOffset": 4,
+      "Plane": 2,
+      "Walls": [
+        0,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          0.19999999999999998,
+          -0,
+          4
+        ],
+        [
+          -0,
+          0.2,
+          4
+        ],
+        [
+          -0,
+          15.83,
+          4
+        ],
+        [
+          0.16999999999999918,
+          16,
+          4
+        ],
+        [
+          19.9,
+          16,
+          4
+        ],
+        [
+          20,
+          15.9,
+          4
+        ],
+        [
+          20,
+          -0,
+          4
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 0,
+      "ReverseP95": 1.7763568394002505e-15,
+      "Area": 319.96055,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        1,
+        0,
+        0
+      ],
+      "PlaneOffset": 20,
+      "Plane": 3,
+      "Walls": [
+        0,
+        2,
+        4,
+        1
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          20,
+          -0,
+          4
+        ],
+        [
+          20,
+          15.9,
+          4
+        ],
+        [
+          20,
+          15.9,
+          -0
+        ],
+        [
+          20,
+          -0,
+          -0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 0,
+      "ReverseP95": 1.7763568394002505e-15,
+      "Area": 63.6,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        0.7071067811865414,
+        0.7071067811865539,
+        -1.573066509040409e-18
+      ],
+      "PlaneOffset": 25.385133444597034,
+      "Plane": 4,
+      "Walls": [
+        3,
+        2,
+        5,
+        1
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          20,
+          15.9,
+          4
+        ],
+        [
+          19.9,
+          16,
+          4
+        ],
+        [
+          19.9,
+          16,
+          -0
+        ],
+        [
+          20,
+          15.9,
+          -0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 0,
+      "ReverseP95": 1.7763568394002505e-15,
+      "Area": 0.565685424949244,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        0,
+        1,
+        0
+      ],
+      "PlaneOffset": 16,
+      "Plane": 5,
+      "Walls": [
+        4,
+        2,
+        6,
+        1
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          19.9,
+          16,
+          4
+        ],
+        [
+          0.16999999999999918,
+          16,
+          4
+        ],
+        [
+          0.16999999999999918,
+          16,
+          -0
+        ],
+        [
+          19.9,
+          16,
+          -0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 0,
+      "ReverseP95": 8.326672684688674e-16,
+      "Area": 78.91999999999999,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        -5.290396975753868e-18
+      ],
+      "PlaneOffset": 11.193500346183049,
+      "Plane": 6,
+      "Walls": [
+        5,
+        2,
+        7,
+        1
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          0.16999999999999912,
+          16,
+          4
+        ],
+        [
+          -0,
+          15.83,
+          4
+        ],
+        [
+          -0,
+          15.83,
+          -0
+        ],
+        [
+          0.16999999999999918,
+          16,
+          -0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 8.326672684688674e-16,
+      "ReverseP95": 8.604228440844963e-16,
+      "Area": 0.9616652224136999,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        -1,
+        -0,
+        -0
+      ],
+      "PlaneOffset": -0,
+      "Plane": 7,
+      "Walls": [
+        6,
+        2,
+        8,
+        1
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          -0,
+          15.83,
+          4
+        ],
+        [
+          -0,
+          0.2,
+          4
+        ],
+        [
+          -0,
+          0.2,
+          0
+        ],
+        [
+          -0,
+          15.83,
+          -0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 0,
+      "ReverseP95": 1.7763568394002505e-15,
+      "Area": 62.52,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        -0.7071067811865476,
+        -0.7071067811865475,
+        1.5264766208635196e-18
+      ],
+      "PlaneOffset": -0.1414213562373095,
+      "Plane": 8,
+      "Walls": [
+        0,
+        2,
+        7,
+        1
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          0.19999999999999998,
+          0,
+          4
+        ],
+        [
+          0,
+          0.2,
+          4
+        ],
+        [
+          0,
+          0.2,
+          0
+        ],
+        [
+          0.19999999999999998,
+          0,
+          0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 2.7755575615628914e-17,
+      "ReverseP95": 3.1031676915590914e-17,
+      "Area": 1.131370849898476,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    }
+  ],
+  "Raised": null,
+  "Summary": {
+    "outer_profiles": 9,
+    "projected_outer_profile": 9
+  },
+  "ElapsedMS": 0.921
+}

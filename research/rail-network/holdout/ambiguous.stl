@@ -1,0 +1,198 @@
+solid coupon
+facet normal 0 -1 0
+outer loop
+vertex 0.2 0 0
+vertex 20 0 0
+vertex 20 0 4
+endloop
+endfacet
+facet normal 0 -1 0
+outer loop
+vertex 0.2 0 0
+vertex 20 0 4
+vertex 0.2 0 4
+endloop
+endfacet
+facet normal 0 0 -1
+outer loop
+vertex 10 8 0
+vertex 20 0 0
+vertex 0.2 0 0
+endloop
+endfacet
+facet normal 0 0 1
+outer loop
+vertex 10 8 4
+vertex 0.2 0 4
+vertex 20 0 4
+endloop
+endfacet
+facet normal 1 0 0
+outer loop
+vertex 20 0 0
+vertex 20 15.9 0
+vertex 20 15.9 4
+endloop
+endfacet
+facet normal 1 0 0
+outer loop
+vertex 20 0 0
+vertex 20 15.9 4
+vertex 20 0 4
+endloop
+endfacet
+facet normal 0 0 -1
+outer loop
+vertex 10 8 0
+vertex 20 15.9 0
+vertex 20 0 0
+endloop
+endfacet
+facet normal 0 0 1
+outer loop
+vertex 10 8 4
+vertex 20 0 4
+vertex 20 15.9 4
+endloop
+endfacet
+facet normal 0.7071067811865412 0.7071067811865538 0
+outer loop
+vertex 20 15.9 0
+vertex 19.9 16 0
+vertex 19.9 16 4
+endloop
+endfacet
+facet normal 0.7071067811865412 0.7071067811865538 0
+outer loop
+vertex 20 15.9 0
+vertex 19.9 16 4
+vertex 20 15.9 4
+endloop
+endfacet
+facet normal 0 0 -1
+outer loop
+vertex 10 8 0
+vertex 19.9 16 0
+vertex 20 15.9 0
+endloop
+endfacet
+facet normal 0 0 1
+outer loop
+vertex 10 8 4
+vertex 20 15.9 4
+vertex 19.9 16 4
+endloop
+endfacet
+facet normal 0 1 0
+outer loop
+vertex 19.9 16 0
+vertex 0.17 16 0
+vertex 0.17 16 4
+endloop
+endfacet
+facet normal 0 1 0
+outer loop
+vertex 19.9 16 0
+vertex 0.17 16 4
+vertex 19.9 16 4
+endloop
+endfacet
+facet normal 0 0 -1
+outer loop
+vertex 10 8 0
+vertex 0.17 16 0
+vertex 19.9 16 0
+endloop
+endfacet
+facet normal 0 0 1
+outer loop
+vertex 10 8 4
+vertex 19.9 16 4
+vertex 0.17 16 4
+endloop
+endfacet
+facet normal -0.7071067811865474 0.7071067811865477 0
+outer loop
+vertex 0.17 16 0
+vertex 0 15.83 0
+vertex 0 15.83 4
+endloop
+endfacet
+facet normal -0.7071067811865474 0.7071067811865477 0
+outer loop
+vertex 0.17 16 0
+vertex 0 15.83 4
+vertex 0.17 16 4
+endloop
+endfacet
+facet normal 0 0 -1
+outer loop
+vertex 10 8 0
+vertex 0 15.83 0
+vertex 0.17 16 0
+endloop
+endfacet
+facet normal 0 0 1
+outer loop
+vertex 10 8 4
+vertex 0.17 16 4
+vertex 0 15.83 4
+endloop
+endfacet
+facet normal -1 0 0
+outer loop
+vertex 0 15.83 0
+vertex 0 0.2 0
+vertex 0 0.2 4
+endloop
+endfacet
+facet normal -1 0 0
+outer loop
+vertex 0 15.83 0
+vertex 0 0.2 4
+vertex 0 15.83 4
+endloop
+endfacet
+facet normal 0 0 -1
+outer loop
+vertex 10 8 0
+vertex 0 0.2 0
+vertex 0 15.83 0
+endloop
+endfacet
+facet normal 0 0 1
+outer loop
+vertex 10 8 4
+vertex 0 15.83 4
+vertex 0 0.2 4
+endloop
+endfacet
+facet normal -0.7071067811865475 -0.7071067811865475 0
+outer loop
+vertex 0 0.2 0
+vertex 0.2 0 0
+vertex 0.2 0 4
+endloop
+endfacet
+facet normal -0.7071067811865475 -0.7071067811865475 0
+outer loop
+vertex 0 0.2 0
+vertex 0.2 0 4
+vertex 0 0.2 4
+endloop
+endfacet
+facet normal 0 0 -1
+outer loop
+vertex 10 8 0
+vertex 0.2 0 0
+vertex 0 0.2 0
+endloop
+endfacet
+facet normal 0 0 1
+outer loop
+vertex 10 8 4
+vertex 0 0.2 4
+vertex 0.2 0 4
+endloop
+endfacet
+endsolid coupon

@@ -1,0 +1,54 @@
+[
+  {
+    "path": "square-gears/reference/Square Gears.step",
+    "bytes": 1095548,
+    "sha256": "2d9e00754ce2f220afaad65affdffba94dacbf92cd3f4aaf09fea2cfdc7bc74a",
+    "source": "https://www.printables.com/model/440182-square-gears-mechanical-movements-30",
+    "author": "William Banquier",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "square-gears/input/Square Gears.stl",
+    "bytes": 1356784,
+    "sha256": "7b5022801fb693bd2ee70d8e7c4236ed04c0db85b16f7969fb733c1a99a2afa5",
+    "source": "https://www.printables.com/model/440182-square-gears-mechanical-movements-30",
+    "author": "William Banquier",
+    "license": "CC0-1.0",
+    "triangles": 27134
+  },
+  {
+    "path": "snap-fit-hinge/reference/snap-fit_hinge_step_v10.step",
+    "bytes": 66050,
+    "sha256": "1fcb4c7f14529f0466c5b41cd8d434fb33cca5f83474480e838ac9595ab23353",
+    "source": "https://www.printables.com/model/1551870-snap-fit-modular-hinge-for-3d-printing-step-stl-de",
+    "author": "Iker Libano | KNIN Custom",
+    "license": "CC0-1.0"
+  },
+  {
+    "path": "snap-fit-hinge/input/snap-fit_hinge_demo_lid_stl_v10.stl",
+    "bytes": 113084,
+    "sha256": "55da40f94a1a609e7eb0fdc4bb96aab54b4b4910aed6e8bf25d9b5de7b93399f",
+    "source": "https://www.printables.com/model/1551870-snap-fit-modular-hinge-for-3d-printing-step-stl-de",
+    "author": "Iker Libano | KNIN Custom",
+    "license": "CC0-1.0",
+    "triangles": 2260
+  },
+  {
+    "path": "snap-fit-hinge/input/snap-fit_hinge_demo_box_stl_v10.stl",
+    "bytes": 205284,
+    "sha256": "bab06068bef81be2814849a90042be074723a5986a82b7e40e9d9fba89d65a33",
+    "source": "https://www.printables.com/model/1551870-snap-fit-modular-hinge-for-3d-printing-step-stl-de",
+    "author": "Iker Libano | KNIN Custom",
+    "license": "CC0-1.0",
+    "triangles": 4104
+  },
+  {
+    "path": "fibonacci-turbine/input/turbine.stl",
+    "bytes": 5046184,
+    "sha256": "c3113e6cfc7a3bc1b125c28ed299dfad49069d744fbb640219be3157e976305b",
+    "triangles": 100922,
+    "source": "https://www.printables.com/model/753160-liam-f1-wind-turbine-fibonacciarchimedes-golden-ra",
+    "author": "techteacher007",
+    "license": "CC0-1.0"
+  }
+]

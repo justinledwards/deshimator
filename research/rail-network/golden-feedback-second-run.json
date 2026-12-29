@@ -1,0 +1,174 @@
+{
+  "run": "golden-feedback-runs/20261229-144133",
+  "ledger": [
+    {
+      "pass": 1,
+      "adapter": "outer",
+      "trial": 11,
+      "checks": {
+        "hullClosed": true,
+        "closedEdges": true,
+        "componentsNotWorse": true,
+        "overlapsNotWorse": true,
+        "wholeScoreImproved": true,
+        "sourceToCandidateP95": true,
+        "sourceToCandidateP99": true,
+        "sourceToCandidateAreaOutside": true,
+        "candidateToSourceP95": true,
+        "candidateToSourceP99": true,
+        "candidateToSourceAreaOutside": true
+      },
+      "oldScore": 0.027328181183105336,
+      "newScore": 0.02169014095342718,
+      "accepted": true,
+      "forward": {
+        "P95": 0.004684873856604099,
+        "P99": 0.009921579621732235,
+        "maxSampled": 0.17116940021514893,
+        "within0p1": 0.9998272640974767,
+        "within0p05": 0.9989646731472368,
+        "within0p01": 0.9902332458460505,
+        "areaOutside0p1": 1.6290876872508906,
+        "area": 9431.08910158228
+      },
+      "reverse": {
+        "P95": 0.004706475418061018,
+        "P99": 0.010286029428243637,
+        "maxSampled": 0.3005587160587311,
+        "within0p1": 0.9996141976608078,
+        "within0p05": 0.9985906508563727,
+        "within0p01": 0.9895714541001454,
+        "areaOutside0p1": 3.640597386213753,
+        "area": 9436.431603257062
+      },
+      "localFit": {
+        "forward": {
+          "P95": 0.0024225692264735693,
+          "P99": 0.005381745309568944,
+          "rms": 0.0012529182491845838,
+          "within01": 0.9995652173913043
+        },
+        "reverse": {
+          "P95": 0.002665454882662731,
+          "P99": 0.007418872537091382,
+          "rms": 0.0015333160409633322,
+          "within01": 0.9975714285714286
+        }
+      }
+    },
+    {
+      "pass": 2,
+      "adapter": "inner",
+      "trial": 11,
+      "checks": {
+        "hullClosed": true,
+        "closedEdges": true,
+        "componentsNotWorse": true,
+        "overlapsNotWorse": true,
+        "wholeScoreImproved": true,
+        "sourceToCandidateP95": false,
+        "sourceToCandidateP99": true,
+        "sourceToCandidateAreaOutside": true,
+        "candidateToSourceP95": false,
+        "candidateToSourceP99": true,
+        "candidateToSourceAreaOutside": true
+      },
+      "oldScore": 0.02169014095342718,
+      "newScore": 0.020536474270054415,
+      "accepted": false,
+      "forward": {
+        "P95": 0.004713163245469332,
+        "P99": 0.009916766546666622,
+        "maxSampled": 0.17116940021514893,
+        "within0p1": 0.9999117832179791,
+        "within0p05": 0.9992350872357698,
+        "within0p01": 0.9902349908370081,
+        "areaOutside0p1": 0.8319803310305157,
+        "area": 9431.089101582254
+      },
+      "reverse": {
+        "P95": 0.004709330853074789,
+        "P99": 0.010242336429655552,
+        "maxSampled": 0.3005587160587311,
+        "within0p1": 0.9996841153053845,
+        "within0p05": 0.9988734953739132,
+        "within0p01": 0.9896220818249151,
+        "areaOutside0p1": 2.980943395196265,
+        "area": 9436.80857603741
+      },
+      "localFit": {
+        "forward": {
+          "P95": 0.027175384759902946,
+          "P99": 0.045145669430494216,
+          "rms": 0.012230328040386866,
+          "within01": 0.7276842551987551
+        },
+        "reverse": {
+          "P95": 0.028238800261169678,
+          "P99": 0.05091665599495174,
+          "rms": 0.01300398281406141,
+          "within01": 0.7703333333333333
+        }
+      }
+    },
+    {
+      "pass": 2,
+      "adapter": "inner",
+      "trial": 10,
+      "checks": {
+        "hullClosed": true,
+        "closedEdges": true,
+        "componentsNotWorse": true,
+        "overlapsNotWorse": true,
+        "wholeScoreImproved": true,
+        "sourceToCandidateP95": false,
+        "sourceToCandidateP99": true,
+        "sourceToCandidateAreaOutside": true,
+        "candidateToSourceP95": true,
+        "candidateToSourceP99": true,
+        "candidateToSourceAreaOutside": true
+      },
+      "oldScore": 0.02169014095342718,
+      "newScore": 0.02046312966795932,
+      "accepted": false,
+      "forward": {
+        "P95": 0.004693679511547089,
+        "P99": 0.00988750346004963,
+        "maxSampled": 0.17116940021514893,
+        "within0p1": 0.9999103698262348,
+        "within0p05": 0.9991760736001813,
+        "within0p01": 0.9903315637873776,
+        "areaOutside0p1": 0.845310154514824,
+        "area": 9431.089101582247
+      },
+      "reverse": {
+        "P95": 0.004703092388808727,
+        "P99": 0.010120969265699387,
+        "maxSampled": 0.3005587160587311,
+        "within0p1": 0.9996838502770027,
+        "within0p05": 0.9988162577562891,
+        "within0p01": 0.9897892064753103,
+        "areaOutside0p1": 2.983400692115048,
+        "area": 9436.670270406943
+      },
+      "localFit": {
+        "forward": {
+          "P95": 0.03291697055101387,
+          "P99": 0.058410597294569,
+          "rms": 0.014356067860231305,
+          "within01": 0.7493280520582827
+        },
+        "reverse": {
+          "P95": 0.03736319057643414,
+          "P99": 0.0612650876119733,
+          "rms": 0.014851231586089765,
+          "within01": 0.7801666666666667
+        }
+      }
+    },
+    {
+      "pass": 2,
+      "status": "no globally non-regressing local adjustment accepted"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import os,json,numpy as np,math
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from pathlib import Path
-files=['whole-benchy-closed-candidate.json']
+files=[os.environ.get('CANDIDATE','whole-benchy-closed-candidate.json')]
 def tree(P,F):return BVHTree.FromPolygons([Vector(p)for p in P],F,all_triangles=True)
 parts=[]
 for file in files:

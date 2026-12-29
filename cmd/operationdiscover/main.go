@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bufio"
 	"compress/gzip"
 	"encoding/binary"
 	"encoding/json"
@@ -12,6 +13,8 @@ import (
 	"math"
 	"os"
 	"sort"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -254,34 +257,87 @@ func parseSTL(path string) ([]V, []Tri, error) {
 		return nil, nil, e
 	}
 	defer f.Close()
-	head := make([]byte, 84)
-	if _, e = io.ReadFull(f, head); e != nil {
+	st, e := f.Stat()
+	if e != nil {
 		return nil, nil, e
 	}
-	n := int(binary.LittleEndian.Uint32(head[80:]))
+	var head [84]byte
+	_, headerErr := io.ReadFull(f, head[:])
+	n := binary.LittleEndian.Uint32(head[80:])
 	pts := []V{}
-	tris := make([]Tri, 0, n)
+	tris := []Tri{}
 	m := map[V]int{}
-	buf := make([]byte, 50)
-	for i := 0; i < n; i++ {
-		if _, e = io.ReadFull(f, buf); e != nil {
+	var t Tri
+	vertexCount := 0
+	vertex := func(p V) error {
+		for _, x := range p {
+			if math.IsNaN(x) || math.IsInf(x, 0) {
+				return fmt.Errorf("non-finite STL coordinate")
+			}
+		}
+		ix, ok := m[p]
+		if !ok {
+			ix = len(pts)
+			m[p] = ix
+			pts = append(pts, p)
+		}
+		t[vertexCount%3] = ix
+		vertexCount++
+		if vertexCount%3 == 0 {
+			tris = append(tris, t)
+		}
+		return nil
+	}
+	// Match file size exactly. An ASCII STL can start with arbitrary 80
+	// bytes, and a bogus binary count must not control allocation.
+	if headerErr == nil && 84+50*int64(n) == st.Size() {
+		tris = make([]Tri, 0, int(n))
+		var raw [50]byte
+		r := bufio.NewReader(f)
+		for i := uint32(0); i < n; i++ {
+			if _, e = io.ReadFull(r, raw[:]); e != nil {
+				return nil, nil, e
+			}
+			for j := 0; j < 3; j++ {
+				var p V
+				for k := 0; k < 3; k++ {
+					p[k] = float64(math.Float32frombits(binary.LittleEndian.Uint32(raw[12+j*12+k*4:])))
+				}
+				if e = vertex(p); e != nil {
+					return nil, nil, e
+				}
+			}
+		}
+	} else {
+		if _, e = f.Seek(0, io.SeekStart); e != nil {
 			return nil, nil, e
 		}
-		var t Tri
-		for j := 0; j < 3; j++ {
+		sc := bufio.NewScanner(f)
+		for sc.Scan() {
+			fields := strings.Fields(sc.Text())
+			if len(fields) == 0 || fields[0] != "vertex" {
+				continue
+			}
+			if len(fields) != 4 {
+				return nil, nil, fmt.Errorf("invalid STL vertex")
+			}
 			var p V
-			for k := 0; k < 3; k++ {
-				p[k] = float64(math.Float32frombits(binary.LittleEndian.Uint32(buf[12+j*12+k*4:])))
+			for j := 0; j < 3; j++ {
+				p[j], e = strconv.ParseFloat(fields[j+1], 64)
+				if e != nil {
+					return nil, nil, e
+				}
 			}
-			j0, ok := m[p]
-			if !ok {
-				j0 = len(pts)
-				m[p] = j0
-				pts = append(pts, p)
+			if e = vertex(p); e != nil {
+				return nil, nil, e
 			}
-			t[j] = j0
 		}
-		tris = append(tris, t)
+		if e = sc.Err(); e != nil {
+			return nil, nil, e
+		}
+	}
+	if vertexCount == 0 || vertexCount%3 != 0 {
+		return nil, nil, fmt.Errorf("empty or malformed STL")
 	}
 	return pts, tris, nil
 }

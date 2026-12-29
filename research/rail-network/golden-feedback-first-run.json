@@ -1,0 +1,153 @@
+{
+  "run": "golden-feedback-runs/20261229-143856",
+  "ledger": [
+    {
+      "pass": 1,
+      "trial": 11,
+      "checks": {
+        "hullClosed": false,
+        "closedEdges": true,
+        "componentsNotWorse": true,
+        "overlapsNotWorse": true,
+        "wholeScoreImproved": true,
+        "sourceToCandidateP95": true,
+        "sourceToCandidateP99": true,
+        "sourceToCandidateAreaOutside": true,
+        "candidateToSourceP95": true,
+        "candidateToSourceP99": true,
+        "candidateToSourceAreaOutside": true
+      },
+      "oldScore": 0.031679940427116395,
+      "newScore": 0.026429043786284093,
+      "accepted": false,
+      "forward": {
+        "P95": 0.005356646608561277,
+        "P99": 0.015458080917596817,
+        "maxSampled": 0.17116940021514893,
+        "within0p1": 0.9999099726569319,
+        "within0p05": 0.9990713216814568,
+        "within0p01": 0.9826421435083487,
+        "areaOutside0p1": 0.8490558934634378,
+        "area": 9431.089101582384
+      },
+      "reverse": {
+        "P95": 0.005347403232008219,
+        "P99": 0.016169697046279907,
+        "maxSampled": 0.3005587160587311,
+        "within0p1": 0.9996828330071356,
+        "within0p05": 0.9986804892024111,
+        "within0p01": 0.9819664583992622,
+        "areaOutside0p1": 2.9932975567414464,
+        "area": 9437.60739239926
+      },
+      "localFit": {
+        "forward": {
+          "P95": 0.03742417097091674,
+          "P99": 0.060249524563550955,
+          "rms": 0.01536560534252358,
+          "within01": 0.7216039030339991
+        },
+        "reverse": {
+          "P95": 0.03639272935688497,
+          "P99": 0.06328486055135728,
+          "rms": 0.015609385743041587,
+          "within01": 0.7321666666666666
+        }
+      }
+    },
+    {
+      "pass": 1,
+      "trial": 10,
+      "checks": {
+        "hullClosed": true,
+        "closedEdges": true,
+        "componentsNotWorse": true,
+        "overlapsNotWorse": true,
+        "wholeScoreImproved": true,
+        "sourceToCandidateP95": true,
+        "sourceToCandidateP99": true,
+        "sourceToCandidateAreaOutside": true,
+        "candidateToSourceP95": true,
+        "candidateToSourceP99": true,
+        "candidateToSourceAreaOutside": true
+      },
+      "oldScore": 0.031679940427116395,
+      "newScore": 0.027328181183105336,
+      "accepted": true,
+      "forward": {
+        "P95": 0.005324050318449736,
+        "P99": 0.015121872536838055,
+        "maxSampled": 0.17116940021514893,
+        "within0p1": 0.999827264097458,
+        "within0p05": 0.9988835919968277,
+        "within0p01": 0.9829750858684887,
+        "areaOutside0p1": 1.6290876872508906,
+        "area": 9431.089101582456
+      },
+      "reverse": {
+        "P95": 0.005319866351783276,
+        "P99": 0.016049418598413467,
+        "maxSampled": 0.3005587160587311,
+        "within0p1": 0.9996142315744868,
+        "within0p05": 0.9984934837552166,
+        "within0p01": 0.9822215241723341,
+        "areaOutside0p1": 3.640597386213753,
+        "area": 9437.261179006115
+      },
+      "localFit": {
+        "forward": {
+          "P95": 0.052580095455050456,
+          "P99": 0.10584242507815361,
+          "rms": 0.023071743152418445,
+          "within01": 0.7607867052904406
+        },
+        "reverse": {
+          "P95": 0.0459622796624899,
+          "P99": 0.10182456016540535,
+          "rms": 0.02130139407413895,
+          "within01": 0.7791666666666667
+        }
+      }
+    },
+    {
+      "pass": 2,
+      "status": "next hotspot needs another registered adapter",
+      "hotspot": {
+        "triangles": 1781,
+        "area": 18.30810127955801,
+        "centroid": [
+          26.781263955776822,
+          -0.0009372398607676996,
+          15.04972732225495
+        ],
+        "bounds": [
+          [
+            17.548999786376953,
+            -0.7620000243186951,
+            3.065999984741211
+          ],
+          [
+            30.405000686645508,
+            0.7649999856948853,
+            25.391000747680664
+          ]
+        ],
+        "P95": 0.04715074598789215,
+        "max": 0.05260081589221954,
+        "integratedSquaredError": 0.015361726135652468,
+        "outwardFraction": 1.0,
+        "inwardFraction": 0.0,
+        "regionArea": [
+          [
+            576,
+            18.30810127955804
+          ]
+        ],
+        "neighborTypes": {
+          "freeform": 1
+        },
+        "nextHypothesis": "refit local surface or tessellation"
+      }
+    }
+  ]
+}

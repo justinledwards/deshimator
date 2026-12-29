@@ -1,0 +1,76 @@
+{
+  "run": "golden-feedback-runs/20261229-144324",
+  "ledger": [
+    {
+      "pass": 1,
+      "adapter": "inner",
+      "trial": 11,
+      "checks": {
+        "hullClosed": true,
+        "closedEdges": true,
+        "componentsNotWorse": true,
+        "overlapsNotWorse": true,
+        "wholeScoreImproved": true,
+        "sourceToCandidateP95": true,
+        "sourceToCandidateP99": true,
+        "sourceToCandidateAreaOutside": true,
+        "candidateToSourceP95": true,
+        "candidateToSourceP99": true,
+        "candidateToSourceAreaOutside": true
+      },
+      "oldScore": 0.02169014095342718,
+      "newScore": 0.020536474270054415,
+      "accepted": true,
+      "forward": {
+        "P95": 0.004713163245469332,
+        "P99": 0.009916766546666622,
+        "maxSampled": 0.17116940021514893,
+        "within0p1": 0.9999117832179791,
+        "within0p05": 0.9992350872357698,
+        "within0p01": 0.9902349908370081,
+        "areaOutside0p1": 0.8319803310305157,
+        "area": 9431.089101582254
+      },
+      "reverse": {
+        "P95": 0.004709330853074789,
+        "P99": 0.010242336429655552,
+        "maxSampled": 0.3005587160587311,
+        "within0p1": 0.9996841153053845,
+        "within0p05": 0.9988734953739132,
+        "within0p01": 0.9896220818249151,
+        "areaOutside0p1": 2.980943395196265,
+        "area": 9436.80857603741
+      },
+      "localFit": {
+        "forward": {
+          "P95": 0.027175384759902946,
+          "P99": 0.045145669430494216,
+          "rms": 0.012230328040386866,
+          "within01": 0.7276842551987551
+        },
+        "reverse": {
+          "P95": 0.028238800261169678,
+          "P99": 0.05091665599495174,
+          "rms": 0.01300398281406141,
+          "within01": 0.7703333333333333
+        }
+      }
+    },
+    {
+      "pass": 2,
+      "trial": 11,
+      "accepted": false,
+      "reason": "hull topology gate rejected"
+    },
+    {
+      "pass": 2,
+      "trial": 8,
+      "accepted": false,
+      "reason": "hull topology gate rejected"
+    },
+    {
+      "pass": 2,
+      "status": "no globally non-regressing local adjustment accepted"
+    }
+  ]
+}

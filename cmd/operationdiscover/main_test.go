@@ -2,6 +2,8 @@ package main
 
 import (
 	"math"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -66,5 +68,23 @@ func TestDiscoverShallowEngraving(t *testing.T) {
 	}
 	if !found {
 		t.Fatalf("missing shallow feature: %+v", q)
+	}
+}
+
+func TestParseASCIISTL(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "test.stl")
+	data := "solid test\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid test\n"
+	if e := os.WriteFile(p, []byte(data), 0600); e != nil {
+		t.Fatal(e)
+	}
+	v, f, e := parseSTL(p)
+	if e != nil || len(v) != 3 || len(f) != 1 {
+		t.Fatalf("%v %v %v", v, f, e)
+	}
+	if e := os.WriteFile(p, []byte("solid test\nvertex 0 0 0\n"), 0600); e != nil {
+		t.Fatal(e)
+	}
+	if _, _, e := parseSTL(p); e == nil {
+		t.Fatal("accepted incomplete triangle")
 	}
 }

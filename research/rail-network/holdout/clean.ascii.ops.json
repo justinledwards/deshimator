@@ -1,0 +1,439 @@
+{
+  "Sockets": null,
+  "Reliefs": null,
+  "AxialStacks": null,
+  "RoofPlates": null,
+  "Trims": null,
+  "Revolved": null,
+  "OpenCuts": null,
+  "Enclosures": null,
+  "Cavities": null,
+  "Triangles": 84,
+  "Regions": 9,
+  "Diagonal": 25.92296279363144,
+  "Fillets": [
+    {
+      "ProjectedAcrossGap": false,
+      "TangentGapA": 4.6671040365708905e-9,
+      "TangentGapB": 4.6671040365708905e-9,
+      "Region": 7,
+      "Parents": [
+        4,
+        5
+      ],
+      "Radius": 0.09999999533289602,
+      "MeasuredRadius": 0.09999999999999967,
+      "HoldoutP95": 1.8063551626701368e-9,
+      "AxisAngleDegrees": 0,
+      "CenterDisagreement": 6.6002818255247705e-9,
+      "Area": 0.6273096981091891,
+      "SharpPoint": [
+        20,
+        16,
+        2
+      ],
+      "SharpDirection": [
+        0,
+        0,
+        -1
+      ],
+      "RollingCenter": [
+        19.900000004667103,
+        15.900000004667104,
+        2
+      ],
+      "TangentA": [
+        19.900000004667103,
+        16,
+        2
+      ],
+      "TangentB": [
+        20,
+        15.900000004667104,
+        2
+      ],
+      "Accepted": true
+    },
+    {
+      "ProjectedAcrossGap": false,
+      "TangentGapA": 9.33420732374124e-9,
+      "TangentGapB": 9.33420732374124e-9,
+      "Region": 8,
+      "Parents": [
+        0,
+        1
+      ],
+      "Radius": 0.1999999906657927,
+      "MeasuredRadius": 0.19999999999999998,
+      "HoldoutP95": 3.61271015880682e-9,
+      "AxisAngleDegrees": 0,
+      "CenterDisagreement": 1.3200562571610977e-8,
+      "Area": 1.2546193962183758,
+      "SharpPoint": [
+        0,
+        0,
+        2
+      ],
+      "SharpDirection": [
+        0,
+        0,
+        -1
+      ],
+      "RollingCenter": [
+        0.1999999906657927,
+        0.1999999906657927,
+        2
+      ],
+      "TangentA": [
+        0.1999999906657927,
+        0,
+        2
+      ],
+      "TangentB": [
+        0,
+        0.1999999906657927,
+        2
+      ],
+      "Accepted": true
+    }
+  ],
+  "Cuts": [
+    {
+      "PlaneNormal": [
+        -0,
+        -0,
+        -1
+      ],
+      "PlaneOffset": -0,
+      "Plane": 2,
+      "Walls": [
+        0,
+        5,
+        7,
+        4,
+        6,
+        1,
+        8
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          20,
+          -0,
+          -0
+        ],
+        [
+          20,
+          16,
+          -0
+        ],
+        [
+          0.16999999999999918,
+          16,
+          -0
+        ],
+        [
+          -0,
+          15.83,
+          -0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": [
+        {
+          "CornerIndex": 1,
+          "SweepRadians": 1.5707963267948966,
+          "Region": 7,
+          "Radius": 0.09999999999999967,
+          "Axis": [
+            -3.235476344937677e-17,
+            1.644560680028951e-17,
+            1
+          ],
+          "Center": [
+            19.9,
+            15.9,
+            0
+          ],
+          "Start": [
+            20,
+            15.9,
+            0
+          ],
+          "End": [
+            19.9,
+            16,
+            0
+          ]
+        },
+        {
+          "CornerIndex": 4,
+          "SweepRadians": 1.5707963267948966,
+          "Region": 8,
+          "Radius": 0.19999999999999998,
+          "Axis": [
+            1.8958512124960723e-19,
+            -3.858450487545002e-19,
+            1
+          ],
+          "Center": [
+            0.19999999999999998,
+            0.2,
+            0
+          ],
+          "Start": [
+            0,
+            0.2,
+            0
+          ],
+          "End": [
+            0.19999999999999996,
+            0,
+            0
+          ]
+        }
+      ],
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 8.326672684688674e-16,
+      "ReverseP95": 0.0009463219042558543,
+      "Area": 319.97456806440323,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        0,
+        0,
+        1
+      ],
+      "PlaneOffset": 4,
+      "Plane": 3,
+      "Walls": [
+        0,
+        8,
+        1,
+        6,
+        4,
+        7,
+        5
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          -0,
+          -0,
+          4
+        ],
+        [
+          -0,
+          15.83,
+          4
+        ],
+        [
+          0.16999999999999918,
+          16,
+          4
+        ],
+        [
+          20,
+          16,
+          4
+        ],
+        [
+          20,
+          -0,
+          4
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": [
+        {
+          "CornerIndex": 0,
+          "SweepRadians": -1.5707963267948966,
+          "Region": 8,
+          "Radius": 0.19999999999999998,
+          "Axis": [
+            1.8958512124960723e-19,
+            -3.858450487545002e-19,
+            1
+          ],
+          "Center": [
+            0.19999999999999998,
+            0.2,
+            4
+          ],
+          "Start": [
+            0.19999999999999996,
+            0,
+            4
+          ],
+          "End": [
+            0,
+            0.2,
+            4
+          ]
+        },
+        {
+          "CornerIndex": 3,
+          "SweepRadians": -1.5707963267948966,
+          "Region": 7,
+          "Radius": 0.09999999999999967,
+          "Axis": [
+            -3.235476344937677e-17,
+            1.644560680028951e-17,
+            1
+          ],
+          "Center": [
+            19.9,
+            15.9,
+            4
+          ],
+          "Start": [
+            19.9,
+            16,
+            4
+          ],
+          "End": [
+            20,
+            15.9,
+            4
+          ]
+        }
+      ],
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 5.551115123125783e-17,
+      "ReverseP95": 0.0009463219042558517,
+      "Area": 319.97456806440323,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    },
+    {
+      "PlaneNormal": [
+        -0.7071067811865475,
+        0.7071067811865476,
+        -5.290396975753868e-18
+      ],
+      "PlaneOffset": 11.193500346183049,
+      "Plane": 6,
+      "Walls": [
+        4,
+        3,
+        1,
+        2
+      ],
+      "StopPlane": null,
+      "Kind": "projected_outer_profile",
+      "Role": "outer",
+      "Corners": [
+        [
+          0.16999999999999912,
+          16,
+          4
+        ],
+        [
+          -0,
+          15.83,
+          4
+        ],
+        [
+          -0,
+          15.83,
+          -0
+        ],
+        [
+          0.16999999999999918,
+          16,
+          -0
+        ]
+      ],
+      "StopCorners": null,
+      "Rounds": null,
+      "CylinderRadius": 0,
+      "CylinderAxis": [
+        0,
+        0,
+        0
+      ],
+      "CylinderOrigin": [
+        0,
+        0,
+        0
+      ],
+      "CylinderStart": [
+        0,
+        0,
+        0
+      ],
+      "CylinderEnd": [
+        0,
+        0,
+        0
+      ],
+      "Depth": 0,
+      "ProfileP95": 8.326672684688674e-16,
+      "ReverseP95": 8.604228440844963e-16,
+      "Area": 0.9616652224136999,
+      "Accepted": true,
+      "Reason": "projected supporting intersections match the external contour"
+    }
+  ],
+  "Raised": null,
+  "Summary": {
+    "fillet_accepted": 2,
+    "fillet_candidates": 2,
+    "outer_profiles": 3,
+    "projected_outer_profile": 3
+  },
+  "ElapsedMS": 17.957
+}
