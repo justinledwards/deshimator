@@ -177,6 +177,7 @@ func RestoreCoordinates(m *Mesh, c Config) {
 }
 
 type BuildOptions struct {
+	AutoStructural    bool    // try verified analytic structure before generic field
 	RelativeTolerance float64 // fraction of rotation-invariant intrinsic extent; absolute argument wins
 
 	ThinAware, CompleteCells, CurvatureOnly                                         bool
@@ -267,6 +268,14 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	}
 	if o.SourceDetail {
 		return BuildSourceDetail(input, o)
+	}
+	var structuralWarning string
+	if o.AutoStructural && !o.CurvatureOnly {
+		r, err := BuildStraightExtrusion(input, o)
+		if err == nil {
+			return r, nil
+		}
+		structuralWarning = "Structural extrusion candidate rejected: " + err.Error() + "; trying general curve field."
 	}
 	start := time.Now()
 	var out BuildResult
@@ -617,6 +626,9 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		count += len(c.Controls)
 	}
 	warnings := []string{}
+	if structuralWarning != "" {
+		warnings = append(warnings, structuralWarning)
+	}
 	if thinWarning != "" {
 		warnings = append(warnings, thinWarning)
 	}

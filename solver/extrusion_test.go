@@ -1,6 +1,8 @@
 package solver
 
 import (
+	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"math"
 	"slices"
@@ -80,5 +82,26 @@ func TestDetectedStraightExtrusionScaleRotationReplay(t *testing.T) {
 				t.Fatal("recipe replay changed geometry")
 			}
 		}
+	}
+}
+
+func TestAutoStructuralDshReplay(t *testing.T) {
+	raw := annulusFixture(96)
+	r, e := Build(raw, BuildOptions{AutoStructural: true, RelativeTolerance: .00277, Target: 360, DetailSamples: 5000})
+	if e != nil || r.Report.Mode != "analytic-extrusion" || !r.Report.GeometryPassed || !r.Report.SourceFree {
+		t.Fatalf("structural selection failed %v %+v", e, r.Report)
+	}
+	gz, e := gzip.NewReader(bytes.NewReader(r.DSH))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer gz.Close()
+	q, _, e := SolveDeshimator(gz, nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var stl bytes.Buffer
+	if e = WriteSTL(&stl, q.Mesh); e != nil || !bytes.Equal(stl.Bytes(), r.STL) {
+		t.Fatal("analytic DSH byte-for-byte STL replay failed")
 	}
 }

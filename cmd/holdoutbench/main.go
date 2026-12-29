@@ -51,6 +51,8 @@ func run(path, mode string, relative, fraction float64, cap, attempts, detail in
 	case "baseline":
 	case "thin-aware":
 		o.ThinAware = true
+	case "auto-structural":
+		o.AutoStructural = true
 	case "source-detail":
 		o.SourceDetail = true
 	case "precision-search":

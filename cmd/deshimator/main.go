@@ -27,6 +27,7 @@ type options struct{ solver.BuildOptions }
 
 func opts(f *flag.FlagSet) *options {
 	o := &options{}
+	f.BoolVar(&o.AutoStructural, "auto-structural", false, "try verified analytical extrusion before the generic curve field")
 	f.BoolVar(&o.SourceDetail, "source-detail", false, "simplify original surface with exact seam cleanup (STL only)")
 	f.Float64Var(&o.SourceCollapseError, "source-collapse-error", .045, "normalized source-detail collapse error")
 	f.Float64Var(&o.SourceFeatureAngle, "source-feature-angle", 28, "crease angle used for optional feature weighting")
@@ -244,7 +245,7 @@ func queryOptions(q url.Values) (solver.BuildOptions, error) {
 			*v = n
 		}
 	}
-	for k, v := range map[string]*bool{"source-detail": &o.SourceDetail, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize, "thin-aware": &o.ThinAware, "complete-cells": &o.CompleteCells, "curvature-only": &o.CurvatureOnly} {
+	for k, v := range map[string]*bool{"auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize, "thin-aware": &o.ThinAware, "complete-cells": &o.CompleteCells, "curvature-only": &o.CurvatureOnly} {
 		if raw := q.Get(k); raw != "" {
 			b, e := strconv.ParseBool(raw)
 			if e != nil {

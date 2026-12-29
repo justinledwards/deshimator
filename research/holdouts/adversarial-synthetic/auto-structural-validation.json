@@ -1,0 +1,3236 @@
+[
+  {
+    "model": "annulus__base",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 768,
+    "trianglesOut": 360,
+    "target": 231,
+    "goal": 0.056019785203317164,
+    "recipeBytes": 271,
+    "areaP95": 0.019156024624953992,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -10,
+        -10,
+        0
+      ],
+      "InputMax": [
+        10,
+        10,
+        3
+      ],
+      "InputSpan": [
+        20,
+        20,
+        3
+      ],
+      "OutputMin": [
+        -9.975640296936035,
+        -9.993907928466797,
+        0
+      ],
+      "OutputMax": [
+        10,
+        9.993907928466797,
+        3
+      ],
+      "OutputSpan": [
+        19.975640296936035,
+        19.987815856933594,
+        3
+      ],
+      "MinDelta": [
+        0.024359703063964844,
+        0.006092071533203125,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        -0.006092071533203125,
+        0
+      ],
+      "SpanDelta": [
+        -0.024359703063964844,
+        -0.01218414306640625,
+        0
+      ],
+      "MaxError": 0.024359703063964844,
+      "Goal": 0.056019785203317164
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 791.1162451650339,
+      "OutputVolume": 789.1114716249518,
+      "Delta": -2.004773540081922,
+      "RelativeChangePercent": -0.25341074113118595,
+      "InputSurfaceArea": 791.2575127572442,
+      "EquivalentDisplacement": 0.0025336549830610984,
+      "Goal": 0.056019785203317164,
+      "AllowedVolumeError": 44.32607590517181,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 792.5420178394183,
+          "OutputVolume": 790.7642574451507,
+          "AddedVolume": 0.4267261602053975,
+          "MissingVolume": 2.2044865544727523,
+          "XORVolume": 2.6312127146781497
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 792.8145416770594,
+          "OutputVolume": 790.9558756296514,
+          "AddedVolume": 0.43512346667250024,
+          "MissingVolume": 2.293789514079495,
+          "XORVolume": 2.728912980751995
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 798.046875,
+          "OutputVolume": 799.2187500000001,
+          "AddedVolume": 1.1718750000000802,
+          "MissingVolume": 9.63812363252714e-14,
+          "XORVolume": 1.1718750000001765
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 795.153821642167,
+          "OutputVolume": 793.2835464349163,
+          "AddedVolume": 0.326595049093966,
+          "MissingVolume": 2.1968702563444977,
+          "XORVolume": 2.5234653054384637
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 794.2873979593398,
+          "OutputVolume": 792.4182214285337,
+          "AddedVolume": 0.3261452635941464,
+          "MissingVolume": 2.195321794400532,
+          "XORVolume": 2.5214670579946783
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 815.625,
+          "OutputVolume": 815.6250000000001,
+          "AddedVolume": 7.299716386910404e-14,
+          "MissingVolume": 9.76302372279747e-14,
+          "XORVolume": 1.7062740109707875e-13
+        }
+      ],
+      "EstimatedAdded": 0.677908208959326,
+      "EstimatedMissing": 1.4994253561841147,
+      "EstimatedXOR": 2.1773335651434405,
+      "AxisXORSpread": 1.5570379807518184,
+      "ResolutionXORSpread": 0.10974565668347136,
+      "EquivalentDisplacement": 0.002751738252135169,
+      "Goal": 0.056019785203317164
+    }
+  },
+  {
+    "model": "annulus__rotx30",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 768,
+    "trianglesOut": 360,
+    "target": 231,
+    "goal": 0.05601978583025002,
+    "recipeBytes": 370,
+    "areaP95": 0.019155920387371725,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -10,
+        -10.16025447845459,
+        -5
+      ],
+      "InputMax": [
+        10,
+        8.66025447845459,
+        7.598076343536377
+      ],
+      "InputSpan": [
+        20,
+        18.82050895690918,
+        12.598076343536377
+      ],
+      "OutputMin": [
+        -9.975640296936035,
+        -10.15497875213623,
+        -4.996954441070557
+      ],
+      "OutputMax": [
+        10,
+        8.65497875213623,
+        7.595030784606934
+      ],
+      "OutputSpan": [
+        19.975640296936035,
+        18.80995750427246,
+        12.59198522567749
+      ],
+      "MinDelta": [
+        0.024359703063964844,
+        0.005275726318359375,
+        0.0030455589294433594
+      ],
+      "MaxDelta": [
+        0,
+        -0.005275726318359375,
+        -0.0030455589294433594
+      ],
+      "SpanDelta": [
+        -0.024359703063964844,
+        -0.01055145263671875,
+        -0.006091117858886719
+      ],
+      "MaxError": 0.024359703063964844,
+      "Goal": 0.05601978583025002
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 791.1162592122395,
+      "OutputVolume": 789.1116085715475,
+      "Delta": -2.00465064069198,
+      "RelativeChangePercent": -0.2533952016974253,
+      "InputSurfaceArea": 791.2575220402841,
+      "EquivalentDisplacement": 0.0025334996317291506,
+      "Goal": 0.05601978583025002,
+      "AllowedVolumeError": 44.32607692127105,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 785.288664913602,
+          "OutputVolume": 783.0678623037427,
+          "AddedVolume": 0.46652238975479765,
+          "MissingVolume": 2.6873249996131294,
+          "XORVolume": 3.153847389367927
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 793.6331064108775,
+          "OutputVolume": 791.8217902921001,
+          "AddedVolume": 0.4192984510496544,
+          "MissingVolume": 2.230614569827773,
+          "XORVolume": 2.6499130208774275
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 796.2383814083771,
+          "OutputVolume": 794.005091390642,
+          "AddedVolume": 0.32828995190377364,
+          "MissingVolume": 2.5615799696373984,
+          "XORVolume": 2.8898699215411723
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 764.9150663375617,
+          "OutputVolume": 763.266217417269,
+          "AddedVolume": 0.46948859498098827,
+          "MissingVolume": 2.118337515273633,
+          "XORVolume": 2.587826110254621
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 798.8651408958303,
+          "OutputVolume": 797.0415881324374,
+          "AddedVolume": 0.30384935835203836,
+          "MissingVolume": 2.127402121745105,
+          "XORVolume": 2.4312514800971434
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 800.4635914386397,
+          "OutputVolume": 798.4543845573378,
+          "AddedVolume": 0.32455122601799524,
+          "MissingVolume": 2.3337581073189217,
+          "XORVolume": 2.658309333336917
+        }
+      ],
+      "EstimatedAdded": 0.40470359756940855,
+      "EstimatedMissing": 2.493173179692767,
+      "EstimatedXOR": 2.8978767772621756,
+      "AxisXORSpread": 0.5039343684904996,
+      "ResolutionXORSpread": 0.3020438112865511,
+      "EquivalentDisplacement": 0.0036623686935574437,
+      "Goal": 0.05601978583025002
+    }
+  },
+  {
+    "model": "annulus__rotz17",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 768,
+    "trianglesOut": 360,
+    "target": 231,
+    "goal": 0.05601978498218757,
+    "recipeBytes": 298,
+    "areaP95": 0.019170969386853635,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -9.995335578918457,
+        -9.995335578918457,
+        0
+      ],
+      "InputMax": [
+        9.995335578918457,
+        9.995335578918457,
+        3
+      ],
+      "InputSpan": [
+        19.990671157836914,
+        19.990671157836914,
+        3
+      ],
+      "OutputMin": [
+        -9.975640296936035,
+        -9.993907928466797,
+        0
+      ],
+      "OutputMax": [
+        10,
+        9.993907928466797,
+        3
+      ],
+      "OutputSpan": [
+        19.975640296936035,
+        19.987815856933594,
+        3
+      ],
+      "MinDelta": [
+        0.019695281982422486,
+        0.0014276504516596757,
+        0
+      ],
+      "MaxDelta": [
+        0.004664421081542544,
+        -0.0014276504516596757,
+        0
+      ],
+      "SpanDelta": [
+        -0.015030860900878906,
+        -0.0028553009033203125,
+        0
+      ],
+      "MaxError": 0.019695281982422486,
+      "Goal": 0.05601978498218757
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 791.1162405893494,
+      "OutputVolume": 789.1114575244629,
+      "Delta": -2.0047830648865896,
+      "RelativeChangePercent": -0.2534119465671831,
+      "InputSurfaceArea": 791.2575102087695,
+      "EquivalentDisplacement": 0.002533667028775041,
+      "Goal": 0.05601978498218757,
+      "AllowedVolumeError": 44.32607558743636,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 792.6135448817498,
+          "OutputVolume": 790.7202364707753,
+          "AddedVolume": 0.4190244973164252,
+          "MissingVolume": 2.312332908290657,
+          "XORVolume": 2.731357405607082
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 792.8824016881729,
+          "OutputVolume": 790.942129223392,
+          "AddedVolume": 0.44930783995917556,
+          "MissingVolume": 2.3895803047403925,
+          "XORVolume": 2.838888144699568
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 797.4885978146474,
+          "OutputVolume": 798.6596530243605,
+          "AddedVolume": 1.171055209713239,
+          "MissingVolume": 1.0401406267335168e-13,
+          "XORVolume": 1.1710552097133429
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 795.1793899643683,
+          "OutputVolume": 793.2497027742867,
+          "AddedVolume": 0.3199720620132549,
+          "MissingVolume": 2.2496592520954537,
+          "XORVolume": 2.5696313141087086
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 794.3274293425286,
+          "OutputVolume": 792.3993595525427,
+          "AddedVolume": 0.3141923829254604,
+          "MissingVolume": 2.2422621729114702,
+          "XORVolume": 2.5564545558369307
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 815.0544259603543,
+          "OutputVolume": 815.0544259603543,
+          "AddedVolume": 1.0319969303389662e-13,
+          "MissingVolume": 1.3279423227195825e-13,
+          "XORVolume": 2.3599392530585486e-13
+        }
+      ],
+      "EstimatedAdded": 0.6797958489962799,
+      "EstimatedMissing": 1.5673044043437176,
+      "EstimatedXOR": 2.2471002533399975,
+      "AxisXORSpread": 1.6678329349862253,
+      "ResolutionXORSpread": 0.17490284977015147,
+      "EquivalentDisplacement": 0.002839910173803103,
+      "Goal": 0.05601978498218757
+    }
+  },
+  {
+    "model": "annulus__rotz30",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 768,
+    "trianglesOut": 360,
+    "target": 231,
+    "goal": 0.056019785203317164,
+    "recipeBytes": 272,
+    "areaP95": 0.019191287411544886,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -10,
+        -10,
+        0
+      ],
+      "InputMax": [
+        10,
+        10,
+        3
+      ],
+      "InputSpan": [
+        20,
+        20,
+        3
+      ],
+      "OutputMin": [
+        -9.975640296936035,
+        -9.993907928466797,
+        0
+      ],
+      "OutputMax": [
+        10,
+        9.993907928466797,
+        3
+      ],
+      "OutputSpan": [
+        19.975640296936035,
+        19.987815856933594,
+        3
+      ],
+      "MinDelta": [
+        0.024359703063964844,
+        0.006092071533203125,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        -0.006092071533203125,
+        0
+      ],
+      "SpanDelta": [
+        -0.024359703063964844,
+        -0.01218414306640625,
+        0
+      ],
+      "MaxError": 0.024359703063964844,
+      "Goal": 0.056019785203317164
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 791.1162451650346,
+      "OutputVolume": 789.1114716249518,
+      "Delta": -2.004773540082621,
+      "RelativeChangePercent": -0.253410741131274,
+      "InputSurfaceArea": 791.2575127572444,
+      "EquivalentDisplacement": 0.0025336549830619805,
+      "Goal": 0.056019785203317164,
+      "AllowedVolumeError": 44.32607590517182,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 792.5420178394183,
+          "OutputVolume": 790.7642574451507,
+          "AddedVolume": 0.42672616020539683,
+          "MissingVolume": 2.2044865544727577,
+          "XORVolume": 2.6312127146781545
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 792.8145416770594,
+          "OutputVolume": 790.9558756296514,
+          "AddedVolume": 0.43512346667250146,
+          "MissingVolume": 2.293789514079496,
+          "XORVolume": 2.7289129807519976
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 798.046875,
+          "OutputVolume": 799.2187500000001,
+          "AddedVolume": 1.1718750000000815,
+          "MissingVolume": 9.348424812039013e-14,
+          "XORVolume": 1.171875000000175
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 795.153821642167,
+          "OutputVolume": 793.2835464349163,
+          "AddedVolume": 0.326595049093964,
+          "MissingVolume": 2.196870256344505,
+          "XORVolume": 2.523465305438469
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 794.2873979593398,
+          "OutputVolume": 792.4182214285337,
+          "AddedVolume": 0.32614526359414703,
+          "MissingVolume": 2.195321794400537,
+          "XORVolume": 2.521467057994684
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 815.625,
+          "OutputVolume": 815.6250000000001,
+          "AddedVolume": 7.45931094670027e-14,
+          "MissingVolume": 9.721390359374027e-14,
+          "XORVolume": 1.7180701306074297e-13
+        }
+      ],
+      "EstimatedAdded": 0.6779082089593266,
+      "EstimatedMissing": 1.4994253561841158,
+      "EstimatedXOR": 2.1773335651434422,
+      "AxisXORSpread": 1.5570379807518226,
+      "ResolutionXORSpread": 0.10974565668347047,
+      "EquivalentDisplacement": 0.0027517382521351705,
+      "Goal": 0.056019785203317164
+    }
+  },
+  {
+    "model": "annulus__scale0.02",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 768,
+    "trianglesOut": 360,
+    "target": 231,
+    "goal": 0.0011203957122242752,
+    "recipeBytes": 300,
+    "areaP95": 0.0003831199454104639,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -0.20000000298023224,
+        -0.20000000298023224,
+        0
+      ],
+      "InputMax": [
+        0.20000000298023224,
+        0.20000000298023224,
+        0.05999999865889549
+      ],
+      "InputSpan": [
+        0.4000000059604645,
+        0.4000000059604645,
+        0.05999999865889549
+      ],
+      "OutputMin": [
+        -0.1995128095149994,
+        -0.19987817108631134,
+        0
+      ],
+      "OutputMax": [
+        0.20000000298023224,
+        0.19987817108631134,
+        0.05999999865889549
+      ],
+      "OutputSpan": [
+        0.39951281249523163,
+        0.3997563421726227,
+        0.05999999865889549
+      ],
+      "MinDelta": [
+        0.0004871934652328402,
+        0.00012183189392089842,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        -0.00012183189392089842,
+        0
+      ],
+      "SpanDelta": [
+        -0.0004871934652328491,
+        -0.00024366378784179688,
+        0
+      ],
+      "MaxError": 0.0004871934652328491,
+      "Goal": 0.0011203957122242752
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 0.006328929848729879,
+      "OutputVolume": 0.006312891642215027,
+      "Delta": -1.6038206514852953e-05,
+      "RelativeChangePercent": -0.2534110331159948,
+      "InputSurfaceArea": 0.3165030045503818,
+      "EquivalentDisplacement": 5.06731572347521e-05,
+      "Goal": 0.0011203957122242752,
+      "AllowedVolumeError": 0.000354608609204348,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.006340336034953502,
+          "OutputVolume": 0.006326113899480031,
+          "AddedVolume": 3.413796870802806e-06,
+          "MissingVolume": 1.7635932344266048e-05,
+          "XORVolume": 2.1049729215068854e-05
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.006342516234455577,
+          "OutputVolume": 0.0063276468673267375,
+          "AddedVolume": 3.480967629723417e-06,
+          "MissingVolume": 1.835033475856819e-05,
+          "XORVolume": 2.1831302388291607e-05
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.006384375047567365,
+          "OutputVolume": 0.006393750047637215,
+          "AddedVolume": 9.375000069850075e-06,
+          "MissingVolume": 8.593126594741378e-19,
+          "XORVolume": 9.375000069850934e-06
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.0063612305079271785,
+          "OutputVolume": 0.006346268241565427,
+          "AddedVolume": 2.6127399158981027e-06,
+          "MissingVolume": 1.7575006277656292e-05,
+          "XORVolume": 2.0187746193554397e-05
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.006354299126270949,
+          "OutputVolume": 0.006339345680879473,
+          "AddedVolume": 2.6091652958527686e-06,
+          "MissingVolume": 1.7562610687327742e-05,
+          "XORVolume": 2.017177598318051e-05
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.006525000048615023,
+          "OutputVolume": 0.006525000048615026,
+          "AddedVolume": 9.148238131869382e-19,
+          "MissingVolume": 8.4932065180583505e-19,
+          "XORVolume": 1.764144464992773e-18
+        }
+      ],
+      "EstimatedAdded": 5.4232548567920994e-06,
+      "EstimatedMissing": 1.1995422367611698e-05,
+      "EstimatedXOR": 1.74186772244038e-05,
+      "AxisXORSpread": 1.2456302318440673e-05,
+      "ResolutionXORSpread": 8.779532318883429e-07,
+      "EquivalentDisplacement": 5.503479263695599e-05,
+      "Goal": 0.0011203957122242752
+    }
+  },
+  {
+    "model": "annulus__scale50",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 768,
+    "trianglesOut": 360,
+    "target": 231,
+    "goal": 2.800989273163758,
+    "recipeBytes": 273,
+    "areaP95": 0.9578019548842258,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -500,
+        -500,
+        0
+      ],
+      "InputMax": [
+        500,
+        500,
+        150
+      ],
+      "InputSpan": [
+        1000,
+        1000,
+        150
+      ],
+      "OutputMin": [
+        -498.7820129394531,
+        -499.6954040527344,
+        0
+      ],
+      "OutputMax": [
+        500,
+        499.6954040527344,
+        150
+      ],
+      "OutputSpan": [
+        998.7820129394531,
+        999.3908081054688,
+        150
+      ],
+      "MinDelta": [
+        1.2179870605469034,
+        0.3045959472656534,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        -0.3045959472656534,
+        0
+      ],
+      "SpanDelta": [
+        -1.217987060546875,
+        -0.60919189453125,
+        0
+      ],
+      "MaxError": 1.2179870605469034,
+      "Goal": 2.800989273163758
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 98889531.67725414,
+      "OutputVolume": 98638934.98794708,
+      "Delta": -250596.6893070581,
+      "RelativeChangePercent": -0.2534107352484293,
+      "InputSurfaceArea": 1978143.7997381494,
+      "EquivalentDisplacement": 0.12668274639094998,
+      "Goal": 2.800989273163758,
+      "AllowedVolumeError": 5540759.563841953,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 99067753.55350317,
+          "OutputVolume": 98845533.03985031,
+          "AddedVolume": 53340.71292307383,
+          "MissingVolume": 275561.22657592536,
+          "XORVolume": 328901.9394989992
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 99101819.0282212,
+          "OutputVolume": 98869485.38238826,
+          "AddedVolume": 54390.22525385642,
+          "MissingVolume": 286723.871086921,
+          "XORVolume": 341114.09634077747
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 99755859.375,
+          "OutputVolume": 99902343.75000001,
+          "AddedVolume": 146484.37500001665,
+          "MissingVolume": 1.0783474807540827e-08,
+          "XORVolume": 146484.37500002744
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 99394229.43343975,
+          "OutputVolume": 99160444.4662351,
+          "AddedVolume": 40824.0769616512,
+          "MissingVolume": 274609.0441662821,
+          "XORVolume": 315433.1211279333
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 99285926.67952207,
+          "OutputVolume": 99052279.40014556,
+          "AddedVolume": 40768.36250491388,
+          "MissingVolume": 274415.64188145736,
+          "XORVolume": 315184.00438637123
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 101953125,
+          "OutputVolume": 101953125,
+          "AddedVolume": 2.046106339914644e-08,
+          "MissingVolume": 1.0555792351318871e-08,
+          "XORVolume": 3.101685575046531e-08
+        }
+      ],
+      "EstimatedAdded": 84738.43772564897,
+      "EstimatedMissing": 187428.3658876191,
+      "EstimatedXOR": 272166.8036132681,
+      "AxisXORSpread": 194629.72134075002,
+      "ResolutionXORSpread": 13717.93511262798,
+      "EquivalentDisplacement": 0.13758696594721542,
+      "Goal": 2.800989273163758
+    }
+  },
+  {
+    "model": "annulus__shift",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 768,
+    "trianglesOut": 360,
+    "target": 231,
+    "goal": 0.05601981859189009,
+    "recipeBytes": 279,
+    "areaP95": 0.019159543495216803,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        127,
+        -51,
+        23
+      ],
+      "InputMax": [
+        147,
+        -31,
+        26
+      ],
+      "InputSpan": [
+        20,
+        20,
+        3
+      ],
+      "OutputMin": [
+        127.02436065673828,
+        -50.9939079284668,
+        23
+      ],
+      "OutputMax": [
+        147,
+        -31.006092071533203,
+        26
+      ],
+      "OutputSpan": [
+        19.97563934326172,
+        19.987815856933594,
+        3
+      ],
+      "MinDelta": [
+        0.02436065673828125,
+        0.006092071533203125,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        -0.006092071533203125,
+        0
+      ],
+      "SpanDelta": [
+        -0.02436065673828125,
+        -0.01218414306640625,
+        0
+      ],
+      "MaxError": 0.02436065673828125,
+      "Goal": 0.05601981859189009
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 791.1163923477579,
+      "OutputVolume": 789.111520459119,
+      "Delta": -2.0048718886390566,
+      "RelativeChangePercent": -0.25342312560220054,
+      "InputSurfaceArea": 791.2576179924712,
+      "EquivalentDisplacement": 0.002533778940069722,
+      "Goal": 0.05601981859189009,
+      "AllowedVolumeError": 44.326108219389305,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 792.5421477653769,
+          "OutputVolume": 790.7643003097362,
+          "AddedVolume": 0.42669055374042897,
+          "MissingVolume": 2.2045380093814235,
+          "XORVolume": 2.6312285631218524
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 792.8146617474952,
+          "OutputVolume": 790.9559144841594,
+          "AddedVolume": 0.43507161290501734,
+          "MissingVolume": 2.2938188762404383,
+          "XORVolume": 2.7288904891454555
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 798.046875,
+          "OutputVolume": 799.2187500000001,
+          "AddedVolume": 1.1718750000000986,
+          "MissingVolume": 6.892056370055855e-14,
+          "XORVolume": 1.1718750000001674
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 795.1540785147968,
+          "OutputVolume": 793.2835800213633,
+          "AddedVolume": 0.32652327449861807,
+          "MissingVolume": 2.1970217679330992,
+          "XORVolume": 2.523545042431717
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 794.2875998622865,
+          "OutputVolume": 792.4182226281613,
+          "AddedVolume": 0.3260595892177187,
+          "MissingVolume": 2.195436823342393,
+          "XORVolume": 2.5214964125601114
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 815.625,
+          "OutputVolume": 815.6250000000001,
+          "AddedVolume": 1.1282641487753153e-13,
+          "MissingVolume": 5.2111093218343285e-14,
+          "XORVolume": 1.6493750809587482e-13
+        }
+      ],
+      "EstimatedAdded": 0.677879055548515,
+      "EstimatedMissing": 1.4994522952073102,
+      "EstimatedXOR": 2.177331350755825,
+      "AxisXORSpread": 1.557015489145288,
+      "ResolutionXORSpread": 0.10973215056174102,
+      "EquivalentDisplacement": 0.002751735087593864,
+      "Goal": 0.05601981859189009
+    }
+  },
+  {
+    "model": "box__base",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 12,
+    "trianglesOut": 12,
+    "target": 4,
+    "goal": 0.04080464801955777,
+    "recipeBytes": 217,
+    "areaP95": 3.4371472061274695e-15,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -6,
+        -4,
+        0
+      ],
+      "InputMax": [
+        6,
+        4,
+        3
+      ],
+      "InputSpan": [
+        12,
+        8,
+        3
+      ],
+      "OutputMin": [
+        -6,
+        -4,
+        0
+      ],
+      "OutputMax": [
+        6,
+        4,
+        3
+      ],
+      "OutputSpan": [
+        12,
+        8,
+        3
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 0.04080464801955777
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 288,
+      "OutputVolume": 288,
+      "Delta": 0,
+      "RelativeChangePercent": 0,
+      "InputSurfaceArea": 311.99999999999994,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.04080464801955777,
+      "AllowedVolumeError": 12.731050182102022,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288,
+          "OutputVolume": 288,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.00000000000006,
+          "OutputVolume": 288.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288,
+          "OutputVolume": 288,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288,
+          "OutputVolume": 288,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.00000000000006,
+          "OutputVolume": 288.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288,
+          "OutputVolume": 288,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "EstimatedAdded": 0,
+      "EstimatedMissing": 0,
+      "EstimatedXOR": 0,
+      "AxisXORSpread": 0,
+      "ResolutionXORSpread": 0,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.04080464801955777
+    }
+  },
+  {
+    "model": "box__rotx30",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 12,
+    "trianglesOut": 12,
+    "target": 4,
+    "goal": 0.04080464845149417,
+    "recipeBytes": 346,
+    "areaP95": 5.956519497558055e-08,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -6,
+        -4.964101791381836,
+        -2
+      ],
+      "InputMax": [
+        6,
+        3.464101552963257,
+        4.598076343536377
+      ],
+      "InputSpan": [
+        12,
+        8.428203344345093,
+        6.598076343536377
+      ],
+      "OutputMin": [
+        -6,
+        -4.964101791381836,
+        -2
+      ],
+      "OutputMax": [
+        6,
+        3.464101552963257,
+        4.598076343536377
+      ],
+      "OutputSpan": [
+        12,
+        8.428203344345093,
+        6.598076343536377
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 0.04080464845149417
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 288.00001166601163,
+      "OutputVolume": 288.00001461002233,
+      "Delta": 2.94401073642075e-06,
+      "RelativeChangePercent": 1.0222259087388045e-06,
+      "InputSurfaceArea": 312.00000601539347,
+      "EquivalentDisplacement": 9.435931665576631e-09,
+      "Goal": 0.04080464845149417,
+      "AllowedVolumeError": 12.731050562322196,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 290.6487700870014,
+          "OutputVolume": 290.6487700870014,
+          "AddedVolume": 0,
+          "MissingVolume": 2.106713131645717e-14,
+          "XORVolume": 2.106713131645717e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.14225215463586,
+          "OutputVolume": 288.1422550594483,
+          "AddedVolume": 5.3083851432663875e-06,
+          "MissingVolume": 2.403572544123397e-06,
+          "XORVolume": 7.711957687389784e-06
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.16099954861556,
+          "OutputVolume": 288.16100238683924,
+          "AddedVolume": 5.313299175597982e-06,
+          "MissingVolume": 2.4750756974493506e-06,
+          "XORVolume": 7.788374873047332e-06
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 276.3118352396619,
+          "OutputVolume": 276.3118352396619,
+          "AddedVolume": 0,
+          "MissingVolume": 2.1057002192258076e-14,
+          "XORVolume": 2.1057002192258076e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.40083316930884,
+          "OutputVolume": 288.4008362312594,
+          "AddedVolume": 5.428169812431366e-06,
+          "MissingVolume": 2.3662193626411748e-06,
+          "XORVolume": 7.794389175072541e-06
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.5809637745959,
+          "OutputVolume": 287.58096647253745,
+          "AddedVolume": 5.272370015167088e-06,
+          "MissingVolume": 2.5744280842413316e-06,
+          "XORVolume": 7.846798099408419e-06
+        }
+      ],
+      "EstimatedAdded": 3.5405614396214567e-06,
+      "EstimatedMissing": 1.6262160875466264e-06,
+      "EstimatedXOR": 5.166777527168083e-06,
+      "AxisXORSpread": 7.788374851980201e-06,
+      "ResolutionXORSpread": 8.24314876827575e-08,
+      "EquivalentDisplacement": 1.656018406266686e-08,
+      "Goal": 0.04080464845149417
+    }
+  },
+  {
+    "model": "box__rotz17",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 12,
+    "trianglesOut": 12,
+    "target": 4,
+    "goal": 0.04080464775514609,
+    "recipeBytes": 279,
+    "areaP95": 4.2856766981045586e-15,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -6.907315254211427,
+        -5.57944917678833,
+        0
+      ],
+      "InputMax": [
+        6.907315254211427,
+        5.57944917678833,
+        3
+      ],
+      "InputSpan": [
+        13.814630508422853,
+        11.15889835357666,
+        3
+      ],
+      "OutputMin": [
+        -6.907315254211426,
+        -5.57944917678833,
+        0
+      ],
+      "OutputMax": [
+        6.907315254211426,
+        5.57944917678833,
+        3
+      ],
+      "OutputSpan": [
+        13.814630508422852,
+        11.15889835357666,
+        3
+      ],
+      "MinDelta": [
+        9.815885354969716e-16,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        -9.815885354969716e-16,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        -1.7763568394002505e-15,
+        0,
+        0
+      ],
+      "MaxError": 1.7763568394002505e-15,
+      "Goal": 0.04080464775514609
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 287.9999963862285,
+      "OutputVolume": 287.9999963862285,
+      "Delta": 0,
+      "RelativeChangePercent": 0,
+      "InputSurfaceArea": 311.9999967239496,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.04080464775514609,
+      "AllowedVolumeError": 12.731049965927498,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.94261326896583,
+          "OutputVolume": 287.94261326896583,
+          "AddedVolume": 1.3578155659647122e-14,
+          "MissingVolume": 4.7765223945690375e-14,
+          "XORVolume": 6.13433796053375e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.13032739087816,
+          "OutputVolume": 288.1303273908781,
+          "AddedVolume": 1.651293852916417e-14,
+          "MissingVolume": 4.658160789059235e-14,
+          "XORVolume": 6.309454641975651e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.23609176653804,
+          "OutputVolume": 287.23609176653815,
+          "AddedVolume": 4.6991275776497847e-14,
+          "MissingVolume": 0,
+          "XORVolume": 4.6991275776497847e-14
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.8447558934626,
+          "OutputVolume": 287.84475589346255,
+          "AddedVolume": 1.3574144387664932e-14,
+          "MissingVolume": 4.961542314746679e-14,
+          "XORVolume": 6.318956753513172e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.7002630721853,
+          "OutputVolume": 287.70026307218524,
+          "AddedVolume": 1.636271933045512e-14,
+          "MissingVolume": 4.57361593424861e-14,
+          "XORVolume": 6.209887867294122e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 281.8165428652821,
+          "OutputVolume": 281.81654286528254,
+          "AddedVolume": 4.6104647931658723e-14,
+          "MissingVolume": 0,
+          "XORVolume": 4.6104647931658723e-14
+        }
+      ],
+      "EstimatedAdded": 2.5694123321769713e-14,
+      "EstimatedMissing": 3.1448943945427576e-14,
+      "EstimatedXOR": 5.714306726719729e-14,
+      "AxisXORSpread": 1.6103270643258665e-14,
+      "ResolutionXORSpread": 7.554990676037237e-16,
+      "EquivalentDisplacement": 1.8315085854874595e-16,
+      "Goal": 0.04080464775514609
+    }
+  },
+  {
+    "model": "box__rotz30",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 12,
+    "trianglesOut": 12,
+    "target": 4,
+    "goal": 0.04080464893884095,
+    "recipeBytes": 273,
+    "areaP95": 4.6653331892880844e-15,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -7.196152210235596,
+        -6.464101791381836,
+        0
+      ],
+      "InputMax": [
+        7.196152210235596,
+        6.464101791381836,
+        3
+      ],
+      "InputSpan": [
+        14.392304420471191,
+        12.928203582763672,
+        3
+      ],
+      "OutputMin": [
+        -7.196152210235596,
+        -6.464101791381836,
+        0
+      ],
+      "OutputMax": [
+        7.196152210235596,
+        6.464101791381836,
+        3
+      ],
+      "OutputSpan": [
+        14.392304420471191,
+        12.928203582763672,
+        3
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 0.04080464893884095
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 287.99999939204116,
+      "OutputVolume": 287.99999939204116,
+      "Delta": 0,
+      "RelativeChangePercent": 0,
+      "InputSurfaceArea": 311.9999993491134,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.04080464893884095,
+      "AllowedVolumeError": 12.731050442359177,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.9605546640703,
+          "OutputVolume": 287.96055466407023,
+          "AddedVolume": 1.0104445430442105e-14,
+          "MissingVolume": 1.8579688231586768e-14,
+          "XORVolume": 2.8684133662028876e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.98344933646547,
+          "OutputVolume": 287.98344933646547,
+          "AddedVolume": 2.5143969192396053e-15,
+          "MissingVolume": 3.657059613513564e-14,
+          "XORVolume": 3.908499305437525e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.27671906918926,
+          "OutputVolume": 287.27671906918926,
+          "AddedVolume": 0,
+          "MissingVolume": 2.4435141331413355e-14,
+          "XORVolume": 2.4435141331413355e-14
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.12695815717694,
+          "OutputVolume": 288.1269581571769,
+          "AddedVolume": 1.0457883147941999e-14,
+          "MissingVolume": 1.8591792263007998e-14,
+          "XORVolume": 2.9049675410949997e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.0136403434602,
+          "OutputVolume": 288.0136403434602,
+          "AddedVolume": 2.4039035926706626e-15,
+          "MissingVolume": 3.509914842033935e-14,
+          "XORVolume": 3.750305201301001e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 290.00230463910754,
+          "OutputVolume": 290.0023046391063,
+          "AddedVolume": 0,
+          "MissingVolume": 2.5271324875074037e-14,
+          "XORVolume": 2.5271324875074037e-14
+        }
+      ],
+      "EstimatedAdded": 4.206280783227237e-15,
+      "EstimatedMissing": 2.652847523271192e-14,
+      "EstimatedXOR": 3.0734756015939156e-14,
+      "AxisXORSpread": 1.4649851722961893e-14,
+      "ResolutionXORSpread": 3.655417489211212e-16,
+      "EquivalentDisplacement": 9.850883358992703e-17,
+      "Goal": 0.04080464893884095
+    }
+  },
+  {
+    "model": "box__scale0.02",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 12,
+    "trianglesOut": 12,
+    "target": 4,
+    "goal": 0.0008160929421500562,
+    "recipeBytes": 250,
+    "areaP95": 6.834519801752087e-17,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -0.119999997317791,
+        -0.07999999821186066,
+        -3.469446951953614e-18
+      ],
+      "InputMax": [
+        0.119999997317791,
+        0.07999999821186066,
+        0.05999999865889549
+      ],
+      "InputSpan": [
+        0.239999994635582,
+        0.1599999964237213,
+        0.0599999986588955
+      ],
+      "OutputMin": [
+        -0.11999999731779097,
+        -0.07999999821186066,
+        -3.469446951953614e-18
+      ],
+      "OutputMax": [
+        0.11999999731779097,
+        0.07999999821186066,
+        0.05999999865889549
+      ],
+      "OutputSpan": [
+        0.23999999463558194,
+        0.1599999964237213,
+        0.059999998658895486
+      ],
+      "MinDelta": [
+        1.7053025277077577e-17,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        -1.7053025277077577e-17,
+        0,
+        -4.263256319269394e-18
+      ],
+      "SpanDelta": [
+        -5.551115123125783e-17,
+        0,
+        -1.3877787807814457e-17
+      ],
+      "MaxError": 5.551115123125783e-17,
+      "Goal": 0.0008160929421500562
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 0.002303999845504765,
+      "OutputVolume": 0.0023039998455047636,
+      "Delta": -8.046626505109355e-19,
+      "RelativeChangePercent": -3.492459654808043e-14,
+      "InputSurfaceArea": 0.12479999442100528,
+      "EquivalentDisplacement": 6.447617680145517e-18,
+      "Goal": 0.0008160929421500562,
+      "AllowedVolumeError": 0.0001018483946273488,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.0023039998455047436,
+          "OutputVolume": 0.0023039998455047423,
+          "AddedVolume": 0,
+          "MissingVolume": 4.911271060247458e-19,
+          "XORVolume": 4.911271060247458e-19
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.0023039998455047423,
+          "OutputVolume": 0.0023039998455047436,
+          "AddedVolume": 4.911271060247458e-19,
+          "MissingVolume": 0,
+          "XORVolume": 4.911271060247458e-19
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.0023039998455047436,
+          "OutputVolume": 0.0023039998455047423,
+          "AddedVolume": 0,
+          "MissingVolume": 3.478817001008548e-19,
+          "XORVolume": 3.478817001008548e-19
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.0023039998455047753,
+          "OutputVolume": 0.002303999845504769,
+          "AddedVolume": 0,
+          "MissingVolume": 4.911271060247397e-19,
+          "XORVolume": 4.911271060247397e-19
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.002303999845504769,
+          "OutputVolume": 0.0023039998455047753,
+          "AddedVolume": 4.911271060247398e-19,
+          "MissingVolume": 0,
+          "XORVolume": 4.911271060247398e-19
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.0023039998455047753,
+          "OutputVolume": 0.002303999845504769,
+          "AddedVolume": 0,
+          "MissingVolume": 3.478817001008578e-19,
+          "XORVolume": 3.478817001008578e-19
+        }
+      ],
+      "EstimatedAdded": 1.6370903534158194e-19,
+      "EstimatedMissing": 2.796696020418669e-19,
+      "EstimatedXOR": 4.433786373834489e-19,
+      "AxisXORSpread": 1.4324540592389101e-19,
+      "ResolutionXORSpread": 6.162975822039155e-33,
+      "EquivalentDisplacement": 3.55271359939118e-18,
+      "Goal": 0.0008160929421500562
+    }
+  },
+  {
+    "model": "box__scale50",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 12,
+    "trianglesOut": 12,
+    "target": 4,
+    "goal": 2.0402324009778883,
+    "recipeBytes": 212,
+    "areaP95": 1.718573603063735e-13,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -300,
+        -199.99999999999997,
+        0
+      ],
+      "InputMax": [
+        300,
+        199.99999999999997,
+        150
+      ],
+      "InputSpan": [
+        600,
+        399.99999999999994,
+        150
+      ],
+      "OutputMin": [
+        -300,
+        -200,
+        0
+      ],
+      "OutputMax": [
+        300,
+        200,
+        150
+      ],
+      "OutputSpan": [
+        600,
+        400,
+        150
+      ],
+      "MinDelta": [
+        0,
+        -4.263256414560601e-14,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        4.263256414560601e-14,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        5.684341886080802e-14,
+        0
+      ],
+      "MaxError": 5.684341886080802e-14,
+      "Goal": 2.0402324009778883
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 35999999.999999985,
+      "OutputVolume": 36000000.00000001,
+      "Delta": 1.257285475730896e-08,
+      "RelativeChangePercent": 3.4924596548080454e-14,
+      "InputSurfaceArea": 779999.9999999998,
+      "EquivalentDisplacement": 1.6119044560652517e-14,
+      "Goal": 2.0402324009778883,
+      "AllowedVolumeError": 1591381.2727627524,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 36000000,
+          "OutputVolume": 36000000,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 35999999.99999999,
+          "OutputVolume": 35999999.99999999,
+          "AddedVolume": 3.836930773104541e-09,
+          "MissingVolume": 0,
+          "XORVolume": 3.836930773104541e-09
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 36000000,
+          "OutputVolume": 36000000,
+          "AddedVolume": 0,
+          "MissingVolume": 3.197442310920451e-10,
+          "XORVolume": 3.197442310920451e-10
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 36000000,
+          "OutputVolume": 36000000,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 35999999.99999999,
+          "OutputVolume": 35999999.99999999,
+          "AddedVolume": 3.836930773104541e-09,
+          "MissingVolume": 0,
+          "XORVolume": 3.836930773104541e-09
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 36000000,
+          "OutputVolume": 36000000,
+          "AddedVolume": 0,
+          "MissingVolume": 3.197442310920451e-10,
+          "XORVolume": 3.197442310920451e-10
+        }
+      ],
+      "EstimatedAdded": 1.2789769243681803e-09,
+      "EstimatedMissing": 1.0658141036401503e-10,
+      "EstimatedXOR": 1.3855583347321954e-09,
+      "AxisXORSpread": 3.836930773104541e-09,
+      "ResolutionXORSpread": 0,
+      "EquivalentDisplacement": 1.776356839400251e-15,
+      "Goal": 2.0402324009778883
+    }
+  },
+  {
+    "model": "box__shift",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 12,
+    "trianglesOut": 12,
+    "target": 4,
+    "goal": 0.04080464801955777,
+    "recipeBytes": 223,
+    "areaP95": 3.4371472061274695e-15,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        131,
+        -45,
+        23
+      ],
+      "InputMax": [
+        143,
+        -37,
+        26
+      ],
+      "InputSpan": [
+        12,
+        8,
+        3
+      ],
+      "OutputMin": [
+        131,
+        -45,
+        23
+      ],
+      "OutputMax": [
+        143,
+        -37,
+        26
+      ],
+      "OutputSpan": [
+        12,
+        8,
+        3
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 0.04080464801955777
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 288,
+      "OutputVolume": 288,
+      "Delta": 0,
+      "RelativeChangePercent": 0,
+      "InputSurfaceArea": 311.99999999999994,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.04080464801955777,
+      "AllowedVolumeError": 12.731050182102022,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288,
+          "OutputVolume": 288,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.00000000000006,
+          "OutputVolume": 288.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288,
+          "OutputVolume": 288,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288,
+          "OutputVolume": 288,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.00000000000006,
+          "OutputVolume": 288.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288,
+          "OutputVolume": 288,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "EstimatedAdded": 0,
+      "EstimatedMissing": 0,
+      "EstimatedXOR": 0,
+      "AxisXORSpread": 0,
+      "ResolutionXORSpread": 0,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.04080464801955777
+    }
+  },
+  {
+    "model": "two-boxes__base",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 24,
+    "trianglesOut": 24,
+    "target": 8,
+    "goal": 0.060243519983480376,
+    "recipeBytes": 225,
+    "areaP95": 1.5888218580782549e-15,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -12,
+        -4,
+        0
+      ],
+      "InputMax": [
+        8,
+        4,
+        3
+      ],
+      "InputSpan": [
+        20,
+        8,
+        3
+      ],
+      "OutputMin": [
+        -12,
+        -4,
+        0
+      ],
+      "OutputMax": [
+        8,
+        4,
+        3
+      ],
+      "OutputSpan": [
+        20,
+        8,
+        3
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 0.060243519983480376
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 288,
+      "OutputVolume": 288,
+      "Delta": 0,
+      "RelativeChangePercent": 0,
+      "InputSurfaceArea": 360,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.060243519983480376,
+      "AllowedVolumeError": 21.687667194052935,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.00000000000006,
+          "OutputVolume": 288.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 289.21874999999994,
+          "OutputVolume": 289.21874999999994,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 290.15625000000006,
+          "OutputVolume": 290.15625000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.00000000000006,
+          "OutputVolume": 288.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 299.99999999999994,
+          "OutputVolume": 299.99999999999994,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 300.00000000000006,
+          "OutputVolume": 300.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "EstimatedAdded": 0,
+      "EstimatedMissing": 0,
+      "EstimatedXOR": 0,
+      "AxisXORSpread": 0,
+      "ResolutionXORSpread": 0,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.060243519983480376
+    }
+  },
+  {
+    "model": "two-boxes__rotx30",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 24,
+    "trianglesOut": 24,
+    "target": 8,
+    "goal": 0.06024352027792118,
+    "recipeBytes": 364,
+    "areaP95": 5.9380803673342794e-08,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -12,
+        -4.964101791381836,
+        -2
+      ],
+      "InputMax": [
+        8,
+        3.464101552963257,
+        4.598076343536377
+      ],
+      "InputSpan": [
+        20,
+        8.428203344345093,
+        6.598076343536377
+      ],
+      "OutputMin": [
+        -12,
+        -4.964101791381836,
+        -2
+      ],
+      "OutputMax": [
+        8,
+        3.464101552963257,
+        4.598076343536377
+      ],
+      "OutputSpan": [
+        20,
+        8.428203344345093,
+        6.598076343536377
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 0.06024352027792118
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 288.00001166601163,
+      "OutputVolume": 288.00001461002233,
+      "Delta": 2.9440107173286385e-06,
+      "RelativeChangePercent": 1.0222259021095994e-06,
+      "InputSurfaceArea": 360.0000079597287,
+      "EquivalentDisplacement": 8.177807367320862e-09,
+      "Goal": 0.06024352027792118,
+      "AllowedVolumeError": 21.6876677795737,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 290.6487700870014,
+          "OutputVolume": 290.6487700870014,
+          "AddedVolume": 4.356246914499234e-14,
+          "MissingVolume": 8.604932176788604e-15,
+          "XORVolume": 5.2167401321780946e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 289.6976216257597,
+          "OutputVolume": 289.69762452912045,
+          "AddedVolume": 5.305075879899124e-06,
+          "MissingVolume": 2.401715278872015e-06,
+          "XORVolume": 7.70679115877114e-06
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 290.38796822853067,
+          "OutputVolume": 290.387971049797,
+          "AddedVolume": 5.346474157073401e-06,
+          "MissingVolume": 2.5252076456667433e-06,
+          "XORVolume": 7.871681802740144e-06
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 276.3118352396619,
+          "OutputVolume": 276.3118352396619,
+          "AddedVolume": 4.186704668975636e-14,
+          "MissingVolume": 8.334822198145038e-15,
+          "XORVolume": 5.0201868887901396e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 300.1744338318847,
+          "OutputVolume": 300.1744369561097,
+          "AddedVolume": 5.615045128013848e-06,
+          "MissingVolume": 2.4908201245028687e-06,
+          "XORVolume": 8.105865252516718e-06
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 299.0828963597174,
+          "OutputVolume": 299.0828991567742,
+          "AddedVolume": 5.491636530416461e-06,
+          "MissingVolume": 2.6945799310135785e-06,
+          "XORVolume": 8.18621646143004e-06
+        }
+      ],
+      "EstimatedAdded": 3.550516693511665e-06,
+      "EstimatedMissing": 1.6423076443812302e-06,
+      "EstimatedXOR": 5.192824337892896e-06,
+      "AxisXORSpread": 7.871681750572743e-06,
+      "ResolutionXORSpread": 3.9907409374557795e-07,
+      "EquivalentDisplacement": 1.4424511730771377e-08,
+      "Goal": 0.06024352027792118
+    }
+  },
+  {
+    "model": "two-boxes__rotz17",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 24,
+    "trianglesOut": 24,
+    "target": 8,
+    "goal": 0.060243522682982255,
+    "recipeBytes": 392,
+    "areaP95": 2.30360986591778e-15,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -12.645143508911133,
+        -7.333679676055908,
+        0
+      ],
+      "InputMax": [
+        8.819925308227539,
+        6.1641926765441895,
+        3
+      ],
+      "InputSpan": [
+        21.465068817138672,
+        13.497872352600098,
+        3
+      ],
+      "OutputMin": [
+        -12.645143508911133,
+        -7.333679676055908,
+        0
+      ],
+      "OutputMax": [
+        8.819925308227539,
+        6.1641926765441895,
+        3
+      ],
+      "OutputSpan": [
+        21.465068817138672,
+        13.497872352600098,
+        3
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 0.060243522682982255
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 288.0000090130315,
+      "OutputVolume": 288.00000901303156,
+      "Delta": 3.597965711975316e-14,
+      "RelativeChangePercent": 1.2492936108944755e-14,
+      "InputSurfaceArea": 360.0000085507636,
+      "EquivalentDisplacement": 9.994348962544448e-17,
+      "Goal": 0.060243522682982255,
+      "AllowedVolumeError": 21.687668681001732,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.9880806030687,
+          "OutputVolume": 287.98808060306874,
+          "AddedVolume": 3.685674227368744e-14,
+          "MissingVolume": 5.953810440723689e-14,
+          "XORVolume": 9.639484668092433e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.7246383675692,
+          "OutputVolume": 288.72463836756924,
+          "AddedVolume": 3.7828564449217254e-14,
+          "MissingVolume": 3.2676254625256876e-14,
+          "XORVolume": 7.050481907447412e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 291.99629611268296,
+          "OutputVolume": 291.99629611268307,
+          "AddedVolume": 7.400895271337205e-14,
+          "MissingVolume": 0,
+          "XORVolume": 7.400895271337205e-14
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.45105805993376,
+          "OutputVolume": 287.4510580599338,
+          "AddedVolume": 3.177727817613764e-14,
+          "MissingVolume": 6.314744531514319e-14,
+          "XORVolume": 9.492472349128084e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.5714346027161,
+          "OutputVolume": 288.57143460271607,
+          "AddedVolume": 3.842502149108362e-14,
+          "MissingVolume": 3.581140068451382e-14,
+          "XORVolume": 7.423642217559744e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 291.9962961126823,
+          "OutputVolume": 291.99629611268307,
+          "AddedVolume": 7.33616440890571e-14,
+          "MissingVolume": 0,
+          "XORVolume": 7.33616440890571e-14
+        }
+      ],
+      "EstimatedAdded": 4.956475314542558e-14,
+      "EstimatedMissing": 3.0738119677497924e-14,
+      "EstimatedXOR": 8.03028728229235e-14,
+      "AxisXORSpread": 2.5890027606450205e-14,
+      "ResolutionXORSpread": 2.2746946222539616e-16,
+      "EquivalentDisplacement": 2.2306353032099995e-16,
+      "Goal": 0.060243522682982255
+    }
+  },
+  {
+    "model": "two-boxes__rotz30",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 24,
+    "trianglesOut": 24,
+    "target": 8,
+    "goal": 0.06024352095667998,
+    "recipeBytes": 373,
+    "areaP95": 2.2802463347635423e-15,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -12.392304420471191,
+        -9.464101791381836,
+        -2.220446049250313e-16
+      ],
+      "InputMax": [
+        8.928203582763672,
+        7.464101791381836,
+        3
+      ],
+      "InputSpan": [
+        21.320508003234863,
+        16.928203582763672,
+        3.0000000000000004
+      ],
+      "OutputMin": [
+        -12.392304420471191,
+        -9.464101791381836,
+        -2.220446049250313e-16
+      ],
+      "OutputMax": [
+        8.928203582763672,
+        7.464101791381836,
+        3
+      ],
+      "OutputSpan": [
+        21.320508003234863,
+        16.928203582763672,
+        3.0000000000000004
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        -1.8936415105517014e-16
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 1.8936415105517014e-16,
+      "Goal": 0.06024352095667998
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 288.0000005353049,
+      "OutputVolume": 288.0000005353049,
+      "Delta": -7.051521032943029e-14,
+      "RelativeChangePercent": -2.4484447985543e-14,
+      "InputSurfaceArea": 360.000000987421,
+      "EquivalentDisplacement": 1.9587558371116285e-16,
+      "Goal": 0.06024352095667998,
+      "AllowedVolumeError": 21.68766760389051,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.93338033658983,
+          "OutputVolume": 287.9333803365899,
+          "AddedVolume": 5.229361465960942e-14,
+          "MissingVolume": 1.754077111848167e-14,
+          "XORVolume": 6.983438577809109e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.0015726414797,
+          "OutputVolume": 288.00157264147975,
+          "AddedVolume": 9.88241450642723e-15,
+          "MissingVolume": 1.974117272438905e-14,
+          "XORVolume": 2.962358723081628e-14
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 296.06546481643676,
+          "OutputVolume": 296.06546481643676,
+          "AddedVolume": 1.0245062451385473e-14,
+          "MissingVolume": 2.117424145082763e-14,
+          "XORVolume": 3.1419303902213104e-14
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.8019649039501,
+          "OutputVolume": 287.8019649039501,
+          "AddedVolume": 4.1115511153373177e-14,
+          "MissingVolume": 1.418100087747682e-14,
+          "XORVolume": 5.5296512030849995e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 285.464284903071,
+          "OutputVolume": 285.464284903071,
+          "AddedVolume": 1.4430335963903294e-14,
+          "MissingVolume": 1.8664811599212614e-14,
+          "XORVolume": 3.309514756311591e-14
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 287.60645153596596,
+          "OutputVolume": 287.60645153596596,
+          "AddedVolume": 8.810086277412924e-15,
+          "MissingVolume": 1.842108948913611e-14,
+          "XORVolume": 2.7231175766549033e-14
+        }
+      ],
+      "EstimatedAdded": 2.4140363872474042e-14,
+      "EstimatedMissing": 1.948539509789945e-14,
+      "EstimatedXOR": 4.362575897037349e-14,
+      "AxisXORSpread": 4.021079854727481e-14,
+      "ResolutionXORSpread": 1.6758436609028033e-15,
+      "EquivalentDisplacement": 1.2118266347420885e-16,
+      "Goal": 0.06024352095667998
+    }
+  },
+  {
+    "model": "two-boxes__scale0.02",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 24,
+    "trianglesOut": 24,
+    "target": 8,
+    "goal": 0.0012048703727386555,
+    "recipeBytes": 251,
+    "areaP95": 3.177643645130638e-17,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -0.23999999463558197,
+        -0.07999999821186066,
+        0
+      ],
+      "InputMax": [
+        0.1599999964237213,
+        0.07999999821186066,
+        0.05999999865889549
+      ],
+      "InputSpan": [
+        0.3999999910593033,
+        0.1599999964237213,
+        0.05999999865889549
+      ],
+      "OutputMin": [
+        -0.23999999463558197,
+        -0.07999999821186066,
+        0
+      ],
+      "OutputMax": [
+        0.1599999964237213,
+        0.07999999821186066,
+        0.05999999865889549
+      ],
+      "OutputSpan": [
+        0.3999999910593033,
+        0.1599999964237213,
+        0.05999999865889549
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 0.0012048703727386555
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 0.0023039998455047644,
+      "OutputVolume": 0.0023039998455047644,
+      "Delta": 0,
+      "RelativeChangePercent": 0,
+      "InputSurfaceArea": 0.14399999356269844,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.0012048703727386555,
+      "AllowedVolumeError": 0.00017350132591825246,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.0023039998455047423,
+          "OutputVolume": 0.0023039998455047423,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.002313749844851007,
+          "OutputVolume": 0.002313749844851007,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.0023212498443480937,
+          "OutputVolume": 0.0023212498443480937,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.002303999845504769,
+          "OutputVolume": 0.002303999845504769,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.002399999839067456,
+          "OutputVolume": 0.002399999839067456,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 0.00239999983906746,
+          "OutputVolume": 0.00239999983906746,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "EstimatedAdded": 0,
+      "EstimatedMissing": 0,
+      "EstimatedXOR": 0,
+      "AxisXORSpread": 0,
+      "ResolutionXORSpread": 0,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.0012048703727386555
+    }
+  },
+  {
+    "model": "two-boxes__scale50",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 24,
+    "trianglesOut": 24,
+    "target": 8,
+    "goal": 3.012175999174019,
+    "recipeBytes": 226,
+    "areaP95": 7.944109290391274e-14,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        -600,
+        -200,
+        0
+      ],
+      "InputMax": [
+        400,
+        200,
+        150
+      ],
+      "InputSpan": [
+        1000,
+        400,
+        150
+      ],
+      "OutputMin": [
+        -600,
+        -200,
+        0
+      ],
+      "OutputMax": [
+        400,
+        200,
+        150
+      ],
+      "OutputSpan": [
+        1000,
+        400,
+        150
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 3.012175999174019
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 36000000,
+      "OutputVolume": 36000000,
+      "Delta": 0,
+      "RelativeChangePercent": 0,
+      "InputSurfaceArea": 900000,
+      "EquivalentDisplacement": 0,
+      "Goal": 3.012175999174019,
+      "AllowedVolumeError": 2710958.3992566173,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 36000000,
+          "OutputVolume": 36000000,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 36152343.74999999,
+          "OutputVolume": 36152343.74999999,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 36269531.25000001,
+          "OutputVolume": 36269531.25000001,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 36000000,
+          "OutputVolume": 36000000,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 37499999.99999999,
+          "OutputVolume": 37499999.99999999,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 37500000.00000001,
+          "OutputVolume": 37500000.00000001,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "EstimatedAdded": 0,
+      "EstimatedMissing": 0,
+      "EstimatedXOR": 0,
+      "AxisXORSpread": 0,
+      "ResolutionXORSpread": 0,
+      "EquivalentDisplacement": 0,
+      "Goal": 3.012175999174019
+    }
+  },
+  {
+    "model": "two-boxes__shift",
+    "method": "analytic-extrusion",
+    "geometry": true,
+    "targetMet": false,
+    "accepted": false,
+    "sourceFree": true,
+    "trianglesIn": 24,
+    "trianglesOut": 24,
+    "target": 8,
+    "goal": 0.060243519983480376,
+    "recipeBytes": 229,
+    "areaP95": 1.5888218580782549e-15,
+    "dimensions": {
+      "Applicable": true,
+      "Passed": true,
+      "InputMin": [
+        125,
+        -45,
+        23
+      ],
+      "InputMax": [
+        145,
+        -37,
+        26
+      ],
+      "InputSpan": [
+        20,
+        8,
+        3
+      ],
+      "OutputMin": [
+        125,
+        -45,
+        23
+      ],
+      "OutputMax": [
+        145,
+        -37,
+        26
+      ],
+      "OutputSpan": [
+        20,
+        8,
+        3
+      ],
+      "MinDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxDelta": [
+        0,
+        0,
+        0
+      ],
+      "SpanDelta": [
+        0,
+        0,
+        0
+      ],
+      "MaxError": 0,
+      "Goal": 0.060243519983480376
+    },
+    "volume": {
+      "Applicable": true,
+      "Passed": true,
+      "InputVolume": 288,
+      "OutputVolume": 288,
+      "Delta": 0,
+      "RelativeChangePercent": 0,
+      "InputSurfaceArea": 360,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.060243519983480376,
+      "AllowedVolumeError": 21.687667194052935,
+      "Reason": ""
+    },
+    "occupancy": {
+      "Applicable": true,
+      "Reason": "sampled diagnostic; not an exact boolean gate",
+      "Resolution": 32,
+      "Axes": [
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.00000000000006,
+          "OutputVolume": 288.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 289.21874999999994,
+          "OutputVolume": 289.21874999999994,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 1024,
+          "ValidRays": 1024,
+          "AmbiguousRays": 0,
+          "SourceVolume": 290.15625000000006,
+          "OutputVolume": 290.15625000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "CoarseAxes": [
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 288.00000000000006,
+          "OutputVolume": 288.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 299.99999999999994,
+          "OutputVolume": 299.99999999999994,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        },
+        {
+          "Rays": 256,
+          "ValidRays": 256,
+          "AmbiguousRays": 0,
+          "SourceVolume": 300.00000000000006,
+          "OutputVolume": 300.00000000000006,
+          "AddedVolume": 0,
+          "MissingVolume": 0,
+          "XORVolume": 0
+        }
+      ],
+      "EstimatedAdded": 0,
+      "EstimatedMissing": 0,
+      "EstimatedXOR": 0,
+      "AxisXORSpread": 0,
+      "ResolutionXORSpread": 0,
+      "EquivalentDisplacement": 0,
+      "Goal": 0.060243519983480376
+    }
+  }
+]
