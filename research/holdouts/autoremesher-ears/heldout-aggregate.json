@@ -1,0 +1,189 @@
+{
+  "attempted": 106,
+  "failures": {
+    "crop_failure": 0,
+    "pipeline_failure": 0,
+    "desh_failure": 0
+  },
+  "desh_native": {
+    "GeometryPassed": 88,
+    "TargetMet": 49,
+    "Reduced": 106,
+    "Accepted": 46,
+    "SourceFree": 106
+  },
+  "desh_exact_replay": 106,
+  "auto_candidates": 406,
+  "auto_successful_candidates": 406,
+  "full_pairs": {
+    "paired": 106,
+    "Forward": {
+      "auto_mean": 0.24169141298181399,
+      "desh_mean": 0.10927976845621365,
+      "auto_median": 0.23799472396581423,
+      "desh_median": 0.10891898404729464,
+      "desh_better_count": 106
+    },
+    "Reverse": {
+      "auto_mean": 0.21487741898471763,
+      "desh_mean": 0.10732091097885854,
+      "auto_median": 0.21430501515066297,
+      "desh_median": 0.10678718903897105,
+      "desh_better_count": 106
+    },
+    "HighCurvature": {
+      "auto_mean": 0.3314769487753012,
+      "desh_mean": 0.20709631619637364,
+      "auto_median": 0.3189104219639555,
+      "desh_median": 0.20472546229249805,
+      "desh_better_count": 105
+    },
+    "Local": {
+      "auto_mean": 3.5900680431672023,
+      "desh_mean": 0.26507460748703016,
+      "auto_median": 3.3599361762182243,
+      "desh_median": 0.23952133336532921,
+      "desh_better_count": 106
+    },
+    "Bounds": {
+      "auto_mean": 1.3611634606538672,
+      "desh_mean": 0.24973653536262974,
+      "auto_median": 1.2220999999999922,
+      "desh_median": 0.23052578735352114,
+      "desh_better_count": 106
+    },
+    "desh": {
+      "mean_triangles": 3616.4528301886794,
+      "local_bounds_pass": 100,
+      "numeric_pass": 100,
+      "raw_reference_geometry_pass": 63,
+      "invalid_output_topology": 14
+    },
+    "auto": {
+      "mean_triangles": 3488.0188679245284,
+      "local_bounds_pass": 0,
+      "numeric_pass": 0,
+      "raw_reference_geometry_pass": 0,
+      "invalid_output_topology": 55
+    },
+    "desh_native_strict": 46,
+    "mean_input_triangles": 53169.66981132075
+  },
+  "within_175_triangles": {
+    "paired": 63,
+    "Forward": {
+      "auto_mean": 0.23178128407881307,
+      "desh_mean": 0.10860527744510205,
+      "auto_median": 0.22664954997129166,
+      "desh_median": 0.1081939225145793,
+      "desh_better_count": 63
+    },
+    "Reverse": {
+      "auto_mean": 0.2061716106934235,
+      "desh_mean": 0.1067067663723785,
+      "auto_median": 0.20621737303360124,
+      "desh_median": 0.10624823788028079,
+      "desh_better_count": 63
+    },
+    "HighCurvature": {
+      "auto_mean": 0.3100626783264803,
+      "desh_mean": 0.2066168526761943,
+      "auto_median": 0.3024569501329559,
+      "desh_median": 0.20628658881186657,
+      "desh_better_count": 62
+    },
+    "Local": {
+      "auto_mean": 3.554691586821288,
+      "desh_mean": 0.26997763908118083,
+      "auto_median": 3.290147979257818,
+      "desh_median": 0.23935560553219928,
+      "desh_better_count": 63
+    },
+    "Bounds": {
+      "auto_mean": 1.4013665389090468,
+      "desh_mean": 0.2602048994892491,
+      "auto_median": 1.2264999999999908,
+      "desh_median": 0.24323795318603914,
+      "desh_better_count": 63
+    },
+    "desh": {
+      "mean_triangles": 3537.5873015873017,
+      "local_bounds_pass": 60,
+      "numeric_pass": 60,
+      "raw_reference_geometry_pass": 45,
+      "invalid_output_topology": 6
+    },
+    "auto": {
+      "mean_triangles": 3520.1428571428573,
+      "local_bounds_pass": 0,
+      "numeric_pass": 0,
+      "raw_reference_geometry_pass": 0,
+      "invalid_output_topology": 27
+    },
+    "desh_native_strict": 37,
+    "mean_input_triangles": 52318.23809523809
+  },
+  "auto_under_cap_pairs": {
+    "paired": 106,
+    "Forward": {
+      "auto_mean": 0.25406140982217607,
+      "desh_mean": 0.10927976845621365,
+      "auto_median": 0.2523064856461494,
+      "desh_median": 0.10891898404729464,
+      "desh_better_count": 106
+    },
+    "Reverse": {
+      "auto_mean": 0.22538084110882126,
+      "desh_mean": 0.10732091097885854,
+      "auto_median": 0.22514131007819277,
+      "desh_median": 0.10678718903897105,
+      "desh_better_count": 106
+    },
+    "HighCurvature": {
+      "auto_mean": 0.3525575265287761,
+      "desh_mean": 0.20709631619637364,
+      "auto_median": 0.3369359508400729,
+      "desh_median": 0.20472546229249805,
+      "desh_better_count": 105
+    },
+    "Local": {
+      "auto_mean": 3.6168409815700073,
+      "desh_mean": 0.26507460748703016,
+      "auto_median": 3.436261959826596,
+      "desh_median": 0.23952133336532921,
+      "desh_better_count": 106
+    },
+    "Bounds": {
+      "auto_mean": 1.3609158168427358,
+      "desh_mean": 0.24973653536262974,
+      "auto_median": 1.2685999999999993,
+      "desh_median": 0.23052578735352114,
+      "desh_better_count": 106
+    },
+    "desh": {
+      "mean_triangles": 3616.4528301886794,
+      "local_bounds_pass": 100,
+      "numeric_pass": 100,
+      "raw_reference_geometry_pass": 63,
+      "invalid_output_topology": 14
+    },
+    "auto": {
+      "mean_triangles": 3324.1415094339623,
+      "local_bounds_pass": 0,
+      "numeric_pass": 0,
+      "raw_reference_geometry_pass": 0,
+      "invalid_output_topology": 54
+    },
+    "desh_native_strict": 46,
+    "mean_input_triangles": 53169.66981132075
+  },
+  "desh_geometry_only": 42,
+  "desh_median_budget_overshoot": 155,
+  "desh_max_triangles": 4260,
+  "desh_dimensions_pass": 105,
+  "timing_wall_seconds_medians": {
+    "desh_pack": 1.2016833124216646,
+    "auto_selected": 0.7360731249209493,
+    "auto_all_count_calibration": 2.870104395900853
+  }
+}
