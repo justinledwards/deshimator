@@ -292,3 +292,35 @@ degrees. 9x13 and 21x29 have similar accuracy (.00208/.00188 P95).
 This is the untrimmed support, not yet joined to a solid; parent intersection
 and trimming must follow. Native CAD result gives strong support for
 using a geometry kernel to replay recovered operations.
+
+## Tessellation quality independent of fitting (Dec 29, 11:52 ET)
+
+User observed visible broad panel facets after the bow parent correction.
+Keep all fitted parameters unchanged and adapt output chord deflection
+and tangent angular variation. The rail attachment nodes stay exactly
+shared, fillet generating-coordinate lattice stays separate, and
+non-fillet interior and bottom angles are chosen by geometric deflection.
+New quality script exposes HULL_DEFLECTION, HULL_ANGLE_DEGREES and
+HULL_OUTPUT. Scale deflection targets relative to input size for other
+models; these particular values are millimeters in the Benchy example.
+Actual output, not cosmetic smooth normals:
+- Original corrected flow: 17,596 trimmed-hull tris, 29,992 with bottom
+  and cap. Local bow heldout distance P95 .01204, normal angle 2.735 deg.
+- High .004 target / 1.5 degrees: 38 vertical stations, 2,994 extra
+  non-fillet points. Trimmed hull 29,798 tris, 42,210 assembled. Local
+  bow distance P95 .006529, normal angle 1.875 deg. Hull area sampled
+  fwd/rev P95 .01353/.01120. 100% within .1.
+- Ultra .001 / .65 degrees: 76 vertical stations, 21,656 extra points.
+  Trimmed hull 80,720 tris, 93,204 assembled. Local bow P95 .005113,
+  normal angle 1.312 deg. Hull area sampled P95 .01410/.01093; all
+  sampled and vertex distances <=.1. Max .0942. Higher density makes
+  surface look closer to original but global geometry error plateaus.
+  Remaining fit discrepancies are concentrated on the rear support and
+  rail transitions, not fixed merely by adding triangles.
+Both full assembled variants one connected component, 344 intended
+boundary edges (inner cap and bores), zero nonmanifold/degenerate/
+duplicate/proper triangle crossings. These are quality settings, not
+changes to the compact surface recipe. See Benchy-hull-quality-comparison
+and Benchy-hull-ultra-comparison. Default high quality is a useful
+tradeoff; keep ultra optional. Native BRepJS parent-face comparison
+suggests future direct CAD tessellation can do better still.
