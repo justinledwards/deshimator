@@ -1,0 +1,1066 @@
+{
+  "fixtures": [
+    {
+      "bounds": {
+        "max": [
+          48.0,
+          22.0,
+          22.0
+        ],
+        "min": [
+          -32.0,
+          -22.0,
+          -22.0
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -4.0,
+              14.0,
+              14.0
+            ],
+            "min": [
+              -32.0,
+              -14.0,
+              -14.0
+            ]
+          },
+          "signed_volume": 21952.0,
+          "triangles": 432,
+          "vertices": 218
+        },
+        {
+          "bounds": {
+            "max": [
+              48.0,
+              22.0,
+              22.0
+            ],
+            "min": [
+              4.0,
+              -22.0,
+              -22.0
+            ]
+          },
+          "signed_volume": 44522.686984,
+          "triangles": 9024,
+          "vertices": 4514
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "cube_sphere",
+      "input_triangles": 9456,
+      "name": "cube_sphere__base",
+      "stl_bytes": 472884,
+      "stl_sha256": "410e98d15e34bcba12567b1b4ef8402332f7ffec812f70dce8ae9c9118ddffb7",
+      "variant": "base"
+    },
+    {
+      "bounds": {
+        "max": [
+          48.970864,
+          43.999137,
+          35.479945
+        ],
+        "min": [
+          -51.515505,
+          -41.182007,
+          -36.987836
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -5.0,
+              5.182007,
+              35.479946
+            ],
+            "min": [
+              -51.515503,
+              -41.182007,
+              -11.479945
+            ]
+          },
+          "signed_volume": 21951.999738,
+          "triangles": 432,
+          "vertices": 218
+        },
+        {
+          "bounds": {
+            "max": [
+              48.970863,
+              43.999138,
+              6.987835
+            ],
+            "min": [
+              5.0,
+              0.000863,
+              -36.987835
+            ]
+          },
+          "signed_volume": 44522.686974,
+          "triangles": 9024,
+          "vertices": 4514
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "cube_sphere",
+      "input_triangles": 9456,
+      "name": "cube_sphere__rot_shift",
+      "stl_bytes": 472884,
+      "stl_sha256": "c6f98046cf4c84f42c964ae6818fc68203313b42e86cfe33b1060d43d1f06ea5",
+      "variant": "rot_shift"
+    },
+    {
+      "bounds": {
+        "max": [
+          62.891962,
+          21.667029,
+          46.690492
+        ],
+        "min": [
+          -22.982273,
+          -43.697821,
+          -18.056363
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -3.5,
+              21.667028,
+              0.056363
+            ],
+            "min": [
+              -22.982273,
+              0.332971,
+              -18.056362
+            ]
+          },
+          "signed_volume": 2000.375994,
+          "triangles": 432,
+          "vertices": 218
+        },
+        {
+          "bounds": {
+            "max": [
+              62.89196,
+              15.697822,
+              46.690491
+            ],
+            "min": [
+              3.5,
+              -43.697823,
+              -12.690493
+            ]
+          },
+          "signed_volume": 109542.505985,
+          "triangles": 9024,
+          "vertices": 4514
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "cube_sphere",
+      "input_triangles": 9456,
+      "name": "cube_sphere__size_ratio_small_large",
+      "stl_bytes": 472884,
+      "stl_sha256": "35cce2ed57daa56da934832a238708115e788998ab9740ead024ad704761918e",
+      "variant": "size_ratio_small_large"
+    },
+    {
+      "bounds": {
+        "max": [
+          67.5,
+          31.5,
+          17.0
+        ],
+        "min": [
+          -30.5,
+          -31.5,
+          -17.0
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -4.5,
+              13.0,
+              17.0
+            ],
+            "min": [
+              -30.5,
+              -13.0,
+              -17.0
+            ]
+          },
+          "signed_volume": 18046.95204,
+          "triangles": 640,
+          "vertices": 322
+        },
+        {
+          "bounds": {
+            "max": [
+              67.5,
+              31.5,
+              7.5
+            ],
+            "min": [
+              4.5,
+              -31.5,
+              -7.5
+            ]
+          },
+          "signed_volume": 26578.109931,
+          "triangles": 12544,
+          "vertices": 6272
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "cylinder_torus",
+      "input_triangles": 13184,
+      "name": "cylinder_torus__base",
+      "stl_bytes": 659284,
+      "stl_sha256": "9b4022cb9230b9c1e5d929c81f131072769e9fe2daddf3faf5964307fba8c145",
+      "variant": "base"
+    },
+    {
+      "bounds": {
+        "max": [
+          65.742371,
+          45.735349,
+          29.61352
+        ],
+        "min": [
+          -45.934144,
+          -39.400365,
+          -42.173822
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -6.0,
+              3.400365,
+              29.61352
+            ],
+            "min": [
+              -45.934143,
+              -39.400364,
+              -5.61352
+            ]
+          },
+          "signed_volume": 18046.952503,
+          "triangles": 640,
+          "vertices": 322
+        },
+        {
+          "bounds": {
+            "max": [
+              65.742371,
+              45.735348,
+              12.173822
+            ],
+            "min": [
+              6.0,
+              -1.735349,
+              -42.17382
+            ]
+          },
+          "signed_volume": 26578.110004,
+          "triangles": 12544,
+          "vertices": 6272
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "cylinder_torus",
+      "input_triangles": 13184,
+      "name": "cylinder_torus__rot_shift",
+      "stl_bytes": 659284,
+      "stl_sha256": "2a81f483b56033acdc1ef88ba78aee3d7f5162f6fcd39942f6a916abab89c82d",
+      "variant": "rot_shift"
+    },
+    {
+      "bounds": {
+        "max": [
+          73.890321,
+          19.853135,
+          54.901341
+        ],
+        "min": [
+          -24.939494,
+          -41.587274,
+          -20.901341
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -4.0,
+              19.853136,
+              1.568107
+            ],
+            "min": [
+              -24.939495,
+              2.146865,
+              -19.568108
+            ]
+          },
+          "signed_volume": 2255.869015,
+          "triangles": 640,
+          "vertices": 322
+        },
+        {
+          "bounds": {
+            "max": [
+              73.89032,
+              13.587274,
+              54.90134
+            ],
+            "min": [
+              4.0,
+              -41.587273,
+              -20.90134
+            ]
+          },
+          "signed_volume": 51910.371119,
+          "triangles": 12544,
+          "vertices": 6272
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "cylinder_torus",
+      "input_triangles": 13184,
+      "name": "cylinder_torus__size_ratio_small_large",
+      "stl_bytes": 659284,
+      "stl_sha256": "326659c3012d74e7a7ea94bc9b2cc3dbfb998294f2c536f17f9c39175edb8506",
+      "variant": "size_ratio_small_large"
+    },
+    {
+      "bounds": {
+        "max": [
+          44.0,
+          20.0,
+          21.0
+        ],
+        "min": [
+          -48.0,
+          -20.0,
+          -21.0
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -4.0,
+              16.0,
+              12.0
+            ],
+            "min": [
+              -48.0,
+              -16.0,
+              -12.0
+            ]
+          },
+          "signed_volume": 22512.0,
+          "triangles": 256,
+          "vertices": 130
+        },
+        {
+          "bounds": {
+            "max": [
+              44.0,
+              20.0,
+              21.0
+            ],
+            "min": [
+              4.0,
+              -20.0,
+              -21.0
+            ]
+          },
+          "signed_volume": 17589.778759,
+          "triangles": 384,
+          "vertices": 194
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "stepped_cone",
+      "input_triangles": 640,
+      "name": "stepped_cone__base",
+      "stl_bytes": 32084,
+      "stl_sha256": "ac4f49764508cf5297c72df4c96b5f75e02374ef4aac31fe13b6b8ee4fb492a8",
+      "variant": "base"
+    },
+    {
+      "bounds": {
+        "max": [
+          47.542464,
+          40.973039,
+          34.190878
+        ],
+        "min": [
+          -50.880278,
+          -41.235414,
+          -36.720183
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -5.0,
+              5.235415,
+              34.190876
+            ],
+            "min": [
+              -50.88028,
+              -41.235413,
+              -10.190878
+            ]
+          },
+          "signed_volume": 22511.999829,
+          "triangles": 256,
+          "vertices": 130
+        },
+        {
+          "bounds": {
+            "max": [
+              47.542465,
+              40.973038,
+              6.720183
+            ],
+            "min": [
+              5.0,
+              3.026961,
+              -36.720184
+            ]
+          },
+          "signed_volume": 17589.778891,
+          "triangles": 384,
+          "vertices": 194
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "stepped_cone",
+      "input_triangles": 640,
+      "name": "stepped_cone__rot_shift",
+      "stl_bytes": 32084,
+      "stl_sha256": "e42555d67955294e344f72a1476304bb099d5f4941f2b22c90f387057d748440",
+      "variant": "rot_shift"
+    },
+    {
+      "bounds": {
+        "max": [
+          20.281787,
+          34.839593,
+          28.095619
+        ],
+        "min": [
+          -72.618427,
+          -24.001684,
+          -46.095619
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -3.5,
+              34.839592,
+              28.095619
+            ],
+            "min": [
+              -72.618431,
+              -12.839593,
+              -46.095619
+            ]
+          },
+          "signed_volume": 55387.9628,
+          "triangles": 256,
+          "vertices": 130
+        },
+        {
+          "bounds": {
+            "max": [
+              20.281786,
+              -3.998316,
+              26.09774
+            ],
+            "min": [
+              3.5,
+              -24.001684,
+              7.902261
+            ]
+          },
+          "signed_volume": 1602.868662,
+          "triangles": 384,
+          "vertices": 194
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "stepped_cone",
+      "input_triangles": 640,
+      "name": "stepped_cone__size_ratio_small_large",
+      "stl_bytes": 32084,
+      "stl_sha256": "c3451d280fbfb0bc06134b5d083cda93e9c52794ef1db66689fe97e153a5a55f",
+      "variant": "size_ratio_small_large"
+    },
+    {
+      "bounds": {
+        "max": [
+          64.0,
+          30.0,
+          50.0
+        ],
+        "min": [
+          -31.823881,
+          -30.0,
+          -50.0
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -4.0,
+              14.938212,
+              2.0
+            ],
+            "min": [
+              -31.823881,
+              -14.938212,
+              -2.0
+            ]
+          },
+          "signed_volume": 580.40013,
+          "triangles": 1810,
+          "vertices": 907
+        },
+        {
+          "bounds": {
+            "max": [
+              64.0,
+              30.0,
+              50.0
+            ],
+            "min": [
+              4.0,
+              -30.0,
+              -50.0
+            ]
+          },
+          "signed_volume": 187907.399145,
+          "triangles": 9120,
+          "vertices": 4562
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "swept_shaft_ellipsoid",
+      "input_triangles": 10930,
+      "name": "swept_shaft_ellipsoid__base",
+      "stl_bytes": 546584,
+      "stl_sha256": "3e1f4967fa82ccc8bbfc824627a511ad4a5ee26ead6c45d5661982189182af00",
+      "variant": "base"
+    },
+    {
+      "bounds": {
+        "max": [
+          84.457174,
+          54.515678,
+          25.745352
+        ],
+        "min": [
+          -39.449076,
+          -28.439261,
+          -55.745352
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -5.0,
+              -7.560739,
+              20.155474
+            ],
+            "min": [
+              -39.449078,
+              -28.439262,
+              3.844525
+            ]
+          },
+          "signed_volume": 580.400124,
+          "triangles": 1810,
+          "vertices": 907
+        },
+        {
+          "bounds": {
+            "max": [
+              84.457176,
+              54.515678,
+              25.745352
+            ],
+            "min": [
+              5.0,
+              -10.515677,
+              -55.745354
+            ]
+          },
+          "signed_volume": 187907.399551,
+          "triangles": 9120,
+          "vertices": 4562
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "swept_shaft_ellipsoid",
+      "input_triangles": 10930,
+      "name": "swept_shaft_ellipsoid__rot_shift",
+      "stl_bytes": 546584,
+      "stl_sha256": "0d145d0feae4feb8f25c96c017779d73ac872a0260001b7fc29c6506bccea472",
+      "variant": "rot_shift"
+    },
+    {
+      "bounds": {
+        "max": [
+          94.88162,
+          40.619228,
+          57.53848
+        ],
+        "min": [
+          -14.918545,
+          -68.619228,
+          -23.53848
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -3.5,
+              18.823963,
+              -2.145224
+            ],
+            "min": [
+              -14.918545,
+              3.176037,
+              -15.854776
+            ]
+          },
+          "signed_volume": 96.564071,
+          "triangles": 1810,
+          "vertices": 907
+        },
+        {
+          "bounds": {
+            "max": [
+              94.881622,
+              40.619228,
+              57.538479
+            ],
+            "min": [
+              3.5,
+              -68.619225,
+              -23.538479
+            ]
+          },
+          "signed_volume": 367006.639768,
+          "triangles": 9120,
+          "vertices": 4562
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "swept_shaft_ellipsoid",
+      "input_triangles": 10930,
+      "name": "swept_shaft_ellipsoid__size_ratio_small_large",
+      "stl_bytes": 546584,
+      "stl_sha256": "f9b76a3e95a14ef31539df3b67152782655984497ebb26316f4a6dbd949a51c6",
+      "variant": "size_ratio_small_large"
+    },
+    {
+      "bounds": {
+        "max": [
+          28.0,
+          20.097845,
+          20.108317
+        ],
+        "min": [
+          -45.542598,
+          -20.097845,
+          -20.108317
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -4.0,
+              20.097845,
+              20.108316
+            ],
+            "min": [
+              -45.542599,
+              -20.097845,
+              -20.108316
+            ]
+          },
+          "signed_volume": 33699.364317,
+          "triangles": 3968,
+          "vertices": 1986
+        },
+        {
+          "bounds": {
+            "max": [
+              28.0,
+              12.0,
+              12.0
+            ],
+            "min": [
+              4.0,
+              -12.0,
+              -12.0
+            ]
+          },
+          "signed_volume": 13824.0,
+          "triangles": 432,
+          "vertices": 218
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "freeform_blob_cube",
+      "input_triangles": 4400,
+      "name": "freeform_blob_cube__base",
+      "stl_bytes": 220084,
+      "stl_sha256": "6294af508ab3470c88c7336541e8dfe987020eb21156f25667aff7081f580d7b",
+      "variant": "base"
+    },
+    {
+      "bounds": {
+        "max": [
+          42.109092,
+          42.31815,
+          32.270606
+        ],
+        "min": [
+          -46.633715,
+          -38.176248,
+          -32.250214
+        ]
+      },
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -5.0,
+              2.176248,
+              32.270607
+            ],
+            "min": [
+              -46.633717,
+              -38.176247,
+              -8.270606
+            ]
+          },
+          "signed_volume": 33699.364115,
+          "triangles": 3968,
+          "vertices": 1986
+        },
+        {
+          "bounds": {
+            "max": [
+              42.109093,
+              42.31815,
+              2.250214
+            ],
+            "min": [
+              5.0,
+              1.68185,
+              -32.250214
+            ]
+          },
+          "signed_volume": 13823.999933,
+          "triangles": 432,
+          "vertices": 218
+        }
+      ],
+      "expected_components": 2,
+      "expected_mode": "analytic-components",
+      "family": "freeform_blob_cube",
+      "input_triangles": 4400,
+      "name": "freeform_blob_cube__rot_shift",
+      "stl_bytes": 220084,
+      "stl_sha256": "b5718a284fea31f7bf439c163454395e2c69a93d84f9d8cd229cda1c57ff707c",
+      "variant": "rot_shift"
+    },
+    {
+      "bounds": {
+        "max": [
+          14.0,
+          14.0,
+          9.0
+        ],
+        "min": [
+          -17.0,
+          -10.0,
+          -8.0
+        ]
+      },
+      "category": "negative",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              7.0,
+              10.0,
+              8.0
+            ],
+            "min": [
+              -17.0,
+              -10.0,
+              -8.0
+            ]
+          },
+          "signed_volume": 7680.0,
+          "triangles": 12,
+          "vertices": 8
+        },
+        {
+          "bounds": {
+            "max": [
+              14.0,
+              14.0,
+              9.0
+            ],
+            "min": [
+              -4.0,
+              -8.0,
+              -5.0
+            ]
+          },
+          "signed_volume": 5544.0,
+          "triangles": 12,
+          "vertices": 8
+        }
+      ],
+      "expected_components": 2,
+      "expected_relation": "intersecting",
+      "input_triangles": 24,
+      "name": "negative_intersecting",
+      "stl_bytes": 1284,
+      "stl_sha256": "550d41d7b7d45d3f42923093373dbb8751fb49c3683a15fc9118e93cd28b609b"
+    },
+    {
+      "bounds": {
+        "max": [
+          40.0,
+          15.0,
+          12.0
+        ],
+        "min": [
+          -20.0,
+          -15.0,
+          -12.0
+        ]
+      },
+      "category": "negative",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              20.0,
+              15.0,
+              12.0
+            ],
+            "min": [
+              -20.0,
+              -15.0,
+              -12.0
+            ]
+          },
+          "signed_volume": 28800.0,
+          "triangles": 12,
+          "vertices": 8
+        },
+        {
+          "bounds": {
+            "max": [
+              40.0,
+              8.0,
+              6.0
+            ],
+            "min": [
+              20.0,
+              -8.0,
+              -6.0
+            ]
+          },
+          "signed_volume": 3840.0,
+          "triangles": 12,
+          "vertices": 8
+        }
+      ],
+      "expected_components": 2,
+      "expected_relation": "touching",
+      "input_triangles": 24,
+      "name": "negative_touching",
+      "stl_bytes": 1284,
+      "stl_sha256": "233248819851b614cc069793b36ea1ae51a274beab269f66e5fdf0b9c50d89e2"
+    },
+    {
+      "bounds": {
+        "max": [
+          30.0,
+          25.0,
+          20.0
+        ],
+        "min": [
+          -30.0,
+          -25.0,
+          -20.0
+        ]
+      },
+      "category": "negative",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              30.0,
+              25.0,
+              20.0
+            ],
+            "min": [
+              -30.0,
+              -25.0,
+              -20.0
+            ]
+          },
+          "signed_volume": 120000.0,
+          "triangles": 12,
+          "vertices": 8
+        },
+        {
+          "bounds": {
+            "max": [
+              10.0,
+              6.0,
+              9.0
+            ],
+            "min": [
+              -6.0,
+              -8.0,
+              -3.0
+            ]
+          },
+          "signed_volume": -2688.0,
+          "triangles": 12,
+          "vertices": 8
+        }
+      ],
+      "expected_components": 2,
+      "expected_relation": "nested",
+      "input_triangles": 24,
+      "name": "negative_nested",
+      "stl_bytes": 1284,
+      "stl_sha256": "2ae19572ca7e08749f87ef78d04e52325ebcb8b0f79d31b30920ff8694399802"
+    },
+    {
+      "category": "positive",
+      "components": [
+        {
+          "bounds": {
+            "max": [
+              -35.0,
+              10.0,
+              10.0
+            ],
+            "min": [
+              -55.0,
+              -10.0,
+              -10.0
+            ]
+          },
+          "signed_volume": 8000.0,
+          "triangles": 12,
+          "vertices": 8
+        },
+        {
+          "bounds": {
+            "max": [
+              8.0,
+              8.0,
+              14.0
+            ],
+            "min": [
+              -8.0,
+              -8.0,
+              -2.0
+            ]
+          },
+          "signed_volume": 2072.086827,
+          "triangles": 320,
+          "vertices": 162
+        },
+        {
+          "bounds": {
+            "max": [
+              55.0,
+              5.0,
+              6.0
+            ],
+            "min": [
+              35.0,
+              -5.0,
+              -6.0
+            ]
+          },
+          "signed_volume": 2400.0,
+          "triangles": 12,
+          "vertices": 8
+        }
+      ],
+      "expected_components": 3,
+      "expected_mode": "analytic-components",
+      "family": "external_syn_disconnected_solids",
+      "input_triangles": 344,
+      "name": "syn_disconnected_solids",
+      "stl_bytes": 17284,
+      "stl_sha256": "5cf59f56390d6dbdcb600b4e9fc4df9f640983bf5ea827babbb237ad3443fc12",
+      "variant": "copy"
+    }
+  ],
+  "generator": "gen_components.py"
+}

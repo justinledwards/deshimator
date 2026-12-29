@@ -227,6 +227,14 @@ func SolveDeshimator(in io.Reader, override *Config) (Result, Config, error) {
 		b.Discard(8)
 		return solveRevolutionContainer(b)
 	}
+	if bytes.Equal(h, componentMagic[:]) {
+		if override != nil {
+			return Result{}, cfg, fmt.Errorf("analytic components reject field overrides")
+		}
+		b.Discard(8)
+		result, _, _, e := solveComponentStream(b)
+		return result, cfg, e
+	}
 	if bytes.Equal(h, containerMagic[:]) || bytes.Equal(h, containerMagic3[:]) {
 		b.Discard(8)
 		var n uint32

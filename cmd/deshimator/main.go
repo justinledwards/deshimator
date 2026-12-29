@@ -106,6 +106,12 @@ func output(prefix string, r solver.BuildResult) error {
 	} else {
 		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; %d-byte recipe; geometry-passed=%v; target-met=%v; accepted=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, len(r.DSH), r.Report.GeometryPassed, r.Report.TargetMet, r.Report.Accepted)
 	}
+	for _, c := range r.Report.Components {
+		fmt.Printf("  %s component %d: %s (%s); %d -> %d triangles; target %d; geometry-passed=%v; target-met=%v\n", prefix, c.Index, c.Mode, c.SubRecipeMagic, c.InputTriangles, c.OutputTriangles, c.Target, c.GeometryPassed, c.TargetMet)
+	}
+	if s := r.Report.ComponentSummary; s != nil {
+		fmt.Printf("  %s combined: components %d->%d; Euler %d->%d; summed volume %.6g -> %.6g (%.4f%%); cross-component crossings=%d; worst local P95 %.5g source units\n", prefix, s.InputComponents, s.OutputComponents, s.InputEuler, s.OutputEuler, s.SummedInputVolume, s.SummedOutputVolume, s.VolumeRelativeChangePercent, s.CrossComponentCrossings, s.CombinedWorstLocalP95)
+	}
 	return nil
 }
 func supported(name string) bool {

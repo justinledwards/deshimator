@@ -237,6 +237,9 @@ type BuildReport struct {
 	PlanarRegionErrors                                                  []map[string]DistStats
 	PlanarTrianglesReallocated                                          int
 	Revolution                                                          *RevolutionReport `json:"revolution,omitempty"`
+	WorstLocalP95                                                       float64
+	Components                                                          []ComponentReport
+	ComponentSummary                                                    *ComponentSummary
 }
 type BuildResult struct {
 	Mesh   Mesh        `json:"mesh"`
@@ -257,7 +260,13 @@ func finalizeBuildFlags(r *BuildResult) {
 	p.SourceFree = len(r.DSH) > 0 && p.Mode != "source-detail"
 	p.Accepted = p.GeometryPassed && p.TargetMet && p.Reduced
 }
-func Build(input Scan, o BuildOptions) (BuildResult, error) {
+func Build(input Scan, o BuildOptions) (result BuildResult, retErr error) {
+	var componentRejectionWarning string
+	defer func() {
+		if retErr != nil && componentRejectionWarning != "" {
+			retErr = fmt.Errorf("%s; %v", componentRejectionWarning, retErr)
+		}
+	}()
 	if !finite(o.RelativeTolerance) || o.RelativeTolerance < 0 {
 		return BuildResult{}, fmt.Errorf("invalid relative tolerance")
 	}
@@ -279,6 +288,29 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	}
 	var structuralWarning string
 	if o.AutoStructural && !o.CurvatureOnly {
+		components := SplitConnectedScans(input)
+		if len(components) > 1 {
+			analysis := analyzeConnectedScans(components)
+			r, compErr := buildIndependentComponents(input, o, analysis)
+			if compErr == nil {
+				if o.BoundaryTrim {
+					r.Report.Warnings = append(r.Report.Warnings, "Measured open-boundary trim not applicable to verified closed independent components.")
+				}
+				return r, nil
+			}
+			componentSkip := "multi-component input declined before single-shell decomposition"
+			structuralWarning = "Independent component reconstruction rejected: " + compErr.Error() +
+				"; Structural extrusion candidate rejected: " + componentSkip +
+				"; stepped prismatic candidate rejected: " + componentSkip +
+				"; curved sweep candidate rejected: " + componentSkip +
+				"; variable sweep candidate rejected: " + componentSkip +
+				"; Surface of revolution candidate rejected: " + componentSkip +
+				"; trying general curve field."
+			componentRejectionWarning = structuralWarning
+			// Do not let single-shell structural detectors silently merge,
+			// cap or reinterpret rejected multi-component input.
+			goto generic
+		}
 		r, err := BuildStraightExtrusion(input, o)
 		if err == nil {
 			if o.BoundaryTrim {
@@ -316,6 +348,7 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 		}
 		structuralWarning = "Structural extrusion candidate rejected: " + err.Error() + "; stepped prismatic candidate rejected: " + steppedErr.Error() + "; curved sweep candidate rejected: " + sweepErr.Error() + "; variable sweep candidate rejected: " + variableErr.Error() + "; Surface of revolution candidate rejected: " + revErr.Error() + "; trying general curve field."
 	}
+generic:
 	start := time.Now()
 	var out BuildResult
 	s, tr, e := Normalize(input)
