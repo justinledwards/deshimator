@@ -212,8 +212,10 @@ func finishCircularFlatAudit(r *CircularFilletReport, m Mesh, absolute, percent 
 }
 
 type circularFaceGuard struct {
-	Origin, Axis Vec
-	Limit        float64
+	Origin, Axis                                Vec
+	Limit, Requested, CurveRadius, FitTolerance float64
+	ProfileChordLimit, ProfileShapeLimit        float64
+	ProfileCenter                               [2]float64
 }
 
 func (g circularFaceGuard) width(f [3]Vec) float64 {
@@ -243,7 +245,7 @@ func (g circularFaceGuard) width(f [3]Vec) float64 {
 // width. Reject contractions which create longer facets on the strip,
 // independently of area-weighted QEM. The final sampled section audit still
 // decides whether the user-requested flat length was actually achieved.
-func circularFaceGuards(m Mesh, r *CircularFilletReport) []circularFaceGuard {
+func circularFaceGuards(m Mesh, r *CircularFilletReport, lean ...bool) []circularFaceGuard {
 	if r == nil {
 		return nil
 	}
@@ -258,7 +260,7 @@ func circularFaceGuards(m Mesh, r *CircularFilletReport) []circularFaceGuard {
 			continue
 		}
 		ff := f
-		fs = append(fs, feature{circularFaceGuard{f.Center, f.Axis, f.Flat.Requested}, func(p Vec) bool {
+		fs = append(fs, feature{circularFaceGuard{Origin: f.Center, Axis: f.Axis, Limit: f.Flat.Requested, Requested: f.Flat.Requested, CurveRadius: f.FilletRadius, FitTolerance: max(3*f.ProfileMaxResidual, .001*f.FilletRadius), ProfileCenter: [2]float64{f.RingRadius, -f.FilletRadius}}, func(p Vec) bool {
 			d := sub(p, ff.Center)
 			h := -dot(d, ff.Axis)
 			q := norm(add(d, mul(ff.Axis, h))) - ff.RingRadius
@@ -271,7 +273,7 @@ func circularFaceGuards(m Mesh, r *CircularFilletReport) []circularFaceGuard {
 			continue
 		}
 		ff := f
-		fs = append(fs, feature{circularFaceGuard{f.AxisOrigin, f.Axis, f.Flat.Requested}, func(p Vec) bool {
+		fs = append(fs, feature{circularFaceGuard{Origin: f.AxisOrigin, Axis: f.Axis, Limit: f.Flat.Requested, Requested: f.Flat.Requested, CurveRadius: f.Radius, FitTolerance: max(3*f.Residual, .001*f.Radius), ProfileCenter: f.ArcCenter}, func(p Vec) bool {
 			d := sub(p, ff.AxisOrigin)
 			h := dot(d, ff.Axis)
 			rad := norm(sub(d, mul(ff.Axis, h)))
@@ -294,6 +296,16 @@ func circularFaceGuards(m Mesh, r *CircularFilletReport) []circularFaceGuard {
 			// No claim to refine an already too-coarse source. Preserve it without
 			// increasing its original angular width; final target remains unverified.
 			g := a.g
+			if len(lean) > 0 && lean[0] {
+				g.Limit *= .65
+				// Separate the other principal direction: a permitted circumferential
+				// flat must not license a coarser meridional arc or radial drift.
+				errorBudget := min(.005*g.CurveRadius, max(.001*g.CurveRadius, g.FitTolerance))
+				chord := 2 * math.Sqrt(max(0, 2*g.CurveRadius*errorBudget-errorBudget*errorBudget))
+				originalChord, originalResidual := g.profileMetrics(p)
+				g.ProfileChordLimit = max(chord, originalChord)
+				g.ProfileShapeLimit = max(g.FitTolerance, originalResidual)
+			}
 			g.Limit = max(g.Limit, g.width(p))
 			if gs[i].Limit == 0 || g.Limit < gs[i].Limit {
 				gs[i] = g
@@ -301,4 +313,59 @@ func circularFaceGuards(m Mesh, r *CircularFilletReport) []circularFaceGuard {
 		}
 	}
 	return gs
+}
+
+// Sagitta-aware ranking does not relax the QEM acceptance threshold. A
+// contraction may only borrow the predicted circular-faceting allowance if
+// both incident faces agree on the measured parent and the chosen point
+// still fits the meridian, with negligible axial/profile travel.
+func (g circularFaceGuard) angularAllowance(a, b, p Vec) float64 {
+	if g.Requested <= 0 || g.CurveRadius <= 0 || g.FitTolerance <= 0 {
+		return 0
+	}
+	coordinates := func(p Vec) (r, h float64) {
+		d := sub(p, g.Origin)
+		h = dot(d, g.Axis)
+		r = norm(sub(d, mul(g.Axis, h)))
+		return
+	}
+	ra, ha := coordinates(a)
+	rb, hb := coordinates(b)
+	rp, hp := coordinates(p)
+	rr := min(ra, rb, rp)
+	if rr <= 0 {
+		return 0
+	}
+	ds := norm(sub(a, b))
+	mer := math.Hypot(ra-rb, ha-hb)
+	if ds <= 0 || mer > .15*ds || math.Abs(hp-(ha+hb)/2) > math.Abs(ha-hb)/2+g.FitTolerance {
+		return 0
+	}
+	for _, q := range [][2]float64{{ra, ha}, {rb, hb}, {rp, hp}} {
+		if math.Abs(math.Hypot(q[0]-g.ProfileCenter[0], q[1]-g.ProfileCenter[1])-g.CurveRadius) > g.FitTolerance {
+			return 0
+		}
+	}
+	x := min(.5*g.Requested, rr*.9)
+	// Stable form of R-sqrt(R²-x²).
+	return x * x / (rr + math.Sqrt(rr*rr-x*x))
+}
+
+func (g circularFaceGuard) profileMetrics(f [3]Vec) (width, residual float64) {
+	if g.CurveRadius <= 0 {
+		return
+	}
+	var q [3][2]float64
+	for i, p := range f {
+		d := sub(p, g.Origin)
+		h := dot(d, g.Axis)
+		r := norm(sub(d, mul(g.Axis, h)))
+		q[i] = [2]float64{r - g.ProfileCenter[0], h - g.ProfileCenter[1]}
+		residual = max(residual, math.Abs(math.Hypot(q[i][0], q[i][1])-g.CurveRadius))
+	}
+	for i := 0; i < 3; i++ {
+		j := (i + 1) % 3
+		width = max(width, math.Hypot(q[i][0]-q[j][0], q[i][1]-q[j][1]))
+	}
+	return
 }

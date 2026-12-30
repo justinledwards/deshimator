@@ -37,7 +37,7 @@ func circularFilletLocks(mesh Mesh) ([]bool, CircularFilletReport) {
 func circularFilletLocksMode(mesh Mesh, bands bool, maxPins int, expand ...bool) ([]bool, CircularFilletReport) {
 	return circularFilletLocksConfigured(mesh, bands, maxPins, len(expand) > 0 && expand[0], 0, 0)
 }
-func circularFilletLocksConfigured(mesh Mesh, bands bool, maxPins int, expand bool, maxFlat, flatPercent float64) ([]bool, CircularFilletReport) {
+func circularFilletLocksConfigured(mesh Mesh, bands bool, maxPins int, expand bool, maxFlat, flatPercent float64, lean ...bool) ([]bool, CircularFilletReport) {
 	var report CircularFilletReport
 	var seedAxes []CircularFillet
 	nv, nf := len(mesh.Position)/3, len(mesh.Index)/3
@@ -323,7 +323,7 @@ func circularFilletLocksConfigured(mesh Mesh, bands bool, maxPins int, expand bo
 				continue
 			}
 			if bands {
-				anchors, cols, rows := circularFilletBandAnchors(P, adj, loop, patchStamp, stamp, c, n, u, v, r, rf, sign, maxPins-report.ProtectedVertices-len(loop), ring.Flat.Requested)
+				anchors, cols, rows := circularFilletBandAnchors(P, adj, loop, patchStamp, stamp, c, n, u, v, r, rf, sign, maxPins-report.ProtectedVertices-len(loop), ring.Flat.Requested, len(lean) > 0 && lean[0])
 				ring.BandColumns = cols
 				ring.BandRows = rows
 				for _, a := range anchors {
@@ -347,7 +347,7 @@ func circularFilletLocksConfigured(mesh Mesh, bands bool, maxPins int, expand bo
 		report.AxisSeeds = len(seedAxes)
 		// Largest trustworthy seed first on each coaxial family.
 		sort.SliceStable(seedAxes, func(i, j int) bool { return seedAxes[i].RingRadius > seedAxes[j].RingRadius })
-		report.Coaxial, report.ProtectedVertices = coaxialFillets(P, F, adj, seedAxes, report.Rings, locked, maxPins, maxFlat, flatPercent)
+		report.Coaxial, report.ProtectedVertices = coaxialFillets(P, F, adj, seedAxes, report.Rings, locked, maxPins, maxFlat, flatPercent, len(lean) > 0 && lean[0])
 	}
 	return locked, report
 }
@@ -357,7 +357,7 @@ func circularFilletLocksConfigured(mesh Mesh, bands bool, maxPins int, expand bo
 // sparse or incomplete bands are refused. Initial tangent row is deliberately
 // closer to the top because horizontal cross-sections are sensitive there.
 // This is a structured sampling guard, NOT a guaranteed strip tessellator.
-func circularFilletBandAnchors(P []Vec, adj [][]int, loop []int, patches []int, stamp int, c, n, u, v Vec, r, rf float64, sign int, maxAnchors int, maxFlat float64) ([]int, int, int) {
+func circularFilletBandAnchors(P []Vec, adj [][]int, loop []int, patches []int, stamp int, c, n, u, v Vec, r, rf float64, sign int, maxAnchors int, maxFlat float64, lean bool) ([]int, int, int) {
 	tol := .0015 * r
 	radius := max(r, r+float64(sign)*rf)
 	cols := int(math.Ceil(math.Pi / math.Acos(1-tol/radius)))
@@ -365,6 +365,9 @@ func circularFilletBandAnchors(P []Vec, adj [][]int, loop []int, patches []int, 
 	cols = max(cols, segmentsForChord(radius, 2*math.Pi, maxFlat))
 	rows = max(rows, segmentsForChord(rf, math.Pi/2, maxFlat))
 	cols = min(len(loop), max(16, min(256, cols)))
+	if lean {
+		cols = max(16, cols/3)
+	}
 	rows = max(3, min(16, rows))
 	// A tight whole-mesh budget must not turn pinning into an unreducible mesh.
 	rows = min(rows, maxAnchors/12-1)

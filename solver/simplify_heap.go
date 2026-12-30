@@ -4,20 +4,21 @@ import "math"
 
 // SimplifyHeapStats reports incremental persistent-heap simplification work.
 type SimplifyHeapStats struct {
-	Fallback         bool
-	CandidatePushes  int
-	CandidatePops    int
-	StaleDiscarded   int
-	GuardRejected    int
-	Accepted         int
-	CleanupPasses    int
-	CleanupRemoved   int
-	InitialTriangles int
-	FinalTriangles   int
-	InitialHeap      int
-	MaxHeap          int
-	FinalHeap        int
-	Generation       uint64
+	Fallback                                     bool
+	CandidatePushes                              int
+	CandidatePops                                int
+	StaleDiscarded                               int
+	GuardRejected                                int
+	Accepted                                     int
+	CleanupPasses                                int
+	CleanupRemoved                               int
+	InitialTriangles                             int
+	FinalTriangles                               int
+	InitialHeap                                  int
+	MaxHeap                                      int
+	FinalHeap                                    int
+	Generation                                   uint64
+	CircularRankedPushes, CircularRankedAccepted int
 }
 
 type heapCandidate struct {
@@ -29,6 +30,7 @@ type heapCandidate struct {
 	alt        Vec
 	hasAlt     bool
 	optimal    bool
+	discounted bool
 }
 
 type heapState struct {
@@ -310,8 +312,27 @@ func (s *heapState) pushEdge(k edgeKey) {
 	if e > errLimit {
 		return
 	}
+	discounted := false
+	if s.c.CircularAllocation && len(s.c.CircularFaceGuards) == len(s.faces) {
+		fs := s.efaces[k]
+		if len(fs) == 2 {
+			g, h := s.c.CircularFaceGuards[fs[0]], s.c.CircularFaceGuards[fs[1]]
+			if g.Requested == h.Requested && g.Origin == h.Origin && g.Axis == h.Axis && g.ProfileCenter == h.ProfileCenter && g.CurveRadius == h.CurveRadius {
+				sag := g.angularAllowance(pa, pb, p)
+				// Use the accumulated quadric area weight as the conversion from a
+				// squared geometric allowance to a priority allowance. This is a
+				// bounded scheduling heuristic, NOT an exact QEM energy separation.
+				credit := min(.85*e, max(0, q[0]+q[4]+q[7])*sag*sag)
+				if credit > 0 {
+					e -= credit
+					discounted = true
+					s.stats.CircularRankedPushes++
+				}
+			}
+		}
+	}
 	s.serial++
-	s.heapPush(heapCandidate{a: a, b: b, p: p, e: e, genA: s.gen[a], genB: s.gen[b], serial: s.serial, alt: alt, hasAlt: hasAlt, optimal: optimal})
+	s.heapPush(heapCandidate{a: a, b: b, p: p, e: e, genA: s.gen[a], genB: s.gen[b], serial: s.serial, alt: alt, hasAlt: hasAlt, optimal: optimal, discounted: discounted})
 }
 
 func (s *heapState) nextSerial() uint64 {
@@ -343,6 +364,12 @@ func (s *heapState) checkPoint(a, b int, point Vec) bool {
 			g := s.c.CircularFaceGuards[fi]
 			if g.Limit > 0 && g.width(neu) > g.Limit*(1+1e-6) {
 				return false
+			}
+			if g.ProfileChordLimit > 0 {
+				w, res := g.profileMetrics(neu)
+				if w > g.ProfileChordLimit*(1+1e-6) || res > g.ProfileShapeLimit*(1+1e-6) {
+					return false
+				}
 			}
 		}
 		n := cross(sub(neu[1], neu[0]), sub(neu[2], neu[0]))
@@ -653,7 +680,7 @@ func SimplifyHeap(mesh Mesh, c SimplifyConfig) Mesh {
 		}
 		p := cand.p
 		if !s.checkPoint(a, b, p) {
-			if !cand.hasAlt || !s.checkPoint(a, b, cand.alt) {
+			if cand.discounted || !cand.hasAlt || !s.checkPoint(a, b, cand.alt) {
 				s.stats.GuardRejected++
 				continue
 			}
@@ -673,6 +700,9 @@ func SimplifyHeap(mesh Mesh, c SimplifyConfig) Mesh {
 		q := quadricAdd(s.Q[a], s.Q[b])
 		s.apply(a, b, p, q)
 		s.stats.Accepted++
+		if cand.discounted {
+			s.stats.CircularRankedAccepted++
+		}
 		if len(s.h) > max(4096, 6*s.activeFaces) {
 			s.compactHeap()
 		}

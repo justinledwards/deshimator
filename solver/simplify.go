@@ -22,7 +22,8 @@ type SimplifyConfig struct {
 	PlanarMaxEdge, PlanarMaxError float64
 	Optimal                       bool
 	OptimalTrustRel               float64
-	LockVertices                  []bool              `json:"-"`
+	LockVertices                  []bool `json:"-"`
+	CircularAllocation            bool
 	CircularFaceGuards            []circularFaceGuard `json:"-"`
 }
 type quadric [10]float64

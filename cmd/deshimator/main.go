@@ -32,6 +32,8 @@ func opts(f *flag.FlagSet) *options {
 	f.BoolVar(&o.SourceDetail, "source-detail", false, "simplify original surface with bounded defect repair when needed (STL only)")
 	f.BoolVar(&o.SkipSourceUnfold, "skip-source-unfold", false, "skip automatic bounded repair in source-detail mode")
 	f.BoolVar(&o.SourceOptimalQEM, "source-optimal-qem", false, "experimental analytic optimal 3D QEM placement in source-detail")
+	f.BoolVar(&o.SourceCircularLeanAnchors, "source-circular-lean-anchors", false, "research: reduce interior angular anchors, keep measured tangent/transition loops and meridian profiles")
+	f.BoolVar(&o.SourceCircularAllocation, "source-circular-allocation", false, "research: rank certified angular reductions by remaining geometric error")
 	f.Float64Var(&o.SourceCircularMaxFlat, "source-circular-max-flat", 0, "experimental max sampled circumferential chord in source units (0 auto/off)")
 	f.Float64Var(&o.SourceCircularFlatPercent, "source-circular-flat-percent", 0, "experimental max sampled chord as percent of each stock circle (0 off)")
 	f.BoolVar(&o.SourceCoaxialFillets, "source-coaxial-fillets", false, "research: also preserve coaxial shoulder fillets on measured axes")

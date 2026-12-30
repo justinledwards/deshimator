@@ -187,6 +187,8 @@ type BuildOptions struct {
 	SkipSourceUnfold                                                                bool    `json:",omitempty"`
 	SourceOptimalQEM                                                                bool    `json:",omitempty"`
 	SourceHeapSimplify                                                              bool    `json:",omitempty"`
+	SourceCircularLeanAnchors                                                       bool    `json:",omitempty"`
+	SourceCircularAllocation                                                        bool    `json:",omitempty"`
 	SourceCircularMaxFlat, SourceCircularFlatPercent                                float64 `json:",omitempty"`
 	SourceCoaxialFillets                                                            bool    `json:",omitempty"`
 	SourceCircularFilletBands                                                       bool    `json:",omitempty"`

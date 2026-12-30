@@ -256,3 +256,25 @@ func TestCircularFlatMeasuredAndLimit(t *testing.T) {
 		t.Fatalf("stock-relative goal incorrect: %+v", p)
 	}
 }
+
+func TestCircularAngularAllowanceDoesNotExcuseProfileDrift(t *testing.T) {
+	g := circularFaceGuard{Origin: Vec{}, Axis: Vec{0, 0, 1}, Requested: .25, Limit: .25, CurveRadius: .3, FitTolerance: .0005, ProfileCenter: [2]float64{3.2, -.3}}
+	// Points on the cylindrical tangent of the quarter round, all in
+	// the same cross-section. The projected angular midpoint is exact.
+	point := func(a, r, h float64) Vec { return Vec{r * math.Cos(a), r * math.Sin(a), h} }
+	a, b, p := point(-.025, 3.5, -.3), point(.025, 3.5, -.3), point(0, 3.5, -.3)
+	allowance := g.angularAllowance(a, b, p)
+	want := 3.5 - math.Sqrt(3.5*3.5-.125*.125)
+	if math.Abs(allowance-want) > 1e-12 {
+		t.Fatalf("incorrect angular allowance %g want %g", allowance, want)
+	}
+	if g.angularAllowance(a, b, point(0, 3.525, -.3)) != 0 {
+		t.Fatal("radius error received circular credit")
+	}
+	if g.angularAllowance(a, b, point(0, 3.5, -.27)) != 0 {
+		t.Fatal("axial shift received circular credit")
+	}
+	if g.angularAllowance(a, point(.025, 3.5, -.25), p) != 0 {
+		t.Fatal("meridional edge received circular credit")
+	}
+}

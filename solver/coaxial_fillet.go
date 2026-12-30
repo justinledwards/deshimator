@@ -84,7 +84,7 @@ func fitOpenCircle(p [][2]float64) (c [2]float64, r, e, turn float64, ok bool) {
 // already discovered axes, then fits piecewise circular meridian arcs.
 // This stage can discover cylinder-to-cylinder shoulder blends. It cannot
 // discover an entirely unseeded axis or a non-revolution blend.
-func coaxialFillets(P []Vec, F [][3]int, adj [][]int, seeds, coveredRings []CircularFillet, locked []bool, maxPins int, maxFlat, flatPercent float64) ([]CoaxialFillet, int) {
+func coaxialFillets(P []Vec, F [][3]int, adj [][]int, seeds, coveredRings []CircularFillet, locked []bool, maxPins int, maxFlat, flatPercent float64, lean bool) ([]CoaxialFillet, int) {
 	var out []CoaxialFillet
 	count := 0
 	for _, l := range locked {
@@ -342,6 +342,9 @@ func coaxialFillets(P []Vec, F [][3]int, adj [][]int, seeds, coveredRings []Circ
 					steps := max(3, min(8, int(math.Ceil(math.Abs(bt)/(2*math.Acos(1-min(.0015*r0/br, .95)))))))
 					cols = max(cols, segmentsForChord(max(a.r, b.r), 2*math.Pi, f.Flat.Requested))
 					cols = min(256, cols)
+					if lean {
+						cols = max(16, cols/3)
+					}
 					steps = max(steps, segmentsForChord(br, math.Abs(bt), f.Flat.Requested))
 					steps = min(16, steps)
 					remaining := maxPins - count - len(ids)

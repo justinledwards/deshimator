@@ -268,10 +268,10 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	var locked []bool
 	if o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets {
 		var r CircularFilletReport
-		locked, r = circularFilletLocksConfigured(base, o.SourceCircularFilletBands || o.SourceCoaxialFillets, max(0, o.Target/8), o.SourceCoaxialFillets, o.SourceCircularMaxFlat/tr.Scale, o.SourceCircularFlatPercent)
+		locked, r = circularFilletLocksConfigured(base, o.SourceCircularFilletBands || o.SourceCoaxialFillets, max(0, o.Target/8), o.SourceCoaxialFillets, o.SourceCircularMaxFlat/tr.Scale, o.SourceCircularFlatPercent, o.SourceCircularLeanAnchors)
 		filletReport = &r
 	}
-	guards := circularFaceGuards(base, filletReport)
+	guards := circularFaceGuards(base, filletReport, o.SourceCircularLeanAnchors)
 	weights := []float64{0}
 	if o.SourceFeatureWeight > 0 {
 		weights = append(weights, o.SourceFeatureWeight)
@@ -290,7 +290,7 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	attempts := 0
 	for _, w := range weights {
 		tic := time.Now()
-		cfg := SimplifyConfig{Rounds: 180, MaxTriangles: o.Target, MaxError: o.SourceCollapseError, MaxEdge: 40, MinDot: .92, FeatureAngle: o.SourceFeatureAngle, FeatureWeight: w, Optimal: o.SourceOptimalQEM, LockVertices: locked, CircularFaceGuards: guards}
+		cfg := SimplifyConfig{Rounds: 180, MaxTriangles: o.Target, MaxError: o.SourceCollapseError, MaxEdge: 40, MinDot: .92, FeatureAngle: o.SourceFeatureAngle, FeatureWeight: w, Optimal: o.SourceOptimalQEM, LockVertices: locked, CircularFaceGuards: guards, CircularAllocation: o.SourceCircularAllocation}
 		var m Mesh
 		if o.SourceHeapSimplify || o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets {
 			m = SimplifyHeap(base, cfg)
