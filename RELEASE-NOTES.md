@@ -1,3 +1,14 @@
+# 0.3.8 — per-feature circular selection and primitive routing (research preview)
+
+- Three independent optional source-detail experiments: circular-strip selection with verified per-feature chord caps and corrected residual comparison; isolated plane/cylinder/cone replay; fixed-trim mixed planar and cylindrical/conic interiors with shared boundaries preserved.
+- Final circular selection audits both applied and previously verified unselected features. Advanced web controls expose the fit/chord settings, selected routes and fallback reasons. Conflicting mixed/other routing options are rejected by the CLI/API.
+- Independent Linux qualification: 34 models × 8 modes = 272 runs, all matching the previous DSH candidate byte-for-byte; 136/136 prior-release mode outputs and metrics unchanged. All 18 positive mixed fixtures met geometry and triangle targets (15 closed, 3 intentional open); three negative fixtures and a partial open seam retained guarded output.
+- Classic and rotated/scaled Benchy: all three detected circular features selected and verified. The final written-STL independent audit agreed on all 16 applicable final measurements; no false reported cap passes or selected improvements. There is no real cohort example of a proper subset hybrid yet.
+- Mixed routing selected two of 34 real cases: simple gear at 920 triangles, with equivalent whole-model metrics, and 3DTrenchy at 30,000 triangles, with corrected topology but worse sampled error and volume drift. This is a geometry-versus-fidelity tradeoff, not a universal improvement.
+- Existing defaults and source-free format are unchanged. No raw benchmark meshes or private scans are bundled.
+
+**Limits:** Opt-in research preview. The 34-model cohort still misses many target budgets; candidate selection is conservative, not a claim of universally better remeshing or fully editable CAD reconstruction. Unsupported/ambiguous trims fall back. Per-feature user-defined override limits and general spline boundary/feature-aware tessellation remain research. See [release verification](RELEASE-VALIDATION.md).
+
 # 0.3.7 — structured circular strips and feature-aware candidates (research preview)
 
 - Optional deterministic circular/toric strip retessellation with exact measured shared boundaries, separately chosen angular and meridional stations, conforming zipper triangulation, per-strip chord and chord-corrected profile checks, and validated fallback.

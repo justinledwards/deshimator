@@ -1,7 +1,7 @@
-# Deshimator 0.3.7 — general mesh reconstruction (research preview)
+# Deshimator 0.3.8 — general mesh reconstruction (research preview)
 
 A standalone, native Go tool for fitting compact oriented cubic spline
-measurements to a mesh and regenerating a new triangle surface. Version 0.3.7
+measurements to a mesh and regenerating a new triangle surface. Version 0.3.8
 also offers optional source-preserving STL simplification. No anatomical
 assumptions, training data, GPU inference, external service, or bundled
 source mesh. The examples are analytic surfaces generated on demand.
@@ -65,11 +65,53 @@ limit is reported and withholds strict acceptance, including when no complete
 circle is detected. Limits may be missed at a tight budget, and not all
 rounds or arbitrary sweeping fillets are detected. Seven sections per
 detected fillet are sampled, not an analytic guarantee over every section.
-Feature-specific overrides and independent angular/meridional budget
-allocation are active research, not release features.
+User-editable per-feature override limits remain research. The optional
+automatic feature selection introduced in 0.3.8 is described below.
 
 See [measured circular-fillet experiment](research/circular-fillets/REPORT.md)
 for the positive/negative controls and rejected attempts.
+
+## Experimental feature-specific routes (0.3.8)
+
+These three source-detail options are **off by default**. Each can refuse
+unsupported geometry or retain the guarded source-detail result. They do
+not emit a source-free DSH recipe or reconstruct a CAD operation history.
+
+- **Select individual circular strips** (`-source-circular-select`) compares
+  per-strip chord-corrected residuals and verified flat caps against the
+  guarded route. It requires an absolute or percent circular flat limit.
+  Unselected verified features are protected by a final audit as well.
+- **Canonical isolated primitive routing** (`-source-primitive-route`)
+  proposes isolated plane, cylinder or cone replay with held-out geometry
+  and topology gates. The fit tolerance is a fraction of intrinsic extent
+  (`-source-primitive-tol`, 0 = automatic 0.00085); the chord constraint is
+  a percent of maximum radius (`-source-primitive-chord-percent`, 0 = automatic 8%).
+- **Fixed-trim mixed primitive routing** (`-source-mixed-trim`) is an independent
+  experiment. It attempts planar and full cylindrical/conical interior
+  retessellation with immutable shared boundary vertices, then guarded
+  simplification. It cannot be combined with the other primitive/circular
+  routing options. A geometry-valid result may have worse sampled error
+  than an invalid guarded candidate; review the actual report.
+
+Example (separate experiments, not flags to combine):
+
+```sh
+./deshimator pack -in model.stl -out selected -source-detail \
+  -source-heap-simplify -source-optimal-qem -source-circular-flat-percent 300 \
+  -source-circular-select -target 30000 -relative-goal .00277
+
+./deshimator pack -in model.stl -out primitive -source-detail \
+  -source-heap-simplify -source-optimal-qem -source-primitive-route -target 30000
+
+./deshimator pack -in model.stl -out mixed -source-detail \
+  -source-heap-simplify -source-optimal-qem -source-mixed-trim -target 30000
+```
+
+Advanced settings expose these options and the applied/fallback result.
+The reported chord-corrected errors are sampled measurements, not global
+analytic guarantees; raw bidirectional and local errors remain separate.
+See [0.3.8 qualification](RELEASE-VALIDATION.md) for successes, misses, and
+the 3DTrenchy quality tradeoff.
 
 ## Safer source processing
 

@@ -1,3 +1,66 @@
+# 0.3.8 release verification
+
+Independent candidate: `9c939d4ffed5b3f881f0879c0e61e9d7f9f58751`.
+The release adds documentation and the viewer version label only after this
+geometry qualification. The independent Linux binary SHA-256 was
+`fb81eeb51d66d2aa8273dfafaca0ef79fa38173c9b47d5f3c5bc961837fb4a57`.
+The [sanitized actual run ledger](research/circular-fillets/data/release-v038-qualification.jsonl)
+contains all 272 rows and input/output hashes.
+
+- All 272 input hashes verified. All outputs match the DSH final candidate
+  byte-for-byte; all 204 earlier candidate rows and all 136 previous-release
+  mode rows match both hashes and numerical metrics. No previously valid
+  guarded output became invalid in either newly selected mode.
+- Independent Linux AMD64 Go tests and vet passed. Mac ARM64 unit tests, vet,
+  JavaScript syntax, 24 real CLI checks and 13 real loopback HTTP checks passed.
+  Further actual HTTP checks exercised each of the three new options on a
+  closed cube and rejected the invalid mixed/primitive combination and missing
+  circular flat cap. Staticcheck retained the existing 31 findings, no new ones.
+- Independent written-STL circular audit: six real models with detected
+  features, final and guarded measurements agreed 16/16 each; all six
+  measurements of actually written all-structured candidates agreed.
+  Four structured outputs are guarded fallbacks, not all-structured
+  candidate evidence. No false requested-cap pass, false selected improvement,
+  or incomplete selected witness. Classic Benchy corrected P95 on its three
+  selected bands changes from 0.004379/0.004122/0.003677 to
+  0.002230/0.002513/0.002066 in source units at 30k triangles.
+- Fixed-trim mixed synthetic cohort: 18/18 positives selected and passed
+  geometry and target; 15/15 closed cases independently valid, three
+  intentional open cases remained open and passed geometry. Three negatives
+  and one partial open-seam case correctly fall back. Shared-boundary topology
+  is verified; this does not solve arbitrary irregular trims with holes.
+- Mixed real-model qualification selected simple gear and 3DTrenchy out of 34;
+  the remaining 32 retained the guarded route. The latter preserves all four
+  original components and removes 3 boundary edges, 2 degenerate faces and
+  10 illegal contacts found in the guarded output, but independent forward
+  P95 worsens 0.006253 → 0.021590 and worst local error 0.011960 → 0.053960
+  (source units); signed volume delta changes from -6.623 to -37.531 cubic
+  source units. The original is flagged for one degenerate triangle, not
+  for its four separate components. This is not an accuracy win.
+
+The frozen 34-model cohort counts below distinguish independent output
+validity, internal geometry passes, reaching the triangle target, and
+strict acceptance (including source provenance and requested feature limits).
+They are not counts of universal reconstruction success.
+
+| Mode | Independent QA valid | Internal geometry passed | Target met | Strict accepted |
+|---|---:|---:|---:|---:|
+| Default | 20 | 17 | 9 | 1 |
+| Guard | 21 | 19 | 9 | 1 |
+| Circular | 21 | 19 | 9 | 0 |
+| Structured | 21 | 19 | 9 | 0 |
+| Feature graph | 22 | 20 | 9 | 0 |
+| Isolated primitive | 21 | 19 | 9 | 1 |
+| Circular selection | 21 | 19 | 9 | 0 |
+| Mixed fixed trim | 22 | 20 | 9 | 1 |
+
+All new options default off. Mac ARM64 and Linux AMD64 are tested;
+Windows AMD64 is cross-compiled, not runtime-tested. No private paths,
+human scans or raw benchmark geometries are included in the promoted
+code or aggregate ledger.
+
+Earlier validations are historical results for their corresponding releases.
+
 # 0.3.7 release verification
 
 - Final Linux AMD64 test of 34 frozen inputs × four modes = 136 actual CLI/written-STL runs. Prior v0.3.6 default and circle modes match byte-for-byte on all 34 each. Independent QA valid outputs: default 20/34, existing circle 21/34, structured 21/34, feature graph 22/34. Geometry and budget pass counts 3/4/4/5 respectively; raw strict acceptance additionally requires verified requested circular constraint and valid original reference. Target overshoots remain 25/34 each. No new invalid previously valid outputs. [Machine ledger](research/circular-fillets/data/release-v037-qualification.jsonl).
