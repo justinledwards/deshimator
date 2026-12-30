@@ -1,0 +1,9 @@
+# Independent structured-strip route selection
+
+The released v0.3.7 uses a conservative whole-mesh comparison between a feature-aware candidate and guarded QEM, plus per-strip geometry/chord/profile gates. Justin asked to compare each actual feature and not penalize expected polygonal chord sagitta when the chosen circular flat cap is met. Research-only patch against f82831a lets a test select specific stable strip IDs while keeping the rest on the guarded source route; DSH_FEATURE_MASK=none, cap-0, coax-0, coax-1, all and combinations, DSH_FEATURE_AUDIT=1 measures actual final output via seven complete circular cross-sections and signed chord-corrected residual. Never use the environment override in a production build.
+
+Actual repaired CC0 Benchy 225154→30000 faces, flat cap .25mm, all 8 masks met geometry, target and sampled flat cap. Source-free not claimed: this is source-derived. Each independently selected strip improves its own corrected P95 (mm) while every untouched strip stays numerically identical:
+- cap: .004202→.001931
+- coax-0: .003636→.002515
+- coax-1: .004359→.001224
+All three selected gives whole forward P95 .0018796 vs .0020432 guarded. This supports independent per-feature methods/cost scoring, not general independent global behavior for overlapping features. [Ledger](data/feature-mask.json). Actual transformed Benchy from release qualification: independent seven-section final-output corrected P95 improved .015629→.007362, .014936→.009251, .013770→.006029. Raw worst bin increased at the capped chimney, while the prior worst non-circular bin remained .013159; do not excuse arbitrary axis/profile errors or claim raw independent error decreased everywhere. Extend corrected residual scoring only on confidently detected, fully audited, constraint-met features. Remeshing choices must remain shared-boundary compatible and whole-model validated.
