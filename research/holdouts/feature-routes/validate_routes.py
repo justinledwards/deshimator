@@ -26,8 +26,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 FIX = HERE / "fixtures"
 RAW = HERE / "raw"
-CC0_DIR = pathlib.Path("/mnt/allflash/deshimator-qa/inputs/cc0")
-CC0_T_DIR = pathlib.Path("/mnt/allflash/deshimator-qa/inputs/cc0_transformed")
+INPUT_ROOT = pathlib.Path(os.environ.get("DESHIMATOR_QA_INPUTS", "/mnt/allflash/deshimator-qa/inputs"))
+CC0_DIR = INPUT_ROOT / "cc0"
+CC0_T_DIR = INPUT_ROOT / "cc0_transformed"
 DECISION_REF = REPO / "research/holdouts/feature-routing/results.jsonl"
 
 
@@ -779,7 +780,7 @@ def main():
                 "fixed25_reference_mismatches": fixed_mismatch,
                 "fixed25_reference_exact": fixed_queries == 1008 and fixed_mismatch == 0,
                 "available_rerun": {},
-                "absent_fixed_refs_note": "standard-armadillo, standard-fandisk, standard-rocker-arm, standard-spot, standard-stanford-bunny inputs are not present under /mnt/allflash/deshimator-qa/inputs on this host; the frozen 25-ref results.jsonl has 1008 queries / 0 mismatches and feature_routing.go was not modified.",
+                "absent_fixed_refs_note": "standard-armadillo, standard-fandisk, standard-rocker-arm, standard-spot, standard-stanford-bunny inputs are not part of the STL-only available rerun; the frozen 25-ref results.jsonl has 1008 queries / 0 mismatches and feature_routing.go was not modified.",
             }
             ref_by_sha = {x["sha256"]: x for x in fixed0}
             avail_files = []
@@ -787,7 +788,7 @@ def main():
                 avail_files += sorted(CC0_DIR.glob("*.stl"))
             if CC0_T_DIR.exists():
                 avail_files += sorted(CC0_T_DIR.glob("*.stl"))
-            syn_dir = pathlib.Path("/mnt/allflash/deshimator-qa/inputs/synthetic")
+            syn_dir = INPUT_ROOT / "synthetic"
             if syn_dir.exists():
                 avail_files += sorted(syn_dir.glob("*.stl"))
             raw_lines = []

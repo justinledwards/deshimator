@@ -1,0 +1,57 @@
+[
+  {
+    "id": "standard-armadillo",
+    "supported": true,
+    "rejection_reason": null,
+    "guide_count": 176,
+    "max_residual_fraction": 0.0016486280156567208,
+    "join_accepted": 0,
+    "guides_truncated": 82,
+    "wall_ms": 1649.3596248328686,
+    "timings_ms": null
+  },
+  {
+    "id": "standard-fandisk",
+    "supported": true,
+    "rejection_reason": null,
+    "guide_count": 191,
+    "max_residual_fraction": 0.0023135226690979317,
+    "join_accepted": 0,
+    "guides_truncated": 549,
+    "wall_ms": 166.50291695259511,
+    "timings_ms": null
+  },
+  {
+    "id": "standard-rocker-arm",
+    "supported": true,
+    "rejection_reason": null,
+    "guide_count": 186,
+    "max_residual_fraction": 0.00516879425968846,
+    "join_accepted": 0,
+    "guides_truncated": 1832,
+    "wall_ms": 315.6293330248445,
+    "timings_ms": null
+  },
+  {
+    "id": "standard-spot",
+    "supported": true,
+    "rejection_reason": null,
+    "guide_count": 185,
+    "max_residual_fraction": 0.005517858493581612,
+    "join_accepted": 0,
+    "guides_truncated": 820,
+    "wall_ms": 105.79595901072025,
+    "timings_ms": null
+  },
+  {
+    "id": "standard-stanford-bunny",
+    "supported": true,
+    "rejection_reason": null,
+    "guide_count": 176,
+    "max_residual_fraction": 0.0015811979995288192,
+    "join_accepted": 0,
+    "guides_truncated": 326,
+    "wall_ms": 993.7763749621809,
+    "timings_ms": null
+  }
+]

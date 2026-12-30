@@ -115,3 +115,11 @@ a single reliable universal simplifier. Hermes is testing actual graph
 guide extraction; Codex max task queued for quota reset.
 
 - 19:52 ET: [Independent adversarial and cross-machine witness audit](research/holdouts/witness-adversarial/REPORT.md) (`ab6c518`). Guard rejects inconsistent nested shell orientation instead of silently interpreting outward inner solids as cavities. Explicit stable replay flag gives 2/2 byte-identical Linux/M3 output for identical synthetic box/torus recipe bytes, while retaining old recipe behavior. Stable regression across 36 frozen/fresh references: 23 emitted, 23 topology/exact replay pass, 19 full geometry, 13 explicit refusals, 4 emitted geometry misses. Not a general byte-equivalence or reduction claim; thin plates and local geometry still need work. Research only.
+
+## 20:33 ET — public safety prerelease 0.3.4
+
+Public main is now `b3c74e9`; [0.3.4 prerelease](https://github.com/justinledwards/deshimator/releases/tag/v0.3.4) contains Mac/Linux native-tested binaries and a Windows cross-build. [Release validation](https://github.com/justinledwards/deshimator/blob/main/RELEASE-VALIDATION.md): 110/110 exact legacy private recipe replays (aggregate only); 50/50 existing-mode byte-identical outputs; 18/25 geometry-validated source-detail fallback results, 14 actually smaller; one exact source topology repair and six explicit provisional/refusal results. Source-repair and safe fallback are **source-derived**, not curve reconstruction. Experimental graph/closed-solid research is not in main. The opening 0.3.2 ledger checkpoint above is historical.
+
+## 20:35 ET — actual graph guide extraction (research only)
+
+DSH e374293 imported into research and independently rebuilt/tested on M3. [M3 audit](research/holdouts/feature-routes/M3-AUDIT.md) confirms 208/208 self-generated fixture guides, 1,670 guides on 10/14 supported CC0 refs, 914 candidates on five additional conventional meshes. 0 accepted route joins across all datasets; fixed cap truncates thousands of candidates. Native median CC0 71.9 ms, not total time to valid reconstruction. No inferred CAD operation or full mesh claim. Next gate: independent annotated feature curves and classical crease-chain baseline, router-disabled ablation, reconstruction accuracy and total time (including retries). 
