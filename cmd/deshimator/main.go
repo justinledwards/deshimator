@@ -121,14 +121,129 @@ func supported(name string) bool {
 	}
 	return false
 }
+func writeSourceRepairOutput(prefix string, r solver.SourceRepairResult) error {
+	if e := os.MkdirAll(filepath.Dir(prefix), 0755); e != nil {
+		return e
+	}
+	var stl bytes.Buffer
+	if e := solver.WriteSTL(&stl, r.Mesh); e != nil {
+		return e
+	}
+	if e := os.WriteFile(prefix+".stl", stl.Bytes(), 0644); e != nil {
+		return e
+	}
+	raw, e := json.MarshalIndent(r.Report, "", "  ")
+	if e != nil {
+		return e
+	}
+	if e = os.WriteFile(prefix+"-report.json", raw, 0644); e != nil {
+		return e
+	}
+	p := r.Report
+	fmt.Printf("%s: mode=%s source-derived=%v source-free=%v recipe-emitted=%v status=%s; %d -> %d triangles; no-reduce=%v; %d operations; unsupported=%v; elapsed=%.1f ms; STL=%d bytes; report=%s-report.json\n",
+		prefix, p.Mode, p.SourceDerived, p.SourceFree, p.RecipeEmitted, p.Status, p.InputTriangles, p.OutputTriangles, p.NoReduce, len(p.AppliedOperations), p.UnsupportedReasons, p.ElapsedMS, stl.Len(), prefix)
+	for _, f := range p.Residual {
+		fmt.Printf("  residual %s: count=%d supported=%v\n", f.Code, f.Count, f.Supported)
+	}
+	return nil
+}
+
+func sourceRepairOne(s solver.Scan, prefix string, detail int) (partial bool, err error) {
+	r, e := solver.RepairSourceTopologyWithOptions(s, solver.SourceRepairOptions{NoReduce: true, DetailSamples: detail})
+	if e != nil {
+		return false, e
+	}
+	if e = writeSourceRepairOutput(prefix, r); e != nil {
+		return false, e
+	}
+	return r.Report.Status == "partial", nil
+}
+
+func sourceCommand(args []string) int {
+	f := flag.NewFlagSet("source", flag.ExitOnError)
+	in := f.String("in", "", "input mesh file (STL/OBJ/PLY/JSON)")
+	out := f.String("out", "source-repaired", "output prefix")
+	noReduce := f.Bool("no-reduce", true, "repair topology without triangle reduction (only supported mode; output = repaired input)")
+	detail := f.Int("detail", 4096, "verification surface samples")
+	f.Parse(args)
+	if *in == "" {
+		log.Fatal("-in is required")
+	}
+	if !*noReduce {
+		log.Fatal("source repair currently supports only -no-reduce topology repair; triangle reduction is not implemented")
+	}
+	s, e := solver.LoadScan(*in, 1)
+	if e != nil {
+		log.Fatal(e)
+	}
+	partial, e := sourceRepairOne(s, *out, *detail)
+	if e != nil {
+		log.Fatal(e)
+	}
+	if partial {
+		return 2
+	}
+	return 0
+}
+
 func pack(args []string, batch bool) {
 	f := flag.NewFlagSet("pack", flag.ExitOnError)
 	in := f.String("in", "", "input mesh file or folder")
 	out := f.String("out", "result", "output prefix or batch folder")
 	o := opts(f)
+	sourceRepair := f.Bool("source-repair", false, "source-derived topology repair only: no triangle reduction, no DSH curve recipe, labeled report")
+	noReduce := f.Bool("no-reduce", true, "with -source-repair: topology repair without triangle reduction (only supported mode)")
+	sourceDetail := f.Int("source-detail-samples", 4096, "with -source-repair: verification surface samples")
 	f.Parse(args)
 	if *in == "" {
 		log.Fatal("-in is required")
+	}
+	if *sourceRepair {
+		if !*noReduce {
+			log.Fatal("source repair currently supports only -no-reduce topology repair; triangle reduction is not implemented")
+		}
+		if batch {
+			entries, e := os.ReadDir(*in)
+			if e != nil {
+				log.Fatal(e)
+			}
+			fail, partial := 0, false
+			for _, v := range entries {
+				if v.IsDir() || !supported(v.Name()) {
+					continue
+				}
+				p := filepath.Join(*in, v.Name())
+				s, e := solver.LoadScan(p, 1)
+				if e == nil {
+					var part bool
+					part, e = sourceRepairOne(s, filepath.Join(*out, v.Name()), *sourceDetail)
+					partial = partial || part
+				}
+				if e != nil {
+					log.Printf("%s: %v", p, e)
+					fail++
+				}
+			}
+			if fail > 0 {
+				os.Exit(1)
+			}
+			if partial {
+				os.Exit(2)
+			}
+			return
+		}
+		s, e := solver.LoadScan(*in, 1)
+		if e != nil {
+			log.Fatal(e)
+		}
+		partial, e := sourceRepairOne(s, *out, *sourceDetail)
+		if e != nil {
+			log.Fatal(e)
+		}
+		if partial {
+			os.Exit(2)
+		}
+		return
 	}
 	if batch {
 		entries, e := os.ReadDir(*in)
@@ -394,8 +509,12 @@ func main() {
 		demo(args)
 	case "unpack":
 		unpack(args)
+	case "source":
+		if code := sourceCommand(args); code != 0 {
+			os.Exit(code)
+		}
 	case "help", "-h", "--help":
-		fmt.Println("deshimator [serve | pack | batch | demo | unpack]")
+		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source]")
 	default:
 		log.Fatal("unknown command; use 'help'")
 	}

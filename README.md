@@ -216,6 +216,17 @@ This branch operates on the normalized original surface with area-weighted quadr
 
 Advanced source-only options include collapse error, maximum untangle movement (0 disables), crease angle and optional weight. A positive alternate crease weight tests another candidate and retains the one with the better validated result; it is not always beneficial. Curve parameters are ignored in this mode. Source-detail does not emit a DSH recipe. Geometry-only, no textures or rigging.
 
+## Deterministic source topology repair (source-derived)
+
+For defective input topology where geometry fidelity matters more than curve reduction, `deshimator source` performs conservative local topology-only repair and writes a labeled STL + JSON report:
+
+```sh
+go run ./cmd/deshimator source -in model.stl -out result -no-reduce
+# or: go run ./cmd/deshimator pack -in model.stl -out result -source-repair -no-reduce
+```
+
+Reports use `mode="source-repair"`, `sourceDerived=true`, `sourceFree=false`, `recipeEmitted=false`, and no DSH recipe is emitted. Only exact duplicate/reversed-duplicate removal, exact T-junction edge splitting, safe degenerate removal on unambiguous seams, exact vertex welding, and unambiguous orientation propagation are applied. Open sheets, nested cavities and tiny genuine components are preserved, never capped/dropped/merged. Unsupported residuals (self-intersections, intersecting/touching shells, non-manifold edges, bowtie pinches, small open-boundary defects) are returned as explicit reason codes; exit 0 means clean/repaired and exit 2 means partially diagnosed with unsupported residuals. See [source-topology-repair](research/holdouts/source-topology-repair/README.md) for the 7-case CC0 and 16-fixture validation matrix.
+
 ### Research branch
 
 See [feature-discovery research](research/README.md) for experimental detectors, reproducible benchmarks, and Benchy diagnostics. These are not enabled in the production solver.
