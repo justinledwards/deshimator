@@ -88,6 +88,20 @@ func validateSignWitnessRecipe(r Recipe, c Config) ([3]int, error) {
 		Offset: Vec{.2, .4, .6}, OutputScale: c.OutputScale, OutputCenter: c.OutputCenter,
 		Slab: true, CompleteCells: true, HermiteQEF: c.HermiteQEF,
 		Simplify: SimplifyConfig{MaxTriangles: c.Simplify.MaxTriangles, MaxError: .11, MaxEdge: c.Simplify.MaxEdge, MinDot: .65, PreserveBounds: c.Simplify.PreserveBounds, FeatureAngle: c.Simplify.FeatureAngle, FeatureWeight: c.Simplify.FeatureWeight}}
+	if len(c.Simplify.Planes) > 0 {
+		if c.Simplify.PlanarMaxEdge != 27 || c.Simplify.PlanarMaxError != .04 || len(c.Simplify.Planes) > 12 {
+			return [3]int{}, fmt.Errorf("unsupported planar configuration")
+		}
+		for _, p := range c.Simplify.Planes {
+			if p.Band != .2 || p.MinDot != .97 || !finite(p.Offset) || math.Abs(p.Offset) > 100 {
+				return [3]int{}, fmt.Errorf("unsupported plane descriptor")
+			}
+		}
+		expected.Simplify.Planes = c.Simplify.Planes
+		expected.Simplify.PlanarMaxEdge = 27
+		expected.Simplify.PlanarMaxError = .04
+		expected.Simplify.PlanarPost = c.Simplify.PlanarPost
+	}
 	c.SignWitness = nil
 	if !reflect.DeepEqual(c, expected) {
 		return [3]int{}, fmt.Errorf("unsupported witness settings")

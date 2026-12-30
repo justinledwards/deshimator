@@ -48,6 +48,8 @@ func main() {
 	maxEdge := f.Float64("max-edge", 1.7, "experimental maximum collapse edge, 1.7 or 5.0 (normalized)")
 	preserveBounds := f.Bool("preserve-bounds", false, "experimental: pin AABB extrema of reconstructed surface")
 	feature := f.Bool("feature", false, "experimental crease quadrics (requires preserve-bounds)")
+	planar := f.Bool("planar", false, "experimental: measured planar reconstruction constraints")
+	planarPost := f.Bool("planar-post", false, "experimental: reserve planar second-stage collapses")
 	hermite := f.Bool("hermite", false, "experimental QEF vertices")
 	f.Parse(os.Args[2:])
 	if *in == "" || *out == "" {
@@ -80,6 +82,18 @@ func main() {
 		if *feature {
 			c.Simplify.FeatureAngle = 25
 			c.Simplify.FeatureWeight = .2
+		}
+		if *planar && *planarPost {
+			log.Fatal("select only one planar strategy")
+		}
+		if *planar || *planarPost {
+			planes := s.DetectPlanarRegions(scan, .2, .005, .97)
+			if len(planes) > 0 {
+				c.Simplify.Planes = planes
+				c.Simplify.PlanarMaxEdge = 27
+				c.Simplify.PlanarMaxError = .04
+				c.Simplify.PlanarPost = *planarPost
+			}
 		}
 		var w *s.SignWitness
 		version := "DSHW-experimental-1"
