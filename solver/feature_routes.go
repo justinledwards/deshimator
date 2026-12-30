@@ -21,6 +21,9 @@ type FeatureRouteConfig struct {
 	MaxGuides              int
 	CandidateJoins         int
 	GaussianThreshold      float64
+	// DisableRouter turns off the bounded directional candidate-join stage
+	// (an ablation switch; the default false preserves extraction behavior).
+	DisableRouter bool
 }
 
 func DefaultFeatureRouteConfig() FeatureRouteConfig {
@@ -1704,22 +1707,24 @@ func ExtractFeatureGuides(s Scan, cfg FeatureRouteConfig) (FeatureRoutesReport, 
 	}
 
 	// --- Bounded directional candidate joins and alternative routes ---
-	routingStart := time.Now()
-	joinSections, rstats := frRouteCandidateJoins(&fg, p, featVertex, vnorm, normDiag, minLen, cfg.CandidateJoins, accepted)
-	rep.CandidateJoins = rstats.candidates
-	rep.JoinComponentRejected = rstats.componentRejected
-	rep.JoinLowerBoundRejected = rstats.lowerBoundRejected
-	rep.JoinBudgetRejected = rstats.budgetRejected
-	rep.JoinFoldGapRejected = rstats.foldGapRejected
-	rep.JoinEvidenceRejected = rstats.evidenceRejected
-	rep.JoinDuplicate = rstats.duplicate
-	rep.JoinAccepted = rstats.accepted
-	rep.JoinAlternativeEvaluated = rstats.altEvaluated
-	rep.JoinAlternativeAccepted = rstats.altAccepted
-	rep.JoinPoppedNodes = rstats.popped
-	rep.JoinAlternativePopped = rstats.altPopped
-	rep.RoutingMS = float64(time.Since(routingStart)) / 1e6
-	accepted = append(accepted, joinSections...)
+	if !cfg.DisableRouter {
+		routingStart := time.Now()
+		joinSections, rstats := frRouteCandidateJoins(&fg, p, featVertex, vnorm, normDiag, minLen, cfg.CandidateJoins, accepted)
+		rep.CandidateJoins = rstats.candidates
+		rep.JoinComponentRejected = rstats.componentRejected
+		rep.JoinLowerBoundRejected = rstats.lowerBoundRejected
+		rep.JoinBudgetRejected = rstats.budgetRejected
+		rep.JoinFoldGapRejected = rstats.foldGapRejected
+		rep.JoinEvidenceRejected = rstats.evidenceRejected
+		rep.JoinDuplicate = rstats.duplicate
+		rep.JoinAccepted = rstats.accepted
+		rep.JoinAlternativeEvaluated = rstats.altEvaluated
+		rep.JoinAlternativeAccepted = rstats.altAccepted
+		rep.JoinPoppedNodes = rstats.popped
+		rep.JoinAlternativePopped = rstats.altPopped
+		rep.RoutingMS = float64(time.Since(routingStart)) / 1e6
+		accepted = append(accepted, joinSections...)
+	}
 
 	// --- Expensive guide fitting (timed separately) ---
 	fitStart := time.Now()

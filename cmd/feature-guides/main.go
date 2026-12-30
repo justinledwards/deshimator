@@ -13,6 +13,7 @@ func main() {
 	queries := flag.Int("queries", 0, "optional decision-branch queries (0 disables)")
 	landmarks := flag.Int("landmarks", 0, "landmarks for optional decision branch")
 	chains := flag.Bool("chains", false, "chain contraction for optional decision branch")
+	router := flag.Bool("router", true, "enable bounded directional route-join stage")
 	profile := flag.Bool("profile", false, "include wall-clock timing fields in JSON")
 	pretty := flag.Bool("pretty", false, "indent JSON")
 	flag.Parse()
@@ -26,6 +27,7 @@ func main() {
 		os.Exit(1)
 	}
 	cfg := s.DefaultFeatureRouteConfig()
+	cfg.DisableRouter = !*router
 	var r s.FeatureRoutesReport
 	if *queries > 0 {
 		r, e = s.ExtractFeatureGuidesWithDecision(m, cfg, *queries, *landmarks, *chains)
