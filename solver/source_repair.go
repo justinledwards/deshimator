@@ -75,6 +75,7 @@ type SourceVerification struct {
 // SourceRepairReport is the self-describing JSON report for source-derived
 // topology repair. It never claims SourceFree or emits a DSH curve recipe.
 type SourceRepairReport struct {
+	Folds              *FoldAudit         `json:"folds,omitempty"`
 	Mode               string             `json:"mode"`
 	SourceDerived      bool               `json:"sourceDerived"`
 	SourceFree         bool               `json:"sourceFree"`

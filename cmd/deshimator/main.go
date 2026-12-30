@@ -129,6 +129,14 @@ func writeSourceRepairOutput(prefix string, r solver.SourceRepairResult) error {
 	if e := solver.WriteSTL(&stl, r.Mesh); e != nil {
 		return e
 	}
+	if r.Report.Folds != nil {
+		clear(stl.Bytes()[:80])
+		label := "diagnostic only"
+		if r.Report.Folds.Verified {
+			label = "verified"
+		}
+		copy(stl.Bytes(), "Deshimator source-derived unfold "+label)
+	}
 	if e := os.WriteFile(prefix+".stl", stl.Bytes(), 0644); e != nil {
 		return e
 	}
@@ -165,10 +173,42 @@ func sourceCommand(args []string) int {
 	out := f.String("out", "source-repaired", "output prefix")
 	noReduce := f.Bool("no-reduce", true, "repair topology without triangle reduction (only supported mode; output = repaired input)")
 	detail := f.Int("detail", 4096, "verification surface samples")
+	unfold := f.Bool("unfold", false, "experimental source-derived repair of local folded slivers in closed binary STL")
 	sourceUnion := f.Bool("source-union", false, "explicit opt-in exact source-derived union experiment for axis-aligned orthogonal shells (NOT default; ambiguous cases retain input unchanged)")
 	f.Parse(args)
 	if *in == "" {
 		log.Fatal("-in is required")
+	}
+	if *unfold {
+		if *sourceUnion || !*noReduce {
+			log.Fatal("-unfold requires -no-reduce and cannot be combined with -source-union")
+		}
+		src, e := os.Stat(*in)
+		if e != nil {
+			log.Fatal(e)
+		}
+		for _, suffix := range []string{".stl", "-report.json"} {
+			if dst, err := os.Stat(*out + suffix); err == nil && os.SameFile(src, dst) {
+				log.Fatal("choose a different output prefix to preserve the source")
+			}
+		}
+		scan, e := solver.LoadScan(*in, 1)
+		if e != nil {
+			log.Fatal(e)
+		}
+		r, e := solver.RepairSourceFolds(scan, *detail)
+		if e != nil {
+			log.Fatal(e)
+		}
+		if e = writeSourceRepairOutput(*out, r); e != nil {
+			log.Fatal(e)
+		}
+		a := r.Report.Folds
+		fmt.Printf("  verified=%v checked=%v conflicts=%d remaining=%d trial-vertices=%d max-move=%.12g reason=%q\n", a.Verified, a.PairsChecked, len(a.Initial), len(a.Remaining), len(a.Edits), a.MaxMove, a.Rejection)
+		if !a.Verified {
+			return 2
+		}
+		return 0
 	}
 	if *sourceUnion {
 		s, e := solver.LoadScan(*in, 1)
