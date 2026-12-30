@@ -113,3 +113,10 @@ Linux actual verification complete; macOS/Windows native builds and
 packaged browser smoke remain outstanding. The core is Go while the
 proven native Boolean implementation remains C++; do not claim a pure-Go
 Boolean algorithm.
+
+The keep-separate path also writes one multipart 3MF for all independently
+verified parts, with separate mesh objects and a composite parent at identity
+transforms, preserving source coordinate values without merging. Unitless
+STL/OBJ source gets an explicit conventional millimeter label; individual
+STL exports still exist. A ZIP/XML round-trip test verifies exact coordinates
+and identities. No combined STL is emitted for intersecting parts.

@@ -1,17 +1,19 @@
 package main
 
 import (
+	"bytes"
 	"deshimator/solver"
 	"fmt"
 	"net/url"
 )
 
 type webAssemblyResult struct {
-	Mesh     solver.Mesh                    `json:"mesh"`
-	Source   *solver.Mesh                   `json:"source,omitempty"`
-	Assembly solver.ComponentAssemblyReport `json:"assembly"`
-	Parts    []webAssemblyPart              `json:"parts"`
-	STL      []byte                         `json:"stl,omitempty"`
+	Mesh        solver.Mesh                    `json:"mesh"`
+	Source      *solver.Mesh                   `json:"source,omitempty"`
+	Assembly    solver.ComponentAssemblyReport `json:"assembly"`
+	Parts       []webAssemblyPart              `json:"parts"`
+	STL         []byte                         `json:"stl,omitempty"`
+	Assembly3MF []byte                         `json:"assembly3mf,omitempty"`
 }
 type webAssemblyPart struct {
 	Index int    `json:"index"`
@@ -49,6 +51,13 @@ func webComponentAssembly(s solver.Scan, o solver.BuildOptions, q url.Values) (w
 	out.Mesh.Vertices = len(out.Mesh.Position) / 3
 	out.Mesh.Triangles = len(out.Mesh.Index) / 3
 	out.STL = r.JointSTL
+	if r.Report.AllPartsValid {
+		var b bytes.Buffer
+		if err := solver.WriteSeparateAssembly3MF(&b, r.Parts); err != nil {
+			return out, err
+		}
+		out.Assembly3MF = b.Bytes()
+	}
 	if len(out.Parts) == 0 {
 		return out, fmt.Errorf("no closed component was verified; original preserved")
 	}

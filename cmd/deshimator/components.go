@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"deshimator/solver"
 	"encoding/json"
 	"flag"
@@ -49,6 +50,17 @@ func componentsCommand(args []string) int {
 	}
 	for _, p := range r.Parts {
 		if err = write(fmt.Sprintf("component-%03d.stl", p.Index), p.STL); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+	}
+	if r.Report.AllPartsValid {
+		var b bytes.Buffer
+		if err = solver.WriteSeparateAssembly3MF(&b, r.Parts); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		if err = write("assembly-separate.3mf", b.Bytes()); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 1
 		}
