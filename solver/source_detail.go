@@ -360,9 +360,9 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 			var sl []bool
 			var sr *StructuredFilletReport
 			if o.sourceCircularMask != nil {
-				sb, sl, sr = structuredCircularTessellateMasked(base, filletReport, locked, o.SourceCircularProfileTolerance/tr.Scale, o.sourceCircularMask)
+				sb, sl, sr = structuredCircularTessellateMasked(base, filletReport, locked, o.SourceCircularProfileTolerance/tr.Scale, o.sourceCircularMask, o.SourceConcentricFacets)
 			} else {
-				sb, sl, sr = structuredCircularTessellate(base, filletReport, locked, o.SourceCircularProfileTolerance/tr.Scale)
+				sb, sl, sr = structuredCircularTessellateMasked(base, filletReport, locked, o.SourceCircularProfileTolerance/tr.Scale, nil, o.SourceConcentricFacets)
 			}
 			filletReport.Structured = sr
 			locked = sl
@@ -560,6 +560,7 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	if !primitiveApplied && !o.sourceSkipFeatureComparison && (o.SourceCircularStructured || o.SourceFeatureGraph || o.SourceCircularSelect) && (structuredChanged || (o.SourceFeatureGraph && planarStats != nil && planarStats.ReplacedComponents > 0) || (o.SourceCircularSelect && filletReport != nil && len(filletReport.Rings)+len(filletReport.Coaxial) > 0)) {
 		baselineO := o
 		baselineO.SourceCircularStructured = false
+		baselineO.SourceConcentricFacets = false
 		baselineO.SourceFeatureGraph = false
 		baselineO.SourceCircularSelect = false
 		baselineO.sourceCircularMask = nil

@@ -194,7 +194,21 @@ func BuildComponentAssembly(input Scan, opts ComponentAssemblyOptions) (Componen
 		// before repeatedly invoking the stricter unfolding prepass. Skipping
 		// that prepass is allowed ONLY when an independent correspondence
 		// proof verifies the entire unchanged-combinatorics repair.
-		if sourceCrossings > 0 && sourceCrossings <= 128 && closedForVolume(sourceTopo) && fans == 0 && winding == 0 && sourceVolume > 0 {
+		// A circular station-order inversion is a geometry-specific repair
+		// proposal. It must pass the same correspondence and exact STL gates
+		// as every other bounded repair before it can replace a failed source.
+		if pr.SourceExactConflict && closedForVolume(sourceTopo) && fans == 0 && winding == 0 && sourceVolume > 0 {
+			if m, bound, ok := repairCrossedCircularProfile(part, localGoal, opts.DetailSamples); ok {
+				var stl bytes.Buffer
+				if err := WriteSTL(&stl, m); err != nil {
+					return result, err
+				}
+				boundedRepair = &BuildResult{Mesh: m, STL: stl.Bytes(), Report: BuildReport{ReferenceDefective: true}}
+				repairBound = bound
+				pr.Attempts = append(pr.Attempts, ComponentAttempt{Route: "crossed-circular-profile", RequestedTriangles: n, OutputTriangles: n, GeometryPassed: true, ClosedSTLVerified: true, CorrespondenceRepairVerified: true, RepairSurfaceBound: bound, Reason: "verified four-ring axial inversion correction"})
+			}
+		}
+		if boundedRepair == nil && sourceCrossings > 0 && sourceCrossings <= 128 && closedForVolume(sourceTopo) && fans == 0 && winding == 0 && sourceVolume > 0 {
 			for _, limit := range []float64{.05, .25} {
 				a := ComponentAttempt{Route: fmt.Sprintf("bounded-source-budget-%.2f", limit), RequestedTriangles: n}
 				b, e := Build(part, BuildOptions{SourceDetail: true, SourceHeapSimplify: true, SourceOptimalQEM: true,

@@ -37,6 +37,7 @@ func opts(f *flag.FlagSet) *options {
 	f.BoolVar(&o.SourceCoaxialFillets, "source-coaxial-fillets", false, "research: also preserve coaxial shoulder fillets on measured axes")
 	f.BoolVar(&o.SourceCircularFilletBands, "source-circular-fillet-bands", false, "research: preserve circular tangent loops and curvature-adaptive source samples")
 	f.BoolVar(&o.SourceCircularFillets, "source-circular-fillets", false, "research: preserve detected circular fillet tangent loops (heap reducer)")
+	f.BoolVar(&o.SourceConcentricFacets, "source-concentric-facets", false, "research: compatible angular lattice on measured circular strips; requires structured")
 	f.BoolVar(&o.SourceCircularStructured, "source-circular-structured", false, "research: independently retessellate detected circular/toric strips with shared exact boundaries")
 	f.BoolVar(&o.SourceCircularSelect, "source-circular-select", false, "experimental: score and select circular/toric strips independently using final corrected residual and the requested flat cap (requires a flat target)")
 	f.Float64Var(&o.SourceCircularProfileTolerance, "source-circular-profile-tol", 0, "with structured strips: max meridional/profile sagitta in source units (0 auto)")
@@ -532,7 +533,7 @@ func queryOptions(q url.Values) (solver.BuildOptions, error) {
 			*v = n
 		}
 	}
-	for k, v := range map[string]*bool{"boundary-trim": &o.BoundaryTrim, "auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "skip-source-unfold": &o.SkipSourceUnfold, "source-optimal-qem": &o.SourceOptimalQEM, "source-heap-simplify": &o.SourceHeapSimplify, "source-circular-fillets": &o.SourceCircularFillets, "source-circular-fillet-bands": &o.SourceCircularFilletBands, "source-coaxial-fillets": &o.SourceCoaxialFillets, "source-circular-structured": &o.SourceCircularStructured, "source-circular-select": &o.SourceCircularSelect, "source-feature-graph": &o.SourceFeatureGraph, "source-primitive-route": &o.SourcePrimitiveRoute, "source-mixed-trim": &o.SourceMixedTrim, "source-planar-regions": &o.SourcePlanarRegions, "source-planar-near": &o.SourcePlanarNear, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
+	for k, v := range map[string]*bool{"boundary-trim": &o.BoundaryTrim, "auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "skip-source-unfold": &o.SkipSourceUnfold, "source-optimal-qem": &o.SourceOptimalQEM, "source-heap-simplify": &o.SourceHeapSimplify, "source-circular-fillets": &o.SourceCircularFillets, "source-circular-fillet-bands": &o.SourceCircularFilletBands, "source-coaxial-fillets": &o.SourceCoaxialFillets, "source-circular-structured": &o.SourceCircularStructured, "source-concentric-facets": &o.SourceConcentricFacets, "source-circular-select": &o.SourceCircularSelect, "source-feature-graph": &o.SourceFeatureGraph, "source-primitive-route": &o.SourcePrimitiveRoute, "source-mixed-trim": &o.SourceMixedTrim, "source-planar-regions": &o.SourcePlanarRegions, "source-planar-near": &o.SourcePlanarNear, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
 		if raw := q.Get(k); raw != "" {
 			b, e := strconv.ParseBool(raw)
 			if e != nil {

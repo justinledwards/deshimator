@@ -27,6 +27,7 @@ details{border:1px solid var(--rule);border-radius:6px;margin-top:12px;padding:1
 <div class="row"><label>Max circular flat (source units, 0 off)<input data-setting id="source-circular-max-flat" type="number" min="0" step="any" value="0"></label><label>Max circular flat (% of stock, 0 off)<input data-setting id="source-circular-flat-percent" type="number" min="0" step="any" value="0"></label></div>
 <p class="hint">If both are set, the stricter per-feature limit wins. Orange marks the largest sampled stock chord; cyan marks the output. A detected feature may miss the limit when the source or triangle budget is insufficient. Undetected features are not certified.</p>
 <label class="check"><input data-setting id="source-circular-structured" type="checkbox"> Structured circular-strip remeshing (experimental; keeps shared rim boundaries)</label>
+<label class="check"><input data-setting id="source-concentric-facets" type="checkbox"> Align concentric facets on one angular lattice (experimental; structured strips)</label>
 <label class="single">Circular profile deviation (source units, 0 auto)<input data-setting id="source-circular-profile-tol" type="number" min="0" step="any" value="0"></label>
 <label class="check"><input data-setting id="source-feature-graph" type="checkbox"> Feature-aware planar / circular / QEM routing (experimental)</label>
 <label class="check"><input data-setting id="source-circular-select" type="checkbox"> Select individual circular strips by corrected residual (experimental; requires flat cap)</label>

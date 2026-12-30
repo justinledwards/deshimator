@@ -53,3 +53,36 @@ request for assembly-choice=merge returns 422 until the kernel is qualified.
 On the public barramundi fish, preflight found three parts and two
 intersecting pairs; Keep returned 3/3 verified parts, 3864 -> 3124 triangles,
 and no joint STL. Full solver and CLI Go tests passed; JS syntax checked.
+
+## Go follow-through
+
+- Pure Go three-axis union occupancy witness: 49,152 rays/model, 10–23 ms
+  on the three public fixtures; no odd rays, exact unchanged bounds, measured
+  XOR below 0.000003% for the exact-kernel outputs. The sampled witness is
+  not a substitute for exact topology checks.
+- Pinned Manifold native kernel 748bc174f1c4a79d77ab24cb67f0f47837d6bfce
+  compiled with system GCC 15. Its written STL on the fish passed, but two
+  brass-pot STLs retained 5 and 8 exact proper crossings after float32
+  conversion (one also a degenerate). The occupancy check alone passed all
+  three. Do not ship the candidate or claim the native library guarantees
+  a valid STL after serialization. A portable Go-integrated Boolean
+  backend is still unqualified.
+- Pure Go crossed four-ring repair: on the failed public goblet, 128 -> 0
+  crossings, exactly 3264 faces, L1 displacement bound 0.000800908 below
+  0.000913422 goal. Independent QA confirms actual STL and raw fit. Full
+  goblet assembly 9600 -> 8478 triangles, 3/3 verified parts, joined STL
+  independently passes geometry/topology; budget missed. No full 34 rerun.
+- Pure Go concentric planner: minimize compatible nested angular segment
+  counts, common phase, repeat symmetry, each ring's chord or sagitta cap.
+  Fivefold synthetic rings choose 20/40/80, reject impossible caps and
+  report budget miss. Wired opt-in to measured uniform matching rim phases
+  in existing circular structured route; shared trim unchanged and
+  actual output geometry gates still required. Test on actual generated
+  round-cap mesh passed topology and chord audit. Cross-feature coordinated
+  global allocation remains research.
+- Pure Go general cubic Bezier / existing clamped B-spline facet planner:
+  common knot partition and dyadic stations, per-curve chord length and
+  convex-hull deviation bound, refuses impossible limits. Independently
+  sampled actual splines meet test bounds. Not yet integrated into a
+  general surface retessellation route; sample planning alone cannot
+  guarantee final triangle edge lengths on arbitrary meshes.

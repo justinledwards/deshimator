@@ -191,6 +191,7 @@ type BuildOptions struct {
 	SourceCoaxialFillets                                                            bool    `json:",omitempty"`
 	SourceCircularFilletBands                                                       bool    `json:",omitempty"`
 	SourceCircularFillets                                                           bool    `json:",omitempty"`
+	SourceConcentricFacets                                                          bool    `json:",omitempty"`
 	SourceCircularStructured                                                        bool    `json:",omitempty"`
 	SourceCircularSelect                                                            bool    `json:",omitempty"`
 	SourceCircularProfileTolerance                                                  float64 `json:",omitempty"`

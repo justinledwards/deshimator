@@ -8,27 +8,28 @@ import (
 // StructuredStripReport records one independently retessellated circular or
 // toric strip. It is an experimental, source-derived candidate report.
 type StructuredStripReport struct {
-	Kind              string  `json:"kind"`
-	Index             int     `json:"index"`
-	StableID          string  `json:"stableId"`
-	Accepted          bool    `json:"accepted"`
-	Reason            string  `json:"reason,omitempty"`
-	SourceFaces       int     `json:"sourceFaces"`
-	OutputFaces       int     `json:"outputFaces"`
-	AzimuthStations   int     `json:"azimuthStations"`
-	MeridianStations  int     `json:"meridianStations"`
-	BoundaryA         int     `json:"boundaryA"`
-	BoundaryB         int     `json:"boundaryB"`
-	RequestedChord    float64 `json:"requestedChord"`
-	ProfileTolerance  float64 `json:"profileTolerance"`
-	MeridionalSagitta float64 `json:"meridionalSagitta"`
-	MaxChordSource    float64 `json:"maxChordSource"`
-	MaxChordOutput    float64 `json:"maxChordOutput"`
-	CompleteSections  int     `json:"completeSections"`
-	RequiredSections  int     `json:"requiredSections"`
-	BoundaryChordMax  float64 `json:"boundaryChordMax"`
-	ResidualP95       float64 `json:"residualP95,omitempty"`
-	ResidualMax       float64 `json:"residualMax,omitempty"`
+	Concentric        *ConcentricFacetPlan `json:"concentric,omitempty"`
+	Kind              string               `json:"kind"`
+	Index             int                  `json:"index"`
+	StableID          string               `json:"stableId"`
+	Accepted          bool                 `json:"accepted"`
+	Reason            string               `json:"reason,omitempty"`
+	SourceFaces       int                  `json:"sourceFaces"`
+	OutputFaces       int                  `json:"outputFaces"`
+	AzimuthStations   int                  `json:"azimuthStations"`
+	MeridianStations  int                  `json:"meridianStations"`
+	BoundaryA         int                  `json:"boundaryA"`
+	BoundaryB         int                  `json:"boundaryB"`
+	RequestedChord    float64              `json:"requestedChord"`
+	ProfileTolerance  float64              `json:"profileTolerance"`
+	MeridionalSagitta float64              `json:"meridionalSagitta"`
+	MaxChordSource    float64              `json:"maxChordSource"`
+	MaxChordOutput    float64              `json:"maxChordOutput"`
+	CompleteSections  int                  `json:"completeSections"`
+	RequiredSections  int                  `json:"requiredSections"`
+	BoundaryChordMax  float64              `json:"boundaryChordMax"`
+	ResidualP95       float64              `json:"residualP95,omitempty"`
+	ResidualMax       float64              `json:"residualMax,omitempty"`
 }
 type StructuredFilletReport struct {
 	Strips          []StructuredStripReport `json:"strips"`
@@ -502,7 +503,7 @@ func structuredCircularTessellate(base Mesh, rep *CircularFilletReport, lockedIn
 // by per-feature selection. A nil mask means "all features", preserving the
 // existing structured mode byte-for-byte. Features absent from a non-nil mask
 // are left on the guarded source route.
-func structuredCircularTessellateMasked(base Mesh, rep *CircularFilletReport, lockedIn []bool, profileTolNorm float64, mask map[string]bool) (Mesh, []bool, *StructuredFilletReport) {
+func structuredCircularTessellateMasked(base Mesh, rep *CircularFilletReport, lockedIn []bool, profileTolNorm float64, mask map[string]bool, concentric ...bool) (Mesh, []bool, *StructuredFilletReport) {
 	nv, nf := len(base.Position)/3, len(base.Index)/3
 	P := make([]Vec, nv)
 	for i := range P {
@@ -792,6 +793,54 @@ func structuredCircularTessellateMasked(base Mesh, rep *CircularFilletReport, lo
 			return
 		}
 		sr.BoundaryA, sr.BoundaryB = len(rowA.ids), len(rowB.ids)
+		// Opt-in adaptive azimuth allocation for measured compatible rings.
+		// Fixed trim rows are never moved; if their phase is ambiguous, keep
+		// the existing baseline candidate rather than assume symmetry.
+		var plan *ConcentricFacetPlan
+		if len(concentric) > 0 && concentric[0] && len(selected) > 2 {
+			uniform := func(r structuredRow) bool {
+				step := 2 * math.Pi / float64(len(r.angles))
+				for i, a := range r.angles {
+					b := r.angles[(i+1)%len(r.angles)]
+					if i == len(r.angles)-1 {
+						b += 2 * math.Pi
+					}
+					if math.Abs(b-a-step) > 1e-4 {
+						return false
+					}
+				}
+				return true
+			}
+			na, nb := len(rowA.ids), len(rowB.ids)
+			if !uniform(rowA) || !uniform(rowB) {
+				reject("concentric planner requires measured uniform immutable rims")
+				return
+			}
+			g := facetGCD(na, nb)
+			common := na / g * nb
+			if common > 1024 || math.Abs(math.Remainder(rowA.angles[0]-rowB.angles[0], 2*math.Pi/float64(common))) > 1e-4 {
+				reject("immutable rim phases incompatible")
+				return
+			}
+			var goals []CircularFacetGoal
+			for _, k := range selected[1 : len(selected)-1] {
+				goals = append(goals, CircularFacetGoal{Radius: profileRows[k].r, MaxChord: requested})
+			}
+			p, err := PlanConcentricFacets(goals, g, rowA.angles[0], 1024, 0)
+			if err != nil {
+				reject(err.Error())
+				return
+			}
+			p.CommonSegments = p.CommonSegments / facetGCD(p.CommonSegments, common) * common
+			if p.CommonSegments > 1024 {
+				reject("common lattice would exceed cap")
+				return
+			}
+			plan = &p
+			sr.Concentric = plan
+			sr.AzimuthStations = p.CommonSegments
+		}
+
 		newStart := len(newPts)
 		rows := make([]structuredRow, 0, nMer+1)
 		rows = append(rows, rowA)
@@ -799,10 +848,15 @@ func structuredCircularTessellateMasked(base Mesh, rep *CircularFilletReport, lo
 		// azimuth stations are independently uniform.
 		for si := 1; si+1 < len(selected); si++ {
 			pr := profileRows[selected[si]]
-			ids := make([]int, nAz)
-			ang := make([]float64, nAz)
-			for j := 0; j < nAz; j++ {
-				theta := 2 * math.Pi * float64(j) / float64(nAz)
+			count, phase := nAz, 0.
+			if plan != nil {
+				count = plan.Rings[si-1].Segments
+				phase = math.Mod(plan.Phase, 2*math.Pi/float64(count))
+			}
+			ids := make([]int, count)
+			ang := make([]float64, count)
+			for j := 0; j < count; j++ {
+				theta := phase + 2*math.Pi*float64(j)/float64(count)
 				dir := add(mul(u, math.Cos(theta)), mul(v, math.Sin(theta)))
 				var p Vec
 				if kind == "cap" {
