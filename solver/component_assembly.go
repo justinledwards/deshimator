@@ -27,6 +27,7 @@ type ComponentAttempt struct {
 type ComponentAssemblyPartReport struct {
 	Index, InputTriangles, OutputTriangles, RequestedTriangles, SourceCrossings                                int
 	Valid, Reduced, TargetMet, ReferenceDefective, CorrespondenceRepairVerified, SourceExactConflict           bool
+	RawDefectiveFallbackVerified                                                                               bool
 	SelectedRoute, Reason                                                                                      string
 	SourceGoal, ForwardP95, ReverseP95, HighCurvatureP95, WorstLocalP95, DimensionMaxError, RepairSurfaceBound float64
 	VolumeApplicable, VolumePassed                                                                             bool
@@ -283,10 +284,28 @@ func BuildComponentAssembly(input Scan, opts ComponentAssemblyOptions) (Componen
 				a.GeometryPassed = b.Report.GeometryPassed
 				// The actual build result is already at STL float32 precision.
 				a.ClosedSTLVerified = closedComponentSTL(b.Mesh, 1)
-				if a.GeometryPassed && a.ClosedSTLVerified {
+				// The generic build deliberately withholds strict acceptance
+				// when source unfolding refuses. A geometrically defective
+				// but combinatorially closed positive source may still have
+				// a separately verifiable output. Never call this a strict
+				// reproduction or use its undefined raw solid volume.
+				rawFallback := false
+				if !a.GeometryPassed && a.ClosedSTLVerified && pr.SourceExactConflict &&
+					closedForVolume(sourceTopo) && fans == 0 && winding == 0 && sourceVolume > 0 &&
+					b.Report.Output.Euler == sourceTopo.Euler {
+					_, _, _, rawFallback = componentRawMetrics(part, b.Mesh, localGoal, opts.DetailSamples)
+					if rawFallback {
+						a.Reason = "exact closed STL and independently remeasured raw fit; defective reference, strict reproduction withheld"
+					}
+				}
+				if (a.GeometryPassed || rawFallback) && a.ClosedSTLVerified {
 					if best == nil || b.Mesh.Triangles < best.Mesh.Triangles {
 						best = &b
 						pr.SelectedRoute = t.route
+						pr.RawDefectiveFallbackVerified = rawFallback
+						if rawFallback {
+							pr.SelectedRoute += "-raw-defect-verified"
+						}
 					}
 				} else {
 					a.Reason = "component geometry or closed-STL contact gate failed"
@@ -375,6 +394,12 @@ func BuildComponentAssembly(input Scan, opts ComponentAssemblyOptions) (Componen
 		pr.VolumeApplicable, pr.VolumePassed = best.Report.Volume.Applicable, best.Report.Volume.Passed
 		pr.VolumeEquivalentDisplacement = best.Report.Volume.EquivalentDisplacement
 		pr.VolumeReference = "original or verified repaired source"
+		if pr.RawDefectiveFallbackVerified {
+			pr.VolumeApplicable = false
+			pr.VolumePassed = false
+			pr.VolumeReference = "not applicable: raw intersecting reference"
+			pr.ReferenceDefective = true
+		}
 		if pr.CorrespondenceRepairVerified {
 			if pr.SelectedRoute != "verified-correspondence-repair" {
 				pr.VolumeReference = "bounded repaired source (raw intersecting volume has no material meaning)"
@@ -406,7 +431,7 @@ func BuildComponentAssembly(input Scan, opts ComponentAssemblyOptions) (Componen
 		if best.Report.OriginalDimensions != nil {
 			pr.DimensionMaxError = best.Report.OriginalDimensions.MaxError
 		}
-		if pr.CorrespondenceRepairVerified {
+		if pr.CorrespondenceRepairVerified || pr.RawDefectiveFallbackVerified {
 			rawDetail, rawDim, rawScale, ok := componentRawMetrics(part, best.Mesh, localGoal, opts.DetailSamples)
 			if !ok {
 				return result, fmt.Errorf("verified repair lost original-reference fit")
