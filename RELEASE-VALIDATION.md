@@ -1,3 +1,32 @@
+# 0.3.9 candidate verification
+
+Independent frozen component cohort: 34 identical input hashes, zero
+partition mismatches. Complete independently valid, raw-fit part sets 30/34
+(previous component experiment 28/34); joint independently valid raw-fit STLs
+23/34 (previous 21/34). All complete sets smaller; three aggressive target
+passes. Four deliberate defective/open controls refuse/partial, not falsely
+closed. Teapot 4002 faces and three goblets 8478 faces are the two extra wins.
+Component benchmark evidence is recorded in the sanitized ledger.
+
+Mac/Linux native merge: five accepted public overlapping mesh fixtures
+produce bit-identical written STLs; exact topology and occupancy gates pass.
+Bananas refused because an individual shell is invalid. Windows x64 Go and
+native companion cross-builds are packaging-only; no Windows runtime test.
+
+Actual macOS browser smoke on a three-shell public fish: detected two
+intersecting pairs; keep-separate produced 3/3 verified parts, 3864 to 3124
+triangles, multipart 3MF and separate STLs, no invalid joint STL. Explicit
+merge preview produced one verified boundary shell at 3900 triangles;
+accepting merge and reduce produced 3000 triangles with valid source-detail
+fallback, zero crossings and nonmanifold edges. Original unchanged.
+
+Real circular interior alignment on Benchy accepted all three actual
+structured strips; 30k output independently valid/fit. Forward P95
+0.001776058 (prior 0.001776511), reverse 0.001783706 (prior 0.001764534).
+Comparable, not a demonstrated accuracy improvement. General cubic and
+B-spline planners and synthetic strip topology tests pass; automatic
+arbitrary mesh feature discovery/trim replacement not yet verified.
+
 # 0.3.8 release verification
 
 Independent candidate: `9c939d4ffed5b3f881f0879c0e61e9d7f9f58751`.

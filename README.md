@@ -1,7 +1,7 @@
-# Deshimator 0.3.8 — general mesh reconstruction (research preview)
+# Deshimator 0.3.9 — general mesh reconstruction (research preview)
 
 A standalone, native Go tool for fitting compact oriented cubic spline
-measurements to a mesh and regenerating a new triangle surface. Version 0.3.8
+measurements to a mesh and regenerating a new triangle surface. Version 0.3.9
 also offers optional source-preserving STL simplification. No anatomical
 assumptions, training data, GPU inference, external service, or bundled
 source mesh. The examples are analytic surfaces generated on demand.
@@ -39,6 +39,37 @@ Windows PowerShell: `go build -o deshimator.exe ./cmd/deshimator`
 then `./deshimator.exe serve`. It binds only to localhost. The local upload
 server uses a temporary file which is removed after the job, limits mesh
 uploads to 128 MiB and DSH uploads to 64 MiB, and handles one job at a time.
+
+## Keep parts separate or merge
+
+Version 0.3.9 adds explicit multipart inspection in the local app. When
+multiple components are detected, choose **Keep parts separate & solve**,
+**Preview merge of overlapping solids** (when available), or cancel. Neither
+choice silently alters the input file. Independently verified parts retain
+their original positions. An overlapping separate-parts assembly is exported
+as distinct mesh objects in a single 3MF plus individual STL files; a joint
+STL is only emitted when certified. 3MF uses the conventional millimeter
+unit label while retaining original coordinates.
+
+```sh
+./deshimator components -in assembly.stl -out separate -relative-goal .00277
+./deshimator merge -in assembly.stl -out merged.stl
+```
+
+The optional merge command uses the companion `deshimator-union` executable
+(`.exe` on Windows), packaged next to the Go executable; it is a native
+Manifold-based C++ Boolean kernel, not a pure-Go Boolean implementation.
+The Go program controls eligibility, preview, topology, material-occupancy,
+and sampled exterior checks. Touch-only, nested/cavity ambiguity or invalid
+individual shells can be refused. The original is never overwritten; a
+merged result can be reduced afterward. No Python, MeshLab or network is
+required at runtime. macOS/Linux native outputs were verified; Windows is a
+cross-build preview and has not been run on Windows.
+
+The component route prioritizes verified geometry even when triangle targets
+are missed; it labels defective raw references, reports partial outputs,
+and does not claim strict raw reproduction. It does not yet automatically
+split intentional or accidental welded feature seams within a single shell.
 
 ## Optional circular feature constraints
 
