@@ -133,11 +133,16 @@ func sampleOccupancy(a, b *tree, lo, hi Vec, n int, scale float64) [3]OccupancyA
 // CompareOccupancy samples three orthogonal ray grids twice. Caller must
 // supply topology and crossing validity through volume.Applicable.
 func CompareOccupancy(s Scan, m Mesh, tr CoordinateTransform, volume VolumeReport, n int) OccupancyReport {
+	return compareOccupancyWithCache(s, m, tr, volume, n, nil)
+}
+
+func compareOccupancyWithCache(s Scan, m Mesh, tr CoordinateTransform, volume VolumeReport, n int, cache *treeCache) OccupancyReport {
+	stageInc(scCompareOccupancy)
 	r := OccupancyReport{Resolution: n, Reason: "closed valid meshes required"}
 	if !volume.Applicable || n < 8 || n > 256 {
 		return r
 	}
-	a, b := makeTree(s.Position, s.Index), makeTree(m.Position, m.Index)
+	a, b := cache.get(s.Position, s.Index), cache.get(m.Position, m.Index)
 	if a.root == nil || b.root == nil {
 		return r
 	}

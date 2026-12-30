@@ -6,6 +6,7 @@ import "sort"
 // collinear T-junction triangles by splitting their adjoining long edges.
 // No arbitrary hole filling or epsilon welding is performed.
 func CleanSourceSurface(s Scan) Scan {
+	stageInc(scCleanSource)
 	p := func(i int) Vec { return Vec(s.Position[3*i : 3*i+3]) }
 	cuts := map[edgeKey][]int{}
 	faces := make([][3]int, 0, len(s.Index)/3)

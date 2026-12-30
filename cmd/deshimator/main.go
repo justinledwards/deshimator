@@ -31,6 +31,10 @@ func opts(f *flag.FlagSet) *options {
 	f.BoolVar(&o.AutoStructural, "auto-structural", false, "try verified analytical extrusion before the generic curve field")
 	f.BoolVar(&o.SourceDetail, "source-detail", false, "simplify original surface with bounded defect repair when needed (STL only)")
 	f.BoolVar(&o.SkipSourceUnfold, "skip-source-unfold", false, "skip automatic bounded repair in source-detail mode")
+	f.BoolVar(&o.SourceOptimalQEM, "source-optimal-qem", false, "experimental analytic optimal 3D QEM placement in source-detail")
+	f.BoolVar(&o.SourceHeapSimplify, "source-heap-simplify", false, "experimental persistent-heap incremental simplifier in source-detail")
+	f.BoolVar(&o.SourcePlanarRegions, "source-planar-regions", false, "experimental exact coplanar region fast path before source-detail QEM")
+	f.BoolVar(&o.SourcePlanarNear, "source-planar-near", false, "with -source-planar-regions: separate tolerance-bounded near-planar mode")
 	f.Float64Var(&o.SourceCollapseError, "source-collapse-error", .045, "normalized source-detail collapse error")
 	f.Float64Var(&o.SourceFeatureAngle, "source-feature-angle", 28, "crease angle used for optional feature weighting")
 	f.Float64Var(&o.SourceFeatureWeight, "source-feature-weight", 0, "optional alternate crease-weighted candidate; compared against baseline")
@@ -512,7 +516,7 @@ func queryOptions(q url.Values) (solver.BuildOptions, error) {
 			*v = n
 		}
 	}
-	for k, v := range map[string]*bool{"boundary-trim": &o.BoundaryTrim, "auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "skip-source-unfold": &o.SkipSourceUnfold, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
+	for k, v := range map[string]*bool{"boundary-trim": &o.BoundaryTrim, "auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "skip-source-unfold": &o.SkipSourceUnfold, "source-optimal-qem": &o.SourceOptimalQEM, "source-heap-simplify": &o.SourceHeapSimplify, "source-planar-regions": &o.SourcePlanarRegions, "source-planar-near": &o.SourcePlanarNear, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
 		if raw := q.Get(k); raw != "" {
 			b, e := strconv.ParseBool(raw)
 			if e != nil {

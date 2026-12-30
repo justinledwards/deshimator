@@ -55,6 +55,7 @@ func orient3dValue(a, b, c, d Vec) float64 {
 }
 
 func orient3dRatValue(a, b, c, d Vec) *big.Rat {
+	stageInc(scOrient3dRat)
 	bx, by, bz := ratDiff(b[0], a[0]), ratDiff(b[1], a[1]), ratDiff(b[2], a[2])
 	cx, cy, cz := ratDiff(c[0], a[0]), ratDiff(c[1], a[1]), ratDiff(c[2], a[2])
 	dx, dy, dz := ratDiff(d[0], a[0]), ratDiff(d[1], a[1]), ratDiff(d[2], a[2])
@@ -63,6 +64,133 @@ func orient3dRatValue(a, b, c, d Vec) *big.Rat {
 	t2 := ratMul(by, ratSub(ratMul(cx, dz), ratMul(cz, dx)))
 	t3 := ratMul(bz, ratSub(ratMul(cx, dy), ratMul(cy, dx)))
 	return ratAdd(ratSub(t1, t2), t3)
+}
+
+// floatMantExp returns the exact signed integer mantissa and power-of-two
+// exponent of a finite float64: x = m * 2^e. Subnormals use e = -1074.
+func floatMantExp(x float64) (int64, int) {
+	if x == 0 {
+		return 0, 0
+	}
+	bits := math.Float64bits(x)
+	neg := bits>>63 != 0
+	eb := int((bits >> 52) & 0x7ff)
+	frac := bits & ((uint64(1) << 52) - 1)
+	var m uint64
+	var e int
+	if eb == 0 {
+		m = frac
+		e = -1074
+	} else {
+		m = frac | (uint64(1) << 52)
+		e = eb - 1023 - 52
+	}
+	if neg {
+		return -int64(m), e
+	}
+	return int64(m), e
+}
+
+// orient3dExactSignDyadic computes the exact sign of the 3D orientation
+// determinant with integer arithmetic on the exact dyadic float64 inputs.
+// Independent positive per-axis scaling (the common power-of-two exponent of
+// the four coordinates on each axis) does not change the determinant sign.
+// It avoids big.Rat's per-operation GCD normalization while remaining exact.
+func orient3dExactSignDyadic(a, b, c, d Vec) int {
+	var u, v, w [3]big.Int
+	for axis := 0; axis < 3; axis++ {
+		vals := [4]float64{a[axis], b[axis], c[axis], d[axis]}
+		var mant [4]int64
+		var exps [4]int
+		minE := int(^uint(0) >> 1)
+		allZero := true
+		for i, x := range vals {
+			m, e := floatMantExp(x)
+			mant[i], exps[i] = m, e
+			if m != 0 {
+				allZero = false
+				if e < minE {
+					minE = e
+				}
+			}
+		}
+		if allZero {
+			continue
+		}
+		var sc [4]big.Int
+		for i := range sc {
+			if mant[i] == 0 {
+				continue
+			}
+			sc[i].SetInt64(mant[i])
+			if shift := exps[i] - minE; shift > 0 {
+				sc[i].Lsh(&sc[i], uint(shift))
+			}
+		}
+		u[axis].Sub(&sc[1], &sc[0])
+		v[axis].Sub(&sc[2], &sc[0])
+		w[axis].Sub(&sc[3], &sc[0])
+	}
+	var t1, t2, t3, tmp big.Int
+	t1.Mul(&v[1], &w[2])
+	tmp.Mul(&v[2], &w[1])
+	t1.Sub(&t1, &tmp)
+	t1.Mul(&u[0], &t1)
+	t2.Mul(&v[0], &w[2])
+	tmp.Mul(&v[2], &w[0])
+	t2.Sub(&t2, &tmp)
+	t2.Mul(&u[1], &t2)
+	t3.Mul(&v[0], &w[1])
+	tmp.Mul(&v[1], &w[0])
+	t3.Sub(&t3, &tmp)
+	t3.Mul(&u[2], &t3)
+	t1.Sub(&t1, &t2)
+	t1.Add(&t1, &t3)
+	return t1.Sign()
+}
+
+// orient2dExactSignDyadic computes the exact sign of (b-a)x(c-a) for finite
+// float64 inputs using exact dyadic integer arithmetic (per-axis positive
+// power-of-two scaling preserves sign).
+func orient2dExactSignDyadic(ax, ay, bx, by, cx, cy float64) int {
+	var diff [2][2]big.Int
+	vals := [2][3]float64{{ax, bx, cx}, {ay, by, cy}}
+	for axis := 0; axis < 2; axis++ {
+		mant := [3]int64{}
+		exps := [3]int{}
+		minE := int(^uint(0) >> 1)
+		allZero := true
+		for i, x := range vals[axis] {
+			m, e := floatMantExp(x)
+			mant[i], exps[i] = m, e
+			if m != 0 {
+				allZero = false
+				if e < minE {
+					minE = e
+				}
+			}
+		}
+		if allZero {
+			continue
+		}
+		var sc [3]big.Int
+		for i := range sc {
+			if mant[i] == 0 {
+				continue
+			}
+			sc[i].SetInt64(mant[i])
+			if sh := exps[i] - minE; sh > 0 {
+				sc[i].Lsh(&sc[i], uint(sh))
+			}
+		}
+		diff[axis][0].Sub(&sc[1], &sc[0])
+		diff[axis][1].Sub(&sc[2], &sc[0])
+	}
+	var p, q big.Int
+	p.Mul(&diff[0][0], &diff[1][1])
+	q.Mul(&diff[1][0], &diff[0][1])
+	p.Sub(&p, &q)
+	return p.Sign()
 }
 
 func signFloat(v float64) int {
@@ -95,6 +223,7 @@ func orient2dValue(ax, ay, bx, by, cx, cy float64) float64 {
 }
 
 func orient2dRatValue(ax, ay, bx, by, cx, cy float64) *big.Rat {
+	stageInc(scOrient2dRat)
 	bxma := ratDiff(bx, ax)
 	byma := ratDiff(by, ay)
 	cxma := ratDiff(cx, ax)

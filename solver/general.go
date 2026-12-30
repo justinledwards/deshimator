@@ -14,6 +14,7 @@ import (
 type Topology struct{ Vertices, Triangles, Edges, Boundary, NonManifold, Degenerate, DuplicateFaces, Components, Euler int }
 
 func TopologyOf(p []float64, idx []int) Topology {
+	stageInc(scTopology)
 	v := Topology{Triangles: len(idx) / 3}
 	n := len(p) / 3
 	par := make([]int, n)
@@ -85,6 +86,7 @@ type CoordinateTransform struct {
 }
 
 func Normalize(s Scan) (Scan, CoordinateTransform, error) {
+	stageInc(scNormalize)
 	if len(s.Position) < 9 || len(s.Index) < 3 {
 		return Scan{}, CoordinateTransform{}, fmt.Errorf("empty mesh")
 	}
@@ -183,6 +185,10 @@ type BuildOptions struct {
 
 	SourceDetail                                                                    bool
 	SkipSourceUnfold                                                                bool `json:",omitempty"`
+	SourceOptimalQEM                                                                bool `json:",omitempty"`
+	SourceHeapSimplify                                                              bool `json:",omitempty"`
+	SourcePlanarRegions                                                             bool `json:",omitempty"`
+	SourcePlanarNear                                                                bool `json:",omitempty"`
 	SourceCollapseError, SourceFeatureAngle, SourceFeatureWeight, SourceRepairLimit float64
 	Target                                                                          int
 	Spacing, Grid, Support, Tolerance                                               float64
@@ -202,10 +208,13 @@ type BuildOptions struct {
 type BuildReport struct {
 	BoundaryTrimApplied                                                 bool
 	SourceBoundaryLoops, OutputBoundaryLoops, OutputBoundaryBadVertices int
-	SourceInputCrossings                                                int                 // -1 if invalid topology precludes a solid-volume check
-	SourceUnfold                                                        *SourceRepairReport `json:",omitempty"`
-	OriginalDetail                                                      *DetailReport       `json:",omitempty"`
-	OriginalDimensions                                                  *DimensionReport    `json:",omitempty"`
+	SourceInputCrossings                                                int                     // -1 if invalid topology precludes a solid-volume check
+	SourceUnfold                                                        *SourceRepairReport     `json:",omitempty"`
+	SourcePlacement                                                     *SimplifyPlacementStats `json:",omitempty"`
+	SourceHeap                                                          *SimplifyHeapStats      `json:",omitempty"`
+	SourcePlanar                                                        *PlanarRegionStats      `json:",omitempty"`
+	OriginalDetail                                                      *DetailReport           `json:",omitempty"`
+	OriginalDimensions                                                  *DimensionReport        `json:",omitempty"`
 	Occupancy                                                           OccupancyReport
 	Dimensions                                                          DimensionReport
 	Volume                                                              VolumeReport

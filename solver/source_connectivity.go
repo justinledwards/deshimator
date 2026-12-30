@@ -25,8 +25,13 @@ func SplitConnectedScans(s Scan) []Scan {
 			return nil
 		}
 	}
-	w := weldScan(s)
-	s = w
+	return splitConnectedScansCanonical(weldScan(s))
+}
+
+// splitConnectedScansCanonical requires an already exact-position-welded scan
+// (as produced by canonicalizeSourceScan/compact/weldScan). It skips the
+// redundant welding copy while keeping identical component compaction.
+func splitConnectedScansCanonical(s Scan) []Scan {
 	n := len(s.Position) / 3
 	if n == 0 || len(s.Index) == 0 {
 		return nil

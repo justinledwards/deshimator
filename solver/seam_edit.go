@@ -44,6 +44,7 @@ func (m *seamState) face(ids [3]int) tri {
 }
 
 func (m *seamState) across(a, b int) (int, int) {
+	stageInc(scSeamAcrossCalls)
 	for _, i := range m.star[b] {
 		f := m.t.t[i]
 		for k := range 3 {

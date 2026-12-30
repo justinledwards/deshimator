@@ -58,7 +58,13 @@ func areaPoints(t []tri, n int, shift int) []areaPoint {
 	return out
 }
 func ValidateDetail(scan Scan, mesh Mesh, n int) DetailReport {
-	src, dst := makeTree(scan.Position, scan.Index), makeTree(mesh.Position, mesh.Index)
+	return validateDetailWithCache(scan, mesh, n, nil)
+}
+
+func validateDetailWithCache(scan Scan, mesh Mesh, n int, cache *treeCache) DetailReport {
+	stageInc(scValidateDetail)
+	stageAdd(scDetailSamples, int64(n))
+	src, dst := cache.get(scan.Position, scan.Index), cache.get(mesh.Position, mesh.Index)
 	m := meshFromScan(scan)
 	curvature := make([]float64, len(src.t))
 	for i, t := range src.t {

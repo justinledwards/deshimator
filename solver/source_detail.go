@@ -40,102 +40,36 @@ func roundTripSourceMesh(m Mesh, t CoordinateTransform) (Mesh, Mesh) {
 	return normalized, physical
 }
 
-// BuildSourceDetail is intentionally separate from the DSHM2 curve-only
-// reconstruction. It simplifies the input surface, not a sampled field.
-func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
-	start := time.Now()
-	direct, err := buildSourceDetail(input, o)
-	if err != nil || o.SkipSourceUnfold {
-		return direct, err
-	}
-	info := &direct.Report
-	// Only investigate closed inputs with evidence of defects. Intentional
-	// open surfaces, clean inputs, and ordinary spline packs are unchanged.
-	suspect := info.ReferenceDefective || info.Input.NonManifold > 0 || info.SourcePinchedVertices > 0 || info.SourceWindingErrors > 0
-	if info.Input.Boundary != 0 || !suspect {
-		return direct, nil
-	}
-	refuse := func(reason string) (BuildResult, error) {
-		info.Passed = false
-		info.Validation.Passed = false
-		info.GeometryPassed = false
-		info.Accepted = false
-		info.ReferenceDefective = true
-		info.ElapsedMS = float64(time.Since(start)) / 1e6
-		info.Warnings = append(info.Warnings, "Automatic bounded unfolding refused; source-detail candidate is diagnostic only. "+reason)
-		return direct, nil
-	}
-	fixed, e := RepairSourceFolds(input, min(20000, info.Options.DetailSamples))
-	if e != nil {
-		return refuse(e.Error())
-	}
-	info.SourceUnfold = &fixed.Report
-	if fixed.Report.Folds == nil {
-		return refuse("No verification record.")
-	}
-	if !fixed.Report.Folds.Verified {
-		return refuse(fixed.Report.Folds.Rejection)
-	}
-	// Read the repaired mesh as a new measured reference. Preserve the user's
-	// original tolerance and all independent gates; never claim raw validity.
-	candidate, e := buildSourceDetail(Scan{Position: fixed.Mesh.Position, Index: fixed.Mesh.Index}, o)
-	if e != nil {
-		return refuse(e.Error())
-	}
-	if !candidate.Report.GeometryPassed {
-		return refuse("Reduction of the verified repair did not meet its geometry gates.")
-	}
-	// Validate the final written-coordinate mesh with the stronger intersection
-	// predicate too, including illegal contacts at shared vertices/edges.
-	if len(seamPairs(makeTree(candidate.Mesh.Position, candidate.Mesh.Index), 1, 0)) != 0 {
-		return refuse("Reduced candidate has an illegal exact intersection or contact.")
-	}
-	raw, tr, e := Normalize(input)
-	if e != nil {
-		return refuse(e.Error())
-	}
-	normalized := candidate.Mesh
-	normalized.Position = append([]float64(nil), candidate.Mesh.Position...)
-	for i, v := range normalized.Position {
-		normalized.Position[i] = (v - tr.Center[i%3]) / tr.Scale
-	}
-	tol := info.SourceUnitGoal / tr.Scale
-	d := ValidateDetail(raw, normalized, info.Options.DetailSamples)
-	dim := CompareDimensions(raw, normalized, tr, tol)
-	local := 0.
-	if len(d.WorstBins) > 0 {
-		local = d.WorstBins[0].Stats.P95
-	}
-	if !dim.Applicable || !dim.Passed || max(d.Area.P95, d.ReverseArea.P95, d.HighCurvature.P95, local) > tol {
-		return refuse("Reduction did not meet the original surface/axis error gates.")
-	}
-	p := &candidate.Report
-	p.SourceUnfold = &fixed.Report
-	p.OriginalDetail = &d
-	p.OriginalDimensions = &dim
-	p.Input = info.Input
-	p.SourceInputCrossings = info.SourceInputCrossings
-	p.ReferenceDefective = true
-	p.SourceUnitsP95 = d.Area.P95 * tr.Scale
-	p.ElapsedMS = float64(time.Since(start)) / 1e6
-	p.Warnings = append(p.Warnings, "Automatic bounded unfolding verified before source-detail reduction. Geometry and volume assessed against repaired reference; independent original-surface and axis errors also pass. Original reference was defective, no strict raw-reference acceptance or DSH.")
-	candidate.Source = direct.Source
-	finalizeBuildFlags(&candidate)
-	return candidate, nil
+// sourceDetailPrep holds immutable per-input preparation shared by the direct
+// reduction and the repair-first decision. It is keyed to one normalized,
+// cleaned input revision; nothing in it is mutated by reduction.
+type sourceDetailPrep struct {
+	o               BuildOptions
+	s               Scan
+	tr              CoordinateTransform
+	original        Topology
+	q               Scan
+	ref             Topology
+	refFans         int
+	refWinding      int
+	sourceCrossings int
 }
 
-func buildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
-	start := time.Now()
-	var out BuildResult
+func prepareSourceDetail(input Scan, o BuildOptions) (sourceDetailPrep, error) {
+	return prepareSourceDetailCached(input, o, nil)
+}
+
+func prepareSourceDetailCached(input Scan, o BuildOptions, cache *treeCache) (sourceDetailPrep, error) {
+	var prep sourceDetailPrep
 	s, tr, e := Normalize(input)
 	if e != nil {
-		return out, e
+		return prep, e
 	}
 	original := TopologyOf(s.Position, s.Index)
 	q := CleanSourceSurface(s)
 	ref := TopologyOf(q.Position, q.Index)
 	if ref.Triangles == 0 {
-		return out, fmt.Errorf("source has no valid surface triangles")
+		return prep, fmt.Errorf("source has no valid surface triangles")
 	}
 	if o.Target == 0 {
 		o.Target = min(100000, max(12, ref.Triangles/8))
@@ -158,20 +92,172 @@ func buildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	}
 	for _, v := range []float64{o.Tolerance, o.AbsoluteTolerance, o.SourceCollapseError, o.SourceFeatureAngle, o.SourceFeatureWeight, o.SourceRepairLimit} {
 		if !finite(v) {
-			return out, fmt.Errorf("non-finite source-detail settings")
+			return prep, fmt.Errorf("non-finite source-detail settings")
 		}
 	}
 	if o.Target < 1 || o.Target > 2000000 || o.DetailSamples < 1000 || o.DetailSamples > 100000 || o.Tolerance <= 0 || o.Tolerance > 100 || o.AbsoluteTolerance < 0 || o.SourceCollapseError < .001 || o.SourceCollapseError > 1 || o.SourceFeatureAngle < 1 || o.SourceFeatureAngle > 179 || o.SourceFeatureWeight < 0 || o.SourceFeatureWeight > 20 || o.SourceRepairLimit < 0 || o.SourceRepairLimit > .5 {
-		return out, fmt.Errorf("source-detail settings outside supported range")
+		return prep, fmt.Errorf("source-detail settings outside supported range")
 	}
 	// For large invalid inputs, don't launch costly repair on arbitrary holes.
 	// Keep their topology visible as provisional rather than inventing geometry.
 	refFans, refWinding := ManifoldFans(q.Index, len(q.Position)/3)
 	sourceCrossings := -1
 	if closedForVolume(original) && refFans == 0 && refWinding == 0 {
-		sourceCrossings = makeTree(s.Position, s.Index).crossings()
+		sourceCrossings = cache.get(s.Position, s.Index).crossings()
 	}
+	prep = sourceDetailPrep{o: o, s: s, tr: tr, original: original, q: q, ref: ref, refFans: refFans, refWinding: refWinding, sourceCrossings: sourceCrossings}
+	return prep, nil
+}
+
+func sourcePreview(s Scan, tr CoordinateTransform, original Topology) *Mesh {
+	// Indexed source preview; keep the browser response bounded.
+	if original.Triangles > 250000 {
+		return nil
+	}
+	p := append([]float64(nil), s.Position...)
+	for i, x := range p {
+		p[i] = x*tr.Scale + tr.Center[i%3]
+	}
+	return &Mesh{Position: p, Index: s.Index, Vertices: len(p) / 3, Triangles: len(s.Index) / 3}
+}
+
+// BuildSourceDetail is intentionally separate from the DSHM2 curve-only
+// reconstruction. It simplifies the input surface, not a sampled field.
+func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
+	stageInc(scBuildSourceDetail)
+	start := time.Now()
+	prepCache := &treeCache{}
+	prep, err := prepareSourceDetailCached(input, o, prepCache)
+	if err != nil {
+		return BuildResult{}, err
+	}
+	// Only closed inputs with evidence of defects are candidates for the
+	// verified repair-first path. Intentional open surfaces, clean inputs,
+	// opt-out callers, and ordinary spline packs use the direct path once.
+	suspect := prep.original.NonManifold > 0 || prep.original.Degenerate > 0 || prep.original.DuplicateFaces > 0 || prep.sourceCrossings > 0 || prep.refFans > 0 || prep.refWinding > 0
+	if o.SkipSourceUnfold || prep.original.Boundary != 0 || !suspect {
+		return buildSourceDetailPrepared(prep.o, prep, prepCache)
+	}
+	prepCache = nil
+	// Build the direct original-input candidate only if the verified repair
+	// path is refused or fails a gate, preserving the old refusal report.
+	var direct BuildResult
+	directBuilt, directErr := false, error(nil)
+	getDirect := func() (BuildResult, error) {
+		if !directBuilt {
+			direct, directErr = buildSourceDetailPrepared(prep.o, prep, &treeCache{})
+			directBuilt = true
+		}
+		return direct, directErr
+	}
+	refuse := func(reason string, foldsReport *SourceRepairReport) (BuildResult, error) {
+		d, e := getDirect()
+		if e != nil {
+			return d, e
+		}
+		info := &d.Report
+		if foldsReport != nil {
+			info.SourceUnfold = foldsReport
+		}
+		info.Passed = false
+		info.Validation.Passed = false
+		info.GeometryPassed = false
+		info.Accepted = false
+		info.ReferenceDefective = true
+		info.ElapsedMS = float64(time.Since(start)) / 1e6
+		info.Warnings = append(info.Warnings, "Automatic bounded unfolding refused; source-detail candidate is diagnostic only. "+reason)
+		return d, nil
+	}
+	fixed, e := RepairSourceFolds(input, min(20000, prep.o.DetailSamples))
+	if e != nil {
+		return refuse(e.Error(), nil)
+	}
+	if fixed.Report.Folds == nil {
+		return refuse("No verification record.", &fixed.Report)
+	}
+	if !fixed.Report.Folds.Verified {
+		return refuse(fixed.Report.Folds.Rejection, &fixed.Report)
+	}
+	// Read the repaired mesh as a new measured reference. Preserve the user's
+	// original tolerance and all independent gates; never claim raw validity.
+	candidate, e := buildSourceDetail(Scan{Position: fixed.Mesh.Position, Index: fixed.Mesh.Index}, o)
+	if e != nil {
+		return refuse(e.Error(), &fixed.Report)
+	}
+	if !candidate.Report.GeometryPassed {
+		return refuse("Reduction of the verified repair did not meet its geometry gates.", &fixed.Report)
+	}
+	// Validate the final written-coordinate mesh with the stronger intersection
+	// predicate too, including illegal contacts at shared vertices/edges.
+	if len(seamPairs(makeTree(candidate.Mesh.Position, candidate.Mesh.Index), 1, 0)) != 0 {
+		return refuse("Reduced candidate has an illegal exact intersection or contact.", &fixed.Report)
+	}
+	raw, tr := prep.s, prep.tr
+	normalized := candidate.Mesh
+	normalized.Position = append([]float64(nil), candidate.Mesh.Position...)
+	for i, v := range normalized.Position {
+		normalized.Position[i] = (v - tr.Center[i%3]) / tr.Scale
+	}
+	tol := (prep.o.Tolerance * tr.Scale) / tr.Scale
+	d := ValidateDetail(raw, normalized, prep.o.DetailSamples)
+	dim := CompareDimensions(raw, normalized, tr, tol)
+	local := 0.
+	if len(d.WorstBins) > 0 {
+		local = d.WorstBins[0].Stats.P95
+	}
+	if !dim.Applicable || !dim.Passed || max(d.Area.P95, d.ReverseArea.P95, d.HighCurvature.P95, local) > tol {
+		return refuse("Reduction did not meet the original surface/axis error gates.", &fixed.Report)
+	}
+	p := &candidate.Report
+	p.SourceUnfold = &fixed.Report
+	p.OriginalDetail = &d
+	p.OriginalDimensions = &dim
+	p.Input = prep.original
+	p.SourceInputCrossings = prep.sourceCrossings
+	p.ReferenceDefective = true
+	p.SourceUnitsP95 = d.Area.P95 * tr.Scale
+	p.ElapsedMS = float64(time.Since(start)) / 1e6
+	p.Warnings = append(p.Warnings, "Automatic bounded unfolding verified before source-detail reduction. Geometry and volume assessed against repaired reference; independent original-surface and axis errors also pass. Original reference was defective, no strict raw-reference acceptance or DSH.")
+	candidate.Source = sourcePreview(prep.s, prep.tr, prep.original)
+	finalizeBuildFlags(&candidate)
+	return candidate, nil
+}
+
+func buildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
+	return buildSourceDetailCached(input, o, nil)
+}
+
+func buildSourceDetailCached(input Scan, o BuildOptions, cache *treeCache) (BuildResult, error) {
+	if cache == nil {
+		cache = &treeCache{}
+	}
+	prep, err := prepareSourceDetailCached(input, o, cache)
+	if err != nil {
+		return BuildResult{}, err
+	}
+	return buildSourceDetailPrepared(prep.o, prep, cache)
+}
+
+func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *treeCache) (BuildResult, error) {
+	stageInc(scBuildSourceDetailDirect)
+	start := time.Now()
+	var out BuildResult
+	tr := prep.tr
+	original := prep.original
+	q := prep.q
+	ref := prep.ref
+	refFans, refWinding := prep.refFans, prep.refWinding
+	sourceCrossings := prep.sourceCrossings
+	s := prep.s
 	base := Mesh{Position: q.Position, Index: q.Index, Vertices: len(q.Position) / 3, Triangles: len(q.Index) / 3}
+	if o.SourcePlanarRegions {
+		if o.SourcePlanarNear {
+			base = SimplifyPlanarNear(base, min(.01, o.SourceCollapseError/4))
+		} else {
+			base = SimplifyPlanarExact(base)
+		}
+	}
+	planarStats := base.Planar
 	weights := []float64{0}
 	if o.SourceFeatureWeight > 0 {
 		weights = append(weights, o.SourceFeatureWeight)
@@ -190,7 +276,13 @@ func buildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	attempts := 0
 	for _, w := range weights {
 		tic := time.Now()
-		m := Simplify(base, SimplifyConfig{Rounds: 180, MaxTriangles: o.Target, MaxError: o.SourceCollapseError, MaxEdge: 40, MinDot: .92, FeatureAngle: o.SourceFeatureAngle, FeatureWeight: w})
+		cfg := SimplifyConfig{Rounds: 180, MaxTriangles: o.Target, MaxError: o.SourceCollapseError, MaxEdge: 40, MinDot: .92, FeatureAngle: o.SourceFeatureAngle, FeatureWeight: w, Optimal: o.SourceOptimalQEM}
+		var m Mesh
+		if o.SourceHeapSimplify {
+			m = SimplifyHeap(base, cfg)
+		} else {
+			m = Simplify(base, cfg)
+		}
 		if m.Triangles == 0 {
 			continue
 		}
@@ -203,18 +295,28 @@ func buildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 		}
 		duration := float64(time.Since(tic)) / 1e6
 		normMesh, physical := roundTripSourceMesh(m, tr)
-		v := Validate(s, nil, normMesh)
+		normMesh.Placement, physical.Placement = m.Placement, m.Placement
+		normMesh.Heap, physical.Heap = m.Heap, m.Heap
+		v := validateWithCache(s, nil, normMesh, cache)
 		t := TopologyOf(normMesh.Position, normMesh.Index)
 		if t.Triangles == 0 {
 			continue
 		}
-		d := ValidateDetail(s, normMesh, o.DetailSamples)
+		d := validateDetailWithCache(s, normMesh, o.DetailSamples, cache)
 		local := 0.
 		if len(d.WorstBins) > 0 {
 			local = d.WorstBins[0].Stats.P95
 		}
 		fans, winding := ManifoldFans(normMesh.Index, normMesh.Vertices)
-		topologyOK := fans == 0 && winding == 0 && refFans == 0 && refWinding == 0 && ref.NonManifold == 0 && ref.Degenerate == 0 && ref.DuplicateFaces == 0 && t.NonManifold == 0 && t.Degenerate == 0 && t.DuplicateFaces == 0 && v.Crossings == 0 && t.Components == ref.Components && t.Euler == ref.Euler && t.Boundary == ref.Boundary
+		boundaryOK := t.Boundary == ref.Boundary
+		if !boundaryOK && planarStats != nil && o.SourcePlanarRegions {
+			// The opt-in planar fast path may collapse verified exact collinear or
+			// tolerance-bounded free-boundary chains; boundary loop count, Euler,
+			// components and all manifold/crossing gates still must match.
+			boundaryOK = sourceBoundaryLoopCount(Scan{Position: normMesh.Position, Index: normMesh.Index}) ==
+				sourceBoundaryLoopCount(Scan{Position: q.Position, Index: q.Index})
+		}
+		topologyOK := fans == 0 && winding == 0 && refFans == 0 && refWinding == 0 && ref.NonManifold == 0 && ref.Degenerate == 0 && ref.DuplicateFaces == 0 && t.NonManifold == 0 && t.Degenerate == 0 && t.DuplicateFaces == 0 && v.Crossings == 0 && t.Components == ref.Components && t.Euler == ref.Euler && boundaryOK
 		// A source that appeared closed before cleanup may not be treated as an
 		// intentional open surface if unresolved holes are exposed.
 		if original.Boundary == 0 && ref.Boundary != 0 {
@@ -248,9 +350,9 @@ func buildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	for i := range normBest.Position {
 		normBest.Position[i] = (normBest.Position[i] - tr.Center[i%3]) / tr.Scale
 	}
-	occupancy := CompareOccupancy(s, normBest, tr, bestVolume, 32)
+	occupancy := compareOccupancyWithCache(s, normBest, tr, bestVolume, 32, cache)
 	var stl bytes.Buffer
-	if e = WriteSTL(&stl, best); e != nil {
+	if e := WriteSTL(&stl, best); e != nil {
 		return out, e
 	}
 	warnings := []string{"Source-detail simplification preserves source triangles rather than reconstructing splines; STL export only, no DSH curve recipe."}
@@ -275,15 +377,8 @@ func buildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	if best.Triangles > o.Target {
 		warnings = append(warnings, "Collapse guards stopped above the triangle target.")
 	}
-	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
+	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{SourcePlacement: best.Placement, SourceHeap: best.Heap, SourcePlanar: planarStats, SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
 	finalizeBuildFlags(&out)
-	// Indexed source preview; keep the browser response bounded.
-	if original.Triangles <= 250000 {
-		p := append([]float64(nil), s.Position...)
-		for i, x := range p {
-			p[i] = x*tr.Scale + tr.Center[i%3]
-		}
-		out.Source = &Mesh{Position: p, Index: s.Index, Vertices: len(p) / 3, Triangles: len(s.Index) / 3}
-	}
+	out.Source = sourcePreview(s, tr, original)
 	return out, nil
 }

@@ -12,6 +12,7 @@ import (
 // deliberately incomplete: even a different triangulation of a planar quad
 // will be refused unless we can exhibit the partition.
 func seamCoverage(input Scan, base Mesh) bool {
+	stageInc(scSourceSeamCoverage)
 	if slices.Equal(input.Position, base.Position) && slices.Equal(input.Index, base.Index) {
 		return true
 	}

@@ -1,7 +1,7 @@
-# Deshimator 0.3.4 — general mesh reconstruction (research preview)
+# Deshimator 0.3.5 — general mesh reconstruction (research preview)
 
 A standalone, native Go tool for fitting compact oriented cubic spline
-measurements to a mesh and regenerating a new triangle surface. Version 0.3.4
+measurements to a mesh and regenerating a new triangle surface. Version 0.3.5
 also offers optional source-preserving STL simplification. No anatomical
 assumptions, training data, GPU inference, external service, or bundled
 source mesh. The examples are analytic surfaces generated on demand.
@@ -241,6 +241,18 @@ go run ./cmd/deshimator pack -source-detail -in model.stl -out result -target 25
 ```
 
 This branch operates on the normalized original surface with area-weighted quadric simplification, not a spline field. Exact duplicate/repeated-index faces are removed, and collinear T-junction seam faces guide edge subdivision rather than leaving holes. A bounded optional vertex search repairs detected proper intersections without flipping neighboring triangles; the source surface is retained as the distance reference. Pinched vertices, winding, component count, boundary count and Euler topology are checked, including after float32 STL roundtrip. Repair is limited; arbitrary holes or touching shells are not silently bridged. The accuracy goal is a sampled percentile, not a maximum-distance guarantee. Unmet gates are prominently provisional.
+
+### Optional source-detail quality modes
+
+The default source-detail path uses faster bounded repair, deterministic BVH partitioning and immutable-tree reuse. These changes preserved all 34 frozen benchmark outputs byte-for-byte compared with the previous main commit.
+
+In **Advanced goals & parameters → Source-detail settings**, or on the CLI, enable optimal vertex placement and the incremental priority queue for a higher-quality candidate. They remain opt-in; not every mesh benefits.
+
+```sh
+deshimator pack -source-detail -source-optimal-qem -source-heap-simplify -in model.stl -out result -target 25000 -goal-units 0.1
+```
+
+Optional `-source-planar-regions` retriangulates exact planar patches while retaining shared boundaries and holes; `-source-planar-near` additionally enables tolerance-bounded near-planar patches. Neither is a universal speedup. All options use the same validation and separate triangle target from geometry acceptance. These are source-derived STL modes, not source-free CAD reconstruction.
 
 For closed inputs with detected defects, source-detail automatically tries a bounded local unfolding repair, verifies the repaired reference, then checks the reduced result against both the repaired surface and the original source (including all three axes). Clean inputs and intentional open surfaces use the existing reduction path. Failed or ambiguous repairs remain diagnostic only; the original defective reference is not called strictly accepted. The report includes the repair and original-reference error records. This default also applies to the optional safe source-detail fallback, not to source-free curve reconstruction. Use `-skip-source-unfold` to bypass it. To inspect repair without reducing, run `deshimator source -unfold -in model.stl -out repaired`; exit 2 is a diagnostic refusal. Repair only moves supported local folded slivers within scale-relative and local edge-length bounds. It does not union intersecting shells, fill holes, or reconstruct missing geometry.
 

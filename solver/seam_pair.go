@@ -1,6 +1,8 @@
 package solver
 
-import "math"
+import (
+	"math"
+)
 
 // FoldPair identifies a non-simplex intersection or near contact.
 // A legal intersection is exactly the common indexed vertex or edge.
@@ -20,15 +22,18 @@ func seamSide(a, b, c, d Vec) int {
 	u, v, w := sub(b, a), sub(c, a), sub(d, a)
 	x, y, z := u[0]*v[1], u[0]*v[2], u[1]*v[2]
 	r, s, t := u[1]*v[0], u[2]*v[0], u[2]*v[1]
+	stageInc(scSeamSide)
 	det := (x-r)*w[2] + (s-y)*w[1] + (z-t)*w[0]
 	m := (math.Abs(x)+math.Abs(r))*math.Abs(w[2]) + (math.Abs(s)+math.Abs(y))*math.Abs(w[1]) + (math.Abs(z)+math.Abs(t))*math.Abs(w[0])
 	if math.Abs(det) > 1e-14*m {
 		return signFloat(det)
 	}
-	return orient3dRatValue(a, b, c, d).Sign()
+	stageInc(scSeamSideRat)
+	return orient3dExactSignDyadic(a, b, c, d)
 }
 
 func seamOrient(a, b, c Vec, i, j int) int {
+	stageInc(scSeamOrient)
 	x, y := (b[i]-a[i])*(c[j]-a[j]), (b[j]-a[j])*(c[i]-a[i])
 	if math.Abs(x-y) > 1e-14*(math.Abs(x)+math.Abs(y)) {
 		return signFloat(x - y)
@@ -36,6 +41,7 @@ func seamOrient(a, b, c Vec, i, j int) int {
 	if a[i] == b[i] && a[i] == c[i] || a[j] == b[j] && a[j] == c[j] || a == b || a == c || b == c {
 		return 0
 	}
+	stageInc(scSeamOrientRat)
 	return orient2dRatValue(a[i], a[j], b[i], b[j], c[i], c[j]).Sign()
 }
 
@@ -113,6 +119,7 @@ func seamSegment(p, q Vec, sp, sq int, t [3]Vec) bool {
 }
 
 func seamConflict(A, B tri) string {
+	stageInc(scSeamConflict)
 	if !overlap(A.box, B.box) {
 		return ""
 	}
@@ -198,7 +205,64 @@ func seamConflict(A, B tri) string {
 	return "contact"
 }
 
+// seamPlaneSeparated proves that every point of q is farther than near from
+// the supporting plane of plane, using a conservative floating error bound
+// derived from the same magnitude/difference bound as orient3dSign. A true
+// result is a safe lower bound on triangle-triangle distance; ambiguous or
+// mixed-side configurations return false and take the exact distance path.
+func seamPlaneSeparated(plane, q tri, near float64) bool {
+	n := seamCross(plane)
+	nn := norm(n)
+	if nn == 0 || !finite(nn) {
+		return false
+	}
+	m := 0.0
+	em := 0.0
+	for _, p := range [3]Vec{plane.a, plane.b, plane.c} {
+		for k := range 3 {
+			m = max(m, math.Abs(p[k]))
+		}
+	}
+	for _, p := range [3]Vec{plane.a, plane.b, plane.c} {
+		for k := range 3 {
+			em = max(em, math.Abs(p[k]-plane.a[k]))
+		}
+	}
+	for _, p := range [3]Vec{q.a, q.b, q.c} {
+		for k := range 3 {
+			m = max(m, math.Abs(p[k]))
+			em = max(em, math.Abs(p[k]-plane.a[k]))
+		}
+	}
+	bound := 1e-12 * (m*em*em + em*em*em)
+	pos, neg := false, false
+	minAbs := math.Inf(1)
+	for _, p := range [3]Vec{q.a, q.b, q.c} {
+		v := orient3dValue(plane.a, plane.b, plane.c, p)
+		if !finite(v) {
+			return false
+		}
+		if v > bound {
+			pos = true
+		} else if v < -bound {
+			neg = true
+		} else {
+			return false
+		}
+		if pos && neg {
+			return false
+		}
+		minAbs = min(minAbs, math.Abs(v)-bound)
+	}
+	if minAbs <= 0 || pos == neg {
+		return false
+	}
+	nUpper := nn*(1+1e-12) + 1e-12*em*em
+	return minAbs/nUpper > near
+}
+
 func seamCheck(a, b tri, near float64) string {
+	stageInc(scSeamCheck)
 	if sourceBoxDistanceSq(a.box, b.box) > near*near {
 		return ""
 	}
@@ -213,6 +277,11 @@ func seamCheck(a, b tri, near float64) string {
 				}
 			}
 		}
+		stageInc(scSeamNearChecks)
+		if seamPlaneSeparated(a, b, near) || seamPlaneSeparated(b, a, near) {
+			stageInc(scSeamNearPlaneRejected)
+			return ""
+		}
 		if sourceTriTriDistanceSq(a, b) <= near*near {
 			return "near_contact"
 		}
@@ -221,6 +290,7 @@ func seamCheck(a, b tri, near float64) string {
 }
 
 func seamPairs(t *tree, limit int, near float64) []FoldPair {
+	stageInc(scSeamPairs)
 	var out []FoldPair
 	for i, a := range t.t {
 		var walk func(n *node)
@@ -235,6 +305,7 @@ func seamPairs(t *tree, limit int, near float64) []FoldPair {
 			}
 			for _, j := range n.triangles {
 				if j > i {
+					stageInc(scSeamPairsTriTests)
 					if kind := seamCheck(a, t.t[j], near); kind != "" {
 						out = append(out, FoldPair{i, j, kind})
 					}

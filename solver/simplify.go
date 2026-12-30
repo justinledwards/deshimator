@@ -20,6 +20,8 @@ type SimplifyConfig struct {
 	PlanarReserve                 int
 	BoundaryError                 float64 `json:",omitempty"`
 	PlanarMaxEdge, PlanarMaxError float64
+	Optimal                       bool
+	OptimalTrustRel               float64
 }
 type quadric [10]float64
 
@@ -66,13 +68,18 @@ type edgeInfo struct {
 	count int
 }
 type candidate struct {
-	a, b int
-	p    Vec
-	q    quadric
-	e    float64
+	a, b    int
+	p       Vec
+	q       quadric
+	e       float64
+	alt     Vec
+	altE    float64
+	hasAlt  bool
+	optimal bool
 }
 
 func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
+	stageInc(scSimplify)
 	if c.Rounds == 0 {
 		c.Rounds = 23
 	}
@@ -98,6 +105,10 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 	}
 	Q := make([]quadric, len(P))
 	collapsed := 0
+	var placement *SimplifyPlacementStats
+	if c.Optimal {
+		placement = &SimplifyPlacementStats{}
+	}
 	for _, f := range F {
 		a, b, c := P[f[0]], P[f[1]], P[f[2]]
 		v := cross(sub(b, a), sub(c, a))
@@ -163,6 +174,7 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 	candidates := make([]candidate, 0, len(F)*2)
 	order := make([]int, 0, len(F)*2)
 	for round := 0; round < c.Rounds && len(F) > c.MaxTriangles; round++ {
+		stageInc(scSimplifyRounds)
 		edges = edges[:0]
 		clear(lookup)
 		clear(ext)
@@ -249,6 +261,7 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 			}
 		}
 
+		stageAdd(scSimplifyEdges, int64(len(edges)))
 		for _, v := range edges {
 			boundary := v.count == 1 && len(boundaryAdj) > 0
 			if v.count != 2 && !boundary {
@@ -332,8 +345,27 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 					}
 				}
 			}
-			if e <= tolerance*tolerance*math.Max(1, q[0]+q[4]+q[7]) {
-				candidates = append(candidates, candidate{a, b, p, q, e})
+			errLimit := tolerance * tolerance * math.Max(1, q[0]+q[4]+q[7])
+			alt := Vec{}
+			altE := 0.0
+			hasAlt, optimal := false, false
+			if !boundary && c.Optimal {
+				placement.OptimalComputed++
+				edgeLen := norm(sub(P[a], P[b]))
+				if pOpt, ok := optimalQuadricPoint(q, mid, edgeLen, c.OptimalTrustRel); ok {
+					if eOpt, okE := quadricScore(q, pOpt); okE && eOpt <= e && eOpt <= errLimit {
+						alt, altE, hasAlt = p, e, e <= errLimit
+						p, e, optimal = pOpt, eOpt, true
+					} else {
+						placement.OptimalFallback++
+					}
+				} else {
+					placement.OptimalFallback++
+				}
+			}
+			if e <= errLimit {
+				stageInc(scSimplifyCandidates)
+				candidates = append(candidates, candidate{a: a, b: b, p: p, q: q, e: e, alt: alt, altE: altE, hasAlt: hasAlt, optimal: optimal})
 			}
 		}
 		for i := range candidates {
@@ -358,42 +390,60 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 			if used[a] || used[b] {
 				continue
 			}
-			ok := true
 			// Faces containing both vertices disappear. Other incident faces may not flip.
-			check := func(list []int) {
-				for _, i := range list {
-					f := F[i]
-					hasA, hasB := false, false
-					var old, neu [3]Vec
-					for j, k := range f {
-						old[j] = P[k]
-						neu[j] = P[k]
-						if k == a {
-							hasA = true
-							neu[j] = p
+			checkPoint := func(point Vec) bool {
+				ok := true
+				check := func(list []int) {
+					for _, i := range list {
+						stageInc(scSimplifyFaceChecks)
+						f := F[i]
+						hasA, hasB := false, false
+						var old, neu [3]Vec
+						for j, k := range f {
+							old[j] = P[k]
+							neu[j] = P[k]
+							if k == a {
+								hasA = true
+								neu[j] = point
+							}
+							if k == b {
+								hasB = true
+								neu[j] = point
+							}
 						}
-						if k == b {
-							hasB = true
-							neu[j] = p
+						if hasA && hasB {
+							continue
 						}
-					}
-					if hasA && hasB {
-						continue
-					}
-					n := cross(sub(neu[1], neu[0]), sub(neu[2], neu[0]))
-					o := cross(sub(old[1], old[0]), sub(old[2], old[0]))
-					if norm(n) < 1e-7 || dot(unit(n), unit(o)) < c.MinDot {
-						ok = false
-						return
+						n := cross(sub(neu[1], neu[0]), sub(neu[2], neu[0]))
+						o := cross(sub(old[1], old[0]), sub(old[2], old[0]))
+						if norm(n) < 1e-7 || dot(unit(n), unit(o)) < c.MinDot {
+							ok = false
+							return
+						}
 					}
 				}
+				check(inc[a])
+				if ok {
+					check(inc[b])
+				}
+				return ok
 			}
-			check(inc[a])
-			if ok {
-				check(inc[b])
-			}
-			if !ok {
-				continue
+			if !checkPoint(p) {
+				if !v.hasAlt || !checkPoint(v.alt) {
+					continue
+				}
+				p = v.alt
+				if v.optimal {
+					placement.OptimalAlternative++
+				}
+			} else if v.optimal {
+				placement.OptimalUsed++
+				edgeLen := norm(sub(P[a], P[b]))
+				moveAbs := max(norm(sub(p, P[a])), norm(sub(p, P[b])))
+				placement.MaxMoveAbsolute = max(placement.MaxMoveAbsolute, moveAbs)
+				if edgeLen > 0 {
+					placement.MaxMoveRelative = max(placement.MaxMoveRelative, moveAbs/edgeLen)
+				}
 			}
 			drop[b] = a
 			P[a] = p
@@ -406,6 +456,7 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 			for _, i := range adj[b] {
 				used[i] = true
 			}
+			stageInc(scSimplifyAccepted)
 			change++
 			collapsed++
 			facesRemoved += 2
@@ -436,6 +487,9 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 	m.LatticeBytes = mesh.LatticeBytes
 	m.Samples = mesh.Samples
 	m.Collapsed = collapsed
+	if c.Optimal {
+		m.Placement = placement
+	}
 	return m
 }
 

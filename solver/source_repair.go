@@ -119,6 +119,10 @@ func RepairSourceSurface(input Scan) (SourceRepairResult, error) {
 }
 
 func RepairSourceTopologyWithOptions(input Scan, opts SourceRepairOptions) (SourceRepairResult, error) {
+	return repairSourceTopologyWithOptionsCached(input, opts, nil)
+}
+
+func repairSourceTopologyWithOptionsCached(input Scan, opts SourceRepairOptions, cache *treeCache) (SourceRepairResult, error) {
 	start := time.Now()
 	if err := sourceValidateScan(input); err != nil {
 		return SourceRepairResult{}, err
@@ -219,7 +223,7 @@ func RepairSourceTopologyWithOptions(input Scan, opts SourceRepairOptions) (Sour
 	afterMS := float64(time.Since(afterStart)) / 1e6
 
 	verifyStart := time.Now()
-	ver := sourceVerify(input, out, before, after, opts.DetailSamples)
+	ver := sourceVerify(input, out, before, after, opts.DetailSamples, cache)
 	verifyMS := float64(time.Since(verifyStart)) / 1e6
 
 	residual := append([]SourceFinding(nil), after.Findings...)
@@ -1091,7 +1095,8 @@ func sourceCompStandaloneShell(pos []Vec, faces [][3]int, comp []int, edgeInc ma
 	return true
 }
 
-func sourceVerify(input Scan, out Mesh, before, after SourceDiagnosis, detailSamples int) SourceVerification {
+func sourceVerify(input Scan, out Mesh, before, after SourceDiagnosis, detailSamples int, cache *treeCache) SourceVerification {
+	stageInc(scSourceVerify)
 	v := SourceVerification{}
 	v.InputTopology = TopologyOf(input.Position, input.Index)
 	v.OutputTopology = TopologyOf(out.Position, out.Index)
@@ -1193,7 +1198,7 @@ func sourceVerify(input Scan, out Mesh, before, after SourceDiagnosis, detailSam
 		ref.Index = append(ref.Index, f[:]...)
 	}
 	if len(ref.Index) > 0 && out.Triangles > 0 {
-		detail := ValidateDetail(ref, out, detailSamples)
+		detail := validateDetailWithCache(ref, out, detailSamples, cache)
 		extent := 0.0
 		if iok {
 			for k := 0; k < 3; k++ {

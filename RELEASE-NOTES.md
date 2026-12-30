@@ -1,3 +1,16 @@
+# 0.3.5 — faster verified source processing and optional detail-preserving reduction (research preview)
+
+- Automatic bounded source unfolding repair is included from main. It can repair supported folded slivers without filling holes, Boolean union or inventing missing geometry. Ambiguous defects remain explicitly provisional; strict original-reference acceptance is withheld.
+- Faster repair-first source-detail flow, deterministic BVH partitioning, conservative near-contact screening, exact dyadic orientation and immutable BVH reuse. All 34 frozen default output STLs match the previous main commit byte-for-byte. On classic Benchy the separately measured source-detail runtime dropped from 24.58 to 14.46 seconds.
+- Optional optimal 3D quadric vertex placement and persistent-heap simplification, exposed in Advanced source-detail settings and CLI flags. At the same 30,000 triangle count on Benchy, heap + optimal improves independent surface P95 from 0.009207 to 0.001446 mm (17.79 seconds), with no audited invalid intersections or topology defects.
+- Optional exact planar and tolerance-bounded near-planar patch reduction retain holes and locked shared boundary edges. Exact mode reduced synthetic 128-triangle plate to 2 triangles and a 120-triangle holed plate to 8. Real-model results vary.
+- Independent Benchy lettering audit at the same triangle count improves stern, keel and rear cabin region P95 to 0.0015, 0.0012 and 0.0027 mm. These are geometric relief measurements, not OCR or a guarantee of legibility.
+- New quality/planar modes are opt-in. No changes to source-free recipe defaults or format. Source-derived processing emits STL and a validation report, not a source-free recipe. No external inference or runtime dependency.
+
+**Limitations:** The 34-input qualification found only 5/34 geometry+target passes in the best single mode (2/34 strict raw-reference acceptances; three more from verified repairs). Target overshoot and unsupported repair cases are still common. All validation gates remain in force; no universal mesh repair or CAD reconstruction claim.
+
+See [independent qualification](research/optimization-direct/QUALIFICATION.md) and [optimization study](research/optimization-direct/REPORT.md) for detailed measurements, including failures.
+
 # 0.3.4 — safety and explicit source fallback (research preview)
 
 - Add deterministic source topology diagnosis and conservative source repair, with completely separate STL-only provenance. Supported exact seam/face/winding operations preserve coordinates and bounds and are checked again against the source. Partial/ambiguous results are explicitly provisional (CLI exit 2), not a geometry or reduction pass.

@@ -39,17 +39,20 @@ type Config struct {
 	BoundaryTrim              *MeasuredBoundary `json:",omitempty"`
 }
 type Mesh struct {
-	Position             []float64 `json:"position"`
-	Index                []int     `json:"index"`
-	Vertices             int       `json:"vertices"`
-	Triangles            int       `json:"triangles"`
-	Samples              int       `json:"samples"`
-	Grid                 [3]int    `json:"grid"`
-	Collapsed            int       `json:"collapsed"`
-	PlanarCollapsed      int       `json:"planarCollapsed,omitempty"`
-	RollingSlabs         bool      `json:"rollingSlabs,omitempty"`
-	LatticeBytes         int       `json:"latticeBytes"`
-	ArtifactFacesRemoved int       `json:"artifactFacesRemoved,omitempty"`
+	Position             []float64               `json:"position"`
+	Index                []int                   `json:"index"`
+	Vertices             int                     `json:"vertices"`
+	Triangles            int                     `json:"triangles"`
+	Samples              int                     `json:"samples"`
+	Grid                 [3]int                  `json:"grid"`
+	Collapsed            int                     `json:"collapsed"`
+	PlanarCollapsed      int                     `json:"planarCollapsed,omitempty"`
+	RollingSlabs         bool                    `json:"rollingSlabs,omitempty"`
+	LatticeBytes         int                     `json:"latticeBytes"`
+	ArtifactFacesRemoved int                     `json:"artifactFacesRemoved,omitempty"`
+	Placement            *SimplifyPlacementStats `json:"placement,omitempty"`
+	Heap                 *SimplifyHeapStats      `json:"heap,omitempty"`
+	Planar               *PlanarRegionStats      `json:"planar,omitempty"`
 }
 
 func add(a, b Vec) Vec         { return Vec{a[0] + b[0], a[1] + b[1], a[2] + b[2]} }

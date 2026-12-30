@@ -353,6 +353,7 @@ func DiagnoseSourceTopology(input Scan) (SourceDiagnosis, error) {
 }
 
 func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosis {
+	stageInc(scSourceDiagnose)
 	pos := make([]Vec, len(s.Position)/3)
 	for i := range pos {
 		pos[i] = Vec{s.Position[3*i], s.Position[3*i+1], s.Position[3*i+2]}
@@ -503,7 +504,7 @@ func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosi
 	d.Connectivity = conn
 
 	// Shell analysis in deterministic first-triangle order.
-	comps := SplitConnectedScans(s)
+	comps := splitConnectedScansCanonical(s)
 	d.Shells = make([]SourceShell, 0, len(comps))
 	type shellLocal struct {
 		scan   Scan
@@ -528,7 +529,12 @@ func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosi
 		}
 		ctree := makeTree(c.Position, c.Index)
 		shellTrees[i] = ctree
-		self := ctree.crossings()
+		var crossingLocs []Vec
+		self := ctree.crossingAudit(func(a, b Vec) {
+			if len(crossingLocs) < sourceFindingSampleLimit*4 {
+				crossingLocs = append(crossingLocs, mul(add(a, b), .5))
+			}
+		})
 		loops := 0
 		class := "defective"
 		closed := false
@@ -565,7 +571,7 @@ func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosi
 		locals[i] = shellLocal{scan: c, bounds: box}
 		d.SelfCrossings += self
 		if self > 0 {
-			locs := CrossingLocations(c.Position, c.Index)
+			locs := crossingLocs
 			samples := make([]SourceFindingSample, 0, len(locs))
 			for k, loc := range locs {
 				if k >= sourceFindingSampleLimit*4 {
@@ -1212,6 +1218,7 @@ func sourceSegSegDistanceSq(p1, q1, p2, q2 Vec) float64 {
 }
 
 func sourceTriTriDistanceSq(x, y tri) float64 {
+	stageInc(scTriTriDist)
 	best := triDistance(x.a, y)
 	best = min(best, triDistance(x.b, y), triDistance(x.c, y))
 	best = min(best, triDistance(y.a, x), triDistance(y.b, x), triDistance(y.c, x))

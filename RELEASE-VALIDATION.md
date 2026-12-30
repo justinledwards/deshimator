@@ -1,3 +1,17 @@
+# 0.3.5 release verification
+
+This update promotes the already-qualified source-detail speed improvements; quality and planar modes remain opt-in. The source-free recipe format and default behavior are not changed intentionally.
+
+- DSH experiment commit a118ab0 independently qualified on Linux/AMD64: 34 frozen input hashes, five modes, 170 runs. All 34 default binary STLs are byte-identical to previous main bc5846e. Independent validation examines written meshes, including topology, bounds, local and bidirectional surface error. See [qualification](research/optimization-direct/QUALIFICATION.md) for all aggregate results and failures.
+- The maximum geometry-and-budget pass count is 5/34 (optimal placement), including three independently verified repaired inputs; strict raw-reference acceptance is 2/34. Many valid outputs exceed the triangle target. A refusal or unchanged output is not a successful reduction.
+- Benchy at 30,000 triangles: heap plus optimal placement 0.001446 mm independent forward P95 and 0.001423 mm reverse P95; strict geometry validation found no crossings, open/nonmanifold edges, duplicate or degenerate faces. Prior default was 0.009207 mm; strict MeshLab QEM was 0.0020 mm with recorded intersections. This is not a general comparative claim.
+- Same-raster text-region audit: stern, bottom and cabin error and shape metrics improve in heap+optimal; the cabin high-pass correlation increases from 0.749 to 0.855. Not an OCR test.
+- macOS ARM64: Go unit/integration tests, go vet, JavaScript syntax checks, and HTTP smoke test of the actual compiled local app all pass. Both default and combined optional settings reached the source-detail endpoint with correct report/provenance. Existing tests cover planar holes and near-planar negative/control cases, robust exact predicates and simplification.
+- Native executable builds succeed for macOS ARM64, Linux AMD64 and Windows AMD64. The actual Linux release candidate reproduced both default and heap+optimal 30,000-triangle Benchy STLs byte-for-byte against the independently audited qualification. Windows is cross-compiled and not runtime tested.
+- No raw benchmark meshes, private head/ear scans, credentials, or instrumented scratch artifacts are published.
+
+The earlier validation is retained below as historical context. It applies to the earlier version, not as a newly rerun test of v0.3.5.
+
 # 0.3.4 release verification
 
 This research preview adds safer processing and reporting, **not** a

@@ -39,10 +39,58 @@ func triangleList(pos []float64, idx []int) []tri {
 	return out
 }
 func makeTree(pos []float64, idx []int) *tree {
+	stageInc(scMakeTree)
+	stageAdd(scMakeTreeTriangles, int64(len(idx)/3))
 	t := &tree{t: triangleList(pos, idx)}
 	indices := make([]int, len(t.t))
 	for i := range indices {
 		indices[i] = i
+	}
+	// Quickselect partition preserves the deterministic split sets of a full
+	// center-axis sort without paying O(n log^2 n) sorting at every level.
+	// Ties are handled by the Hoare/median-of-three loop and remain within
+	// either side; the resulting tree is a valid conservative BVH.
+	partition := func(ids []int, axis, mid int) {
+		lo, hi := 0, len(ids)-1
+		key := func(i int) float64 { return t.t[ids[i]].center[axis] }
+		for lo < hi {
+			a, b, c := key(lo), key((lo+hi)/2), key(hi)
+			pivot := a
+			if b < a {
+				pivot = b
+			}
+			if c < pivot {
+				pivot = c
+			}
+			if b > a {
+				if c > b {
+					pivot = c
+				}
+			} else if c > a {
+				pivot = a
+			}
+			i, j := lo, hi
+			for i <= j {
+				for key(i) < pivot {
+					i++
+				}
+				for key(j) > pivot {
+					j--
+				}
+				if i <= j {
+					ids[i], ids[j] = ids[j], ids[i]
+					i++
+					j--
+				}
+			}
+			if mid <= j {
+				hi = j
+			} else if mid >= i {
+				lo = i
+			} else {
+				break
+			}
+		}
 	}
 	var build func([]int) *node
 	build = func(ids []int) *node {
@@ -67,8 +115,8 @@ func makeTree(pos []float64, idx []int) *tree {
 				axis = k
 			}
 		}
-		sort.Slice(ids, func(i, j int) bool { return t.t[ids[i]].center[axis] < t.t[ids[j]].center[axis] })
 		mid := len(ids) / 2
+		partition(ids, axis, mid)
 		n.left, n.right = build(ids[:mid]), build(ids[mid:])
 		return n
 	}
@@ -247,12 +295,17 @@ func stats(a []float64) DistStats {
 	return s
 }
 func Validate(scan Scan, held []Vec, m Mesh) Validation {
+	return validateWithCache(scan, held, m, nil)
+}
+
+func validateWithCache(scan Scan, held []Vec, m Mesh, cache *treeCache) Validation {
+	stageInc(scValidate)
 	v := Validation{}
 	if len(m.Index) == 0 || len(scan.Index) == 0 {
 		return v
 	}
-	mt := makeTree(m.Position, m.Index)
-	st := makeTree(scan.Position, scan.Index)
+	mt := cache.get(m.Position, m.Index)
+	st := cache.get(scan.Position, scan.Index)
 	d := make([]float64, len(held))
 	for i, p := range held {
 		d[i] = mt.distance(p)

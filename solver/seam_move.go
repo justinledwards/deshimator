@@ -17,6 +17,7 @@ type seamMove struct {
 // Keep the original BVH immutable. Each modified facet is tested separately
 // so a stale bounding box cannot hide a new intersection.
 func (m *seamState) neighbors(b Box, ignore []int) []int {
+	stageInc(scSeamNeighborCalls)
 	for j := range 3 {
 		b.Lo[j] -= m.near
 		b.Hi[j] += m.near
@@ -27,12 +28,14 @@ func (m *seamState) neighbors(b Box, ignore []int) []int {
 		if n == nil || !overlap(b, n.box) {
 			return
 		}
+		stageInc(scSeamNeighborVisits)
 		if n.left != nil {
 			visit(n.left)
 			visit(n.right)
 			return
 		}
 		for _, i := range n.triangles {
+			stageInc(scSeamNeighborTriTests)
 			if !m.changed[i] && overlap(b, m.t.t[i].box) && !slices.Contains(ignore, i) {
 				out = append(out, i)
 			}
@@ -40,11 +43,13 @@ func (m *seamState) neighbors(b Box, ignore []int) []int {
 	}
 	visit(m.t.root)
 	for i := range m.changed {
+		stageInc(scSeamNeighborTriTests)
 		if overlap(b, m.t.t[i].box) && !slices.Contains(ignore, i) {
 			out = append(out, i)
 		}
 	}
 	sort.Ints(out)
+	stageAdd(scSeamNeighborResults, int64(len(out)))
 	return out
 }
 
@@ -88,9 +93,11 @@ func (m *seamState) bound(v int, p Vec) float64 {
 // conflicts and a decrease in the energy of severely reversed dihedrals.
 // Never rotate an initially unfolded triangle by more than 60 degrees.
 func (m *seamState) attempt(v, w int, p, q Vec, pairs []FoldPair) seamMove {
+	stageInc(scSeamAttemptCalls)
 	m.attempts++
 	dist := max(m.bound(v, p), m.bound(w, q))
 	if dist == 0 || dist > m.limit {
+		stageInc(scSeamAttemptRejected)
 		return seamMove{}
 	}
 	star := m.affected(v, w)
@@ -101,8 +108,10 @@ func (m *seamState) attempt(v, w int, p, q Vec, pairs []FoldPair) seamMove {
 		}
 	}
 	if allow == 0 {
+		stageInc(scSeamAttemptRejected)
 		return seamMove{}
 	}
+	stageAdd(scSeamStarTriangles, int64(len(star)))
 	tris := make([]tri, len(star))
 	orig := m.point(v)
 	copy(m.pos[v*3:], p[:])
@@ -190,6 +199,7 @@ func (m *seamState) attempt(v, w int, p, q Vec, pairs []FoldPair) seamMove {
 // tangent frame. Split the shift with the closest endpoint as a second
 // proposal. All candidates are tested AFTER rounding to STL precision.
 func (m *seamState) best(i int, pairs []FoldPair) seamMove {
+	stageInc(scSeamBestCalls)
 	f := m.t.t[i]
 	var normals []Vec
 	n := unit(seamCross(f))
@@ -268,8 +278,11 @@ func (m *seamState) round(v int, q Vec) Vec {
 }
 
 func (m *seamState) movePass(pairs []FoldPair) ([]FoldPair, int) {
+	stageInc(scSeamMovePasses)
 	count := 0
-	for _, i := range m.halo(pairs) {
+	halo := m.halo(pairs)
+	stageAdd(scSeamHaloFaces, int64(len(halo)))
+	for _, i := range halo {
 		g := m.best(i, pairs)
 		if m.attempts >= seamTrials {
 			break
@@ -293,6 +306,7 @@ func (m *seamState) movePass(pairs []FoldPair) ([]FoldPair, int) {
 			}
 		}
 		pairs = append(next, g.pairs...)
+		stageInc(scSeamMoveSteps)
 		count++
 	}
 	return pairs, count

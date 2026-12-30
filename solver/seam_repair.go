@@ -42,6 +42,11 @@ type FoldAudit struct {
 // consistently oriented closed shell can authorize vertex movement.
 // A partial result is diagnostic, never an accepted repaired mesh.
 func RepairSourceFolds(input Scan, detail int) (SourceRepairResult, error) {
+	return repairSourceFoldsWithCache(input, detail, &treeCache{})
+}
+
+func repairSourceFoldsWithCache(input Scan, detail int, cache *treeCache) (SourceRepairResult, error) {
+	stageInc(scRepairSourceFolds)
 	start := time.Now()
 	if len(input.Index) > 3_000_000 || len(input.Position) > 9_000_000 {
 		return SourceRepairResult{}, fmt.Errorf("unfold research limit is one million facets or three million vertices")
@@ -50,7 +55,7 @@ func RepairSourceFolds(input Scan, detail int) (SourceRepairResult, error) {
 		detail = 4096
 	}
 	detail = min(20000, max(32, detail))
-	r, err := RepairSourceTopologyWithOptions(input, SourceRepairOptions{NoReduce: true, DetailSamples: detail})
+	r, err := repairSourceTopologyWithOptionsCached(input, SourceRepairOptions{NoReduce: true, DetailSamples: detail}, nil)
 	if err != nil {
 		return r, err
 	}
@@ -247,7 +252,7 @@ func tryUnfold(input Scan, r *SourceRepairResult, detail int) string {
 	if !finite(a.TrialVolume) || math.Abs(a.TrialVolume-a.PrepassVolume) > 1e-5*math.Abs(a.PrepassVolume) {
 		return "excessive signed volume change"
 	}
-	v := sourceVerify(input, trial, p.Before, after, detail)
+	v := sourceVerify(input, trial, p.Before, after, detail, nil)
 	if !v.BoundsExact || !v.Errors.Applicable || max(v.Errors.ForwardMax, v.Errors.ReverseMax, v.Errors.HighCurvatureMax, v.Errors.WorstLocalMax) > a.Limit {
 		return "bounds or sampled distance validation failed"
 	}
