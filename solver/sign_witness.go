@@ -86,7 +86,7 @@ func validateSignWitnessRecipe(r Recipe, c Config) ([3]int, error) {
 	}
 	expected := Config{Step: c.Step, Support: 1.5, SampleStep: min(.45, c.Step*.45),
 		Offset: Vec{.2, .4, .6}, OutputScale: c.OutputScale, OutputCenter: c.OutputCenter,
-		Slab: true, CompleteCells: true, HermiteQEF: c.HermiteQEF,
+		Slab: true, CompleteCells: true, HermiteQEF: c.HermiteQEF, StableReplay: c.StableReplay,
 		Simplify: SimplifyConfig{MaxTriangles: c.Simplify.MaxTriangles, MaxError: .11, MaxEdge: c.Simplify.MaxEdge, MinDot: .65, PreserveBounds: c.Simplify.PreserveBounds, FeatureAngle: c.Simplify.FeatureAngle, FeatureWeight: c.Simplify.FeatureWeight}}
 	if len(c.Simplify.Planes) > 0 {
 		if c.Simplify.PlanarMaxEdge != 27 || c.Simplify.PlanarMaxError != .04 || len(c.Simplify.Planes) > 12 {
@@ -214,11 +214,67 @@ func witnessReferenceTree(scan Scan) (*tree, error) {
 	if !closedForVolume(top) || fans != 0 || winding != 0 {
 		return nil, fmt.Errorf("witness requires clean closed oriented reference")
 	}
+	// For multiple closed shells, even/odd occupancy has volume semantics:
+	// outward shells must be at even nesting depth and inward cavities
+	// at odd depth. Otherwise treating every geometric shell as parity
+	// would silently turn nested outward solids into a cavity.
+	if top.Components > 1 {
+		d, e := DiagnoseSourceTopology(scan)
+		if e != nil {
+			return nil, e
+		}
+		if e = validateWitnessShellNesting(d); e != nil {
+			return nil, e
+		}
+	}
 	tree := makeTree(scan.Position, scan.Index)
 	if tree.crossings() != 0 {
 		return nil, fmt.Errorf("witness reference has crossings")
 	}
 	return tree, nil
+}
+
+func validateWitnessShellNesting(d SourceDiagnosis) error {
+	n := len(d.Shells)
+	if n > 4096 {
+		return fmt.Errorf("too many shells for witness nesting validation")
+	}
+	parent := make([]int, n)
+	for i := range parent {
+		parent[i] = -1
+	}
+	for _, p := range d.ShellPairs {
+		switch p.Relation {
+		case "touching", "intersecting":
+			return fmt.Errorf("ambiguous touching or intersecting shells")
+		case "nested_cavity":
+			a, b := p.A, p.B
+			va, vb := math.Abs(d.Shells[a].SignedVolume), math.Abs(d.Shells[b].SignedVolume)
+			if math.Abs(va-vb) <= 1e-12*max(1, va, vb) {
+				return fmt.Errorf("ambiguous nested shell containment")
+			}
+			outer, inner := a, b
+			if vb > va {
+				outer, inner = b, a
+			}
+			if parent[inner] < 0 || math.Abs(d.Shells[outer].SignedVolume) < math.Abs(d.Shells[parent[inner]].SignedVolume) {
+				parent[inner] = outer
+			}
+		}
+	}
+	for i, sh := range d.Shells {
+		depth := 0
+		for j := parent[i]; j >= 0; j = parent[j] {
+			depth++
+			if depth > n {
+				return fmt.Errorf("ambiguous shell nesting cycle")
+			}
+		}
+		if sh.SignedVolume == 0 || (sh.SignedVolume > 0) != (depth%2 == 0) {
+			return fmt.Errorf("ambiguous shell orientation at nesting depth %d (shell %d)", depth, i)
+		}
+	}
+	return nil
 }
 
 // MeasureSignWitness is deliberately restricted to clean, closed sources.

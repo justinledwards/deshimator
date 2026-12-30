@@ -33,6 +33,9 @@ func writeMesh(path string, a artifact) error {
 		return e
 	}
 	defer f.Close()
+	if a.Config.StableReplay {
+		return s.WriteStableSTL(f, m)
+	}
 	return s.WriteSTL(f, m)
 }
 func main() {
@@ -50,6 +53,7 @@ func main() {
 	feature := f.Bool("feature", false, "experimental crease quadrics (requires preserve-bounds)")
 	planar := f.Bool("planar", false, "experimental: measured planar reconstruction constraints")
 	planarPost := f.Bool("planar-post", false, "experimental: reserve planar second-stage collapses")
+	stable := f.Bool("stable-replay", false, "experimental quantized cross-machine diagonal/normal choices")
 	hermite := f.Bool("hermite", false, "experimental QEF vertices")
 	f.Parse(os.Args[2:])
 	if *in == "" || *out == "" {
@@ -78,6 +82,7 @@ func main() {
 		}
 		r = s.QuantizeRecipe(r, 512, 2048)
 		c := s.Config{Step: *step, Support: 1.5, SampleStep: min(.45, *step*.45), Offset: s.Vec{.2, .4, .6}, OutputScale: tr.Scale, OutputCenter: tr.Center, Slab: true, CompleteCells: true, HermiteQEF: *hermite, Simplify: s.SimplifyConfig{MaxTriangles: *target, MaxError: .11, MaxEdge: *maxEdge, MinDot: .65}}
+		c.StableReplay = *stable
 		c.Simplify.PreserveBounds = *preserveBounds
 		if *feature {
 			c.Simplify.FeatureAngle = 25

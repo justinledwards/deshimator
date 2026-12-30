@@ -37,6 +37,7 @@ type Config struct {
 	Padding                   float64
 	Repair                    RepairConfig
 	BoundaryTrim              *MeasuredBoundary `json:",omitempty"`
+	StableReplay              bool              `json:",omitempty"` // experimental quantized diagonal and STL replay choices
 	SignWitness               *SignWitness      `json:",omitempty"` // experimental closed-reference sign constraints
 }
 type Mesh struct {
@@ -702,7 +703,11 @@ func fieldFromSamples(r Recipe, c Config, pts []sample) Mesh {
 						quad[1], quad[2] = quad[2], quad[1]
 					}
 					A, B, C, D := quad[0], quad[1], quad[2], quad[3]
-					if norm(sub(P[A], P[C])) <= norm(sub(P[B], P[D])) {
+					chooseAC := norm(sub(P[A], P[C])) <= norm(sub(P[B], P[D]))
+					if c.StableReplay {
+						chooseAC = stableDiagonal(P[A], P[B], P[C], P[D])
+					}
+					if chooseAC {
 						F = append(F, [3]int{A, B, C}, [3]int{A, C, D})
 					} else {
 						F = append(F, [3]int{A, B, D}, [3]int{B, C, D})
