@@ -691,6 +691,24 @@ func serve(args []string) {
 		if e != nil {
 			return e
 		}
+		if r.URL.Query().Get("assembly-inspect") == "true" {
+			p, err := solver.InspectAssembly(s)
+			if err != nil {
+				return err
+			}
+			out := map[string]any{"preview": p}
+			if p.Components > 1 && len(s.Index)/3 <= 350000 {
+				out["mesh"] = solver.Mesh{Position: s.Position, Index: s.Index, Vertices: len(s.Position) / 3, Triangles: len(s.Index) / 3}
+			}
+			return send(w, out)
+		}
+		if r.URL.Query().Get("assembly-choice") != "" {
+			a, err := webComponentAssembly(s, o, r.URL.Query())
+			if err != nil {
+				return err
+			}
+			return send(w, a)
+		}
 		q, e := webBuild(s, o, r.URL.Query())
 		if e != nil {
 			return e
