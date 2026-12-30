@@ -1,5 +1,5 @@
-// signwitness is an isolated experiment. Its recipe is NOT a pure curve
-// descriptor: it includes sampled closed-shell topology evidence.
+// signwitness is an isolated experiment. Measured modes store sampled
+// closed-shell topology evidence; curve-signs infers occupancy on replay.
 package main
 
 import (
@@ -42,7 +42,7 @@ func main() {
 	f := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
 	in := f.String("in", "", "input STL/OBJ or witness recipe")
 	out := f.String("out", "", "output prefix or STL path for unpack")
-	mode := f.String("mode", "signs", "signs or distances")
+	mode := f.String("mode", "signs", "signs, distances, or curve-signs")
 	step := f.Float64("step", .65, "grid step normalized units")
 	target := f.Int("target", 1000000, "experimental target triangles; 1000000 means no reduction")
 	maxEdge := f.Float64("max-edge", 1.7, "experimental maximum collapse edge, 1.7 or 5.0 (normalized)")
@@ -64,7 +64,7 @@ func main() {
 		if e != nil {
 			log.Fatal(e)
 		}
-		if *mode != "signs" && *mode != "distances" {
+		if *mode != "signs" && *mode != "distances" && *mode != "curve-signs" {
 			log.Fatal("bad mode")
 		}
 		if math.IsNaN(*step) || *step < .35 || *step > 1.5 {
@@ -81,7 +81,17 @@ func main() {
 			c.Simplify.FeatureAngle = 25
 			c.Simplify.FeatureWeight = .2
 		}
-		w, e := s.MeasureSignWitness(scan, r, c, *mode == "distances")
+		var w *s.SignWitness
+		version := "DSHW-experimental-1"
+		if *mode == "curve-signs" {
+			if e = s.ValidateWitnessReference(scan); e != nil {
+				log.Fatal(e)
+			}
+			w, e = s.InferCurveWitness(r, c)
+			version = "DSHC-experimental-curve-sign-1"
+		} else {
+			w, e = s.MeasureSignWitness(scan, r, c, *mode == "distances")
+		}
 		if e != nil {
 			log.Fatal(e)
 		}
@@ -89,7 +99,11 @@ func main() {
 		if e = s.ValidateSignWitnessArtifact(r, c); e != nil {
 			log.Fatal(e)
 		}
-		a := artifact{"DSHW-experimental-1", r, c}
+		a := artifact{version, r, c}
+		if *mode == "curve-signs" {
+			a.Config.SignWitness = nil
+		}
+
 		var b bytes.Buffer
 		g, _ := gzip.NewWriterLevel(&b, gzip.BestCompression)
 		if e = json.NewEncoder(g).Encode(a); e != nil {
@@ -101,10 +115,11 @@ func main() {
 		if e = os.WriteFile(*out+".witness.gz", b.Bytes(), 0644); e != nil {
 			log.Fatal(e)
 		}
+		a.Config.SignWitness = w
 		if e = writeMesh(*out+".stl", a); e != nil {
 			log.Fatal(e)
 		}
-		fmt.Printf("witness grid %v, bit bytes %d, measured boundary magnitudes %d, ambiguous ray retries %d, compressed %dB, elapsed %s\n", w.Dims, len(w.Bits), len(w.Magnitudes), w.AmbiguousRays, b.Len(), time.Since(t))
+		fmt.Printf("mode %s; witness grid %v, bit bytes %d, measured boundary magnitudes %d, ambiguous ray retries %d, compressed %dB, elapsed %s\n", *mode, w.Dims, len(w.Bits), len(w.Magnitudes), w.AmbiguousRays, b.Len(), time.Since(t))
 	case "unpack":
 		src, e := os.Open(*in)
 		if e != nil {
@@ -129,7 +144,17 @@ func main() {
 		if e = json.Unmarshal(encoded, &a); e != nil {
 			log.Fatal(e)
 		}
-		if a.Version != "DSHW-experimental-1" {
+		switch a.Version {
+		case "DSHC-experimental-curve-sign-1":
+			if a.Config.SignWitness != nil {
+				log.Fatal("unexpected stored occupancy in curve-only artifact")
+			}
+			a.Config.SignWitness, e = s.InferCurveWitness(a.Recipe, a.Config)
+			if e != nil {
+				log.Fatal(e)
+			}
+		case "DSHW-experimental-1":
+		default:
 			log.Fatal("invalid witness version")
 		}
 		if e = s.ValidateSignWitnessArtifact(a.Recipe, a.Config); e != nil {

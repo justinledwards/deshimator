@@ -66,47 +66,80 @@ func (w *SignWitness) expand(d [3]int) ([]uint16, error) {
 
 // ValidateSignWitnessArtifact restricts the experimental decoder to the
 // bounded settings emitted by signwitness pack. Run before allocating samples.
-func ValidateSignWitnessArtifact(r Recipe, c Config) error {
-	if c.SignWitness == nil || !finite(c.Step) || c.Step < .35 || c.Step > 1.5 ||
+func validateSignWitnessRecipe(r Recipe, c Config) ([3]int, error) {
+	if !finite(c.Step) || c.Step < .35 || c.Step > 1.5 ||
 		!finite(c.OutputScale) || c.OutputScale <= 0 || c.OutputScale > 1e30 {
-		return fmt.Errorf("invalid witness configuration")
+		return [3]int{}, fmt.Errorf("invalid witness configuration")
 	}
 	for _, x := range c.OutputCenter {
 		if !finite(x) || math.Abs(x) > 1e35 {
-			return fmt.Errorf("invalid witness output transform")
+			return [3]int{}, fmt.Errorf("invalid witness output transform")
 		}
 	}
 	if c.Simplify.MaxTriangles < 4 || c.Simplify.MaxTriangles > 1000000 ||
 		(c.Simplify.MaxEdge != 1.7 && c.Simplify.MaxEdge != 5.0) {
-		return fmt.Errorf("unsupported reduction configuration")
+		return [3]int{}, fmt.Errorf("unsupported reduction configuration")
 	}
 	if (c.Simplify.FeatureAngle != 0 || c.Simplify.FeatureWeight != 0) &&
 		(c.Simplify.FeatureAngle != 25 || c.Simplify.FeatureWeight != .2 || !c.Simplify.PreserveBounds) {
-		return fmt.Errorf("unsupported feature pin configuration")
+		return [3]int{}, fmt.Errorf("unsupported feature pin configuration")
 	}
-	w := c.SignWitness
 	expected := Config{Step: c.Step, Support: 1.5, SampleStep: min(.45, c.Step*.45),
 		Offset: Vec{.2, .4, .6}, OutputScale: c.OutputScale, OutputCenter: c.OutputCenter,
 		Slab: true, CompleteCells: true, HermiteQEF: c.HermiteQEF,
 		Simplify: SimplifyConfig{MaxTriangles: c.Simplify.MaxTriangles, MaxError: .11, MaxEdge: c.Simplify.MaxEdge, MinDot: .65, PreserveBounds: c.Simplify.PreserveBounds, FeatureAngle: c.Simplify.FeatureAngle, FeatureWeight: c.Simplify.FeatureWeight}}
 	c.SignWitness = nil
 	if !reflect.DeepEqual(c, expected) {
-		return fmt.Errorf("unsupported witness settings")
+		return [3]int{}, fmt.Errorf("unsupported witness settings")
 	}
 	if e := validateGrid(r, c); e != nil {
-		return e
+		return [3]int{}, e
 	}
 	if r.Scale != 512 || r.NormalScale != 2048 || len(r.Curves) == 0 || len(r.Curves) > 100000 {
-		return fmt.Errorf("invalid witness curve metadata")
+		return [3]int{}, fmt.Errorf("invalid witness curve metadata")
 	}
 	var d [3]int
 	for i := range 3 {
 		if math.Abs(r.Lo[i]) > 51 || math.Abs(r.Hi[i]) > 51 {
-			return fmt.Errorf("witness bounds outside normalized domain")
+			return [3]int{}, fmt.Errorf("witness bounds outside normalized domain")
 		}
 		lo := r.Lo[i] - c.Step*(.9+c.Offset[i])
 		hi := r.Hi[i] + c.Step*.9
 		d[i] = int(math.Ceil((hi-lo)/c.Step)) + 1
+	}
+	_, e := witnessSize(d)
+	if e != nil {
+		return [3]int{}, e
+	}
+	sampleCount, controls := 0., 0
+	for _, g := range r.Curves {
+		if len(g.Controls) < 4 || len(g.Controls) != len(g.Normals) || !finite(g.Length) || g.Length < 0 || !finite(g.Offset) || g.Axis < 0 || g.Axis > 2 {
+			return [3]int{}, fmt.Errorf("invalid witness curve")
+		}
+		controls += len(g.Controls)
+		sampleCount += max(4, math.Ceil(g.Length/c.SampleStep)+1)
+		if controls > 1000000 || sampleCount > 8000000 {
+			return [3]int{}, fmt.Errorf("witness curve budget exceeded")
+		}
+		for j, p := range g.Controls {
+			for k, v := range p {
+				normal := g.Normals[j][k]
+				if !finite(v) || v != math.Round(v) || math.Abs(v/r.Scale) > 80 || !finite(normal) || normal != math.Round(normal) || math.Abs(normal/r.NormalScale) > 4 {
+					return [3]int{}, fmt.Errorf("invalid witness curve coordinate")
+				}
+			}
+		}
+	}
+	return d, nil
+}
+func ValidateSignWitnessArtifact(r Recipe, c Config) error {
+	d, e := validateSignWitnessRecipe(r, c)
+	if e != nil {
+		return e
+	}
+	w := c.SignWitness
+	if w == nil {
+		return fmt.Errorf("missing witness")
 	}
 	n, e := witnessSize(d)
 	if e != nil {
@@ -139,26 +172,39 @@ func ValidateSignWitnessArtifact(r Recipe, c Config) error {
 	if !inside || count != len(w.Magnitudes) {
 		return fmt.Errorf("empty occupancy or invalid distance count")
 	}
-	sampleCount, controls := 0., 0
-	for _, g := range r.Curves {
-		if len(g.Controls) < 4 || len(g.Controls) != len(g.Normals) || !finite(g.Length) || g.Length < 0 || !finite(g.Offset) || g.Axis < 0 || g.Axis > 2 {
-			return fmt.Errorf("invalid witness curve")
-		}
-		controls += len(g.Controls)
-		sampleCount += max(4, math.Ceil(g.Length/c.SampleStep)+1)
-		if controls > 1000000 || sampleCount > 8000000 {
-			return fmt.Errorf("witness curve budget exceeded")
-		}
-		for j, p := range g.Controls {
-			for k, v := range p {
-				normal := g.Normals[j][k]
-				if !finite(v) || v != math.Round(v) || math.Abs(v/r.Scale) > 80 || !finite(normal) || normal != math.Round(normal) || math.Abs(normal/r.NormalScale) > 4 {
-					return fmt.Errorf("invalid witness curve coordinate")
-				}
-			}
+	return nil
+}
+
+// ValidateWitnessReference is used only during packing to reject known
+// open/intersecting reference meshes, never during recipe replay.
+func ValidateWitnessReference(scan Scan) error {
+	_, err := witnessReferenceTree(scan)
+	return err
+}
+func witnessReferenceTree(scan Scan) (*tree, error) {
+	if len(scan.Position)%3 != 0 || len(scan.Index)%3 != 0 || len(scan.Position) < 9 || len(scan.Index) < 3 {
+		return nil, fmt.Errorf("invalid witness reference")
+	}
+	for _, x := range scan.Position {
+		if !finite(x) {
+			return nil, fmt.Errorf("nonfinite witness reference")
 		}
 	}
-	return nil
+	for _, i := range scan.Index {
+		if i < 0 || i >= len(scan.Position)/3 {
+			return nil, fmt.Errorf("invalid witness index")
+		}
+	}
+	top := TopologyOf(scan.Position, scan.Index)
+	fans, winding := ManifoldFans(scan.Index, len(scan.Position)/3)
+	if !closedForVolume(top) || fans != 0 || winding != 0 {
+		return nil, fmt.Errorf("witness requires clean closed oriented reference")
+	}
+	tree := makeTree(scan.Position, scan.Index)
+	if tree.crossings() != 0 {
+		return nil, fmt.Errorf("witness reference has crossings")
+	}
+	return tree, nil
 }
 
 // MeasureSignWitness is deliberately restricted to clean, closed sources.
@@ -169,14 +215,9 @@ func MeasureSignWitness(scan Scan, r Recipe, c Config, measureDistance bool) (*S
 	if c.Step <= 0 || !finite(c.Step) {
 		return nil, fmt.Errorf("invalid witness step")
 	}
-	top := TopologyOf(scan.Position, scan.Index)
-	fans, winding := ManifoldFans(scan.Index, len(scan.Position)/3)
-	if !closedForVolume(top) || fans != 0 || winding != 0 {
-		return nil, fmt.Errorf("witness requires clean closed oriented reference")
-	}
-	tree := makeTree(scan.Position, scan.Index)
-	if tree.crossings() != 0 {
-		return nil, fmt.Errorf("witness reference has crossings")
+	tree, e := witnessReferenceTree(scan)
+	if e != nil {
+		return nil, e
 	}
 	var lo Vec
 	var d [3]int
