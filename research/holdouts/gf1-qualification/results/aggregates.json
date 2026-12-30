@@ -1,0 +1,1267 @@
+{
+ "counts": {
+  "total": 20,
+  "by_category": {
+   "closed": 16,
+   "negative_open": 2,
+   "negative_dirty": 2
+  }
+ },
+ "modes": {
+  "gf1": {
+   "all": {
+    "n": 20,
+    "emitted": 6,
+    "exit0": 6,
+    "exit1": 14,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 6,
+    "qa_geomPass": 6,
+    "qa_outputValid": 6,
+    "accepted": 2,
+    "targetMet": 2,
+    "reduced": 6,
+    "budgetDeferred": 0,
+    "refused": 14,
+    "failures": []
+   },
+   "closed": {
+    "n": 16,
+    "emitted": 6,
+    "exit0": 6,
+    "exit1": 10,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 6,
+    "qa_geomPass": 6,
+    "qa_outputValid": 6,
+    "accepted": 2,
+    "targetMet": 2,
+    "reduced": 6,
+    "budgetDeferred": 0,
+    "refused": 10,
+    "failures": []
+   },
+   "negative_open": {
+    "n": 2,
+    "emitted": 0,
+    "exit0": 0,
+    "exit1": 2,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 2,
+    "failures": []
+   },
+   "negative_dirty": {
+    "n": 2,
+    "emitted": 0,
+    "exit0": 0,
+    "exit1": 2,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 2,
+    "failures": []
+   }
+  },
+  "v034_default": {
+   "all": {
+    "n": 20,
+    "emitted": 20,
+    "exit0": 20,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 8,
+    "accepted": 0,
+    "targetMet": 5,
+    "reduced": 15,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "closed": {
+    "n": 16,
+    "emitted": 16,
+    "exit0": 16,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 8,
+    "accepted": 0,
+    "targetMet": 3,
+    "reduced": 12,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_open": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 2,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 1,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_dirty": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 2,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 2,
+    "reduced": 2,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   }
+  },
+  "v034_source_detail": {
+   "all": {
+    "n": 20,
+    "emitted": 20,
+    "exit0": 20,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 11,
+    "qa_geomPass": 7,
+    "qa_outputValid": 11,
+    "accepted": 0,
+    "targetMet": 2,
+    "reduced": 20,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "closed": {
+    "n": 16,
+    "emitted": 16,
+    "exit0": 16,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 10,
+    "qa_geomPass": 7,
+    "qa_outputValid": 10,
+    "accepted": 0,
+    "targetMet": 1,
+    "reduced": 16,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_open": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 2,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 2,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_dirty": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 2,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 1,
+    "qa_geomPass": 0,
+    "qa_outputValid": 1,
+    "accepted": 0,
+    "targetMet": 1,
+    "reduced": 2,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   }
+  },
+  "baseline_gltfpack": {
+   "all": {
+    "n": 20,
+    "emitted": 20,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 5,
+    "qa_outputValid": 11,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "closed": {
+    "n": 16,
+    "emitted": 16,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 5,
+    "qa_outputValid": 10,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_open": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_dirty": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 1,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   }
+  },
+  "baseline_pymeshlab": {
+   "all": {
+    "n": 20,
+    "emitted": 20,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 7,
+    "qa_outputValid": 8,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "closed": {
+    "n": 16,
+    "emitted": 16,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 7,
+    "qa_outputValid": 8,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_open": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_dirty": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   }
+  },
+  "baseline_autoremesher": {
+   "all": {
+    "n": 20,
+    "emitted": 20,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 6,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "closed": {
+    "n": 16,
+    "emitted": 16,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 6,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_open": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   },
+   "negative_dirty": {
+    "n": 2,
+    "emitted": 2,
+    "exit0": 0,
+    "exit1": 0,
+    "exit2": 0,
+    "other_exit": 0,
+    "report_geomPass": 0,
+    "qa_geomPass": 0,
+    "qa_outputValid": 0,
+    "accepted": 0,
+    "targetMet": 0,
+    "reduced": 0,
+    "budgetDeferred": 0,
+    "refused": 0,
+    "failures": []
+   }
+  }
+ },
+ "paired": {
+  "v034_default": {
+   "stated_delta": "|count_diff| <= max(2 triangles, 2% of GF1 count)",
+   "n_matched": 0,
+   "pairs": []
+  },
+  "v034_source_detail": {
+   "stated_delta": "|count_diff| <= max(2 triangles, 2% of GF1 count)",
+   "n_matched": 0,
+   "pairs": []
+  },
+  "baseline_gltfpack": {
+   "stated_delta": "|count_diff| <= max(2 triangles, 2% of GF1 count)",
+   "n_matched": 6,
+   "pairs": [
+    {
+     "id": "planter_pot_clay",
+     "gf1_count": 2946,
+     "mode_count": 2946,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.0001909337168408099,
+      "mode": 7.1994629384878015e-06,
+      "mode_better": true
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0004387328053510593,
+      "mode": 1.6543126192097523e-05,
+      "mode_better": true
+     },
+     "outToSrcP95": {
+      "gf1": 0.00018599605101138377,
+      "mode": 7.210730738320612e-06,
+      "mode_better": true
+     },
+     "highP95": {
+      "gf1": 0.0003510415298172246,
+      "mode": 1.111094013022533e-05,
+      "mode_better": true
+     },
+     "localP95": {
+      "gf1": 0.000438435391050839,
+      "mode": 9.354638940821265e-05,
+      "mode_better": true
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0007580369710921686,
+      "mode": 3.4421682357788086e-06,
+      "mode_better": true
+     },
+     "volAbsRelPct": {
+      "gf1": 0.14771138707380765,
+      "mode": 0.01090376282921451,
+      "mode_better": true
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    },
+    {
+     "id": "jug_01",
+     "gf1_count": 3106,
+     "mode_count": 3106,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.0003688151667837543,
+      "mode": 0.0003850782001805054,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0009570082302012773,
+      "mode": 0.0009992078418508017,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.0003704404099324928,
+      "mode": 0.0003907727509377048,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0004156548519579245,
+      "mode": 0.0003244086515359603,
+      "mode_better": true
+     },
+     "localP95": {
+      "gf1": 0.000634739863859138,
+      "mode": 0.0008485753260293256,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0006170943379402161,
+      "mode": 0.00035013258457184353,
+      "mode_better": true
+     },
+     "volAbsRelPct": {
+      "gf1": 0.25411425159115625,
+      "mode": 0.7814393968290602,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    },
+    {
+     "id": "wooden_bowl_02",
+     "gf1_count": 1458,
+     "mode_count": 1458,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.00023060976062262055,
+      "mode": 0.00034583563836040437,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0011839467184674702,
+      "mode": 0.0017755144797879834,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.00022844740620077595,
+      "mode": 0.00034696205069990866,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0002636469036928144,
+      "mode": 0.0002941406218702295,
+      "mode_better": false
+     },
+     "localP95": {
+      "gf1": 0.0003743965155925191,
+      "mode": 0.000606961135865213,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0001208561661769636,
+      "mode": 0.0002800859510898588,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.3384504317911501,
+      "mode": 0.7429562809985101,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": false
+    },
+    {
+     "id": "antique_ceramic_vase_01",
+     "gf1_count": 2822,
+     "mode_count": 2822,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.0005525016973893807,
+      "mode": 0.0007281335172594493,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0009717156541589686,
+      "mode": 0.0012806091644279455,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.0005483480914496201,
+      "mode": 0.0007360659508320247,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0007484450295923011,
+      "mode": 0.0008029284262626621,
+      "mode_better": false
+     },
+     "localP95": {
+      "gf1": 0.0009025609632263708,
+      "mode": 0.001184936591931603,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0003945326097892221,
+      "mode": 9.295344352723347e-05,
+      "mode_better": true
+     },
+     "volAbsRelPct": {
+      "gf1": 0.27339888712375915,
+      "mode": 1.4915451990817399,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    },
+    {
+     "id": "ceramic_vase_01",
+     "gf1_count": 3088,
+     "mode_count": 3088,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.00040671862263943614,
+      "mode": 0.0007210506651721027,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.000824816624530891,
+      "mode": 0.0014622752504014332,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.00041013978480059524,
+      "mode": 0.0007220478225352181,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0006417751380215531,
+      "mode": 0.000611498917466927,
+      "mode_better": true
+     },
+     "localP95": {
+      "gf1": 0.0007791018366020818,
+      "mode": 0.0008247774739409188,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.00025581353111193213,
+      "mode": 0.0010712072253226956,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.13008344830517427,
+      "mode": 0.264306926860025,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    },
+    {
+     "id": "khr_clearcoat_wicker",
+     "gf1_count": 1526,
+     "mode_count": 1526,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.0012820422820811184,
+      "mode": 0.002690601298326413,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0007449656902712023,
+      "mode": 0.001563447385057075,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.0012715795881548635,
+      "mode": 0.002707348581446041,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0009586863778346178,
+      "mode": 2.0861793886585677e-05,
+      "mode_better": true
+     },
+     "localP95": {
+      "gf1": 0.0021980758882285856,
+      "mode": 0.0038361029582455694,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0017477963119743034,
+      "mode": 8.761882782093444e-06,
+      "mode_better": true
+     },
+     "volAbsRelPct": {
+      "gf1": 0.22659412717129795,
+      "mode": 0.513904483804275,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": false
+    }
+   ]
+  },
+  "baseline_pymeshlab": {
+   "stated_delta": "|count_diff| <= max(2 triangles, 2% of GF1 count)",
+   "n_matched": 6,
+   "pairs": [
+    {
+     "id": "planter_pot_clay",
+     "gf1_count": 2946,
+     "mode_count": 2946,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.0001909337168408099,
+      "mode": 3.025508861883335e-17,
+      "mode_better": true
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0004387328053510593,
+      "mode": 6.952098416935294e-17,
+      "mode_better": true
+     },
+     "outToSrcP95": {
+      "gf1": 0.00018599605101138377,
+      "mode": 3.134244260356647e-17,
+      "mode_better": true
+     },
+     "highP95": {
+      "gf1": 0.0003510415298172246,
+      "mode": 1.587551530812362e-05,
+      "mode_better": true
+     },
+     "localP95": {
+      "gf1": 0.000438435391050839,
+      "mode": 4.1796139629864316e-05,
+      "mode_better": true
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0007580369710921686,
+      "mode": 5.551115123125783e-17,
+      "mode_better": true
+     },
+     "volAbsRelPct": {
+      "gf1": 0.14771138707380765,
+      "mode": 0.00043685571996344866,
+      "mode_better": true
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    },
+    {
+     "id": "jug_01",
+     "gf1_count": 3106,
+     "mode_count": 3106,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.0003688151667837543,
+      "mode": 0.0002091967915225034,
+      "mode_better": true
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0009570082302012773,
+      "mode": 0.0005428275983458149,
+      "mode_better": true
+     },
+     "outToSrcP95": {
+      "gf1": 0.0003704404099324928,
+      "mode": 0.00020867947786863762,
+      "mode_better": true
+     },
+     "highP95": {
+      "gf1": 0.0004156548519579245,
+      "mode": 0.0002554570030834628,
+      "mode_better": true
+     },
+     "localP95": {
+      "gf1": 0.000634739863859138,
+      "mode": 0.0004335745176606511,
+      "mode_better": true
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0006170943379402161,
+      "mode": 0.0003868937492370328,
+      "mode_better": true
+     },
+     "volAbsRelPct": {
+      "gf1": 0.25411425159115625,
+      "mode": 0.08289916894888152,
+      "mode_better": true
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    },
+    {
+     "id": "wooden_bowl_02",
+     "gf1_count": 1458,
+     "mode_count": 1458,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.00023060976062262055,
+      "mode": 0.00019976681090397048,
+      "mode_better": true
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0011839467184674702,
+      "mode": 0.0010255995218498477,
+      "mode_better": true
+     },
+     "outToSrcP95": {
+      "gf1": 0.00022844740620077595,
+      "mode": 0.00020506847792916137,
+      "mode_better": true
+     },
+     "highP95": {
+      "gf1": 0.0002636469036928144,
+      "mode": 0.0002781513769174573,
+      "mode_better": false
+     },
+     "localP95": {
+      "gf1": 0.0003743965155925191,
+      "mode": 0.00038503773559559395,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0001208561661769636,
+      "mode": 0.00036548078060151534,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.3384504317911501,
+      "mode": 0.23871505742628238,
+      "mode_better": true
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    },
+    {
+     "id": "antique_ceramic_vase_01",
+     "gf1_count": 2822,
+     "mode_count": 2822,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.0005525016973893807,
+      "mode": 0.00033947834016913574,
+      "mode_better": true
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0009717156541589686,
+      "mode": 0.0005970595546564794,
+      "mode_better": true
+     },
+     "outToSrcP95": {
+      "gf1": 0.0005483480914496201,
+      "mode": 0.0003417068580314608,
+      "mode_better": true
+     },
+     "highP95": {
+      "gf1": 0.0007484450295923011,
+      "mode": 0.0005728563705532626,
+      "mode_better": true
+     },
+     "localP95": {
+      "gf1": 0.0009025609632263708,
+      "mode": 0.0005691681884512226,
+      "mode_better": true
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0003945326097892221,
+      "mode": 0.00045859424426447637,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.27339888712375915,
+      "mode": 0.41981213620378705,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    },
+    {
+     "id": "ceramic_vase_01",
+     "gf1_count": 3088,
+     "mode_count": 3088,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.00040671862263943614,
+      "mode": 0.00030355372518451186,
+      "mode_better": true
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.000824816624530891,
+      "mode": 0.0006156004299621905,
+      "mode_better": true
+     },
+     "outToSrcP95": {
+      "gf1": 0.00041013978480059524,
+      "mode": 0.0003063442239160408,
+      "mode_better": true
+     },
+     "highP95": {
+      "gf1": 0.0006417751380215531,
+      "mode": 0.00040323134756681587,
+      "mode_better": true
+     },
+     "localP95": {
+      "gf1": 0.0007791018366020818,
+      "mode": 0.0005420449222993556,
+      "mode_better": true
+     },
+     "axisMaxAbs": {
+      "gf1": 0.00025581353111193213,
+      "mode": 0.0004878910258412361,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.13008344830517427,
+      "mode": 0.057472424932036824,
+      "mode_better": true
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    },
+    {
+     "id": "khr_clearcoat_wicker",
+     "gf1_count": 1526,
+     "mode_count": 1526,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.0012820422820811184,
+      "mode": 0.0011761081364128941,
+      "mode_better": true
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0007449656902712023,
+      "mode": 0.0006834097610682172,
+      "mode_better": true
+     },
+     "outToSrcP95": {
+      "gf1": 0.0012715795881548635,
+      "mode": 0.0011756864785872978,
+      "mode_better": true
+     },
+     "highP95": {
+      "gf1": 0.0009586863778346178,
+      "mode": 7.537637794036087e-17,
+      "mode_better": true
+     },
+     "localP95": {
+      "gf1": 0.0021980758882285856,
+      "mode": 0.0018196332548716199,
+      "mode_better": true
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0017477963119743034,
+      "mode": 2.220446049250313e-16,
+      "mode_better": true
+     },
+     "volAbsRelPct": {
+      "gf1": 0.22659412717129795,
+      "mode": 0.16239777833810465,
+      "mode_better": true
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": true
+    }
+   ]
+  },
+  "baseline_autoremesher": {
+   "stated_delta": "|count_diff| <= max(2 triangles, 2% of GF1 count)",
+   "n_matched": 5,
+   "pairs": [
+    {
+     "id": "planter_pot_clay",
+     "gf1_count": 2946,
+     "mode_count": 2946,
+     "delta": 0,
+     "delta_pct": 0.0,
+     "srcToOutP95": {
+      "gf1": 0.0001909337168408099,
+      "mode": 0.0007171447922100647,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0004387328053510593,
+      "mode": 0.001647875250820941,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.00018599605101138377,
+      "mode": 0.0006969537952513651,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0003510415298172246,
+      "mode": 0.0018268340789844737,
+      "mode_better": false
+     },
+     "localP95": {
+      "gf1": 0.000438435391050839,
+      "mode": 0.001901647039623224,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0007580369710921686,
+      "mode": 0.0031877160072326105,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.14771138707380765,
+      "mode": 0.769991598751897,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": false
+    },
+    {
+     "id": "wooden_bowl_02",
+     "gf1_count": 1458,
+     "mode_count": 1482,
+     "delta": 24,
+     "delta_pct": 1.646090534979424,
+     "srcToOutP95": {
+      "gf1": 0.00023060976062262055,
+      "mode": 0.0013003403272349447,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0011839467184674702,
+      "mode": 0.00667592585484743,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.00022844740620077595,
+      "mode": 0.00116630119954906,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0002636469036928144,
+      "mode": 0.0025334506828977553,
+      "mode_better": false
+     },
+     "localP95": {
+      "gf1": 0.0003743965155925191,
+      "mode": 0.004243214331085826,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0001208561661769636,
+      "mode": 0.0014284564094850793,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.3384504317911501,
+      "mode": null,
+      "mode_better": null
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": false
+    },
+    {
+     "id": "antique_ceramic_vase_01",
+     "gf1_count": 2822,
+     "mode_count": 2876,
+     "delta": 54,
+     "delta_pct": 1.9135364989369241,
+     "srcToOutP95": {
+      "gf1": 0.0005525016973893807,
+      "mode": 0.0013348734158733157,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0009717156541589686,
+      "mode": 0.0023477165783449177,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.0005483480914496201,
+      "mode": 0.0013270258478502953,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0007484450295923011,
+      "mode": 0.0019340165985062665,
+      "mode_better": false
+     },
+     "localP95": {
+      "gf1": 0.0009025609632263708,
+      "mode": 0.002299887576862021,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0003945326097892221,
+      "mode": 0.0013339519500732422,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.27339888712375915,
+      "mode": 1.0477515374677926,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": false
+    },
+    {
+     "id": "ceramic_vase_01",
+     "gf1_count": 3088,
+     "mode_count": 3148,
+     "delta": 60,
+     "delta_pct": 1.9430051813471503,
+     "srcToOutP95": {
+      "gf1": 0.00040671862263943614,
+      "mode": 0.0011591182991938145,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.000824816624530891,
+      "mode": 0.0023506669961866856,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.00041013978480059524,
+      "mode": 0.001151866068975089,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0006417751380215531,
+      "mode": 0.001158972169571369,
+      "mode_better": false
+     },
+     "localP95": {
+      "gf1": 0.0007791018366020818,
+      "mode": 0.0019964424070086457,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.00025581353111193213,
+      "mode": 0.0021794736385346014,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.13008344830517427,
+      "mode": 1.39370410699986,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": false
+    },
+    {
+     "id": "khr_clearcoat_wicker",
+     "gf1_count": 1526,
+     "mode_count": 1524,
+     "delta": 2,
+     "delta_pct": 0.1310615989515072,
+     "srcToOutP95": {
+      "gf1": 0.0012820422820811184,
+      "mode": 0.0035851194399062515,
+      "mode_better": false
+     },
+     "srcToOutP95Norm": {
+      "gf1": 0.0007449656902712023,
+      "mode": 0.002083231587275745,
+      "mode_better": false
+     },
+     "outToSrcP95": {
+      "gf1": 0.0012715795881548635,
+      "mode": 0.0035813967983606915,
+      "mode_better": false
+     },
+     "highP95": {
+      "gf1": 0.0009586863778346178,
+      "mode": 0.0035297858246360757,
+      "mode_better": false
+     },
+     "localP95": {
+      "gf1": 0.0021980758882285856,
+      "mode": 0.004558465689135431,
+      "mode_better": false
+     },
+     "axisMaxAbs": {
+      "gf1": 0.0017477963119743034,
+      "mode": 0.006366431713104248,
+      "mode_better": false
+     },
+     "volAbsRelPct": {
+      "gf1": 0.22659412717129795,
+      "mode": 1.4359924419298258,
+      "mode_better": false
+     },
+     "gf1_geomPass": true,
+     "mode_geomPass": false
+    }
+   ]
+  }
+ },
+ "models": {},
+ "all_output_medians": {
+  "gf1": {
+   "srcToOutP95": 0.00038776689471159523,
+   "srcToOutP95Norm": 0.0008909124273660841,
+   "outToSrcP95": 0.00039029009736654403,
+   "highP95": 0.0005287149949897388,
+   "localP95": 0.0007069208502306099,
+   "axisMaxAbs": 0.0005058134738647191,
+   "volAbsRelPct": 0.2403541893812271
+  },
+  "v034_default": {
+   "srcToOutP95": 0.00221812120373374,
+   "srcToOutP95Norm": 0.0023427960772627026,
+   "outToSrcP95": 0.0016125159475325799,
+   "highP95": 0.0026993156909332523,
+   "localP95": 0.005561817596582674,
+   "axisMaxAbs": 0.002350363880395903,
+   "volAbsRelPct": 0.48554433332392455
+  },
+  "v034_source_detail": {
+   "srcToOutP95": 0.00010301593175151053,
+   "srcToOutP95Norm": 0.00018182253894832235,
+   "outToSrcP95": 0.00010331244768027847,
+   "highP95": 0.00012169271525005015,
+   "localP95": 0.00024147307170872855,
+   "axisMaxAbs": 1.490479928367705e-08,
+   "volAbsRelPct": 0.017341538561255063
+  },
+  "baseline_gltfpack": {
+   "srcToOutP95": 0.0005995012211575407,
+   "srcToOutP95Norm": 0.0013275688589168043,
+   "outToSrcP95": 0.0006004987880425414,
+   "highP95": 0.000492721395813566,
+   "localP95": 0.0008464271027611378,
+   "axisMaxAbs": 0.00026605837047100056,
+   "volAbsRelPct": 0.5277679611723411
+  },
+  "baseline_pymeshlab": {
+   "srcToOutP95": 0.0002563752583535076,
+   "srcToOutP95Norm": 0.000606329992309335,
+   "outToSrcP95": 0.0002575118508923392,
+   "highP95": 0.0004042092258370756,
+   "localP95": 0.0005792151808300596,
+   "axisMaxAbs": 0.00034900382161140984,
+   "volAbsRelPct": 0.07018579694045918
+  },
+  "baseline_autoremesher": {
+   "srcToOutP95": 0.005357088702444536,
+   "srcToOutP95Norm": 0.006389829567931172,
+   "outToSrcP95": 0.0020736616035362024,
+   "highP95": 0.01075704039206929,
+   "localP95": 0.021566621109009695,
+   "axisMaxAbs": 0.012010160833597183,
+   "volAbsRelPct": 0.9088715681098448
+  }
+ }
+}
