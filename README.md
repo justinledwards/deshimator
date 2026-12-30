@@ -1,7 +1,7 @@
-# Deshimator 0.3.6 — general mesh reconstruction (research preview)
+# Deshimator 0.3.7 — general mesh reconstruction (research preview)
 
 A standalone, native Go tool for fitting compact oriented cubic spline
-measurements to a mesh and regenerating a new triangle surface. Version 0.3.6
+measurements to a mesh and regenerating a new triangle surface. Version 0.3.7
 also offers optional source-preserving STL simplification. No anatomical
 assumptions, training data, GPU inference, external service, or bundled
 source mesh. The examples are analytic surfaces generated on demand.
@@ -288,3 +288,7 @@ Optional `-source-planar-regions` retriangulates exact planar patches while reta
 For closed inputs with detected defects, source-detail automatically tries a bounded local unfolding repair, verifies the repaired reference, then checks the reduced result against both the repaired surface and the original source (including all three axes). Clean inputs and intentional open surfaces use the existing reduction path. Failed or ambiguous repairs remain diagnostic only; the original defective reference is not called strictly accepted. The report includes the repair and original-reference error records. This default also applies to the optional safe source-detail fallback, not to source-free curve reconstruction. Use `-skip-source-unfold` to bypass it. To inspect repair without reducing, run `deshimator source -unfold -in model.stl -out repaired`; exit 2 is a diagnostic refusal. Repair only moves supported local folded slivers within scale-relative and local edge-length bounds. It does not union intersecting shells, fill holes, or reconstruct missing geometry.
 
 Advanced source-only options include collapse error, maximum untangle movement (0 disables), crease angle and optional weight. A positive alternate crease weight tests another candidate and retains the one with the better validated result; it is not always beneficial. Curve parameters are ignored in this mode. Source-detail does not emit a DSH recipe. Geometry-only, no textures or rigging.
+
+## 0.3.7 experimental feature-aware candidates
+
+In source-detail mode, `-source-circular-structured` independently retessellates verified circular/toric strips using shared measured rim boundaries and angular/profile stations. Set the desired chord cap with the existing flat controls; optional `-source-circular-profile-tol` sets the meridional tolerance in source units (0 auto). `-source-feature-graph` also tries exact planar regions and reports a deterministic feature budget estimate and sampled local witnesses. These controls are available under Advanced settings. For an actual feature candidate, compare against the established guarded reducer: keep a verified result without materially increasing measured whole-mesh/source/reverse/high-curvature/worst-local error or losing geometry, triangle-goal or verified flat constraints. Reports disclose actual selection/fallback. Optional only; not full CAD recovery or guaranteed global/per-feature accuracy. Per-feature user overrides and adaptive candidate combinations remain research.

@@ -1,3 +1,14 @@
+# 0.3.7 — structured circular strips and feature-aware candidates (research preview)
+
+- Optional deterministic circular/toric strip retessellation with exact measured shared boundaries, separately chosen angular and meridional stations, conforming zipper triangulation, per-strip chord and chord-corrected profile checks, and validated fallback.
+- Optional feature-graph mode combines planar patch routing, circular strips, and generic QEM; reports a triangle-budget estimate and local witness coverage. The estimate is not a minimum proof or a guarantee of achieving the requested count.
+- When an actual feature candidate differs, compare the guarded source-detail output and retain the better verified result using actual topology, target, chord and source/reverse/high/local error gates. UI reports chosen route and fallback reason. No default or existing circle-mode behavior changed.
+- In the frozen 34-model cohort all 34 default and all 34 existing circle outputs are byte-identical to v0.3.6. Both new modes retain all 21 prior independently valid circle outputs; graph mode achieves one additional independently valid 3DTrenchy output at target, with its requested flat constraint still unverified. Ordinary Benchy: 30,000 triangles, three structured strips, independent P95 0.001810 → 0.001777mm. LowPolyTrenchy automatically falls back to better guarded QEM.
+- Actual rotated Benchy retains valid topology and improves forward/reverse P95. Its highest sampled raw-error bin shifts to the capped chimney; the maximum sampled non-circular bin stays unchanged. Independent signed chord-corrected profile P95 on the three features improves .01563→.00736, .01494→.00925, .01377→.00603 in transformed source units. Raw and corrected residuals are not interchangeable.
+- Existing source-free recipe path unchanged. No model-specific hull fits or raw meshes are included in the release.
+
+**Limits:** Optional research preview. The local chord/profile checks are sampled, not a proof that all surface deviations are bounded. The whole-model candidate comparison uses internal measured errors, not a claim of universally improved independent metrics. Budget overshoots, unsupported repairs and missed flat targets remain explicitly provisional. Feature graph is not a fully editable reconstruction; use source-detail output as STL plus validation report. Per-feature override UI and broader CAD parent fitting remain separate research.
+
 # 0.3.6 — optional circular-fillets fidelity control (research preview)
 
 - Detect complete circular cap tangent loops and connected coaxial rounded transitions. Protect measured loops and sample bands during source-detail reduction; optional angular-width constraints reject overly wide contractions.
