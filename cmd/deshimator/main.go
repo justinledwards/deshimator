@@ -76,6 +76,15 @@ func opts(f *flag.FlagSet) *options {
 }
 func (o *options) build() solver.BuildOptions { return o.BuildOptions }
 func output(prefix string, r solver.BuildResult) error {
+	if len(r.DSH) == 0 {
+		for _, suffix := range []string{".dsh", ".dsh.gz"} {
+			if _, e := os.Stat(prefix + suffix); e == nil {
+				return fmt.Errorf("output prefix already has a DSH recipe; choose a new prefix for STL-only output")
+			} else if !errors.Is(e, os.ErrNotExist) {
+				return e
+			}
+		}
+	}
 	if e := os.MkdirAll(filepath.Dir(prefix), 0755); e != nil {
 		return e
 	}
@@ -111,14 +120,202 @@ func supported(name string) bool {
 	}
 	return false
 }
+func writeSourceRepairOutput(prefix string, r solver.SourceRepairResult) error {
+	for _, suffix := range []string{".dsh", ".dsh.gz"} {
+		if _, e := os.Stat(prefix + suffix); e == nil {
+			return fmt.Errorf("output prefix already has a DSH recipe; choose a new prefix for STL-only repair")
+		} else if !errors.Is(e, os.ErrNotExist) {
+			return e
+		}
+	}
+	if e := os.MkdirAll(filepath.Dir(prefix), 0755); e != nil {
+		return e
+	}
+	var stl bytes.Buffer
+	if e := solver.WriteSTL(&stl, r.Mesh); e != nil {
+		return e
+	}
+	if e := os.WriteFile(prefix+".stl", stl.Bytes(), 0644); e != nil {
+		return e
+	}
+	raw, e := json.MarshalIndent(r.Report, "", "  ")
+	if e != nil {
+		return e
+	}
+	if e = os.WriteFile(prefix+"-report.json", raw, 0644); e != nil {
+		return e
+	}
+	p := r.Report
+	fmt.Printf("%s: mode=%s source-derived=%v source-free=%v recipe-emitted=%v status=%s; %d -> %d triangles; no-reduce=%v; %d operations; unsupported=%v; elapsed=%.1f ms; STL=%d bytes; report=%s-report.json\n",
+		prefix, p.Mode, p.SourceDerived, p.SourceFree, p.RecipeEmitted, p.Status, p.InputTriangles, p.OutputTriangles, p.NoReduce, len(p.AppliedOperations), p.UnsupportedReasons, p.ElapsedMS, stl.Len(), prefix)
+	for _, f := range p.Residual {
+		fmt.Printf("  residual %s: count=%d supported=%v\n", f.Code, f.Count, f.Supported)
+	}
+	return nil
+}
+
+func sourceRepairOne(s solver.Scan, prefix string, detail int) (partial bool, err error) {
+	r, e := solver.RepairSourceTopologyWithOptions(s, solver.SourceRepairOptions{NoReduce: true, DetailSamples: detail})
+	if e != nil {
+		return false, e
+	}
+	if e = writeSourceRepairOutput(prefix, r); e != nil {
+		return false, e
+	}
+	return r.Report.Status == "partial", nil
+}
+
+func sourceCommand(args []string) int {
+	f := flag.NewFlagSet("source", flag.ExitOnError)
+	in := f.String("in", "", "input mesh file (STL/OBJ/PLY/JSON)")
+	out := f.String("out", "source-repaired", "output prefix")
+	noReduce := f.Bool("no-reduce", true, "repair topology without triangle reduction (only supported mode; output = repaired input)")
+	detail := f.Int("detail", 4096, "verification surface samples")
+	f.Parse(args)
+	if *in == "" {
+		log.Fatal("-in is required")
+	}
+	if !*noReduce {
+		log.Fatal("source repair currently supports only -no-reduce topology repair; triangle reduction is not implemented")
+	}
+	s, e := solver.LoadScan(*in, 1)
+	if e != nil {
+		log.Fatal(e)
+	}
+	partial, e := sourceRepairOne(s, *out, *detail)
+	if e != nil {
+		log.Fatal(e)
+	}
+	if partial {
+		return 2
+	}
+	return 0
+}
+
+func sourceFallbackOne(s solver.Scan, prefix string, detail int, reason string) (bool, error) {
+	r, e := solver.RepairSourceTopologyWithOptions(s, solver.SourceRepairOptions{NoReduce: true, DetailSamples: detail})
+	if e != nil {
+		return false, e
+	}
+	r.Report.FallbackReason = reason
+	r.Report.Warnings = append(r.Report.Warnings, "Reconstruction failed geometry validation; source fallback is not reduced and no recipe was emitted. "+reason)
+	if e = writeSourceRepairOutput(prefix, r); e != nil {
+		return false, e
+	}
+	return r.Report.Status == "partial", nil
+}
+
+// Try the already established source-detail simplifier before retaining the
+// original surface. Its full geometry gate remains unchanged. Neither
+// fallback may advertise a source-free recipe.
+func trySourceDetailFallback(s solver.Scan, o solver.BuildOptions, reason string) (solver.BuildResult, bool, string) {
+	if o.SourceDetail {
+		return solver.BuildResult{}, false, reason
+	}
+	// Automatic simplification is allowed only with an independently
+	// comparable original reference. The user's explicit source-detail
+	// mode remains available for inspecting locally repaired candidates.
+	w, _, err := solver.Normalize(s)
+	if err != nil {
+		return solver.BuildResult{}, false, reason + "; source reference: " + err.Error()
+	}
+	t := solver.TopologyOf(w.Position, w.Index)
+	fans, winding := solver.ManifoldFans(w.Index, len(w.Position)/3)
+	if t.NonManifold != 0 || t.Degenerate != 0 || t.DuplicateFaces != 0 || fans != 0 || winding != 0 || t.Components > 256 {
+		return solver.BuildResult{}, false, reason + "; original source topology is defective or ambiguous"
+	}
+	o.SourceDetail = true
+	o.DetailSamples = max(25000, o.DetailSamples)
+	r, e := solver.Build(s, o)
+	if e != nil {
+		return solver.BuildResult{}, false, reason + "; source-detail: " + e.Error()
+	}
+	if !r.Report.GeometryPassed || len(r.DSH) != 0 {
+		return solver.BuildResult{}, false, reason + "; source-detail geometry gate failed"
+	}
+	diag, err := solver.DiagnoseSourceTopology(w)
+	if err != nil || diag.TotalCrossings != 0 || solver.SourceNestedOrientationAmbiguous(diag) {
+		return solver.BuildResult{}, false, reason + "; original source has unresolved geometric intersections or ambiguous nesting"
+	}
+	for _, finding := range diag.Findings {
+		if finding.Code == solver.SourceCodeShellTouching || finding.Code == solver.SourceCodeShellIntersecting || finding.Code == solver.SourceCodeInvertedShell {
+			return solver.BuildResult{}, false, reason + "; original source has ambiguous shell relations"
+		}
+	}
+	r.Report.FallbackReason = reason
+	r.Report.Warnings = append(r.Report.Warnings, "Reconstruction failed geometry validation; using independently validated source-detail STL fallback. No DSH recipe was emitted.")
+	return r, true, reason
+}
+func safeFallbackOutput(s solver.Scan, o solver.BuildOptions, prefix string, detail int, reason string) (bool, error) {
+	if r, ok, why := trySourceDetailFallback(s, o, reason); ok {
+		fmt.Println("Safe source-detail fallback:", why)
+		return false, output(prefix, r)
+	} else {
+		return sourceFallbackOne(s, prefix, detail, why)
+	}
+}
 func pack(args []string, batch bool) {
 	f := flag.NewFlagSet("pack", flag.ExitOnError)
 	in := f.String("in", "", "input mesh file or folder")
 	out := f.String("out", "result", "output prefix or batch folder")
 	o := opts(f)
+	safeFallback := f.Bool("safe-fallback", false, "if reconstruction errors or fails geometry, try source-detail, then explicitly labeled source-only repair instead")
+	sourceRepair := f.Bool("source-repair", false, "source-derived topology repair only: no triangle reduction, no DSH curve recipe, labeled report")
+	noReduce := f.Bool("no-reduce", true, "with -source-repair: topology repair without triangle reduction (only supported mode)")
+	sourceDetail := f.Int("source-detail-samples", 4096, "with -source-repair: verification surface samples")
 	f.Parse(args)
 	if *in == "" {
 		log.Fatal("-in is required")
+	}
+	if *sourceRepair {
+		if o.SourceDetail {
+			log.Fatal("choose source repair or source-detail, not both")
+		}
+		if !*noReduce {
+			log.Fatal("source repair currently supports only -no-reduce topology repair; triangle reduction is not implemented")
+		}
+		if batch {
+			entries, e := os.ReadDir(*in)
+			if e != nil {
+				log.Fatal(e)
+			}
+			fail, partial := 0, false
+			for _, v := range entries {
+				if v.IsDir() || !supported(v.Name()) {
+					continue
+				}
+				p := filepath.Join(*in, v.Name())
+				s, e := solver.LoadScan(p, 1)
+				if e == nil {
+					var part bool
+					part, e = sourceRepairOne(s, filepath.Join(*out, v.Name()), *sourceDetail)
+					partial = partial || part
+				}
+				if e != nil {
+					log.Printf("%s: %v", p, e)
+					fail++
+				}
+			}
+			if fail > 0 {
+				os.Exit(1)
+			}
+			if partial {
+				os.Exit(2)
+			}
+			return
+		}
+		s, e := solver.LoadScan(*in, 1)
+		if e != nil {
+			log.Fatal(e)
+		}
+		partial, e := sourceRepairOne(s, *out, *sourceDetail)
+		if e != nil {
+			log.Fatal(e)
+		}
+		if partial {
+			os.Exit(2)
+		}
+		return
 	}
 	if batch {
 		entries, e := os.ReadDir(*in)
@@ -126,6 +323,7 @@ func pack(args []string, batch bool) {
 			log.Fatal(e)
 		}
 		fail := 0
+		partialFallback := false
 		for _, v := range entries {
 			if v.IsDir() || !supported(v.Name()) {
 				continue
@@ -135,7 +333,15 @@ func pack(args []string, batch bool) {
 			if e == nil {
 				var r solver.BuildResult
 				r, e = solver.Build(s, o.build())
-				if e == nil {
+				if *safeFallback && (e != nil || !r.Report.GeometryPassed) {
+					reason := "geometry gate failed"
+					if e != nil {
+						reason = e.Error()
+					}
+					var p bool
+					p, e = safeFallbackOutput(s, o.build(), filepath.Join(*out, v.Name()), *sourceDetail, reason)
+					partialFallback = partialFallback || p
+				} else if e == nil {
 					e = output(filepath.Join(*out, v.Name()), r)
 				}
 			}
@@ -147,6 +353,9 @@ func pack(args []string, batch bool) {
 		if fail > 0 {
 			os.Exit(1)
 		}
+		if partialFallback {
+			os.Exit(2)
+		}
 		return
 	}
 	s, e := solver.LoadScan(*in, 1)
@@ -154,6 +363,20 @@ func pack(args []string, batch bool) {
 		log.Fatal(e)
 	}
 	r, e := solver.Build(s, o.build())
+	if *safeFallback && (e != nil || !r.Report.GeometryPassed) {
+		reason := "geometry gate failed"
+		if e != nil {
+			reason = e.Error()
+		}
+		p, e := safeFallbackOutput(s, o.build(), *out, *sourceDetail, reason)
+		if e != nil {
+			log.Fatal(e)
+		}
+		if p {
+			os.Exit(2)
+		}
+		return
+	}
 	if e != nil {
 		log.Fatal(e)
 	}
@@ -254,6 +477,69 @@ func queryOptions(q url.Values) (solver.BuildOptions, error) {
 
 	return o, nil
 }
+
+type webSourceRepairResult struct {
+	Mesh         solver.Mesh               `json:"mesh"`
+	Source       *solver.Mesh              `json:"source,omitempty"`
+	SourceRepair solver.SourceRepairReport `json:"sourceRepair"`
+	STL          []byte                    `json:"stl"`
+}
+
+func buildWebSourceRepair(scan solver.Scan, detail int) (webSourceRepairResult, error) {
+	r, e := solver.RepairSourceTopologyWithOptions(scan, solver.SourceRepairOptions{NoReduce: true, DetailSamples: detail})
+	if e != nil {
+		return webSourceRepairResult{}, e
+	}
+	var stl bytes.Buffer
+	if e = solver.WriteSTL(&stl, r.Mesh); e != nil {
+		return webSourceRepairResult{}, e
+	}
+	out := webSourceRepairResult{Mesh: r.Mesh, SourceRepair: r.Report, STL: stl.Bytes()}
+	if len(scan.Index)/3 <= 250000 {
+		out.Source = &solver.Mesh{Position: scan.Position, Index: scan.Index, Vertices: len(scan.Position) / 3, Triangles: len(scan.Index) / 3}
+	}
+	return out, nil
+}
+func webBuild(scan solver.Scan, o solver.BuildOptions, q url.Values) (any, error) {
+	if raw := q.Get("source-repair"); raw != "" {
+		repair, e := strconv.ParseBool(raw)
+		if e != nil {
+			return nil, e
+		}
+		if repair {
+			if o.SourceDetail {
+				return nil, fmt.Errorf("choose source repair or source-detail, not both")
+			}
+			return buildWebSourceRepair(scan, o.DetailSamples)
+		}
+	}
+	r, e := solver.Build(scan, o)
+	if raw := q.Get("safe-fallback"); raw != "" {
+		fallback, parseErr := strconv.ParseBool(raw)
+		if parseErr != nil {
+			return nil, parseErr
+		}
+		if fallback && (e != nil || !r.Report.GeometryPassed) {
+			reason := "geometry gate failed"
+			if e != nil {
+				reason = e.Error()
+			}
+			if d, ok, why := trySourceDetailFallback(scan, o, reason); ok {
+				return d, nil
+			} else {
+				reason = why
+			}
+			f, err := buildWebSourceRepair(scan, o.DetailSamples)
+			if err != nil {
+				return nil, err
+			}
+			f.SourceRepair.FallbackReason = reason
+			f.SourceRepair.Warnings = append(f.SourceRepair.Warnings, "Reconstruction failed geometry validation; source fallback is not reduced and no recipe was emitted. "+reason)
+			return f, nil
+		}
+	}
+	return r, e
+}
 func serve(args []string) {
 	f := flag.NewFlagSet("serve", flag.ExitOnError)
 	port := f.Int("port", 48921, "local port")
@@ -309,7 +595,7 @@ func serve(args []string) {
 		if e != nil {
 			return e
 		}
-		q, e := solver.Build(s, o)
+		q, e := webBuild(s, o, r.URL.Query())
 		if e != nil {
 			return e
 		}
@@ -338,7 +624,7 @@ func serve(args []string) {
 		if e != nil {
 			return e
 		}
-		q, e := solver.Build(s, o)
+		q, e := webBuild(s, o, r.URL.Query())
 		if e != nil {
 			return e
 		}
@@ -384,8 +670,12 @@ func main() {
 		demo(args)
 	case "unpack":
 		unpack(args)
+	case "source":
+		if code := sourceCommand(args); code != 0 {
+			os.Exit(code)
+		}
 	case "help", "-h", "--help":
-		fmt.Println("deshimator [serve | pack | batch | demo | unpack]")
+		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source]")
 	default:
 		log.Fatal("unknown command; use 'help'")
 	}

@@ -216,7 +216,9 @@ type BuildReport struct {
 	Detail                                                              DetailReport
 	Passed                                                              bool // legacy geometry-only gate
 	GeometryPassed, TargetMet, Reduced, Accepted, SourceFree            bool
+	ReferenceDefective                                                  bool
 	Warnings                                                            []string
+	FallbackReason                                                      string `json:",omitempty"`
 	Transform                                                           CoordinateTransform
 	SourceUnitsP95                                                      float64
 	NormalizedTolerance                                                 float64
@@ -250,7 +252,11 @@ func finalizeBuildFlags(r *BuildResult) {
 	p.TargetMet = p.TriangleGoal > 0 && p.Output.Triangles <= p.TriangleGoal
 	p.Reduced = p.Output.Triangles < p.Input.Triangles
 	p.SourceFree = len(r.DSH) > 0 && p.Mode != "source-detail"
-	p.Accepted = p.GeometryPassed && p.TargetMet && p.Reduced
+	p.ReferenceDefective = p.ReferenceDefective || p.Input.NonManifold > 0 || p.Input.Degenerate > 0 || p.Input.DuplicateFaces > 0 || p.SourceInputCrossings > 0
+	p.Accepted = p.GeometryPassed && p.TargetMet && p.Reduced && !p.ReferenceDefective
+	if p.ReferenceDefective {
+		p.Warnings = append(p.Warnings, "Original reference has topology or geometric defects. Output fit/validity may be measured against cleaned input, but this is not a strict validated reproduction of an unambiguous original.")
+	}
 }
 func Build(input Scan, o BuildOptions) (BuildResult, error) {
 	if !finite(o.RelativeTolerance) || o.RelativeTolerance < 0 {

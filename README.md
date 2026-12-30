@@ -1,12 +1,12 @@
-# Deshimator 0.3.3 — general mesh reconstruction (research preview)
+# Deshimator 0.3.4 — general mesh reconstruction (research preview)
 
 A standalone, native Go tool for fitting compact oriented cubic spline
-measurements to a mesh and regenerating a new triangle surface. Version 0.3.3
+measurements to a mesh and regenerating a new triangle surface. Version 0.3.4
 also offers optional source-preserving STL simplification. No anatomical
 assumptions, training data, GPU inference, external service, or bundled
 source mesh. The examples are analytic surfaces generated on demand.
 
-See [release notes](RELEASE-NOTES.md) for scoped new features and limitations.
+See [release notes](RELEASE-NOTES.md) and [release verification](RELEASE-VALIDATION.md) for scoped changes, independent test results and limitations.
 
 ## Run the local app
 
@@ -39,6 +39,32 @@ Windows PowerShell: `go build -o deshimator.exe ./cmd/deshimator`
 then `./deshimator.exe serve`. It binds only to localhost. The local upload
 server uses a temporary file which is removed after the job, limits mesh
 uploads to 128 MiB and DSH uploads to 64 MiB, and handles one job at a time.
+
+## Safer source processing
+
+Choose **Inspect & repair source topology** in the browser (or use
+`deshimator source -in model.stl -out repaired`). This mode removes
+supported duplicate/degenerate seam artifacts, corrects exact
+T-junctions and unambiguous winding, and reports remaining problems.
+It preserves the source surface, does not decimate, and exports STL
+and a separate repair JSON, never a DSH recipe. It does not fill holes
+or repair arbitrary geometric intersections, merge shells, or invent
+missing geometry. Intentional planar open sheets are preserved, and
+ambiguous nested orientation is explicitly flagged. The CLI exits 2
+for provisional partial repairs; use their report before printing.
+Choose a fresh prefix; a pre-existing DSH recipe is not overwritten
+or silently reused.
+
+**Keep source if reconstruction fails geometry** is on by default in
+the browser (uncheck to inspect failed reconstruction candidates); CLI
+pack/batch uses opt-in `-safe-fallback`: first try the selected reconstruction
+mode; if it errors or fails geometry validation, try the existing source-detail
+simplifier with the same goals and denser validation. If that also fails,
+return a separately labeled source-only repair result. Neither emits DSH;
+only a verified source-detail result may claim reduction. Geometry
+passes that merely miss the triangle target are retained and clearly
+labeled. If even source repair is ambiguous, its output remains
+provisional. No default change to the organic curve path.
 
 ## Advanced goals and parameters
 Open **Advanced goals & parameters** in the sidebar. Settings persist in
