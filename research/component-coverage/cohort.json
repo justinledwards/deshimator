@@ -1,0 +1,609 @@
+[
+  {
+    "asset": "BarramundiFish",
+    "sourceTriangles": 3864,
+    "target": 1159,
+    "sourceSha256": "3453024cabc95e4551c54e39824bac50e06645f12553dac95ed31f3d16910daa",
+    "guard": {
+      "rc": 0,
+      "wall": 4.095886583000038,
+      "GeometryPassed": false,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": true,
+      "Output": {
+        "Vertices": 1210,
+        "Triangles": 2408,
+        "Edges": 3612,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 3,
+        "Euler": 6
+      },
+      "SourceUnitsP95": 0.00016361950044264158,
+      "SourceInputCrossings": 73
+    },
+    "components": {
+      "rc": 0,
+      "wall": 0.8984593719999339,
+      "ComponentCount": 3,
+      "VertexConnectedComponents": 3,
+      "ValidComponents": 3,
+      "ReducedComponents": 3,
+      "OutputTriangles": 2676,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": false,
+      "JointClearancePassed": false,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "asset": "ClearcoatWicker",
+    "sourceTriangles": 3072,
+    "target": 921,
+    "sourceSha256": "466d16d851070e030f38d3860ac7d0925809868b34d9223261867125a10f33ad",
+    "guard": {
+      "rc": 0,
+      "wall": 0.9146491080000487,
+      "GeometryPassed": true,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": false,
+      "Output": {
+        "Vertices": 1494,
+        "Triangles": 2984,
+        "Edges": 4476,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": 2
+      },
+      "SourceUnitsP95": 1.0681465371525771e-16,
+      "SourceInputCrossings": 0
+    },
+    "components": {
+      "rc": 0,
+      "wall": 0.33026726100001724,
+      "ComponentCount": 1,
+      "VertexConnectedComponents": 1,
+      "ValidComponents": 1,
+      "ReducedComponents": 1,
+      "OutputTriangles": 2984,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": true,
+      "JointClearancePassed": true,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0
+      ]
+    }
+  },
+  {
+    "asset": "IridescenceAbalone",
+    "sourceTriangles": 6036,
+    "target": 1810,
+    "sourceSha256": "5ccdde42f11bf9928c45f45b951c4f8d6f09d45c5183c24fd2cedd524abf5304",
+    "guard": {
+      "rc": 0,
+      "wall": 1.0406511569999566,
+      "GeometryPassed": false,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": true,
+      "Output": {
+        "Vertices": 2414,
+        "Triangles": 4840,
+        "Edges": 7260,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": -6
+      },
+      "SourceUnitsP95": 4.859605451222734e-05,
+      "SourceInputCrossings": 9
+    },
+    "components": {
+      "rc": 0,
+      "wall": 2.3106373750001694,
+      "ComponentCount": 1,
+      "VertexConnectedComponents": 1,
+      "ValidComponents": 1,
+      "ReducedComponents": 1,
+      "OutputTriangles": 5886,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": true,
+      "JointClearancePassed": true,
+      "CorrespondenceRepairs": 1,
+      "SourceCrossingsByPart": [
+        9
+      ]
+    }
+  },
+  {
+    "asset": "IridescentDishWithOlives",
+    "sourceTriangles": 24448,
+    "target": 7334,
+    "sourceSha256": "9db895544cc4133892995ed5d5649b31b8da38b84730b83bc459f515c3c69154",
+    "guard": {
+      "rc": 0,
+      "wall": 12.627245681999966,
+      "GeometryPassed": false,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": true,
+      "Output": {
+        "Vertices": 9823,
+        "Triangles": 19442,
+        "Edges": 29163,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 51,
+        "Euler": 102
+      },
+      "SourceUnitsP95": 0.0001124149238086471,
+      "SourceInputCrossings": 1951
+    },
+    "components": {
+      "rc": 0,
+      "wall": 53.92467617500006,
+      "ComponentCount": 51,
+      "VertexConnectedComponents": 51,
+      "ValidComponents": 51,
+      "ReducedComponents": 2,
+      "OutputTriangles": 22968,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": false,
+      "JointClearancePassed": false,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "asset": "brass_goblets",
+    "sourceTriangles": 9600,
+    "target": 2880,
+    "sourceSha256": "75aaa004214ffbe73362110c66ee04e5a1063383186caef4913ca1d683764c44",
+    "guard": {
+      "rc": 0,
+      "wall": 5.902233452000019,
+      "GeometryPassed": false,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": true,
+      "Output": {
+        "Vertices": 3544,
+        "Triangles": 7076,
+        "Edges": 10614,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 3,
+        "Euler": 6
+      },
+      "SourceUnitsP95": 9.93528163096967e-05,
+      "SourceInputCrossings": 128
+    },
+    "components": {
+      "rc": 2,
+      "wall": 59.113155690999974,
+      "ComponentCount": 3,
+      "VertexConnectedComponents": 3,
+      "ValidComponents": 2,
+      "ReducedComponents": 2,
+      "OutputTriangles": 5580,
+      "AllPartsValid": false,
+      "TargetMet": false,
+      "Reduced": false,
+      "JointAssemblyValid": false,
+      "JointClearancePassed": false,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0,
+        128,
+        0
+      ]
+    }
+  },
+  {
+    "asset": "brass_pot_01",
+    "sourceTriangles": 3760,
+    "target": 1128,
+    "sourceSha256": "5ca4e25b2dca1f66409c3737bcd8a1c0b305a44a9208f0af38112eb142a30269",
+    "guard": {
+      "rc": 0,
+      "wall": 1.1713633780000237,
+      "GeometryPassed": false,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": true,
+      "Output": {
+        "Vertices": 1632,
+        "Triangles": 3252,
+        "Edges": 4878,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 3,
+        "Euler": 6
+      },
+      "SourceUnitsP95": 5.00600958910265e-05,
+      "SourceInputCrossings": 648
+    },
+    "components": {
+      "rc": 0,
+      "wall": 0.8684801399999742,
+      "ComponentCount": 3,
+      "VertexConnectedComponents": 3,
+      "ValidComponents": 3,
+      "ReducedComponents": 3,
+      "OutputTriangles": 3444,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": false,
+      "JointClearancePassed": false,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "asset": "brass_pot_02",
+    "sourceTriangles": 3344,
+    "target": 1003,
+    "sourceSha256": "4f2b427fd09123fe1e20803d9447c39d3532743fcd1aa914d7705e9bc1a25424",
+    "guard": {
+      "rc": 0,
+      "wall": 1.9980289790000825,
+      "GeometryPassed": false,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": true,
+      "Output": {
+        "Vertices": 989,
+        "Triangles": 1966,
+        "Edges": 2949,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 3,
+        "Euler": 6
+      },
+      "SourceUnitsP95": 8.381945172121999e-05,
+      "SourceInputCrossings": 142
+    },
+    "components": {
+      "rc": 0,
+      "wall": 1.158557625000185,
+      "ComponentCount": 3,
+      "VertexConnectedComponents": 3,
+      "ValidComponents": 3,
+      "ReducedComponents": 3,
+      "OutputTriangles": 2486,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": false,
+      "JointClearancePassed": false,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "asset": "ceramic_vase_01",
+    "sourceTriangles": 10296,
+    "target": 3088,
+    "sourceSha256": "47c2ec5645b8209ca4e2cf7208f0fda9d4d5cce7663b6f63b6b806d75c2d896b",
+    "guard": {
+      "rc": 0,
+      "wall": 1.1027947400000357,
+      "GeometryPassed": true,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": false,
+      "Output": {
+        "Vertices": 3043,
+        "Triangles": 6082,
+        "Edges": 9123,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": 2
+      },
+      "SourceUnitsP95": 0.000110968220228932,
+      "SourceInputCrossings": 0
+    },
+    "components": {
+      "rc": 0,
+      "wall": 1.5075928380001642,
+      "ComponentCount": 1,
+      "VertexConnectedComponents": 1,
+      "ValidComponents": 1,
+      "ReducedComponents": 1,
+      "OutputTriangles": 6082,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": true,
+      "JointClearancePassed": true,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0
+      ]
+    }
+  },
+  {
+    "asset": "jug_01",
+    "sourceTriangles": 5770,
+    "target": 1731,
+    "sourceSha256": "cfff81a4e86bf081d682d205c9a14c71268bef924795ad1c5e51458b1491f9d8",
+    "guard": {
+      "rc": 0,
+      "wall": 0.9713793270000224,
+      "GeometryPassed": true,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": false,
+      "Output": {
+        "Vertices": 2377,
+        "Triangles": 4754,
+        "Edges": 7131,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": 0
+      },
+      "SourceUnitsP95": 4.944922908081643e-05,
+      "SourceInputCrossings": 0
+    },
+    "components": {
+      "rc": 0,
+      "wall": 0.8379856080000536,
+      "ComponentCount": 1,
+      "VertexConnectedComponents": 1,
+      "ValidComponents": 1,
+      "ReducedComponents": 1,
+      "OutputTriangles": 4754,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": true,
+      "JointClearancePassed": true,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0
+      ]
+    }
+  },
+  {
+    "asset": "plastic_bottle_gallon",
+    "sourceTriangles": 13728,
+    "target": 4118,
+    "sourceSha256": "b5170e29175ff14b326d55bb7ca7696b587bd838545c78cc7f0bed9da47cc02d",
+    "guard": {
+      "rc": 0,
+      "wall": 1.3984856980000586,
+      "GeometryPassed": true,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": false,
+      "Output": {
+        "Vertices": 2232,
+        "Triangles": 4464,
+        "Edges": 6696,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": 0
+      },
+      "SourceUnitsP95": 9.204288130929435e-05,
+      "SourceInputCrossings": 0
+    },
+    "components": {
+      "rc": 0,
+      "wall": 1.4943882600000506,
+      "ComponentCount": 1,
+      "VertexConnectedComponents": 1,
+      "ValidComponents": 1,
+      "ReducedComponents": 1,
+      "OutputTriangles": 4464,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": true,
+      "JointClearancePassed": true,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0
+      ]
+    }
+  },
+  {
+    "asset": "tea_set_01",
+    "sourceTriangles": 40296,
+    "target": 12088,
+    "sourceSha256": "fbbbe7f460888f787cdd01c9da99ada31d295f9a2a3354321349bf83e79a25e7",
+    "guard": {
+      "rc": 0,
+      "wall": 7.3368341659997895,
+      "GeometryPassed": false,
+      "TargetMet": true,
+      "Accepted": false,
+      "ReferenceDefective": true,
+      "Output": {
+        "Vertices": 6052,
+        "Triangles": 12088,
+        "Edges": 18132,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 10,
+        "Euler": 8
+      },
+      "SourceUnitsP95": 0.00012801485871418531,
+      "SourceInputCrossings": 443
+    },
+    "components": {
+      "rc": 0,
+      "wall": 5.242980003999946,
+      "ComponentCount": 10,
+      "VertexConnectedComponents": 10,
+      "ValidComponents": 10,
+      "ReducedComponents": 10,
+      "OutputTriangles": 23270,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": false,
+      "JointClearancePassed": false,
+      "CorrespondenceRepairs": 0,
+      "SourceCrossingsByPart": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "asset": "wooden_bowl_01",
+    "sourceTriangles": 14122,
+    "target": 4236,
+    "sourceSha256": "c8adb4bbcc602e91dd02ba56d98021e9b9da0bf539446aebfd99fa738740060a",
+    "guard": {
+      "rc": 0,
+      "wall": 3.0400831300000846,
+      "GeometryPassed": false,
+      "TargetMet": false,
+      "Accepted": false,
+      "ReferenceDefective": true,
+      "Output": {
+        "Vertices": 4296,
+        "Triangles": 8588,
+        "Edges": 12882,
+        "Boundary": 0,
+        "NonManifold": 0,
+        "Degenerate": 0,
+        "DuplicateFaces": 0,
+        "Components": 1,
+        "Euler": 2
+      },
+      "SourceUnitsP95": 9.496440056269907e-05,
+      "SourceInputCrossings": 2
+    },
+    "components": {
+      "rc": 0,
+      "wall": 4.254060815999992,
+      "ComponentCount": 1,
+      "VertexConnectedComponents": 1,
+      "ValidComponents": 1,
+      "ReducedComponents": 1,
+      "OutputTriangles": 13820,
+      "AllPartsValid": true,
+      "TargetMet": false,
+      "Reduced": true,
+      "JointAssemblyValid": true,
+      "JointClearancePassed": true,
+      "CorrespondenceRepairs": 1,
+      "SourceCrossingsByPart": [
+        2
+      ]
+    }
+  }
+]
