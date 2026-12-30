@@ -86,3 +86,30 @@ These have reproducible positive and negative tests; retain opt-in settings unti
 - Standalone Codex learned retry/edge ranker experiment archived (base 36ebe97). Same-slot synthetic strict ties deterministic 12/32, geometry 18/32 vs 14/32. External 40-row strict remains 2/40, geometry 11/40 vs 10/40; no promotion. Local equal-candidate edge ranking reduces positive residual increment 13.2%, 25/32 improved. Fresh Go tests, independent stock same-machine 40/40 STL equality, model retraining and local ranking audit verified; recipe encoding/cross-machine build hash parity remains unresolved. [Frozen comparison and reproducible models](research/learned-policy/README.md). Hermes independently evaluated the earlier geometry classifier: 40/43 labelled synthetic patches vs 35/43 RMS, but 0/3 mixed rims; use only as scheduling prior. [Independent report](research/classifier/independent-hermes/REPORT-classifier-0817e22.md).
 
 - General-model geometry-before-reduction diagnostic: 25 cases × 4 arms, no forced reduction. Fine field 9/25 source-faithful geometry (0/25 default, 1/25 AutoRemesher reference, 18/25 source-derived fallback); 15/25 fine fit gates, topology remains obstacle. 25/25 exact replay for each field; output counts not comparable. Wider support and complete-cells did not restore box/cavity topology. [Independent 25-model report and evaluator](research/holdouts/general-geometry/REPORT.md).
+
+## 19:51 ET checkpoint — geometry-first and fast feature decisions
+Main remains 0.3.2 (`943c213`); release candidate unchanged. Research
+`6f96bf7` has the following tested additions. Justin's product boundary:
+keep the successful organic/open-mesh path as a separate, explicit option;
+do not force it into CAD-like solid reconstruction. Novel CAD algorithms
+remain a goal, but valid source ingestion, independently checked geometry,
+and honest abstention are the floor.
+
+| Status | Item | Verified evidence / next required gate |
+|---|---|---|
+| [ ] Port candidate, diagnosis/repair only | Conservative deterministic source topology repair | [M3 audit](research/holdouts/source-topology-repair/M3-AUDIT.md): 1/7 dirty refs fully repaired, 4 partial, 2 refused. All seven idempotent, bounds unchanged. Never certify partial outputs; web/CLI exposure and tests before release. |
+| [ ] Port candidate, diagnostic | Exact-filtered geometric intersection localization | [Source intersections](research/holdouts/source-intersections/README.md): 24 synthetic cases validated on Linux and M3, all seven CC0 residual counts verified. Distinguish proper crossings, contacts and near contacts. Does not fix remaining general self-intersections. |
+| [ ] Experimental explicit source-derived mode | Exact orthogonal solid union | 10 exact / 7 refusal fixtures, cavities preserved; no arbitrary triangle-mesh Boolean. Must be explicit; no union/drop on default. |
+| [ ] Experimental alternate closed-solid mode | Measured sign witness + MLS | [17/17 topology, 15/17 geometry](research/holdouts/sign-witness/REPORT.md) vs fine baseline 8/17; measured occupancy explicitly stored, not pure curves. No reduction claim. |
+| [ ] Experimental closed-solid curve mode | Curve-inferred occupancy, no serialized source bits/triangles | [17/17 topology/exact replay, 14/17 geometry](research/holdouts/curve-witness/REPORT.md); 8 dirty/open refusals. Separate organic path. Independent challenge cases expose nested outward semantics and sub-resolution thickness; guard and stable replay test underway. |
+| [ ] Research-only, optional | Bounds/crease/plane-aware QEM | [Measured-sign](research/holdouts/sign-witness/BOUNDS-FEATURES.md) 11/17 geometry, 3 strict; [curve-only planes](research/holdouts/curve-witness/PLANAR-REDUCTION.md) 10 geometry, 2 strict and full topology. No universal reduction improvement. Need adaptive local error/feature-preserving simplification and analytic dispatch. |
+| [ ] Research diagnostic | Multiscale Hilbert ray probe | [75 runs](research/holdouts/hilbert-probe/REPORT.md): balanced coverage but thin plate nearly missed; full ray map better at comparable ray-query cost. Use adaptive orientation/local scheduling; do not use Hilbert path as geometry. |
+| [ ] Research candidate | Fast exact graph feasibility branch | [1008/1008 matching Dijkstra decisions](research/holdouts/feature-routing/REPORT.md), 6.94x query-only speed, 86.5% fewer popped states. Chain/cycle indexed O(1) accept 43 cases, landmarks not worth cost for short batches. Needs actual supported guide paths, fit and independent curve holdouts. No claim of full geometry. |
+
+Before release: audit the existing organic regression corpus separately
+(especially the 106 held-out ear results), preserve format/import
+compatibility and default behavior unless deliberately promoted, and
+give explicit mode/provenance/geometry/budget diagnostics. Generic
+closed-solid and CAD feature reconstruction are still research, not
+a single reliable universal simplifier. Hermes is testing actual graph
+guide extraction; Codex max task queued for quota reset.
