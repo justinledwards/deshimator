@@ -747,7 +747,7 @@ func serve(args []string) {
 	server := &http.Server{Addr: address, Handler: guard, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
 	log.Fatal(server.ListenAndServe())
 }
-func main() {
+func nativeMain() {
 	if len(os.Args) == 1 {
 		serve(nil)
 		return

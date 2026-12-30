@@ -1,8 +1,10 @@
+import {apiFetch,isWasm} from './wasm-client.mjs';
 import * as T from'three';import{OrbitControls}from'./vendor/OrbitControls.js';
 const $=id=>document.getElementById(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,3000);
 scene.background=new T.Color('#222f35');const renderer=new T.WebGPURenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').append(renderer.domElement);await renderer.init();
 scene.add(new T.HemisphereLight(0xffffff,0x486160,2.2));for(let [p,c,intensity]of [[[60,70,110],0xffeee0,3],[[-80,20,-90],0xb9e1ff,1.4]]){let light=new T.DirectionalLight(c,intensity);light.position.set(...p);scene.add(light)}
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;new ResizeObserver(()=>{let v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix();if(group)fit()}).observe($('view'));renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+if(isWasm){$('local').textContent='● Browser WASM · no upload';document.querySelector('header small').textContent='Curve-based mesh reconstruction · WASM preview';$('assembly-notice').querySelector('p:last-child').textContent='Separate parts retain their original positions. Boolean merge is unavailable in this browser preview.';}
 let file=null,current=null,group=null,wire=false,yaw=0,pitch=0,busy=false,assemblyDecision=null,serial=0,dist=320,links=[];
 const format=(v,d=2)=>Number.isFinite(v)?Number(v.toFixed(d)).toLocaleString():'—';const byte=v=>v>=1048576?(v/1048576).toFixed(2)+' MiB':v>=1024?(v/1024).toFixed(1)+' KiB':v+' B';
 function fit(){let wide=!!current?.source,aspect=Math.max(.2,camera.aspect);dist=Math.max(200,(wide?240:110)/(2*Math.tan(camera.fov*Math.PI/360)*aspect)*1.1);controls.target.set(0,0,0);camera.position.set(0,0,dist);controls.update()}
@@ -38,11 +40,11 @@ $('precision').onclick=()=>{setSettings({...defaults,'target':16000,'goal-units'
 async function run(kind=null,choice=null){if(busy)return;if(kind){assemblyDecision=null;$('assembly-notice').hidden=true;}updateMixedOptions();if(!kind&&!file)return;for(let f of settingFields){if(!f.checkValidity()){$('advanced').open=true;f.reportValidity();return}}persist();busy=true;let t=++serial;$('busy').classList.add('running');$('run').disabled=true;for(let b of document.querySelectorAll('[data-demo]'))b.disabled=true;$('status').textContent='Processing locally…';let q=settings(),base,fileImport=false;
  try{let path,body;if(kind){q.set('kind',kind);path='/api/demo';base=kind}else{body=file;base=file.name.replace(/\.(dsh(\.gz)?|stl|obj|ply|json)$/i,'');fileImport=/\.dsh(\.gz)?$/i.test(file.name);path=fileImport?'/api/import':'/api/reconstruct';q.set('name',file.name)}if(!kind&&!fileImport&&!choice&&!$('source-repair').checked){
  const qi=new URLSearchParams(q);qi.set('assembly-inspect','true');
- const check=await fetch(path+'?'+qi,{method:'POST',body});if(!check.ok)throw Error(await check.text());
+ const check=await apiFetch(path+'?'+qi,{method:'POST',body});if(!check.ok)throw Error(await check.text());
  const a=await check.json();if(t!==serial)return;
  if(a.preview.components>1){assemblyDecision={file:body};$('downloads').replaceChildren();$('metrics').replaceChildren();$('warnings').textContent='';for(let u of links)URL.revokeObjectURL(u);links=[];$('assembly-notice').hidden=false;$('assembly-summary').textContent=a.preview.components+' parts · '+a.preview.overlaps+' intersecting pairs · '+a.preview.touches+' touching · '+a.preview.nested+' potentially nested. '+(a.preview.nested?'Nested cavities are ambiguous; no independent solve is allowed.':'Orange markers show detected conflict locations.');$('assembly-keep').disabled=!!a.preview.nested;$('assembly-merge').hidden=!a.mergeAvailable||!a.preview.overlaps||!!a.preview.nested||!!a.preview.touches;$('status').textContent='Choose how to handle the assembly before solving.';if(a.mesh){current={mesh:a.mesh,preview:a.preview};draw(true);$('legend').textContent='Original assembly · orange conflict witnesses';}return;}
  }if(choice)q.set('assembly-choice',choice);
- let res=await fetch(path+'?'+q,{method:'POST',body});if(!res.ok)throw Error(await res.text());let r=await res.json();if(t===serial){yaw=0;pitch=kind==="torus"?-Math.PI/3:0;show(r,base,fileImport?file:null)}}
+ let res=await apiFetch(path+'?'+q,{method:'POST',body});if(!res.ok)throw Error(await res.text());let r=await res.json();if(t===serial){yaw=0;pitch=kind==="torus"?-Math.PI/3:0;show(r,base,fileImport?file:null)}}
  catch(e){$('status').textContent=e.message;$('status').className='warn'}
  finally{busy=false;$('busy').classList.remove('running');$('run').disabled=!file;for(let b of document.querySelectorAll('[data-demo]'))b.disabled=false}
 }

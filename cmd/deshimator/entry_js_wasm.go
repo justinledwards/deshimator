@@ -1,0 +1,122 @@
+package main
+
+import (
+	"bytes"
+	"deshimator/solver"
+	"encoding/json"
+	"fmt"
+	"net/url"
+	"syscall/js"
+)
+
+const wasmMaxBytes = 32 << 20
+const wasmMaxTriangles = 250000
+
+type wasmResponse struct {
+	Body  any    `json:"body,omitempty"`
+	Error string `json:"error,omitempty"`
+}
+
+func wasmWrite(v wasmResponse) string {
+	b, e := json.Marshal(v)
+	if e != nil {
+		return `{"error":"cannot serialize response"}`
+	}
+	return string(b)
+}
+func wasmRequest(this js.Value, args []js.Value) (ret any) {
+	defer func() {
+		if e := recover(); e != nil {
+			ret = wasmWrite(wasmResponse{Error: fmt.Sprint("WASM solve refused: ", e)})
+		}
+	}()
+	fail := func(e error) string { return wasmWrite(wasmResponse{Error: e.Error()}) }
+	ok := func(v any) string { return wasmWrite(wasmResponse{Body: v}) }
+	if len(args) != 2 {
+		return fail(fmt.Errorf("expected URL and Uint8Array"))
+	}
+	u, e := url.Parse(args[0].String())
+	if e != nil {
+		return fail(e)
+	}
+	n := args[1].Get("byteLength").Int()
+	if n < 0 || n > wasmMaxBytes {
+		return fail(fmt.Errorf("WASM input exceeds 32 MiB preview limit"))
+	}
+	raw := make([]byte, n)
+	if js.CopyBytesToGo(raw, args[1]) != n {
+		return fail(fmt.Errorf("incomplete input"))
+	}
+	q := u.Query()
+	o, e := queryOptions(q)
+	if e != nil {
+		return fail(e)
+	}
+	switch u.Path {
+	case "/api/import":
+		r, c, e := readDSH(bytes.NewReader(raw))
+		if e != nil {
+			return fail(e)
+		}
+		var stl bytes.Buffer
+		if e = solver.WriteSTL(&stl, r.Mesh); e != nil {
+			return fail(e)
+		}
+		return ok(map[string]any{"mesh": r.Mesh, "stl": stl.Bytes(), "config": c, "imported": true, "solveMs": r.TotalMS, "stream": r.Stream})
+	case "/api/demo":
+		s, e := solver.Demo(q.Get("kind"))
+		if e != nil {
+			return fail(e)
+		}
+		r, e := webBuild(s, o, q)
+		if e != nil {
+			return fail(e)
+		}
+		return ok(r)
+	case "/api/reconstruct":
+		name := q.Get("name")
+		if !supported(name) {
+			return fail(fmt.Errorf("unsupported source mesh"))
+		}
+		s, e := solver.LoadScanReader(name, bytes.NewReader(raw), 1)
+		if e != nil {
+			return fail(e)
+		}
+		if len(s.Index)/3 > wasmMaxTriangles {
+			return fail(fmt.Errorf("WASM preview limited to 250,000 input triangles"))
+		}
+		if q.Get("assembly-inspect") == "true" {
+			p, e := solver.InspectAssembly(s)
+			if e != nil {
+				return fail(e)
+			}
+			out := map[string]any{"preview": p, "mergeAvailable": false}
+			if p.Components > 1 {
+				out["mesh"] = solver.Mesh{Position: s.Position, Index: s.Index, Vertices: len(s.Position) / 3, Triangles: len(s.Index) / 3}
+			}
+			return ok(out)
+		}
+		if q.Get("assembly-choice") == "merge" {
+			return fail(fmt.Errorf("native Boolean union unavailable in browser preview"))
+		}
+		if q.Get("assembly-choice") != "" {
+			r, e := webComponentAssembly(s, o, q)
+			if e != nil {
+				return fail(e)
+			}
+			return ok(r)
+		}
+		r, e := webBuild(s, o, q)
+		if e != nil {
+			return fail(e)
+		}
+		return ok(r)
+	default:
+		return fail(fmt.Errorf("unknown browser solver endpoint"))
+	}
+}
+func main() {
+	js.Global().Set("deshimatorWebRequest", js.FuncOf(wasmRequest))
+	js.Global().Set("deshimatorWasmReady", true)
+	select {}
+}

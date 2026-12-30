@@ -34,8 +34,19 @@ func LoadScan(path string, scale float64) (Scan, error) {
 		return Scan{}, e
 	}
 	defer f.Close()
+	return LoadScanReader(path, f, scale)
+}
+
+// LoadScanReader uses an in-memory seekable input in browser/WebAssembly
+// environments, as well as the native file-backed reader. The filename
+// is used only to identify format.
+func LoadScanReader(name string, f io.ReadSeeker, scale float64) (Scan, error) {
+	if scale <= 0 || !finite(scale) {
+		return Scan{}, fmt.Errorf("scale must be positive")
+	}
 	var s Scan
-	switch strings.ToLower(filepath.Ext(path)) {
+	var e error
+	switch strings.ToLower(filepath.Ext(name)) {
 	case ".json":
 		e = json.NewDecoder(f).Decode(&s)
 	case ".ply":
@@ -111,7 +122,7 @@ func readOBJ(r io.Reader) (Scan, error) {
 	}
 	return s, sc.Err()
 }
-func readSTL(f *os.File) (Scan, error) {
+func readSTL(f io.ReadSeeker) (Scan, error) {
 	var s Scan
 	lookup := map[Vec]int{}
 	vertex := func(p Vec) int {
@@ -123,14 +134,17 @@ func readSTL(f *os.File) (Scan, error) {
 		lookup[p] = i
 		return i
 	}
-	st, e := f.Stat()
+	size, e := f.Seek(0, io.SeekEnd)
 	if e != nil {
+		return s, e
+	}
+	if _, e = f.Seek(0, io.SeekStart); e != nil {
 		return s, e
 	}
 	var header [84]byte
 	if _, e = io.ReadFull(f, header[:]); e == nil {
 		n := binary.LittleEndian.Uint32(header[80:])
-		if int64(n)*50+84 == st.Size() {
+		if int64(n)*50+84 == size {
 			var raw [50]byte
 			for i := uint32(0); i < n; i++ {
 				if _, e = io.ReadFull(f, raw[:]); e != nil {
