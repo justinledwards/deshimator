@@ -18,6 +18,9 @@ details{border:1px solid var(--rule);border-radius:6px;margin-top:12px;padding:1
 <label class="check"><input data-setting id="skip-source-unfold" type="checkbox"> Skip automatic bounded defect repair</label>
 <label class="check"><input data-setting id="source-optimal-qem" type="checkbox"> Optimal vertex placement (experimental)</label>
 <label class="check"><input data-setting id="source-heap-simplify" type="checkbox"> Incremental priority queue (experimental; more memory, often better detail)</label>
+<label class="check"><input data-setting id="source-coaxial-fillets" type="checkbox"> Preserve circular fillets and inspect stock/output facets (experimental)</label>
+<div class="row"><label>Max circular flat (source units, 0 off)<input data-setting id="source-circular-max-flat" type="number" min="0" step="any" value="0"></label><label>Max circular flat (% of stock, 0 off)<input data-setting id="source-circular-flat-percent" type="number" min="0" step="any" value="0"></label></div>
+<p class="hint">If both are set, the stricter per-feature limit wins. Orange marks the largest sampled stock chord; cyan marks the output. A detected feature may miss the limit when the source or triangle budget is insufficient. Undetected features are not certified.</p>
 <label class="check"><input data-setting id="source-planar-regions" type="checkbox"> Exact planar patch reduction (experimental)</label>
 <label class="check"><input data-setting id="source-planar-near" type="checkbox"> Allow near-planar patches (experimental; requires planar reduction)</label>
 <p class="hint">For higher quality try optimal placement and the incremental priority queue together. These options can miss the target or take longer; validation gates remain active.</p>

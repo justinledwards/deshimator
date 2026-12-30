@@ -339,6 +339,12 @@ func (s *heapState) checkPoint(a, b int, point Vec) bool {
 		if hasA && hasB {
 			return true
 		}
+		if len(s.c.CircularFaceGuards) == len(s.faces) {
+			g := s.c.CircularFaceGuards[fi]
+			if g.Limit > 0 && g.width(neu) > g.Limit*(1+1e-6) {
+				return false
+			}
+		}
 		n := cross(sub(neu[1], neu[0]), sub(neu[2], neu[0]))
 		o := cross(sub(old[1], old[0]), sub(old[2], old[0]))
 		return norm(n) >= 1e-7 && dot(unit(n), unit(o)) >= s.c.MinDot
@@ -617,6 +623,11 @@ func SimplifyHeap(mesh Mesh, c SimplifyConfig) Mesh {
 		if len(list) != 2 {
 			s.ext[k[0]] = true
 			s.ext[k[1]] = true
+		}
+	}
+	if len(c.LockVertices) == len(s.ext) {
+		for i, locked := range c.LockVertices {
+			s.ext[i] = s.ext[i] || locked
 		}
 	}
 	s.stats.InitialTriangles = len(F)

@@ -61,6 +61,12 @@ func prepareSourceDetail(input Scan, o BuildOptions) (sourceDetailPrep, error) {
 
 func prepareSourceDetailCached(input Scan, o BuildOptions, cache *treeCache) (sourceDetailPrep, error) {
 	var prep sourceDetailPrep
+	if !finite(o.SourceCircularMaxFlat) || !finite(o.SourceCircularFlatPercent) || o.SourceCircularMaxFlat < 0 || o.SourceCircularFlatPercent < 0 {
+		return prep, fmt.Errorf("invalid circular flat target")
+	}
+	if o.SourceCircularMaxFlat > 0 || o.SourceCircularFlatPercent > 0 {
+		o.SourceCoaxialFillets = true
+	}
 	s, tr, e := Normalize(input)
 	if e != nil {
 		return prep, e
@@ -258,6 +264,14 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 		}
 	}
 	planarStats := base.Planar
+	var filletReport *CircularFilletReport
+	var locked []bool
+	if o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets {
+		var r CircularFilletReport
+		locked, r = circularFilletLocksConfigured(base, o.SourceCircularFilletBands || o.SourceCoaxialFillets, max(0, o.Target/8), o.SourceCoaxialFillets, o.SourceCircularMaxFlat/tr.Scale, o.SourceCircularFlatPercent)
+		filletReport = &r
+	}
+	guards := circularFaceGuards(base, filletReport)
 	weights := []float64{0}
 	if o.SourceFeatureWeight > 0 {
 		weights = append(weights, o.SourceFeatureWeight)
@@ -276,9 +290,9 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	attempts := 0
 	for _, w := range weights {
 		tic := time.Now()
-		cfg := SimplifyConfig{Rounds: 180, MaxTriangles: o.Target, MaxError: o.SourceCollapseError, MaxEdge: 40, MinDot: .92, FeatureAngle: o.SourceFeatureAngle, FeatureWeight: w, Optimal: o.SourceOptimalQEM}
+		cfg := SimplifyConfig{Rounds: 180, MaxTriangles: o.Target, MaxError: o.SourceCollapseError, MaxEdge: 40, MinDot: .92, FeatureAngle: o.SourceFeatureAngle, FeatureWeight: w, Optimal: o.SourceOptimalQEM, LockVertices: locked, CircularFaceGuards: guards}
 		var m Mesh
-		if o.SourceHeapSimplify {
+		if o.SourceHeapSimplify || o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets {
 			m = SimplifyHeap(base, cfg)
 		} else {
 			m = Simplify(base, cfg)
@@ -355,7 +369,13 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	if e := WriteSTL(&stl, best); e != nil {
 		return out, e
 	}
+	if filletReport != nil {
+		finishCircularFlatAudit(filletReport, normBest, o.SourceCircularMaxFlat/tr.Scale, o.SourceCircularFlatPercent)
+	}
 	warnings := []string{"Source-detail simplification preserves source triangles rather than reconstructing splines; STL export only, no DSH curve recipe."}
+	if filletReport != nil && filletReport.FlatRequested && !filletReport.FlatTargetMet {
+		warnings = append(warnings, "Requested circular flat length was not verified on every detected feature; this candidate is provisional for that constraint.")
+	}
 	if original != ref {
 		warnings = append(warnings, "Input exact duplicates and collinear seam defects were cleaned; topology is compared to cleaned input and distance to original.")
 	}
@@ -377,7 +397,7 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	if best.Triangles > o.Target {
 		warnings = append(warnings, "Collapse guards stopped above the triangle target.")
 	}
-	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{SourcePlacement: best.Placement, SourceHeap: best.Heap, SourcePlanar: planarStats, SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
+	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{SourcePlacement: best.Placement, SourceHeap: best.Heap, SourcePlanar: planarStats, SourceCircularFillets: filletReport, SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
 	finalizeBuildFlags(&out)
 	out.Source = sourcePreview(s, tr, original)
 	return out, nil
