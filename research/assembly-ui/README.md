@@ -142,3 +142,12 @@ existing rim samples preserved unchanged; no claim of rim alignment).
 Independent forward P95 0.001776058 vs prior 0.001776511 source units;
 reverse P95 0.001783706 vs prior 0.001764534. Comparable, not a demonstrated
 accuracy improvement. Use only opt-in until broader comparative evidence.
+
+Native helper build recipe verified on Linux x86_64 (system GCC 15) and
+Apple silicon (Apple Clang 21). All five successful real union STL
+outputs match by SHA-256 across the two machines; both refuse the same
+invalid bananas input. Independent Linux exact topology audit confirms
+zero open/nonmanifold/degenerate/winding/fan/crossing/contact defects for
+all five. Mac Go executable loads sibling helper automatically and
+retains the same occupancy and exterior checks. Windows native package
+remains untested.
