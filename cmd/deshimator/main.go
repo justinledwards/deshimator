@@ -279,12 +279,30 @@ func pack(args []string, batch bool) {
 	in := f.String("in", "", "input mesh file or folder")
 	out := f.String("out", "result", "output prefix or batch folder")
 	o := opts(f)
+	geometryFirst := f.Bool("geometry-first", false, "experimental closed-shell GF1, target 0 defers reduction, positive targets enable validated feedback")
 	sourceRepair := f.Bool("source-repair", false, "source-derived topology repair only: no triangle reduction, no DSH curve recipe, labeled report")
-	noReduce := f.Bool("no-reduce", true, "with -source-repair: topology repair without triangle reduction (only supported mode)")
+	noReduce := f.Bool("no-reduce", true, "explicitly defer reduction with -geometry-first, required with -source-repair")
 	sourceDetail := f.Int("source-detail-samples", 4096, "with -source-repair: verification surface samples")
 	f.Parse(args)
 	if *in == "" {
 		log.Fatal("-in is required")
+	}
+	if *geometryFirst {
+		var deferBudget bool
+		f.Visit(func(v *flag.Flag) {
+			switch v.Name {
+			case "geometry-first", "in", "out", "target", "detail", "tolerance", "goal-units", "relative-goal":
+			case "no-reduce":
+				deferBudget = *noReduce
+			default:
+				log.Fatalf("-%s cannot be combined with -geometry-first", v.Name)
+			}
+		})
+		code := packGeometry(*in, *out, batch, solver.GeometryOptions{Target: o.Target, RelativeGoal: o.RelativeTolerance, AbsoluteGoal: o.AbsoluteTolerance, Tolerance: o.Tolerance, Detail: o.DetailSamples, NoReduce: deferBudget})
+		if code != 0 {
+			os.Exit(code)
+		}
+		return
 	}
 	if *sourceRepair {
 		if !*noReduce {
@@ -429,7 +447,7 @@ func unpack(args []string) {
 	if e != nil {
 		log.Fatal(e)
 	}
-	if e = solver.WriteSTL(w, r.Mesh); e != nil {
+	if e = r.WriteSTL(w); e != nil {
 		log.Fatal(e)
 	}
 	w.Close()
@@ -589,6 +607,8 @@ func main() {
 	switch os.Args[1] {
 	case "serve":
 		serve(args)
+	case "graph":
+		graphCommand(args)
 	case "pack":
 		pack(args, false)
 	case "batch":
@@ -610,7 +630,7 @@ func main() {
 			os.Exit(code)
 		}
 	case "help", "-h", "--help":
-		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source | source-union | intersections]")
+		fmt.Println("deshimator [serve | pack | graph | batch | demo | unpack | source | source-union | intersections]")
 	default:
 		log.Fatal("unknown command; use 'help'")
 	}

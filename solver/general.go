@@ -201,6 +201,7 @@ type BuildOptions struct {
 	PlanarReserve                                                                   int
 }
 type BuildReport struct {
+	Geometry                                                            *GeometryAudit `json:",omitempty"`
 	BoundaryTrimApplied                                                 bool
 	SourceBoundaryLoops, OutputBoundaryLoops, OutputBoundaryBadVertices int
 	SourceInputCrossings                                                int // -1 if invalid topology precludes a solid-volume check

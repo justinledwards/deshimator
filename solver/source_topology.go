@@ -1015,7 +1015,9 @@ func sourceConnectivity(faces [][3]int, edgeInc map[edgeKey][]sourceEdgeInc) (So
 		}
 	}
 	for _, inc := range edgeInc {
-		if len(inc) != 2 || inc[0].face == inc[1].face {
+		// A collapsed edge has no direction. Two A->A incidences
+		// cannot establish an opposite-directed manifold adjacency.
+		if len(inc) != 2 || inc[0].face == inc[1].face || inc[0].a == inc[0].b {
 			continue
 		}
 		if inc[0].a == inc[1].b && inc[0].b == inc[1].a {

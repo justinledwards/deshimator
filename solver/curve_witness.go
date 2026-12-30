@@ -90,6 +90,10 @@ func rasterCurvePlane(p curvePlane, origin [2]float64, dims [2]int, step float64
 // At least two axes are required. Planes need not be composed of a single
 // closed curve: measured arcs share endpoints and parity integrates them.
 func InferCurveWitness(r Recipe, c Config) (*SignWitness, error) {
+	return inferCurveWitness(r, c, nil)
+}
+
+func inferCurveWitness(r Recipe, c Config, audit *SignAudit) (*SignWitness, error) {
 	if c.SignWitness != nil {
 		return nil, fmt.Errorf("curve inference expects no stored witness")
 	}
@@ -224,8 +228,23 @@ func InferCurveWitness(r Recipe, c Config) (*SignWitness, error) {
 		}
 		inside := votes[i] < 0
 		if int(counts[i]) != axes || int(math.Abs(float64(votes[i]))) != axes {
+			if audit != nil {
+				audit.Disagreement++
+				if votes[i] == 0 {
+					audit.Tied++
+				}
+			}
 			val, dist := spatial.query(p, &work)
 			if finite(val) && ((math.Abs(val) < c.Step*.8 && dist < c.Support*.7) || votes[i] == 0) {
+				if audit != nil {
+					audit.OrientedDecisions++
+					if inside != (val < 0) {
+						audit.Changed++
+						if len(audit.Examples) < 6 {
+							audit.Examples = append(audit.Examples, [3]int{x, y, z})
+						}
+					}
+				}
 				inside = val < 0
 			}
 		}

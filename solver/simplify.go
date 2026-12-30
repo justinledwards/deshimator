@@ -74,6 +74,10 @@ type candidate struct {
 }
 
 func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
+	return simplifyMesh(mesh, c, nil)
+}
+
+func simplifyMesh(mesh Mesh, c SimplifyConfig, feedback *collapseFeedback) Mesh {
 	if c.Rounds == 0 {
 		c.Rounds = 23
 	}
@@ -357,6 +361,9 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 						p = opt
 					}
 				}
+			}
+			if feedback != nil && !boundary {
+				p, e = feedback.propose(q, P[a], P[b], p, e)
 			}
 			if e <= tolerance*tolerance*math.Max(1, q[0]+q[4]+q[7]) {
 				candidates = append(candidates, candidate{a, b, p, q, e})

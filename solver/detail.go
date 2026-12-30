@@ -93,9 +93,23 @@ func ValidateDetail(scan Scan, mesh Mesh, n int) DetailReport {
 		}
 		r.WorstBins = append(r.WorstBins, LocalDetail{Vec{float64(k[0]) * 10, float64(k[1]) * 10, float64(k[2]) * 10}, stats(v)})
 	}
-	sort.Slice(r.WorstBins, func(i, j int) bool { return r.WorstBins[i].Stats.P95 > r.WorstBins[j].Stats.P95 })
+	// Resolve equal errors before truncation. Feedback can use these
+	// locations to allocate triangles and must never depend on map order.
+	sort.Slice(r.WorstBins, func(i, j int) bool { return worseCell(r.WorstBins[i], r.WorstBins[j]) })
 	if len(r.WorstBins) > 20 {
 		r.WorstBins = r.WorstBins[:20]
 	}
 	return r
+}
+
+func worseCell(a, b LocalDetail) bool {
+	if a.Stats.P95 != b.Stats.P95 {
+		return a.Stats.P95 > b.Stats.P95
+	}
+	for k := range 3 {
+		if a.Bounds[k] != b.Bounds[k] {
+			return a.Bounds[k] < b.Bounds[k]
+		}
+	}
+	return false
 }

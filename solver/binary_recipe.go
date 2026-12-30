@@ -73,6 +73,12 @@ func EncodeBinaryRecipe(w io.Writer, r Recipe) error {
 	return b.Flush()
 }
 func ReadBinarySamples(in io.Reader, c Config) (Recipe, []sample, StreamStats, error) {
+	return readBinaryCurves(in, c, false)
+}
+
+// The GF replay path needs the original control polygons for section
+// parity. Legacy streaming still discards each curve immediately.
+func readBinaryCurves(in io.Reader, c Config, retain bool) (Recipe, []sample, StreamStats, error) {
 	start := time.Now()
 	b := bufio.NewReader(in)
 	var r Recipe
@@ -97,7 +103,7 @@ func ReadBinarySamples(in io.Reader, c Config) (Recipe, []sample, StreamStats, e
 		return bad(fmt.Errorf("invalid scale"))
 	}
 	n, e := binary.ReadUvarint(b)
-	if e != nil || n == 0 || n > 1_000_000 {
+	if e != nil || n == 0 || n > 1_000_000 || (retain && n > 100000) {
 		return bad(fmt.Errorf("invalid curve count"))
 	}
 	builder := newBuilder(c.SampleStep, 0)
@@ -120,7 +126,7 @@ func ReadBinarySamples(in io.Reader, c Config) (Recipe, []sample, StreamStats, e
 			return bad(fmt.Errorf("invalid curve length"))
 		}
 		count, e := binary.ReadUvarint(b)
-		if e != nil || count < 4 || count > 1_000_000 {
+		if e != nil || count < 4 || count > 1_000_000 || (retain && count > uint64(1_000_000-stats.Controls)) {
 			return bad(fmt.Errorf("invalid control count"))
 		}
 		q.Controls, q.Normals = make([]Vec, int(count)), make([]Vec, int(count))
@@ -144,7 +150,11 @@ func ReadBinarySamples(in io.Reader, c Config) (Recipe, []sample, StreamStats, e
 		if need > 1_000_000 || float64(len(builder.points))+math.Max(4, need) > 8_000_000 {
 			return bad(fmt.Errorf("sample budget exceeded"))
 		}
-		builder.add(q, r.Scale, r.NormalScale)
+		if retain {
+			r.Curves = append(r.Curves, q)
+		} else {
+			builder.add(q, r.Scale, r.NormalScale)
+		}
 		stats.Curves++
 		stats.Controls += int(count)
 		if q.Closed {
@@ -206,6 +216,13 @@ func SolveDeshimator(in io.Reader, override *Config) (Result, Config, error) {
 		return Result{}, Config{}, e
 	}
 	var cfg Config
+	if bytes.Equal(h, geometryMagic[:]) {
+		if override != nil {
+			return Result{}, cfg, fmt.Errorf("geometry-first rejects overrides")
+		}
+		b.Discard(8)
+		return replayGeometry(b)
+	}
 	if bytes.Equal(h, sweepMagic[:]) || bytes.Equal(h, variableSweepMagic[:]) {
 		if override != nil {
 			return Result{}, cfg, fmt.Errorf("curved sweep rejects field overrides")
