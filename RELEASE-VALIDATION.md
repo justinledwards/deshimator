@@ -14,6 +14,10 @@ Mac/Linux native merge: five accepted public overlapping mesh fixtures
 produce bit-identical written STLs; exact topology and occupancy gates pass.
 Bananas refused because an individual shell is invalid. Windows x64 Go and
 native companion cross-builds are packaging-only; no Windows runtime test.
+The final packaged macOS Go executable and the portable static musl Linux
+companion reproduced all five independently verified STL hashes exactly;
+no host C++ runtime dependency on Linux. Windows companion imports system
+UCRT and Kernel32; Windows 10/11 runtime test remains pending.
 
 Actual macOS browser smoke on a three-shell public fish: detected two
 intersecting pairs; keep-separate produced 3/3 verified parts, 3864 to 3124
