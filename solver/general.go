@@ -184,11 +184,15 @@ type BuildOptions struct {
 	RelativeTolerance float64 // fraction of rotation-invariant intrinsic extent; absolute argument wins
 
 	SourceDetail                                                                    bool
-	SkipSourceUnfold                                                                bool `json:",omitempty"`
-	SourceOptimalQEM                                                                bool `json:",omitempty"`
-	SourceHeapSimplify                                                              bool `json:",omitempty"`
-	SourcePlanarRegions                                                             bool `json:",omitempty"`
-	SourcePlanarNear                                                                bool `json:",omitempty"`
+	SkipSourceUnfold                                                                bool    `json:",omitempty"`
+	SourceOptimalQEM                                                                bool    `json:",omitempty"`
+	SourceHeapSimplify                                                              bool    `json:",omitempty"`
+	SourceCircularMaxFlat, SourceCircularFlatPercent                                float64 `json:",omitempty"`
+	SourceCoaxialFillets                                                            bool    `json:",omitempty"`
+	SourceCircularFilletBands                                                       bool    `json:",omitempty"`
+	SourceCircularFillets                                                           bool    `json:",omitempty"`
+	SourcePlanarRegions                                                             bool    `json:",omitempty"`
+	SourcePlanarNear                                                                bool    `json:",omitempty"`
 	SourceCollapseError, SourceFeatureAngle, SourceFeatureWeight, SourceRepairLimit float64
 	Target                                                                          int
 	Spacing, Grid, Support, Tolerance                                               float64
@@ -212,6 +216,7 @@ type BuildReport struct {
 	SourceUnfold                                                        *SourceRepairReport     `json:",omitempty"`
 	SourcePlacement                                                     *SimplifyPlacementStats `json:",omitempty"`
 	SourceHeap                                                          *SimplifyHeapStats      `json:",omitempty"`
+	SourceCircularFillets                                               *CircularFilletReport   `json:",omitempty"`
 	SourcePlanar                                                        *PlanarRegionStats      `json:",omitempty"`
 	OriginalDetail                                                      *DetailReport           `json:",omitempty"`
 	OriginalDimensions                                                  *DimensionReport        `json:",omitempty"`
@@ -267,6 +272,9 @@ func finalizeBuildFlags(r *BuildResult) {
 	p.SourceFree = len(r.DSH) > 0 && p.Mode != "source-detail"
 	p.ReferenceDefective = p.ReferenceDefective || p.Input.NonManifold > 0 || p.Input.Degenerate > 0 || p.Input.DuplicateFaces > 0 || p.SourceInputCrossings > 0
 	p.Accepted = p.GeometryPassed && p.TargetMet && p.Reduced && !p.ReferenceDefective
+	if p.SourceCircularFillets != nil && p.SourceCircularFillets.FlatRequested && !p.SourceCircularFillets.FlatTargetMet {
+		p.Accepted = false
+	}
 	if p.ReferenceDefective {
 		p.Warnings = append(p.Warnings, "Original reference has topology or geometric defects. Output fit/validity may be measured against cleaned input, but this is not a strict validated reproduction of an unambiguous original.")
 	}

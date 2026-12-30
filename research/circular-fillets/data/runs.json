@@ -1,0 +1,3157 @@
+[
+  {
+    "case": "benchy-30k-all-circle-seeds",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0017632679298189792,
+    "forwardP95": 0.0017632679298189792,
+    "reverseP95": 0.0017639799580667708,
+    "highCurvatureP95": 0.0012009326834951026,
+    "worstLocalP95": 0.0038390710002721485,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12337.795292,
+    "stlSHA256": "eef29cf8afed2d42ab8905e7b660b021c641e16d6150903b6c172af132b5fa76",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 1872,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 360,
+          "BandColumns": 60,
+          "BandRows": 6
+        }
+      ],
+      "Coaxial": [
+        {
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.533125972600892,
+            -5.480102990655647
+          ],
+          "Radius": 0.5007581728835652,
+          "Residual": 0.000538619775275806,
+          "SweepDegrees": 76.47344138190302,
+          "Start": [
+            5.032570422389315,
+            -5.463241952195999
+          ],
+          "End": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "Rows": 13,
+          "StartVertices": 300,
+          "EndVertices": 360,
+          "NewAnchors": 834,
+          "BudgetSkipped": false
+        },
+        {
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.334051525347316,
+            -4.500719934359805
+          ],
+          "Radius": 0.49898093354304274,
+          "Residual": 0.000508416194541339,
+          "SweepDegrees": 78.70933227512032,
+          "Start": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "End": [
+            5.833065147244416,
+            -4.499926170945511
+          ],
+          "Rows": 13,
+          "StartVertices": 360,
+          "EndVertices": 312,
+          "NewAnchors": 492,
+          "BudgetSkipped": false
+        }
+      ],
+      "AxisSeeds": 6
+    }
+  },
+  {
+    "case": "benchy-30k-bands",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0015283719896466263,
+    "forwardP95": 0.0015299984394775029,
+    "reverseP95": 0.0015040423911982423,
+    "highCurvatureP95": 0.0011308922877721825,
+    "worstLocalP95": 0.002699008031020777,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12346.42025,
+    "stlSHA256": "4f63183da96e9b41e34c5c283bd4a365feb8a22313c6c56f349346a886a5cdb0",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 546,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 360,
+          "BandColumns": 60,
+          "BandRows": 6
+        }
+      ]
+    }
+  },
+  {
+    "case": "benchy-30k-base",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0014458085076511282,
+    "forwardP95": 0.0014482969776733255,
+    "reverseP95": 0.0013950796042842934,
+    "highCurvatureP95": 0.0010630997974243022,
+    "worstLocalP95": 0.002657629759783686,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12528.963,
+    "stlSHA256": "68203299ab68059b638223f122efde9cc0adeb070176f7cfb914d7735cbc7df8",
+    "scale": 0.6000100135803222
+  },
+  {
+    "case": "benchy-30k-coaxial-refined",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0017632679298189792,
+    "forwardP95": 0.0017632679298189792,
+    "reverseP95": 0.0017639799580667708,
+    "highCurvatureP95": 0.0012009326834951026,
+    "worstLocalP95": 0.0038390710002721485,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12582.507125,
+    "stlSHA256": "eef29cf8afed2d42ab8905e7b660b021c641e16d6150903b6c172af132b5fa76",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 1872,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 360,
+          "BandColumns": 60,
+          "BandRows": 6
+        }
+      ],
+      "Coaxial": [
+        {
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.533125972600892,
+            -5.480102990655647
+          ],
+          "Radius": 0.5007581728835652,
+          "Residual": 0.000538619775275806,
+          "SweepDegrees": 76.47344138190302,
+          "Start": [
+            5.032570422389315,
+            -5.463241952195999
+          ],
+          "End": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "Rows": 13,
+          "StartVertices": 300,
+          "EndVertices": 360,
+          "NewAnchors": 834,
+          "BudgetSkipped": false
+        },
+        {
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.334051525347316,
+            -4.500719934359805
+          ],
+          "Radius": 0.49898093354304274,
+          "Residual": 0.000508416194541339,
+          "SweepDegrees": 78.70933227512032,
+          "Start": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "End": [
+            5.833065147244416,
+            -4.499926170945511
+          ],
+          "Rows": 13,
+          "StartVertices": 360,
+          "EndVertices": 312,
+          "NewAnchors": 492,
+          "BudgetSkipped": false
+        }
+      ]
+    }
+  },
+  {
+    "case": "benchy-30k-coaxial",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0017522675823984383,
+    "forwardP95": 0.0017509407809401937,
+    "reverseP95": 0.0017481654339887868,
+    "highCurvatureP95": 0.0012009326834951026,
+    "worstLocalP95": 0.0038390710002721485,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12711.778292,
+    "stlSHA256": "1f87d71d84a80a2926f124973592a991840df16e42552b4c6ed8b37631438a0f",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 1760,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 360,
+          "BandColumns": 60,
+          "BandRows": 6
+        }
+      ],
+      "Coaxial": [
+        {
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.541214760397384,
+            -5.485341788966108
+          ],
+          "Radius": 0.509789794367101,
+          "Residual": 0.0034063590999058313,
+          "SweepDegrees": 81.55393644644016,
+          "Start": [
+            5.032570422389315,
+            -5.463241952195999
+          ],
+          "End": [
+            5.487943410499515,
+            -4.97491798935113
+          ],
+          "Rows": 14,
+          "StartVertices": 300,
+          "EndVertices": 186,
+          "NewAnchors": 722,
+          "BudgetSkipped": false
+        },
+        {
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.334139408163596,
+            -4.500769700095678
+          ],
+          "Radius": 0.4988858546019218,
+          "Residual": 0.0005104625580475974,
+          "SweepDegrees": 72.12486731138999,
+          "Start": [
+            5.487943410499515,
+            -4.97491798935113
+          ],
+          "End": [
+            5.833065147244416,
+            -4.499926170945511
+          ],
+          "Rows": 12,
+          "StartVertices": 186,
+          "EndVertices": 312,
+          "NewAnchors": 492,
+          "BudgetSkipped": false
+        }
+      ]
+    }
+  },
+  {
+    "case": "benchy-30k-final",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0015283719896466263,
+    "forwardP95": 0.0015299984394775029,
+    "reverseP95": 0.0015040423911982423,
+    "highCurvatureP95": 0.0011308922877721825,
+    "worstLocalP95": 0.002699008031020777,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12434.876709,
+    "stlSHA256": "4f63183da96e9b41e34c5c283bd4a365feb8a22313c6c56f349346a886a5cdb0",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 546,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 360,
+          "BandColumns": 60,
+          "BandRows": 6
+        }
+      ]
+    }
+  },
+  {
+    "case": "benchy-30k-lock",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0014771192737384853,
+    "forwardP95": 0.0014803381206989557,
+    "reverseP95": 0.0014586260087969668,
+    "highCurvatureP95": 0.0010630997974243022,
+    "worstLocalP95": 0.002699008031020777,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12350.092416,
+    "stlSHA256": "49e919b884cfbbb746d5f64749f07b5e72d449dd6aa74f69777486fe88add72b",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 186,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1
+        }
+      ]
+    }
+  },
+  {
+    "case": "benchy-30k-lock-v2",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0014771192737384853,
+    "forwardP95": 0.0014803381206989557,
+    "reverseP95": 0.0014586260087969668,
+    "highCurvatureP95": 0.0010630997974243022,
+    "worstLocalP95": 0.002699008031020777,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 11910.469333,
+    "stlSHA256": "49e919b884cfbbb746d5f64749f07b5e72d449dd6aa74f69777486fe88add72b",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 186,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1
+        }
+      ]
+    }
+  },
+  {
+    "case": "benchy-flat-abs025",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.001892591714257411,
+    "forwardP95": 0.0018973815005895102,
+    "reverseP95": 0.0019048357090717797,
+    "highCurvatureP95": 0.00121259859144582,
+    "worstLocalP95": 0.003747369835749544,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12611.386875,
+    "stlSHA256": "337e67f0c43ff96bc8bf06bcc42ae6c3be92c7c32c86d2590a23bca36e2f300e",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 2196,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 528,
+          "BandColumns": 88,
+          "BandRows": 6,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19721351679465618,
+              "A": [
+                -13.542750807088593,
+                -1.9327059938381839,
+                39.5195743840258
+              ],
+              "B": [
+                -13.474418514798263,
+                -2.11770293715581,
+                39.5195743840258
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.6761343962171612,
+              "A": [
+                -2.5187301921523044,
+                -0.7560045461616081,
+                39.934607099040036
+              ],
+              "B": [
+                -2.462698591025667,
+                -0.08219583337797937,
+                39.934607099040036
+              ]
+            },
+            "Requested": 0.41665971290749626,
+            "TargetMet": false
+          }
+        }
+      ],
+      "Coaxial": [
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.18867668978835792,
+              "A": [
+                -3.291698495110678,
+                2.5244978471197985,
+                34.99569012523279
+              ],
+              "B": [
+                -3.3833308851562602,
+                2.6894293430932072,
+                34.99569012523279
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.6263877556156094,
+              "A": [
+                -7.656443517273362,
+                -5.365144480014545,
+                34.99569012523279
+              ],
+              "B": [
+                -7.034928103652478,
+                -5.2871687721509995,
+                34.99569012523279
+              ]
+            },
+            "Requested": 0.41665971290749626,
+            "TargetMet": false
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.533125972600892,
+            -5.480102990655647
+          ],
+          "Radius": 0.5007581728835652,
+          "Residual": 0.000538619775275806,
+          "SweepDegrees": 76.47344138190302,
+          "Start": [
+            5.032570422389315,
+            -5.463241952195999
+          ],
+          "End": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "Rows": 13,
+          "StartVertices": 300,
+          "EndVertices": 360,
+          "NewAnchors": 906,
+          "BudgetSkipped": false
+        },
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19742464159321582,
+              "A": [
+                -6.773506930658681,
+                5.674866230934716,
+                35.36759904259052
+              ],
+              "B": [
+                -6.966837066031327,
+                5.714865579241959,
+                35.36759904259052
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.6281383575350122,
+              "A": [
+                -10.150154492381331,
+                5.374504884599962,
+                35.255881394140474
+              ],
+              "B": [
+                -10.720407669176039,
+                5.111124721029646,
+                35.255881394140474
+              ]
+            },
+            "Requested": 0.41665971290749626,
+            "TargetMet": false
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.334051525347316,
+            -4.500719934359805
+          ],
+          "Radius": 0.49898093354304274,
+          "Residual": 0.000508416194541339,
+          "SweepDegrees": 78.70933227512032,
+          "Start": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "End": [
+            5.833065147244416,
+            -4.499926170945511
+          ],
+          "Rows": 13,
+          "StartVertices": 360,
+          "EndVertices": 312,
+          "NewAnchors": 576,
+          "BudgetSkipped": false
+        }
+      ],
+      "AxisSeeds": 6,
+      "FlatRequested": true,
+      "FlatTargetMet": false
+    }
+  },
+  {
+    "case": "benchy-flat-stock100",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0020395723411651555,
+    "forwardP95": 0.002052058303523158,
+    "reverseP95": 0.002054903454231518,
+    "highCurvatureP95": 0.0012495687541538645,
+    "worstLocalP95": 0.003747369835749544,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12145.132583,
+    "stlSHA256": "b955360660239be3f251c7ed9c7f002129fdfcf6d006019df34b4c24fce99b9f",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 3372,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 1116,
+          "BandColumns": 186,
+          "BandRows": 6,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19721351679465618,
+              "A": [
+                -13.542750807088593,
+                -1.9327059938381839,
+                39.5195743840258
+              ],
+              "B": [
+                -13.474418514798263,
+                -2.11770293715581,
+                39.5195743840258
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 1.3019897671952996,
+              "A": [
+                -10.869446949862052,
+                -4.816590608089081,
+                39.934607099040036
+              ],
+              "B": [
+                -9.680748506663614,
+                -5.347790537511967,
+                39.934607099040036
+              ]
+            },
+            "Requested": 0.19721351679465615,
+            "TargetMet": false
+          }
+        }
+      ],
+      "Coaxial": [
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.18867668978835792,
+              "A": [
+                -3.291698495110678,
+                2.5244978471197985,
+                34.99569012523279
+              ],
+              "B": [
+                -3.3833308851562602,
+                2.6894293430932072,
+                34.99569012523279
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 1.140533851164762,
+              "A": [
+                -4.135582463693002,
+                -3.300694464571907,
+                34.774173512741875
+              ],
+              "B": [
+                -3.5050580541478347,
+                -2.3502964244747897,
+                34.774173512741875
+              ]
+            },
+            "Requested": 0.18867668978835792,
+            "TargetMet": false
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.533125972600892,
+            -5.480102990655647
+          ],
+          "Radius": 0.5007581728835652,
+          "Residual": 0.000538619775275806,
+          "SweepDegrees": 76.47344138190302,
+          "Start": [
+            5.032570422389315,
+            -5.463241952195999
+          ],
+          "End": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "Rows": 13,
+          "StartVertices": 300,
+          "EndVertices": 360,
+          "NewAnchors": 1200,
+          "BudgetSkipped": false
+        },
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19742464159321582,
+              "A": [
+                -6.773506930658681,
+                5.674866230934716,
+                35.36759904259052
+              ],
+              "B": [
+                -6.966837066031327,
+                5.714865579241959,
+                35.36759904259052
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 1.19643040310186,
+              "A": [
+                -13.817466071289262,
+                0.0691105409185706,
+                35.255881394140474
+              ],
+              "B": [
+                -13.710516819987088,
+                -1.122530162948322,
+                35.255881394140474
+              ]
+            },
+            "Requested": 0.19742464159321582,
+            "TargetMet": false
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.334051525347316,
+            -4.500719934359805
+          ],
+          "Radius": 0.49898093354304274,
+          "Residual": 0.000508416194541339,
+          "SweepDegrees": 78.70933227512032,
+          "Start": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "End": [
+            5.833065147244416,
+            -4.499926170945511
+          ],
+          "Rows": 13,
+          "StartVertices": 360,
+          "EndVertices": 312,
+          "NewAnchors": 870,
+          "BudgetSkipped": false
+        }
+      ],
+      "AxisSeeds": 6,
+      "FlatRequested": true,
+      "FlatTargetMet": false
+    }
+  },
+  {
+    "case": "benchy-flat-stock200",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.001919404909109276,
+    "forwardP95": 0.0019224828789000798,
+    "reverseP95": 0.001900274951618334,
+    "highCurvatureP95": 0.001218067485496117,
+    "worstLocalP95": 0.003747369835749544,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12452.905,
+    "stlSHA256": "945c8c656be8b1615f997dc1d3602497bcff12a694f450641333bceadfcda351",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 2268,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 558,
+          "BandColumns": 93,
+          "BandRows": 6,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19721351679465618,
+              "A": [
+                -13.542750807088593,
+                -1.9327059938381839,
+                39.5195743840258
+              ],
+              "B": [
+                -13.474418514798263,
+                -2.11770293715581,
+                39.5195743840258
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.8468814133235079,
+              "A": [
+                -4.18332823960301,
+                4.035752614113374,
+                39.934607099040036
+              ],
+              "B": [
+                -4.83474648542713,
+                4.576920238089762,
+                39.934607099040036
+              ]
+            },
+            "Requested": 0.3944270335893123,
+            "TargetMet": false
+          }
+        }
+      ],
+      "Coaxial": [
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.18867668978835792,
+              "A": [
+                -3.291698495110678,
+                2.5244978471197985,
+                34.99569012523279
+              ],
+              "B": [
+                -3.3833308851562602,
+                2.6894293430932072,
+                34.99569012523279
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.6822365209998691,
+              "A": [
+                -13.409998717444289,
+                -0.35418587510440946,
+                34.99569012523279
+              ],
+              "B": [
+                -13.322399483820092,
+                -1.0307751484855785,
+                34.99569012523279
+              ]
+            },
+            "Requested": 0.37735337957671583,
+            "TargetMet": false
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.533125972600892,
+            -5.480102990655647
+          ],
+          "Radius": 0.5007581728835652,
+          "Residual": 0.000538619775275806,
+          "SweepDegrees": 76.47344138190302,
+          "Start": [
+            5.032570422389315,
+            -5.463241952195999
+          ],
+          "End": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "Rows": 13,
+          "StartVertices": 300,
+          "EndVertices": 360,
+          "NewAnchors": 933,
+          "BudgetSkipped": false
+        },
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19742464159321582,
+              "A": [
+                -6.773506930658681,
+                5.674866230934716,
+                35.36759904259052
+              ],
+              "B": [
+                -6.966837066031327,
+                5.714865579241959,
+                35.36759904259052
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.9754947969527624,
+              "A": [
+                -5.123676929404288,
+                4.991132975793911,
+                35.255881394140474
+              ],
+              "B": [
+                -6.006409977300606,
+                5.406310606493817,
+                35.255881394140474
+              ]
+            },
+            "Requested": 0.39484928318643164,
+            "TargetMet": false
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.334051525347316,
+            -4.500719934359805
+          ],
+          "Radius": 0.49898093354304274,
+          "Residual": 0.000508416194541339,
+          "SweepDegrees": 78.70933227512032,
+          "Start": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "End": [
+            5.833065147244416,
+            -4.499926170945511
+          ],
+          "Rows": 13,
+          "StartVertices": 360,
+          "EndVertices": 312,
+          "NewAnchors": 591,
+          "BudgetSkipped": false
+        }
+      ],
+      "AxisSeeds": 6,
+      "FlatRequested": true,
+      "FlatTargetMet": false
+    }
+  },
+  {
+    "case": "benchy-guard-abs025",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0020358043166028997,
+    "forwardP95": 0.0020432157234287008,
+    "reverseP95": 0.002054903454231518,
+    "highCurvatureP95": 0.0012495687541538645,
+    "worstLocalP95": 0.003747369835749544,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12324.749375,
+    "stlSHA256": "bf6f8d373800f6c7e01d92e13e39612bbb00ec1cdbcf66cf3f6353d31663e615",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 2196,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 528,
+          "BandColumns": 88,
+          "BandRows": 6,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19721351679465618,
+              "A": [
+                -13.542750807088593,
+                -1.9327059938381839,
+                39.5195743840258
+              ],
+              "B": [
+                -13.474418514798263,
+                -2.11770293715581,
+                39.5195743840258
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.39377944974965046,
+              "A": [
+                -13.18013748310317,
+                -2.1707935173500412,
+                39.934607099040036
+              ],
+              "B": [
+                -13.01463386287703,
+                -2.5281040359989877,
+                39.934607099040036
+              ]
+            },
+            "Requested": 0.41665971290749626,
+            "TargetMet": true
+          }
+        }
+      ],
+      "Coaxial": [
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.18867668978835792,
+              "A": [
+                -3.291698495110678,
+                2.5244978471197985,
+                34.99569012523279
+              ],
+              "B": [
+                -3.3833308851562602,
+                2.6894293430932072,
+                34.99569012523279
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.4086842519930478,
+              "A": [
+                -5.685377310085728,
+                4.835244720090951,
+                34.99569012523279
+              ],
+              "B": [
+                -6.06024201026267,
+                4.9980306973382795,
+                34.99569012523279
+              ]
+            },
+            "Requested": 0.41665971290749626,
+            "TargetMet": true
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.533125972600892,
+            -5.480102990655647
+          ],
+          "Radius": 0.5007581728835652,
+          "Residual": 0.000538619775275806,
+          "SweepDegrees": 76.47344138190302,
+          "Start": [
+            5.032570422389315,
+            -5.463241952195999
+          ],
+          "End": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "Rows": 13,
+          "StartVertices": 300,
+          "EndVertices": 360,
+          "NewAnchors": 906,
+          "BudgetSkipped": false
+        },
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19742464159321582,
+              "A": [
+                -6.773506930658681,
+                5.674866230934716,
+                35.36759904259052
+              ],
+              "B": [
+                -6.966837066031327,
+                5.714865579241959,
+                35.36759904259052
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.38239033623864976,
+              "A": [
+                -9.36895780372327,
+                5.615644608919331,
+                35.255881394140474
+              ],
+              "B": [
+                -9.736807197579711,
+                5.51119752811687,
+                35.255881394140474
+              ]
+            },
+            "Requested": 0.41665971290749626,
+            "TargetMet": true
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.334051525347316,
+            -4.500719934359805
+          ],
+          "Radius": 0.49898093354304274,
+          "Residual": 0.000508416194541339,
+          "SweepDegrees": 78.70933227512032,
+          "Start": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "End": [
+            5.833065147244416,
+            -4.499926170945511
+          ],
+          "Rows": 13,
+          "StartVertices": 360,
+          "EndVertices": 312,
+          "NewAnchors": 576,
+          "BudgetSkipped": false
+        }
+      ],
+      "AxisSeeds": 6,
+      "FlatRequested": true,
+      "FlatTargetMet": true
+    }
+  },
+  {
+    "case": "benchy-guard-abs050",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0017852621468145951,
+    "forwardP95": 0.0017858290832563906,
+    "reverseP95": 0.0018169938056059912,
+    "highCurvatureP95": 0.0012009326834951026,
+    "worstLocalP95": 0.0038390710002721485,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12097.120125,
+    "stlSHA256": "35598cfdaeee62de4299d9f7fb435c2ea3a2f41f932f52525e369a11480c0fcd",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 1872,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 360,
+          "BandColumns": 60,
+          "BandRows": 6,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19721351679465618,
+              "A": [
+                -13.542750807088593,
+                -1.9327059938381839,
+                39.5195743840258
+              ],
+              "B": [
+                -13.474418514798263,
+                -2.11770293715581,
+                39.5195743840258
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.7071305654036554,
+              "A": [
+                -5.664396683546873,
+                5.042036941840798,
+                39.934607099040036
+              ],
+              "B": [
+                -6.320942536696562,
+                5.304679625424484,
+                39.934607099040036
+              ]
+            },
+            "Requested": 0.8333194258149925,
+            "TargetMet": true
+          }
+        }
+      ],
+      "Coaxial": [
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.18867668978835792,
+              "A": [
+                -3.291698495110678,
+                2.5244978471197985,
+                34.99569012523279
+              ],
+              "B": [
+                -3.3833308851562602,
+                2.6894293430932072,
+                34.99569012523279
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.7298346026552025,
+              "A": [
+                -8.387081228467993,
+                -5.092172119318058,
+                34.774173512741875
+              ],
+              "B": [
+                -7.657246653549815,
+                -5.092373332834775,
+                34.774173512741875
+              ]
+            },
+            "Requested": 0.8333194258149925,
+            "TargetMet": true
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.533125972600892,
+            -5.480102990655647
+          ],
+          "Radius": 0.5007581728835652,
+          "Residual": 0.000538619775275806,
+          "SweepDegrees": 76.47344138190302,
+          "Start": [
+            5.032570422389315,
+            -5.463241952195999
+          ],
+          "End": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "Rows": 13,
+          "StartVertices": 300,
+          "EndVertices": 360,
+          "NewAnchors": 834,
+          "BudgetSkipped": false
+        },
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19742464159321582,
+              "A": [
+                -6.773506930658681,
+                5.674866230934716,
+                35.36759904259052
+              ],
+              "B": [
+                -6.966837066031327,
+                5.714865579241959,
+                35.36759904259052
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.7084496636367247,
+              "A": [
+                -13.580865859654596,
+                1.624896091842954,
+                35.255881394140474
+              ],
+              "B": [
+                -13.736001297755227,
+                0.9336407687153027,
+                35.255881394140474
+              ]
+            },
+            "Requested": 0.8333194258149925,
+            "TargetMet": true
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.334051525347316,
+            -4.500719934359805
+          ],
+          "Radius": 0.49898093354304274,
+          "Residual": 0.000508416194541339,
+          "SweepDegrees": 78.70933227512032,
+          "Start": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "End": [
+            5.833065147244416,
+            -4.499926170945511
+          ],
+          "Rows": 13,
+          "StartVertices": 360,
+          "EndVertices": 312,
+          "NewAnchors": 492,
+          "BudgetSkipped": false
+        }
+      ],
+      "AxisSeeds": 6,
+      "FlatRequested": true,
+      "FlatTargetMet": true
+    }
+  },
+  {
+    "case": "benchy-guard-stock200",
+    "triangles": 30000,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0020945995516476745,
+    "forwardP95": 0.0020988456324521885,
+    "reverseP95": 0.0020761098027654353,
+    "highCurvatureP95": 0.0012713326491570825,
+    "worstLocalP95": 0.003747369835749544,
+    "maxAxisError": 0.005962371826173857,
+    "elapsedMS": 12209.663917,
+    "stlSHA256": "9779c58dd15c9e29eb89c618097c0d6fa39daa1b2e6ebe5abc4259d5783628b1",
+    "scale": 0.6000100135803222,
+    "filletReport": {
+      "PlanarPatches": 53,
+      "CircularLoops": 6,
+      "ProtectedVertices": 2268,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 5.3332919071528195,
+          "FilletRadius": 0.49408656549313834,
+          "RingFitError": 0.0016061405497094228,
+          "ProfileMaxResidual": 0.0013715050740567003,
+          "RingVertices": 186,
+          "ProfileSamples": 930,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 558,
+          "BandColumns": 93,
+          "BandRows": 6,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19721351679465618,
+              "A": [
+                -13.542750807088593,
+                -1.9327059938381839,
+                39.5195743840258
+              ],
+              "B": [
+                -13.474418514798263,
+                -2.11770293715581,
+                39.5195743840258
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.369864219827938,
+              "A": [
+                -13.4705650641919,
+                1.306987081758104,
+                39.934607099040036
+              ],
+              "B": [
+                -13.530158552036267,
+                0.9419553607865252,
+                39.934607099040036
+              ]
+            },
+            "Requested": 0.3944270335893123,
+            "TargetMet": true
+          }
+        }
+      ],
+      "Coaxial": [
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.18867668978835792,
+              "A": [
+                -3.291698495110678,
+                2.5244978471197985,
+                34.99569012523279
+              ],
+              "B": [
+                -3.3833308851562602,
+                2.6894293430932072,
+                34.99569012523279
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.39426918954682566,
+              "A": [
+                -12.313832795132544,
+                -2.9535534236415257,
+                34.882091862416935
+              ],
+              "B": [
+                -12.072781622132121,
+                -3.2655510611662844,
+                34.882091862416935
+              ]
+            },
+            "Requested": 0.37735337957671583,
+            "TargetMet": false
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.533125972600892,
+            -5.480102990655647
+          ],
+          "Radius": 0.5007581728835652,
+          "Residual": 0.000538619775275806,
+          "SweepDegrees": 76.47344138190302,
+          "Start": [
+            5.032570422389315,
+            -5.463241952195999
+          ],
+          "End": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "Rows": 13,
+          "StartVertices": 300,
+          "EndVertices": 360,
+          "NewAnchors": 933,
+          "BudgetSkipped": false
+        },
+        {
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.19742464159321582,
+              "A": [
+                -6.773506930658681,
+                5.674866230934716,
+                35.36759904259052
+              ],
+              "B": [
+                -6.966837066031327,
+                5.714865579241959,
+                35.36759904259052
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 0.38453128575589574,
+              "A": [
+                -13.798653164186604,
+                0.8362873401584561,
+                35.36759904259052
+              ],
+              "B": [
+                -13.838957196963547,
+                0.45387408899291726,
+                35.36759904259052
+              ]
+            },
+            "Requested": 0.39484928318643164,
+            "TargetMet": true
+          },
+          "AxisOrigin": [
+            -8.040699257320574,
+            -2.0180280898998528e-16,
+            39.99933243911964
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "ArcCenter": [
+            5.334051525347316,
+            -4.500719934359805
+          ],
+          "Radius": 0.49898093354304274,
+          "Residual": 0.000508416194541339,
+          "SweepDegrees": 78.70933227512032,
+          "Start": [
+            5.432529079008126,
+            -4.989915857129933
+          ],
+          "End": [
+            5.833065147244416,
+            -4.499926170945511
+          ],
+          "Rows": 13,
+          "StartVertices": 360,
+          "EndVertices": 312,
+          "NewAnchors": 591,
+          "BudgetSkipped": false
+        }
+      ],
+      "AxisSeeds": 6,
+      "FlatRequested": true,
+      "FlatTargetMet": false
+    }
+  },
+  {
+    "case": "chamfer-adaptive",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 1.0951790891596119e-06,
+    "forwardP95": 1.0951790891596119e-06,
+    "reverseP95": 1.0966150027331875e-06,
+    "highCurvatureP95": 8.959578020134994e-07,
+    "worstLocalP95": 2.864632359520179e-06,
+    "maxAxisError": 0,
+    "elapsedMS": 183.515208,
+    "stlSHA256": "0ae11ae11078bc633f61d7fb66ceb32c6b7c7b2dc0a0261b99c85ac157ece750",
+    "scale": 0.4879934787750244,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 2,
+      "ProtectedVertices": 0,
+      "SkippedBudget": 0,
+      "Rings": null
+    }
+  },
+  {
+    "case": "chamfer-bands",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 1.0951790891596119e-06,
+    "forwardP95": 1.0951790891596119e-06,
+    "reverseP95": 1.0966150027331875e-06,
+    "highCurvatureP95": 8.959578020134994e-07,
+    "worstLocalP95": 2.864632359520179e-06,
+    "maxAxisError": 0,
+    "elapsedMS": 179.843667,
+    "stlSHA256": "0ae11ae11078bc633f61d7fb66ceb32c6b7c7b2dc0a0261b99c85ac157ece750",
+    "scale": 0.4879934787750244,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 2,
+      "ProtectedVertices": 0,
+      "Rings": null
+    }
+  },
+  {
+    "case": "chamfer-base",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 1.0951790891596119e-06,
+    "forwardP95": 1.0951790891596119e-06,
+    "reverseP95": 1.0966150027331875e-06,
+    "highCurvatureP95": 8.959578020134994e-07,
+    "worstLocalP95": 2.864632359520179e-06,
+    "maxAxisError": 0,
+    "elapsedMS": 172.950958,
+    "stlSHA256": "0ae11ae11078bc633f61d7fb66ceb32c6b7c7b2dc0a0261b99c85ac157ece750",
+    "scale": 0.4879934787750244
+  },
+  {
+    "case": "chamfer-flat300",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 1.0951790891596119e-06,
+    "forwardP95": 1.0951790891596119e-06,
+    "reverseP95": 1.0966150027331875e-06,
+    "highCurvatureP95": 8.959578020134994e-07,
+    "worstLocalP95": 2.864632359520179e-06,
+    "maxAxisError": 0,
+    "elapsedMS": 182.159125,
+    "stlSHA256": "0ae11ae11078bc633f61d7fb66ceb32c6b7c7b2dc0a0261b99c85ac157ece750",
+    "scale": 0.4879934787750244,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 2,
+      "ProtectedVertices": 0,
+      "SkippedBudget": 0,
+      "Rings": null,
+      "Coaxial": null,
+      "AxisSeeds": 2,
+      "FlatRequested": true,
+      "FlatTargetMet": false
+    }
+  },
+  {
+    "case": "elliptic-adaptive",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.0013704698306135556,
+    "forwardP95": 0.0013704698306135556,
+    "reverseP95": 0.0013858689756950416,
+    "highCurvatureP95": 3.825748985233749e-05,
+    "worstLocalP95": 0.008451996669125682,
+    "maxAxisError": 0.0049285888671875,
+    "elapsedMS": 218.677958,
+    "stlSHA256": "1ab5caef1a7cbf816d604594e0885d6280951b5f5d59999a7c5c7917315a23ae",
+    "scale": 0.5500662231445312,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 0,
+      "ProtectedVertices": 0,
+      "SkippedBudget": 0,
+      "Rings": null
+    }
+  },
+  {
+    "case": "elliptic-bands",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.0013704698306135556,
+    "forwardP95": 0.0013704698306135556,
+    "reverseP95": 0.0013858689756950416,
+    "highCurvatureP95": 3.825748985233749e-05,
+    "worstLocalP95": 0.008451996669125682,
+    "maxAxisError": 0.0049285888671875,
+    "elapsedMS": 216.166292,
+    "stlSHA256": "1ab5caef1a7cbf816d604594e0885d6280951b5f5d59999a7c5c7917315a23ae",
+    "scale": 0.5500662231445312,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 0,
+      "ProtectedVertices": 0,
+      "Rings": null
+    }
+  },
+  {
+    "case": "elliptic-base",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.0013704698306135556,
+    "forwardP95": 0.0013704698306135556,
+    "reverseP95": 0.0013858689756950416,
+    "highCurvatureP95": 3.825748985233749e-05,
+    "worstLocalP95": 0.008451996669125682,
+    "maxAxisError": 0.0049285888671875,
+    "elapsedMS": 213.601,
+    "stlSHA256": "1ab5caef1a7cbf816d604594e0885d6280951b5f5d59999a7c5c7917315a23ae",
+    "scale": 0.5500662231445312
+  },
+  {
+    "case": "elliptic-flat300",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 0.0013704698306135556,
+    "forwardP95": 0.0013704698306135556,
+    "reverseP95": 0.0013858689756950416,
+    "highCurvatureP95": 3.825748985233749e-05,
+    "worstLocalP95": 0.008451996669125682,
+    "maxAxisError": 0.0049285888671875,
+    "elapsedMS": 216.054542,
+    "stlSHA256": "1ab5caef1a7cbf816d604594e0885d6280951b5f5d59999a7c5c7917315a23ae",
+    "scale": 0.5500662231445312,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 0,
+      "ProtectedVertices": 0,
+      "SkippedBudget": 0,
+      "Rings": null,
+      "Coaxial": null,
+      "AxisSeeds": 0,
+      "FlatRequested": true,
+      "FlatTargetMet": false
+    }
+  },
+  {
+    "case": "inward-round-adaptive",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.00096173106780879,
+    "forwardP95": 0.00096173106780879,
+    "reverseP95": 0.000981729799573483,
+    "highCurvatureP95": 0.0006063912422828011,
+    "worstLocalP95": 0.012576401841113246,
+    "maxAxisError": 4.768371653085524e-07,
+    "elapsedMS": 319.198416,
+    "stlSHA256": "da3434aea71fc46ba6261bbcce8105e3f62ff31f0c93b6fc3527163413f203e0",
+    "scale": 0.3772230815887451,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 4,
+      "ProtectedVertices": 225,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            8.729390422582162,
+            -20.368579252276216,
+            14.548985991935321
+          ],
+          "Axis": [
+            0.329292781596654,
+            -0.7683498170168022,
+            0.5488213030473444
+          ],
+          "RingRadius": 23.54044728517061,
+          "FilletRadius": 3.18111073403202,
+          "RingFitError": 0.008069593622959559,
+          "ProfileMaxResidual": 5.1774991600694875e-06,
+          "RingVertices": 120,
+          "ProfileSamples": 600,
+          "RadialSign": -1,
+          "TangentFraction": 1,
+          "BandAnchors": 105,
+          "BandColumns": 15,
+          "BandRows": 7
+        }
+      ]
+    }
+  },
+  {
+    "case": "inward-round-bands",
+    "triangles": 2326,
+    "geometryPassed": true,
+    "targetMet": false,
+    "accepted": false,
+    "originalP95": 0.011802026582761168,
+    "forwardP95": 0.011802026582761168,
+    "reverseP95": 0.011877918089118148,
+    "highCurvatureP95": 0.019820016888501442,
+    "worstLocalP95": 0.03507184928088516,
+    "maxAxisError": 0.012128829956054688,
+    "elapsedMS": 268.385833,
+    "stlSHA256": "3ac0dd6cf98ae0ddfea52e3f1eae072088d19ebe2d2445d1c12e1bc76a9a9d73",
+    "scale": 0.3772230815887451,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 4,
+      "ProtectedVertices": 526,
+      "Rings": [
+        {
+          "Center": [
+            8.729390422582162,
+            -20.368579252276216,
+            14.548985991935321
+          ],
+          "Axis": [
+            0.329292781596654,
+            -0.7683498170168022,
+            0.5488213030473444
+          ],
+          "RingRadius": 23.54044728517061,
+          "FilletRadius": 3.18111073403202,
+          "RingFitError": 0.008069593622959559,
+          "ProfileMaxResidual": 5.1774991600694875e-06,
+          "RingVertices": 120,
+          "ProfileSamples": 600,
+          "RadialSign": -1,
+          "TangentFraction": 1,
+          "BandAnchors": 406,
+          "BandColumns": 58,
+          "BandRows": 7
+        }
+      ]
+    }
+  },
+  {
+    "case": "inward-round-base",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 6.139985769372484e-05,
+    "forwardP95": 6.139985769372484e-05,
+    "reverseP95": 6.047802673672208e-05,
+    "highCurvatureP95": 1.7030269282510052e-06,
+    "worstLocalP95": 0.006779259783863472,
+    "maxAxisError": 4.768371653085524e-07,
+    "elapsedMS": 315.695958,
+    "stlSHA256": "4c0a60357c20696e32913b92486d973b78ca579c3c81f1f3b4ec903d7c5aee42",
+    "scale": 0.3772230815887451
+  },
+  {
+    "case": "inward-round-flat300",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.002386947830497612,
+    "forwardP95": 0.002386947830497612,
+    "reverseP95": 0.0023501887948908823,
+    "highCurvatureP95": 0.0035076559253477144,
+    "worstLocalP95": 0.01847895284164744,
+    "maxAxisError": 4.768371653085524e-07,
+    "elapsedMS": 313.75825,
+    "stlSHA256": "7b9859b07eb151a676e3b62f8e52548672285f186bd211876126e9664c91e09d",
+    "scale": 0.3772230815887451,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 4,
+      "ProtectedVertices": 225,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            8.729390422582162,
+            -20.368579252276216,
+            14.548985991935321
+          ],
+          "Axis": [
+            0.329292781596654,
+            -0.7683498170168022,
+            0.5488213030473444
+          ],
+          "RingRadius": 23.54044728517061,
+          "FilletRadius": 3.18111073403202,
+          "RingFitError": 0.008069593622959559,
+          "ProfileMaxResidual": 5.1774991600694875e-06,
+          "RingVertices": 120,
+          "ProfileSamples": 600,
+          "RadialSign": -1,
+          "TangentFraction": 1,
+          "BandAnchors": 105,
+          "BandColumns": 15,
+          "BandRows": 7,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 1.2212522156522525,
+              "A": [
+                30.328547806683822,
+                -11.584962799687585,
+                13.867426831589585
+              ],
+              "B": [
+                30.07405347005445,
+                -10.964848588472792,
+                14.888283320969247
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 3.239176273911692,
+              "A": [
+                3.2206224314306704,
+                -8.95172395533435,
+                33.74104651426987
+              ],
+              "B": [
+                0.32470456274040754,
+                -10.379243997175857,
+                33.48006919453942
+              ]
+            },
+            "Requested": 3.6637566469567577,
+            "TargetMet": true
+          }
+        }
+      ],
+      "Coaxial": null,
+      "AxisSeeds": 4,
+      "FlatRequested": true,
+      "FlatTargetMet": true
+    }
+  },
+  {
+    "case": "inward-round-loop",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.00023068192131185466,
+    "forwardP95": 0.00023068192131185466,
+    "reverseP95": 0.0002431547175027546,
+    "highCurvatureP95": 1.10740500911206e-05,
+    "worstLocalP95": 0.010010646011964636,
+    "maxAxisError": 4.768371653085524e-07,
+    "elapsedMS": 321.494292,
+    "stlSHA256": "302babd6bdf5cc87e1a4ad3d66b6303af172f22d392dc8905a28e5787f4365ec",
+    "scale": 0.3772230815887451,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 4,
+      "ProtectedVertices": 120,
+      "Rings": [
+        {
+          "Center": [
+            8.729390422582162,
+            -20.368579252276216,
+            14.548985991935321
+          ],
+          "Axis": [
+            0.329292781596654,
+            -0.7683498170168022,
+            0.5488213030473444
+          ],
+          "RingRadius": 23.54044728517061,
+          "FilletRadius": 3.18111073403202,
+          "RingFitError": 0.008069593622959559,
+          "ProfileMaxResidual": 5.1774991600694875e-06,
+          "RingVertices": 120,
+          "ProfileSamples": 600,
+          "RadialSign": -1,
+          "TangentFraction": 1,
+          "BandAnchors": 0,
+          "BandColumns": 0,
+          "BandRows": 0
+        }
+      ]
+    }
+  },
+  {
+    "case": "round-fat-tilted-adaptive",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.013070509338485725,
+    "forwardP95": 0.013070509338485725,
+    "reverseP95": 0.013141386556290475,
+    "highCurvatureP95": 0.007503796328841118,
+    "worstLocalP95": 0.0339597988408938,
+    "maxAxisError": 0.01496124267578125,
+    "elapsedMS": 267.034209,
+    "stlSHA256": "bd6a4af735a47767aa38522758014a4396554a3e4b1c1f0257453bbfe261e802",
+    "scale": 0.7254133415222168,
+    "filletReport": {
+      "PlanarPatches": 162,
+      "CircularLoops": 2,
+      "ProtectedVertices": 225,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            11.345718505495153,
+            -25.520951583413815,
+            18.61589075774233
+          ],
+          "Axis": [
+            0.3292927791024038,
+            -0.7683498201536039,
+            0.5488213001523721
+          ],
+          "RingRadius": 33.0845858591363,
+          "FilletRadius": 8.271188161355425,
+          "RingFitError": 0.006379636529047161,
+          "ProfileMaxResidual": 5.150448469493085e-06,
+          "RingVertices": 160,
+          "ProfileSamples": 800,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 65,
+          "BandColumns": 13,
+          "BandRows": 5
+        }
+      ]
+    }
+  },
+  {
+    "case": "round-fat-tilted-bands",
+    "triangles": 2960,
+    "geometryPassed": true,
+    "targetMet": false,
+    "accepted": false,
+    "originalP95": 0.022045864228407427,
+    "forwardP95": 0.022045864228407427,
+    "reverseP95": 0.02256279556310593,
+    "highCurvatureP95": 0.03673322426596364,
+    "worstLocalP95": 0.04951529260352311,
+    "maxAxisError": 0.023917198181152344,
+    "elapsedMS": 224.26725,
+    "stlSHA256": "fb58af3446e96ffad8f6fe78e4d1901f9319201be03debc7b50ea2ae5f99791b",
+    "scale": 0.7254133415222168,
+    "filletReport": {
+      "PlanarPatches": 162,
+      "CircularLoops": 2,
+      "ProtectedVertices": 745,
+      "Rings": [
+        {
+          "Center": [
+            11.345718505495153,
+            -25.520951583413815,
+            18.61589075774233
+          ],
+          "Axis": [
+            0.3292927791024038,
+            -0.7683498201536039,
+            0.5488213001523721
+          ],
+          "RingRadius": 33.0845858591363,
+          "FilletRadius": 8.271188161355425,
+          "RingFitError": 0.006379636529047161,
+          "ProfileMaxResidual": 5.150448469493085e-06,
+          "RingVertices": 160,
+          "ProfileSamples": 800,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 585,
+          "BandColumns": 65,
+          "BandRows": 9
+        }
+      ]
+    }
+  },
+  {
+    "case": "round-fat-tilted-base",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.009952338610248917,
+    "forwardP95": 0.009952338610248917,
+    "reverseP95": 0.010146295010795718,
+    "highCurvatureP95": 0.0020912363983506183,
+    "worstLocalP95": 0.027396654181319095,
+    "maxAxisError": 0.009372711181640625,
+    "elapsedMS": 263.545041,
+    "stlSHA256": "db286bf0a9af3f85be2337416d2f5d679211ca88cffc6c7bbb288e21164f0858",
+    "scale": 0.7254133415222168
+  },
+  {
+    "case": "round-fat-tilted-flat300",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.015273672665401724,
+    "forwardP95": 0.015273672665401724,
+    "reverseP95": 0.015424020344102266,
+    "highCurvatureP95": 0.014645154046989677,
+    "worstLocalP95": 0.051865381102157534,
+    "maxAxisError": 0.016878128051757812,
+    "elapsedMS": 265.530667,
+    "stlSHA256": "86290102759cb7039169b386422b19027d636c08fd177c4de13a03ec4aa1422e",
+    "scale": 0.7254133415222168,
+    "filletReport": {
+      "PlanarPatches": 162,
+      "CircularLoops": 2,
+      "ProtectedVertices": 225,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            11.345718505495153,
+            -25.520951583413815,
+            18.61589075774233
+          ],
+          "Axis": [
+            0.3292927791024038,
+            -0.7683498201536039,
+            0.5488213001523721
+          ],
+          "RingRadius": 33.0845858591363,
+          "FilletRadius": 8.271188161355425,
+          "RingFitError": 0.006379636529047161,
+          "ProfileMaxResidual": 5.150448469493085e-06,
+          "RingVertices": 160,
+          "ProfileSamples": 800,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 65,
+          "BandColumns": 13,
+          "BandRows": 5,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 1.6235647961783233,
+              "A": [
+                30.390808671447868,
+                6.786996378022586,
+                37.786195607612555
+              ],
+              "B": [
+                29.09967899198429,
+                6.929369615966518,
+                38.76019594607
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 4.610307675203516,
+              "A": [
+                42.946247529990956,
+                -13.919877859967603,
+                15.847342898731709
+              ],
+              "B": [
+                42.05954068183935,
+                -11.548003396442514,
+                19.6999912547018
+              ]
+            },
+            "Requested": 4.87069438853497,
+            "TargetMet": true
+          }
+        }
+      ],
+      "Coaxial": null,
+      "AxisSeeds": 2,
+      "FlatRequested": true,
+      "FlatTargetMet": true
+    }
+  },
+  {
+    "case": "round-fat-tilted-loop",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.0132008733806224,
+    "forwardP95": 0.0132008733806224,
+    "reverseP95": 0.013094665335580288,
+    "highCurvatureP95": 0.008453156569343971,
+    "worstLocalP95": 0.03282971474509866,
+    "maxAxisError": 0.019374847412111706,
+    "elapsedMS": 280.932083,
+    "stlSHA256": "e0f3f7c0f1ea6a10c65f9e050247d50f77fe684ed542c8123fdf5371cb79649f",
+    "scale": 0.7254133415222168,
+    "filletReport": {
+      "PlanarPatches": 162,
+      "CircularLoops": 2,
+      "ProtectedVertices": 160,
+      "Rings": [
+        {
+          "Center": [
+            11.345718505495153,
+            -25.520951583413815,
+            18.61589075774233
+          ],
+          "Axis": [
+            0.3292927791024038,
+            -0.7683498201536039,
+            0.5488213001523721
+          ],
+          "RingRadius": 33.0845858591363,
+          "FilletRadius": 8.271188161355425,
+          "RingFitError": 0.006379636529047161,
+          "ProfileMaxResidual": 5.150448469493085e-06,
+          "RingVertices": 160,
+          "ProfileSamples": 800,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 0,
+          "BandColumns": 0,
+          "BandRows": 0
+        }
+      ]
+    }
+  },
+  {
+    "case": "round-large-adaptive",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.0012464523528196887,
+    "forwardP95": 0.0012464523528196887,
+    "reverseP95": 0.0012911917315397829,
+    "highCurvatureP95": 6.50883899372286e-06,
+    "worstLocalP95": 0.013887677297896452,
+    "maxAxisError": 2.842170943040401e-15,
+    "elapsedMS": 151.762,
+    "stlSHA256": "4efe837a7cf769094995952b9ddaf91a95140440051f4bf95047c7531cce0189",
+    "scale": 0.4,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 2,
+      "ProtectedVertices": 222,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -4.996003441267189e-16,
+            -6.945934357284942e-16,
+            37.5
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 45.00000042019343,
+          "FilletRadius": 5.0000183630766575,
+          "RingFitError": 0.0154221616104806,
+          "ProfileMaxResidual": 5.251256867566667e-06,
+          "RingVertices": 120,
+          "ProfileSamples": 600,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 102,
+          "BandColumns": 17,
+          "BandRows": 6
+        }
+      ]
+    }
+  },
+  {
+    "case": "round-large-bands",
+    "triangles": 2026,
+    "geometryPassed": true,
+    "targetMet": false,
+    "accepted": false,
+    "originalP95": 0.007884548742281816,
+    "forwardP95": 0.007884548742281816,
+    "reverseP95": 0.007919631302917987,
+    "highCurvatureP95": 0.010994084620835207,
+    "worstLocalP95": 0.028234758230919556,
+    "maxAxisError": 0.0018329620361328125,
+    "elapsedMS": 144.245375,
+    "stlSHA256": "c16f29d0818bfc190b4006c0093518a2c645b9eb72671c2fbe1446efea943cd0",
+    "scale": 0.4,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 2,
+      "ProtectedVertices": 486,
+      "Rings": [
+        {
+          "Center": [
+            -4.996003441267189e-16,
+            -6.945934357284942e-16,
+            37.5
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 45.00000042019343,
+          "FilletRadius": 5.0000183630766575,
+          "RingFitError": 0.0154221616104806,
+          "ProfileMaxResidual": 5.251256867566667e-06,
+          "RingVertices": 120,
+          "ProfileSamples": 600,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 366,
+          "BandColumns": 61,
+          "BandRows": 6
+        }
+      ]
+    }
+  },
+  {
+    "case": "round-large-base",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.0013549472233238373,
+    "forwardP95": 0.0013549472233238373,
+    "reverseP95": 0.0014192301119213108,
+    "highCurvatureP95": 7.832912824036952e-06,
+    "worstLocalP95": 0.008875726509132114,
+    "maxAxisError": 2.842170943040401e-15,
+    "elapsedMS": 142.667875,
+    "stlSHA256": "857f31964a0696c01762cf547c9f3d09ec357f1b8bd34c3988dfc1bf3f7d4e15",
+    "scale": 0.4
+  },
+  {
+    "case": "round-large-flat300",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.0011694526922189485,
+    "forwardP95": 0.0011694526922189485,
+    "reverseP95": 0.0012780542082631214,
+    "highCurvatureP95": 7.372400730918223e-06,
+    "worstLocalP95": 0.013887677297896452,
+    "maxAxisError": 2.842170943040401e-15,
+    "elapsedMS": 163.206916,
+    "stlSHA256": "f7ea72d3c874d45355e2c9f598fc04ffd4a5f8153279538f159ec496a141f380",
+    "scale": 0.4,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 2,
+      "ProtectedVertices": 222,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            -4.996003441267189e-16,
+            -6.945934357284942e-16,
+            37.5
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 45.00000042019343,
+          "FilletRadius": 5.0000183630766575,
+          "RingFitError": 0.0154221616104806,
+          "ProfileMaxResidual": 5.251256867566667e-06,
+          "RingVertices": 120,
+          "ProfileSamples": 600,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 102,
+          "BandColumns": 17,
+          "BandRows": 6,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 2.617322937822762,
+              "A": [
+                48.90041298138376,
+                10.394103293115778,
+                32.64498216945257
+              ],
+              "B": [
+                48.28940978061356,
+                12.939109078865929,
+                32.64498216945257
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 6.260477209464024,
+              "A": [
+                45.27950724014236,
+                -7.62693229309854,
+                37.41649969333662
+              ],
+              "B": [
+                45.83407163754836,
+                -1.3910656156151155,
+                37.41649969333662
+              ]
+            },
+            "Requested": 7.851968813468285,
+            "TargetMet": true
+          }
+        }
+      ],
+      "Coaxial": null,
+      "AxisSeeds": 2,
+      "FlatRequested": true,
+      "FlatTargetMet": true
+    }
+  },
+  {
+    "case": "round-large-loop",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.0014047124856216976,
+    "forwardP95": 0.0014047124856216976,
+    "reverseP95": 0.0014255273879279547,
+    "highCurvatureP95": 7.832912824036952e-06,
+    "worstLocalP95": 0.010298937384938924,
+    "maxAxisError": 2.842170943040401e-15,
+    "elapsedMS": 154.244625,
+    "stlSHA256": "6c1b94b75df0984aa2d2b7c205c6135cc77a370d8379698b1f5736f2380fadde",
+    "scale": 0.4,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 2,
+      "ProtectedVertices": 120,
+      "Rings": [
+        {
+          "Center": [
+            -4.996003441267189e-16,
+            -6.945934357284942e-16,
+            37.5
+          ],
+          "Axis": [
+            0,
+            0,
+            1
+          ],
+          "RingRadius": 45.00000042019343,
+          "FilletRadius": 5.0000183630766575,
+          "RingFitError": 0.0154221616104806,
+          "ProfileMaxResidual": 5.251256867566667e-06,
+          "RingVertices": 120,
+          "ProfileSamples": 600,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 0,
+          "BandColumns": 0,
+          "BandRows": 0
+        }
+      ]
+    }
+  },
+  {
+    "case": "round-small-tilted-adaptive",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 4.10102964313185e-05,
+    "forwardP95": 4.10102964313185e-05,
+    "reverseP95": 4.0896593427260805e-05,
+    "highCurvatureP95": 1.652448457753534e-06,
+    "worstLocalP95": 0.0035105882806151893,
+    "maxAxisError": 0.0007133483886732733,
+    "elapsedMS": 234.737417,
+    "stlSHA256": "d21ce12639b17e0d207b55c98cab1910a10d9c8b7a952c01458627955337f854",
+    "scale": 0.23825614720582963,
+    "filletReport": {
+      "PlanarPatches": 98,
+      "CircularLoops": 2,
+      "ProtectedVertices": 222,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            12.783243730723305,
+            -29.538508741480168,
+            21.216154028813488
+          ],
+          "Axis": [
+            0.32929277780603716,
+            -0.7683498278371571,
+            0.5488212901732175
+          ],
+          "RingRadius": 31.059010118455394,
+          "FilletRadius": 2.5182173414492355,
+          "RingFitError": 0.016632899973178183,
+          "ProfileMaxResidual": 1.263582846711131e-05,
+          "RingVertices": 96,
+          "ProfileSamples": 480,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 126,
+          "BandColumns": 21,
+          "BandRows": 6
+        }
+      ]
+    }
+  },
+  {
+    "case": "round-small-tilted-bands",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 0.000927674907314663,
+    "forwardP95": 0.000927674907314663,
+    "reverseP95": 0.0009609471899351311,
+    "highCurvatureP95": 0.0027897115502641128,
+    "worstLocalP95": 0.008793951118212325,
+    "maxAxisError": 0.0024302005767822266,
+    "elapsedMS": 222.463375,
+    "stlSHA256": "a7ed019b9e2ce1bdae5c84e5ed2761f95561422a5046ea628d7028db01736694",
+    "scale": 0.23825614720582963,
+    "filletReport": {
+      "PlanarPatches": 98,
+      "CircularLoops": 2,
+      "ProtectedVertices": 456,
+      "Rings": [
+        {
+          "Center": [
+            12.783243730723305,
+            -29.538508741480168,
+            21.216154028813488
+          ],
+          "Axis": [
+            0.32929277780603716,
+            -0.7683498278371571,
+            0.5488212901732175
+          ],
+          "RingRadius": 31.059010118455394,
+          "FilletRadius": 2.5182173414492355,
+          "RingFitError": 0.016632899973178183,
+          "ProfileMaxResidual": 1.263582846711131e-05,
+          "RingVertices": 96,
+          "ProfileSamples": 480,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 360,
+          "BandColumns": 60,
+          "BandRows": 6
+        }
+      ]
+    }
+  },
+  {
+    "case": "round-small-tilted-base",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 1.6564995504533296e-05,
+    "forwardP95": 1.6564995504533296e-05,
+    "reverseP95": 1.6517143979468828e-05,
+    "highCurvatureP95": 8.512155337578188e-07,
+    "worstLocalP95": 0.0018993137252457822,
+    "maxAxisError": 0.0007305145263659216,
+    "elapsedMS": 245.054958,
+    "stlSHA256": "a849f81a3e753b7c11da71e15e890fee359c92cfa0009527570f6f90597b7a2d",
+    "scale": 0.23825614720582963
+  },
+  {
+    "case": "round-small-tilted-flat300",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 4.10102964313185e-05,
+    "forwardP95": 4.10102964313185e-05,
+    "reverseP95": 4.0896593427260805e-05,
+    "highCurvatureP95": 1.652448457753534e-06,
+    "worstLocalP95": 0.0035105882806151893,
+    "maxAxisError": 0.0007133483886732733,
+    "elapsedMS": 240.681125,
+    "stlSHA256": "d21ce12639b17e0d207b55c98cab1910a10d9c8b7a952c01458627955337f854",
+    "scale": 0.23825614720582963,
+    "filletReport": {
+      "PlanarPatches": 98,
+      "CircularLoops": 2,
+      "ProtectedVertices": 222,
+      "SkippedBudget": 0,
+      "Rings": [
+        {
+          "Center": [
+            12.783243730723305,
+            -29.538508741480168,
+            21.216154028813488
+          ],
+          "Axis": [
+            0.32929277780603716,
+            -0.7683498278371571,
+            0.5488212901732175
+          ],
+          "RingRadius": 31.059010118455394,
+          "FilletRadius": 2.5182173414492355,
+          "RingFitError": 0.016632899973178183,
+          "ProfileMaxResidual": 1.263582846711131e-05,
+          "RingVertices": 96,
+          "ProfileSamples": 480,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 126,
+          "BandColumns": 21,
+          "BandRows": 6,
+          "Flat": {
+            "Source": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 2.196975171850363,
+              "A": [
+                30.61137302685244,
+                -6.584772206804599,
+                38.19916183840651
+              ],
+              "B": [
+                28.89411851268346,
+                -6.355719725709051,
+                39.55018804103811
+              ]
+            },
+            "Output": {
+              "Sections": 7,
+              "CompleteSections": 7,
+              "MaxChord": 5.693509746796863,
+              "A": [
+                40.02152721203494,
+                -14.349675383585627,
+                26.060924600514035
+              ],
+              "B": [
+                37.39247107198135,
+                -12.209194290596468,
+                30.635031916687684
+              ]
+            },
+            "Requested": 6.590925515551089,
+            "TargetMet": true
+          }
+        }
+      ],
+      "Coaxial": null,
+      "AxisSeeds": 2,
+      "FlatRequested": true,
+      "FlatTargetMet": true
+    }
+  },
+  {
+    "case": "round-small-tilted-loop",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 1.550852325043956e-05,
+    "forwardP95": 1.550852325043956e-05,
+    "reverseP95": 1.5402652542629214e-05,
+    "highCurvatureP95": 8.512155337578188e-07,
+    "worstLocalP95": 0.0019076325243096433,
+    "maxAxisError": 0.0007305145263659216,
+    "elapsedMS": 256.226417,
+    "stlSHA256": "3c7192d0cb23b60353ff84f7d1145d6bbc4024aa60c28d5a83b0f6cd241f8993",
+    "scale": 0.23825614720582963,
+    "filletReport": {
+      "PlanarPatches": 98,
+      "CircularLoops": 2,
+      "ProtectedVertices": 96,
+      "Rings": [
+        {
+          "Center": [
+            12.783243730723305,
+            -29.538508741480168,
+            21.216154028813488
+          ],
+          "Axis": [
+            0.32929277780603716,
+            -0.7683498278371571,
+            0.5488212901732175
+          ],
+          "RingRadius": 31.059010118455394,
+          "FilletRadius": 2.5182173414492355,
+          "RingFitError": 0.016632899973178183,
+          "ProfileMaxResidual": 1.263582846711131e-05,
+          "RingVertices": 96,
+          "ProfileSamples": 480,
+          "RadialSign": 1,
+          "TangentFraction": 1,
+          "BandAnchors": 0,
+          "BandColumns": 0,
+          "BandRows": 0
+        }
+      ]
+    }
+  },
+  {
+    "case": "shallow-chamfer-adaptive",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 9.621475810236597e-07,
+    "forwardP95": 9.621475810236597e-07,
+    "reverseP95": 9.714762804620398e-07,
+    "highCurvatureP95": 6.551886818020502e-07,
+    "worstLocalP95": 1.8928847743179736e-06,
+    "maxAxisError": 4.768371653085524e-07,
+    "elapsedMS": 172.268292,
+    "stlSHA256": "f63228dae376a24f04fb8e659e5d5b11aba947cbe40d12b0b64bf7b119f4b67b",
+    "scale": 0.4978722858428955,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 2,
+      "ProtectedVertices": 0,
+      "SkippedBudget": 0,
+      "Rings": null
+    }
+  },
+  {
+    "case": "shallow-chamfer-bands",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 9.621475810236597e-07,
+    "forwardP95": 9.621475810236597e-07,
+    "reverseP95": 9.714762804620398e-07,
+    "highCurvatureP95": 6.551886818020502e-07,
+    "worstLocalP95": 1.8928847743179736e-06,
+    "maxAxisError": 4.768371653085524e-07,
+    "elapsedMS": 172.996416,
+    "stlSHA256": "f63228dae376a24f04fb8e659e5d5b11aba947cbe40d12b0b64bf7b119f4b67b",
+    "scale": 0.4978722858428955,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 2,
+      "ProtectedVertices": 0,
+      "Rings": null
+    }
+  },
+  {
+    "case": "shallow-chamfer-base",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 9.621475810236597e-07,
+    "forwardP95": 9.621475810236597e-07,
+    "reverseP95": 9.714762804620398e-07,
+    "highCurvatureP95": 6.551886818020502e-07,
+    "worstLocalP95": 1.8928847743179736e-06,
+    "maxAxisError": 4.768371653085524e-07,
+    "elapsedMS": 167.613417,
+    "stlSHA256": "f63228dae376a24f04fb8e659e5d5b11aba947cbe40d12b0b64bf7b119f4b67b",
+    "scale": 0.4978722858428955
+  },
+  {
+    "case": "shallow-chamfer-flat300",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 9.621475810236597e-07,
+    "forwardP95": 9.621475810236597e-07,
+    "reverseP95": 9.714762804620398e-07,
+    "highCurvatureP95": 6.551886818020502e-07,
+    "worstLocalP95": 1.8928847743179736e-06,
+    "maxAxisError": 4.768371653085524e-07,
+    "elapsedMS": 174.032083,
+    "stlSHA256": "f63228dae376a24f04fb8e659e5d5b11aba947cbe40d12b0b64bf7b119f4b67b",
+    "scale": 0.4978722858428955,
+    "filletReport": {
+      "PlanarPatches": 242,
+      "CircularLoops": 2,
+      "ProtectedVertices": 0,
+      "SkippedBudget": 0,
+      "Rings": null,
+      "Coaxial": null,
+      "AxisSeeds": 2,
+      "FlatRequested": true,
+      "FlatTargetMet": false
+    }
+  },
+  {
+    "case": "sharp-adaptive",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 8.737083052278712e-13,
+    "forwardP95": 8.737083052278712e-13,
+    "reverseP95": 6.315925609665174e-13,
+    "highCurvatureP95": 5.236360632191177e-13,
+    "worstLocalP95": 2.7370236253920707e-12,
+    "maxAxisError": 2.842170943040401e-15,
+    "elapsedMS": 154.636625,
+    "stlSHA256": "38b3defe65261224dcaf449727c6c7ef66d234dbb6fb89bae8c248d8a1a17aea",
+    "scale": 0.4,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 2,
+      "ProtectedVertices": 0,
+      "SkippedBudget": 0,
+      "Rings": null
+    }
+  },
+  {
+    "case": "sharp-bands",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 8.737083052278712e-13,
+    "forwardP95": 8.737083052278712e-13,
+    "reverseP95": 6.315925609665174e-13,
+    "highCurvatureP95": 5.236360632191177e-13,
+    "worstLocalP95": 2.7370236253920707e-12,
+    "maxAxisError": 2.842170943040401e-15,
+    "elapsedMS": 151.041375,
+    "stlSHA256": "38b3defe65261224dcaf449727c6c7ef66d234dbb6fb89bae8c248d8a1a17aea",
+    "scale": 0.4,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 2,
+      "ProtectedVertices": 0,
+      "Rings": null
+    }
+  },
+  {
+    "case": "sharp-base",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": true,
+    "originalP95": 8.737083052278712e-13,
+    "forwardP95": 8.737083052278712e-13,
+    "reverseP95": 6.315925609665174e-13,
+    "highCurvatureP95": 5.236360632191177e-13,
+    "worstLocalP95": 2.7370236253920707e-12,
+    "maxAxisError": 2.842170943040401e-15,
+    "elapsedMS": 148.666583,
+    "stlSHA256": "38b3defe65261224dcaf449727c6c7ef66d234dbb6fb89bae8c248d8a1a17aea",
+    "scale": 0.4
+  },
+  {
+    "case": "sharp-flat300",
+    "triangles": 1800,
+    "geometryPassed": true,
+    "targetMet": true,
+    "accepted": false,
+    "originalP95": 8.737083052278712e-13,
+    "forwardP95": 8.737083052278712e-13,
+    "reverseP95": 6.315925609665174e-13,
+    "highCurvatureP95": 5.236360632191177e-13,
+    "worstLocalP95": 2.7370236253920707e-12,
+    "maxAxisError": 2.842170943040401e-15,
+    "elapsedMS": 160.965833,
+    "stlSHA256": "38b3defe65261224dcaf449727c6c7ef66d234dbb6fb89bae8c248d8a1a17aea",
+    "scale": 0.4,
+    "filletReport": {
+      "PlanarPatches": 122,
+      "CircularLoops": 2,
+      "ProtectedVertices": 0,
+      "SkippedBudget": 0,
+      "Rings": null,
+      "Coaxial": null,
+      "AxisSeeds": 2,
+      "FlatRequested": true,
+      "FlatTargetMet": false
+    }
+  }
+]

@@ -32,6 +32,11 @@ func opts(f *flag.FlagSet) *options {
 	f.BoolVar(&o.SourceDetail, "source-detail", false, "simplify original surface with bounded defect repair when needed (STL only)")
 	f.BoolVar(&o.SkipSourceUnfold, "skip-source-unfold", false, "skip automatic bounded repair in source-detail mode")
 	f.BoolVar(&o.SourceOptimalQEM, "source-optimal-qem", false, "experimental analytic optimal 3D QEM placement in source-detail")
+	f.Float64Var(&o.SourceCircularMaxFlat, "source-circular-max-flat", 0, "experimental max sampled circumferential chord in source units (0 auto/off)")
+	f.Float64Var(&o.SourceCircularFlatPercent, "source-circular-flat-percent", 0, "experimental max sampled chord as percent of each stock circle (0 off)")
+	f.BoolVar(&o.SourceCoaxialFillets, "source-coaxial-fillets", false, "research: also preserve coaxial shoulder fillets on measured axes")
+	f.BoolVar(&o.SourceCircularFilletBands, "source-circular-fillet-bands", false, "research: preserve circular tangent loops and curvature-adaptive source samples")
+	f.BoolVar(&o.SourceCircularFillets, "source-circular-fillets", false, "research: preserve detected circular fillet tangent loops (heap reducer)")
 	f.BoolVar(&o.SourceHeapSimplify, "source-heap-simplify", false, "experimental persistent-heap incremental simplifier in source-detail")
 	f.BoolVar(&o.SourcePlanarRegions, "source-planar-regions", false, "experimental exact coplanar region fast path before source-detail QEM")
 	f.BoolVar(&o.SourcePlanarNear, "source-planar-near", false, "with -source-planar-regions: separate tolerance-bounded near-planar mode")
@@ -498,7 +503,7 @@ func unpack(args []string) {
 }
 func queryOptions(q url.Values) (solver.BuildOptions, error) {
 	o := solver.BuildOptions{}
-	for k, v := range map[string]*float64{"source-collapse-error": &o.SourceCollapseError, "source-feature-angle": &o.SourceFeatureAngle, "source-feature-weight": &o.SourceFeatureWeight, "source-repair-limit": &o.SourceRepairLimit, "spacing": &o.Spacing, "grid": &o.Grid, "support": &o.Support, "tolerance": &o.Tolerance, "goal-units": &o.AbsoluteTolerance, "relative-goal": &o.RelativeTolerance, "fit-tolerance": &o.FitTolerance, "quantization": &o.Quantization, "padding": &o.Padding, "collapse-error": &o.CollapseError, "min-dot": &o.MinDot, "angle-x": &o.AngleX, "angle-y": &o.AngleY, "angle-z": &o.AngleZ, "angle-step": &o.AngleStep, "pair-residual": &o.PairResidual, "pair-separation": &o.PairSeparation, "pair-worsening": &o.PairWorsening, "pair-strength": &o.PairStrength, "repair-perimeter": &o.RepairPerimeter, "tiny-component": &o.TinyComponent, "planar-band": &o.PlanarBand, "planar-min-area": &o.PlanarMinArea, "planar-max-edge": &o.PlanarMaxEdge, "planar-max-error": &o.PlanarMaxError, "planar-goal-units": &o.PlanarGoalUnits} {
+	for k, v := range map[string]*float64{"source-circular-max-flat": &o.SourceCircularMaxFlat, "source-circular-flat-percent": &o.SourceCircularFlatPercent, "source-collapse-error": &o.SourceCollapseError, "source-feature-angle": &o.SourceFeatureAngle, "source-feature-weight": &o.SourceFeatureWeight, "source-repair-limit": &o.SourceRepairLimit, "spacing": &o.Spacing, "grid": &o.Grid, "support": &o.Support, "tolerance": &o.Tolerance, "goal-units": &o.AbsoluteTolerance, "relative-goal": &o.RelativeTolerance, "fit-tolerance": &o.FitTolerance, "quantization": &o.Quantization, "padding": &o.Padding, "collapse-error": &o.CollapseError, "min-dot": &o.MinDot, "angle-x": &o.AngleX, "angle-y": &o.AngleY, "angle-z": &o.AngleZ, "angle-step": &o.AngleStep, "pair-residual": &o.PairResidual, "pair-separation": &o.PairSeparation, "pair-worsening": &o.PairWorsening, "pair-strength": &o.PairStrength, "repair-perimeter": &o.RepairPerimeter, "tiny-component": &o.TinyComponent, "planar-band": &o.PlanarBand, "planar-min-area": &o.PlanarMinArea, "planar-max-edge": &o.PlanarMaxEdge, "planar-max-error": &o.PlanarMaxError, "planar-goal-units": &o.PlanarGoalUnits} {
 		if s := q.Get(k); s != "" {
 			n, e := strconv.ParseFloat(s, 64)
 			if e != nil {
@@ -516,7 +521,7 @@ func queryOptions(q url.Values) (solver.BuildOptions, error) {
 			*v = n
 		}
 	}
-	for k, v := range map[string]*bool{"boundary-trim": &o.BoundaryTrim, "auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "skip-source-unfold": &o.SkipSourceUnfold, "source-optimal-qem": &o.SourceOptimalQEM, "source-heap-simplify": &o.SourceHeapSimplify, "source-planar-regions": &o.SourcePlanarRegions, "source-planar-near": &o.SourcePlanarNear, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
+	for k, v := range map[string]*bool{"boundary-trim": &o.BoundaryTrim, "auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "skip-source-unfold": &o.SkipSourceUnfold, "source-optimal-qem": &o.SourceOptimalQEM, "source-heap-simplify": &o.SourceHeapSimplify, "source-circular-fillets": &o.SourceCircularFillets, "source-circular-fillet-bands": &o.SourceCircularFilletBands, "source-coaxial-fillets": &o.SourceCoaxialFillets, "source-planar-regions": &o.SourcePlanarRegions, "source-planar-near": &o.SourcePlanarNear, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
 		if raw := q.Get(k); raw != "" {
 			b, e := strconv.ParseBool(raw)
 			if e != nil {
