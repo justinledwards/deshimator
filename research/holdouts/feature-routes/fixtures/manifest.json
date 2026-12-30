@@ -1,0 +1,84 @@
+{
+  "fixtures": [
+    {
+      "file": "rounded_box__base.stl",
+      "ground_truth_guides": 48,
+      "sha256": "d34d459fe7b7367321d61258315e62ae243a30f341e20a9e3965ad68c1fcc011",
+      "shape": "rounded_box",
+      "triangles": 3264,
+      "variant": "base"
+    },
+    {
+      "file": "rounded_box__rot37_scale_trans.stl",
+      "ground_truth_guides": 48,
+      "sha256": "15324b69caef553edf3118e6a21165e022678a73230fe433f54a62079534651d",
+      "shape": "rounded_box",
+      "triangles": 3264,
+      "variant": "rot37_scale_trans"
+    },
+    {
+      "file": "cylinder__base.stl",
+      "ground_truth_guides": 4,
+      "sha256": "0ab4c14d2714cc1319b5b46ad84e963556f8dad121c573da2d3e8bc220b9c721",
+      "shape": "cylinder",
+      "triangles": 384,
+      "variant": "base"
+    },
+    {
+      "file": "cylinder__rot37_scale_trans.stl",
+      "ground_truth_guides": 4,
+      "sha256": "92069b97cf0daed0b73e351ea394da9ba1d95b2e29036f53b8340c0737f4838c",
+      "shape": "cylinder",
+      "triangles": 384,
+      "variant": "rot37_scale_trans"
+    },
+    {
+      "file": "torus__base.stl",
+      "ground_truth_guides": 50,
+      "sha256": "6b4ab9846d90731eed1e934b17832f244c1d1110c80d07d214810303b5584e93",
+      "shape": "torus",
+      "triangles": 1920,
+      "variant": "base"
+    },
+    {
+      "file": "torus__rot37_scale_trans.stl",
+      "ground_truth_guides": 50,
+      "sha256": "ffaef48d3a36f866c00392aa1d563d7df8989cbeaf361c482953d9e9e35df010",
+      "shape": "torus",
+      "triangles": 1920,
+      "variant": "rot37_scale_trans"
+    },
+    {
+      "file": "gear__base.stl",
+      "ground_truth_guides": 2,
+      "sha256": "bd023e5477a2b45fa0c7b05cc59b575c83d6fad3803ad628b50bdfb2b47ead5c",
+      "shape": "gear",
+      "triangles": 3072,
+      "variant": "base"
+    },
+    {
+      "file": "gear__rot37_scale_trans.stl",
+      "ground_truth_guides": 2,
+      "sha256": "a6161ef25a9fb0b361134c00225bebf4606c054916032508211a2685ea2256f6",
+      "shape": "gear",
+      "triangles": 3072,
+      "variant": "rot37_scale_trans"
+    },
+    {
+      "file": "close_folds__base.stl",
+      "ground_truth_guides": 0,
+      "sha256": "cdaac4d92ee7870d65344ca279a412dff09cc99cd66693c87ecf47a5585a3f8f",
+      "shape": "close_folds",
+      "triangles": 24,
+      "variant": "base"
+    },
+    {
+      "file": "close_folds__rot37_scale_trans.stl",
+      "ground_truth_guides": 0,
+      "sha256": "72c1eeb5f1f82bf59e755643f0447fb3de4ab1b4a19c749d4c2c15a1cafb0d59",
+      "shape": "close_folds",
+      "triangles": 24,
+      "variant": "rot37_scale_trans"
+    }
+  ]
+}
