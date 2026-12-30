@@ -1,21 +1,21 @@
 --- a/solver/general.go
 +++ b/solver/general.go
-@@ -201,0 +202,3 @@
+@@ -201,0 +202,4 @@
 +	MeasurePhase, MeasurePhase2, MeasureArcLength, MeasureArcPhase                  float64
 +	MeasureMaxControls                                                              int
++	MeasureCoverageSelect                                                           bool
 +	MultiAngleSweeps                                                                int
-@@ -410,0 +414,3 @@
-+	}
+@@ -411,0 +416,9 @@
 +	if o.MeasureArcLength <= 0 {
 +		o.MeasureArcLength = 15
-@@ -411,0 +418,6 @@
++	}
 +	if o.MeasureArcPhase <= 0 {
 +		o.MeasureArcPhase = 1
 +	}
 +	if o.MeasureMaxControls <= 0 {
 +		o.MeasureMaxControls = 40
 +	}
-@@ -491 +503,22 @@
+@@ -491 +504,22 @@
 -			r, held, e = MeasureOriented(measurementMesh, o.Spacing, o.FitTolerance, angles)
 +			r, held, e = measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, angles, o.MeasurePhase, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls)
 +			if e == nil && o.MeasurePhase2 >= 0 {
@@ -39,6 +39,10 @@
 +					held = append(held, hh...)
 +				}
 +			}
+@@ -506,0 +541,3 @@
++		if o.MeasureCoverageSelect {
++			chosen, _ = selectUsefulCurves(measurementMesh, chosen, o.Support)
++		}
 --- a/solver/measure.go
 +++ b/solver/measure.go
 @@ -356,0 +357,3 @@
@@ -68,24 +72,224 @@
 @@ -467 +478 @@
 -					if c, ok := fitSection(segment, axis, v, tolerance); ok {
 +					if c, ok := fitSectionConfigured(segment, axis, v, tolerance, maxControls); ok {
---- a/solver/orientation.go
-+++ b/solver/orientation.go
-@@ -28,0 +29,3 @@
-+	return measureOrientedConfigured(s, spacing, tol, angles, -1, 15, 1, 40)
-+}
-+func measureOrientedConfigured(s Scan, spacing, tol float64, angles Vec, phase, arcLength, arcPhase float64, maxControls int) (Recipe, []Vec, error) {
-@@ -30 +33 @@
--		return MeasureSurfacePrecision(s, spacing, 110, tol)
-+		return measureSurfaceConfigured(s, spacing, 110, tol, phase, arcLength, arcPhase, maxControls)
-@@ -51 +54 @@
--	r, held, e := MeasureSurfacePrecision(q, spacing, 180, tol)
-+	r, held, e := measureSurfaceConfigured(q, spacing, 180, tol, phase, arcLength, arcPhase, maxControls)
 --- a/cmd/deshimator/main.go
 +++ b/cmd/deshimator/main.go
-@@ -62,0 +63,6 @@
+@@ -62,0 +63,7 @@
 +	f.Float64Var(&o.MeasurePhase, "measure-phase", -1, "research: section-plane start as fraction of spacing (-1 legacy)")
 +	f.Float64Var(&o.MeasurePhase2, "measure-phase2", -1, "research: complementary second start phase (-1 off)")
 +	f.Float64Var(&o.MeasureArcLength, "measure-arc-length", 15, "research: maximum fitted spline segment length")
 +	f.Float64Var(&o.MeasureArcPhase, "measure-arc-phase", 1, "research: first segment fraction of maximum fitted length")
 +	f.IntVar(&o.MeasureMaxControls, "measure-max-controls", 40, "research: maximum controls on each measured curve")
++	f.BoolVar(&o.MeasureCoverageSelect, "measure-coverage-select", false, "research: select complementary source-measured curves with cached witnesses")
 +	f.IntVar(&o.MultiAngleSweeps, "multi-angle-sweeps", 1, "research: combine independent oblique section frames into one solve")
+--- /dev/null
++++ b/solver/coverage_probe.go
+@@ -0,0 +1,208 @@
++package solver
++
++import (
++	"container/heap"
++	"encoding/json"
++	"fmt"
++	"math"
++	"sort"
++	"time"
++)
++
++type covCell [3]int
++type covWitness struct {
++	p, n   Vec
++	weight float64
++}
++type covCurve struct {
++	id    int
++	cover []int
++	cost  float64
++	gain  float64
++	gen   int
++}
++type covHeapItem struct {
++	id, gen int
++	rank    float64
++}
++type covHeap []covHeapItem
++
++func (h covHeap) Len() int { return len(h) }
++func (h covHeap) Less(i, j int) bool {
++	if h[i].rank != h[j].rank {
++		return h[i].rank > h[j].rank
++	}
++	return h[i].id < h[j].id
++}
++func (h covHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
++func (h *covHeap) Push(x any)   { *h = append(*h, x.(covHeapItem)) }
++func (h *covHeap) Pop() any     { v := *h; n := len(v); x := v[n-1]; *h = v[:n-1]; return x }
++
++type coverageProbeReport struct {
++	InputCurves, EligibleCurves, KeptCurves, SourceWitnesses, UncoveredWitnesses, SingleCoveredWitnesses, InputControls, KeptControls int
++	ScanMS, SelectMS, TotalMS                                                                                                         float64
++}
++
++// Research probe, no change to release. Keep one immutable source tree and a
++// witness hash. Curve fits must stay close to source; candidates compete for
++// marginal oriented witness coverage per control. Counts are coverage
++// heuristics, not proof of field topology. The normal solver/QA still decides.
++func selectUsefulCurves(scan Scan, r Recipe, support float64) (Recipe, coverageProbeReport) {
++	start := time.Now()
++	report := coverageProbeReport{InputCurves: len(r.Curves)}
++	tr := triangleList(scan.Position, scan.Index)
++	tree := makeTree(scan.Position, scan.Index)
++	radius := support * .72
++	cell := radius
++	key := func(p Vec) covCell {
++		return covCell{int(math.Floor(p[0] / cell)), int(math.Floor(p[1] / cell)), int(math.Floor(p[2] / cell))}
++	}
++	// One representative per spatial/normal bucket, retaining area weighting.
++	type binKey struct {
++		c          covCell
++		axis, sign int
++	}
++	bins := map[binKey]int{}
++	w := []covWitness{}
++	for _, f := range tr {
++		a, b, c := f.a, f.b, f.c
++		n := cross(sub(b, a), sub(c, a))
++		area := norm(n) / 2
++		if area <= 0 {
++			continue
++		}
++		n = unit(n)
++		p := mul(add(add(a, b), c), 1./3)
++		axis := 0
++		for j := 1; j < 3; j++ {
++			if math.Abs(n[j]) > math.Abs(n[axis]) {
++				axis = j
++			}
++		}
++		sign := 0
++		if n[axis] < 0 {
++			sign = 1
++		}
++		k := binKey{key(p), axis, sign}
++		if id, ok := bins[k]; ok {
++			w[id].weight += area
++		} else {
++			bins[k] = len(w)
++			w = append(w, covWitness{p, n, area})
++		}
++	}
++	report.SourceWitnesses = len(w)
++	grid := map[covCell][]int{}
++	for i, a := range w {
++		grid[key(a.p)] = append(grid[key(a.p)], i)
++	}
++	cands := make([]covCurve, len(r.Curves))
++	reverse := make([][]int, len(w))
++	b := newBuilder(radius*.6, 400)
++	for i, c := range r.Curves {
++		report.InputControls += len(c.Controls)
++		b.points = b.points[:0]
++		b.add(c, r.Scale, r.NormalScale)
++		bad := 0
++		hits := map[int]bool{}
++		for k, p := range b.points {
++			if k%3 == 0 && tree.distance(p.p) > .06 {
++				bad++
++			}
++			o := key(p.p)
++			for x := -1; x <= 1; x++ {
++				for y := -1; y <= 1; y++ {
++					for z := -1; z <= 1; z++ {
++						for _, j := range grid[covCell{o[0] + x, o[1] + y, o[2] + z}] {
++							v := w[j]
++							if dot(v.n, p.n) > .6 && norm(sub(v.p, p.p)) <= radius {
++								hits[j] = true
++							}
++						}
++					}
++				}
++			}
++		}
++		if len(hits) < 3 || bad*15 > len(b.points) {
++			continue
++		}
++		a := covCurve{id: i, cost: float64(len(c.Controls))}
++		for j := range hits {
++			a.cover = append(a.cover, j)
++		}
++		sort.Ints(a.cover)
++		for _, j := range a.cover {
++			a.gain += w[j].weight
++			reverse[j] = append(reverse[j], i)
++		}
++		cands[i] = a
++		report.EligibleCurves++
++	}
++	report.ScanMS = float64(time.Since(start)) / 1e6
++	t := time.Now()
++	// Conservative coverage multiplicity; retain unscored curves as well. Stop only when
++	// all attainable witnesses reached their requested count.
++	need := make([]int, len(w))
++	for i := range need {
++		need[i] = min(8, len(reverse[i]))
++	}
++	selected := make([]bool, len(cands))
++	h := &covHeap{}
++	heap.Init(h)
++	for i, c := range cands {
++		if c.cost > 0 {
++			heap.Push(h, covHeapItem{i, 0, c.gain / c.cost})
++		}
++	}
++	for h.Len() > 0 {
++		x := heap.Pop(h).(covHeapItem)
++		c := &cands[x.id]
++		if selected[x.id] || x.gen != c.gen || c.gain <= 1e-12 {
++			continue
++		}
++		selected[x.id] = true
++		for _, j := range c.cover {
++			if need[j] <= 0 {
++				continue
++			}
++			need[j]--
++			if need[j] > 0 {
++				continue
++			}
++			for _, i := range reverse[j] {
++				if !selected[i] {
++					a := &cands[i]
++					a.gain -= w[j].weight
++					a.gen++
++					heap.Push(h, covHeapItem{i, a.gen, a.gain / a.cost})
++				}
++			}
++		}
++	}
++	out := r
++	out.Curves = nil
++	coverage := make([]int, len(w))
++	for i, c := range r.Curves {
++		if selected[i] || cands[i].cost == 0 {
++			out.Curves = append(out.Curves, c)
++			report.KeptControls += len(c.Controls)
++			for _, j := range cands[i].cover {
++				coverage[j]++
++			}
++		}
++	}
++	report.KeptCurves = len(out.Curves)
++	for _, n := range coverage {
++		if n == 0 {
++			report.UncoveredWitnesses++
++		}
++		if n == 1 {
++			report.SingleCoveredWitnesses++
++		}
++	}
++	report.SelectMS = float64(time.Since(t)) / 1e6
++	report.TotalMS = float64(time.Since(start)) / 1e6
++	raw, _ := json.Marshal(report)
++	fmt.Println("CURVE_COVERAGE", string(raw))
++	return out, report
++}

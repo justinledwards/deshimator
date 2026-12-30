@@ -39,3 +39,18 @@ A cylindrical radial chart fails the star-shaped check near z=.766 (multiple int
 ## Reproduce
 
 Use public release source at commit `4212334` to apply `git apply --unidiff-zero measure-experiment-v036.patch` into an isolated checkout; this is NOT integrated into release code. Original `clip-hull.py`, `exterior.py`, measurement sweep scripts and mapped-chart diagnostic scripts retained here. Inputs named stock-hull-exterior.stl etc generated locally from verified stock. All actual input/output binaries withheld from git; only code and aggregate numerical results. Scripts use numpy/scipy for research chart experiment, Go for actual organic solver and exact replay. No private scans. All tested modes and failures preserved. The direct path remains preferable at this hull budget; the source-free result merits adaptive curve/phase selection and a compact representation, then independent holdouts.
+
+## Cached complementary curve selection (research only)
+
+One immutable source BVH and sparse spatial/oriented centroid-witness index; area-weighted marginal coverage per control; sparse sorted candidate-to-witness links and inverse lists, lazy heap updates. The current three-witness eligibility filter is a proxy, **not** a connected three-triangle path proof. Sampling/near-source estimates and selection happen before solving. Initial aggressive multiplicity 2 discarded unscored curves; conservative multiplicity 8 retains them. At the same .24 grid/.45 support/.005 fit/4k target:
+
+| Case | Input → selected curves | Scan + selection ms | Output triangles | Loops | Area P95 mm | Pass |
+|---|---:|---:|---:|---:|---:|---|
+| Dense one frame, aggressive | 3412 → 1403 | 406 | 5212 | 341 | .042764 | No |
+| Three-frame pool, aggressive | 5214 → 1387 | 362 | 6725 | 374 | .049288 | No |
+| Dense one frame, conservative | 3412 → 3412 | 222 | 4000 | 2 | .016869 | Yes (no pruning) |
+| Three-frame pool, conservative | 5214 → 5119 | 339 | 4000 | 6 | .018920 | No |
+
+The 5214-candidate search itself took 337 ms indexing/scanning and 26 ms selection in the aggressive run. The fast proposal stage is promising but **no curve reduction validated**. Actual STL visualization shows the holes cluster into bands on relatively low-curvature sides rather than exclusively on complex sharp bends. This implies a coverage count does not guarantee continuous field support across adjacent curves, even under high witness coverage. Next measure every connected source face/path crossing, orientation and spacing gap along neighboring strips or control-cell support, with independent held-out surface/field witnesses; keep paths spanning 3+ distinct adjacent faces, solve candidate angle/length, merge redundant segments only when local support and revalidated topology are retained. Favor connected paths with coherent normal/tangent rather than arbitrary shortest straight cuts. Do not use the cheap heuristic as a geometric acceptance test or ship it by default.
+
+[Full machine ledger](data/coverage-probe.json). The updated release-base patch includes conservative selection under `-measure-coverage-select`; aggressive run reproduced by changing `min(8, len(reverse[i]))` to `min(2, len(reverse[i]))` and removing `|| cands[i].cost == 0` from the output-selection condition. Run `pack -in stock-hull-exterior.stl -out probe -boundary-trim -target 4000 -goal-units .1 -spacing .25 -fit-tolerance .005 -grid .24 -support .45 -quantization 256 -padding 1.2 -attempts 1 -hermite -slab -detail 25000 -multi-angle-sweeps 1 -measure-coverage-select`; pool uses spacing .5 and 3 frames.
