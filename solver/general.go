@@ -192,8 +192,13 @@ type BuildOptions struct {
 	SourceCircularFilletBands                                                       bool    `json:",omitempty"`
 	SourceCircularFillets                                                           bool    `json:",omitempty"`
 	SourceCircularStructured                                                        bool    `json:",omitempty"`
+	SourceCircularSelect                                                            bool    `json:",omitempty"`
 	SourceCircularProfileTolerance                                                  float64 `json:",omitempty"`
 	SourceFeatureGraph                                                              bool    `json:",omitempty"`
+	SourcePrimitiveRoute                                                            bool    `json:",omitempty"`
+	SourceMixedTrim                                                                 bool    `json:",omitempty"`
+	SourcePrimitiveTolerance                                                        float64 `json:",omitempty"`
+	SourcePrimitiveChordPercent                                                     float64 `json:",omitempty"`
 	SourcePlanarRegions                                                             bool    `json:",omitempty"`
 	SourcePlanarNear                                                                bool    `json:",omitempty"`
 	SourceCollapseError, SourceFeatureAngle, SourceFeatureWeight, SourceRepairLimit float64
@@ -211,9 +216,16 @@ type BuildOptions struct {
 	PlanarOptimize                                                                  bool
 	PlanarBand, PlanarMinArea, PlanarMaxEdge, PlanarMaxError, PlanarGoalUnits       float64
 	PlanarReserve                                                                   int
+
+	// Internal per-feature circular selection state. These are never exposed
+	// through the CLI or serialized; they exist only so one masked hybrid build
+	// can be made without recursively re-entering selection/comparison.
+	sourceCircularMask          map[string]bool
+	sourceSkipFeatureComparison bool
 }
 type BuildReport struct {
 	SourceFeatureComparison                                             *SourceFeatureComparison `json:",omitempty"`
+	SourceCircularSelection                                             *CircularSelectionReport `json:",omitempty"`
 	BoundaryTrimApplied                                                 bool
 	SourceBoundaryLoops, OutputBoundaryLoops, OutputBoundaryBadVertices int
 	SourceInputCrossings                                                int                     // -1 if invalid topology precludes a solid-volume check
@@ -223,6 +235,8 @@ type BuildReport struct {
 	SourceCircularFillets                                               *CircularFilletReport   `json:",omitempty"`
 	SourcePlanar                                                        *PlanarRegionStats      `json:",omitempty"`
 	SourceFeatureGraph                                                  *FeatureGraphReport     `json:",omitempty"`
+	SourcePrimitiveRoute                                                *PrimitiveRouteReport   `json:",omitempty"`
+	SourceMixedTrim                                                     *MixedTrimReport        `json:",omitempty"`
 	OriginalDetail                                                      *DetailReport           `json:",omitempty"`
 	OriginalDimensions                                                  *DimensionReport        `json:",omitempty"`
 	Occupancy                                                           OccupancyReport

@@ -495,6 +495,14 @@ func solveMeridianDP(rows []structuredProfileRow, profileTol float64) (selected 
 // boundary chord limits, fitted-circle residual budget and measured chord
 // limits, and falls back per feature on any failure.
 func structuredCircularTessellate(base Mesh, rep *CircularFilletReport, lockedIn []bool, profileTolNorm float64) (Mesh, []bool, *StructuredFilletReport) {
+	return structuredCircularTessellateMasked(base, rep, lockedIn, profileTolNorm, nil)
+}
+
+// structuredCircularTessellateMasked is the production mask-aware form used
+// by per-feature selection. A nil mask means "all features", preserving the
+// existing structured mode byte-for-byte. Features absent from a non-nil mask
+// are left on the guarded source route.
+func structuredCircularTessellateMasked(base Mesh, rep *CircularFilletReport, lockedIn []bool, profileTolNorm float64, mask map[string]bool) (Mesh, []bool, *StructuredFilletReport) {
 	nv, nf := len(base.Position)/3, len(base.Index)/3
 	P := make([]Vec, nv)
 	for i := range P {
@@ -533,6 +541,13 @@ func structuredCircularTessellate(base Mesh, rep *CircularFilletReport, lockedIn
 			stable = "coax-" + itoa(idx)
 		}
 		sr := StructuredStripReport{Kind: kind, Index: idx, StableID: stable}
+		if mask != nil && !mask[stable] {
+			sr.Reason = "feature route is not selected by per-feature scoring"
+			sr.Accepted = false
+			outReport.Strips = append(outReport.Strips, sr)
+			outReport.Rejected++
+			return
+		}
 		featureFlat := f.Flat
 		if kind == "coaxial" {
 			featureFlat = cf.Flat

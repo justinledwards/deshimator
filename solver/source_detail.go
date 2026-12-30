@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"math"
+	"strings"
 	"time"
 )
 
@@ -66,6 +67,38 @@ func prepareSourceDetailCached(input Scan, o BuildOptions, cache *treeCache) (so
 	}
 	if o.SourceCircularMaxFlat > 0 || o.SourceCircularFlatPercent > 0 {
 		o.SourceCoaxialFillets = true
+	}
+	if o.SourcePrimitiveRoute {
+		if !finite(o.SourcePrimitiveTolerance) || !finite(o.SourcePrimitiveChordPercent) || o.SourcePrimitiveTolerance < 0 || o.SourcePrimitiveTolerance > .05 || o.SourcePrimitiveChordPercent < 0 || o.SourcePrimitiveChordPercent > 50 {
+			return prep, fmt.Errorf("invalid primitive route tolerance or chord settings")
+		}
+	}
+	if o.SourceCircularSelect && o.SourceCircularMaxFlat == 0 && o.SourceCircularFlatPercent == 0 {
+		return prep, fmt.Errorf("circular per-feature selection requires -source-circular-max-flat or -source-circular-flat-percent")
+	}
+	if o.SourceMixedTrim {
+		var conflicts []string
+		for _, c := range []struct {
+			on   bool
+			name string
+		}{
+			{o.SourcePlanarRegions, "source-planar-regions"},
+			{o.SourcePlanarNear, "source-planar-near"},
+			{o.SourceCircularFillets, "source-circular-fillets"},
+			{o.SourceCircularFilletBands, "source-circular-fillet-bands"},
+			{o.SourceCoaxialFillets, "source-coaxial-fillets/circular flat target"},
+			{o.SourceCircularStructured, "source-circular-structured"},
+			{o.SourceCircularSelect, "source-circular-select"},
+			{o.SourceFeatureGraph, "source-feature-graph"},
+			{o.SourcePrimitiveRoute, "source-primitive-route"},
+		} {
+			if c.on {
+				conflicts = append(conflicts, c.name)
+			}
+		}
+		if len(conflicts) > 0 {
+			return prep, fmt.Errorf("source-mixed-trim is an independent fixed-trim mode and cannot be combined with: %s", strings.Join(conflicts, ", "))
+		}
 	}
 	s, tr, e := Normalize(input)
 	if e != nil {
@@ -256,53 +289,93 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	sourceCrossings := prep.sourceCrossings
 	s := prep.s
 	base := Mesh{Position: q.Position, Index: q.Index, Vertices: len(q.Position) / 3, Triangles: len(q.Index) / 3}
-	if o.SourcePlanarRegions || o.SourceFeatureGraph {
-		if o.SourcePlanarNear {
-			base = SimplifyPlanarNear(base, min(.01, o.SourceCollapseError/4))
-		} else {
-			base = SimplifyPlanarExact(base)
-		}
-	}
-	planarLocks := base.planarLocks
-	planarStats := base.Planar
+	var planarStats *PlanarRegionStats
 	var filletReport *CircularFilletReport
 	var locked []bool
-	if o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph {
-		var r CircularFilletReport
-		bands := o.SourceCircularFilletBands || o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph
-		expand := o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph
-		locked, r = circularFilletLocksConfigured(base, bands, max(0, o.Target/8), expand, o.SourceCircularMaxFlat/tr.Scale, o.SourceCircularFlatPercent)
-		filletReport = &r
-	}
-	if o.SourceFeatureGraph && len(planarLocks) > 0 {
-		for i := 0; i < len(planarLocks) && i < len(locked); i++ {
-			if planarLocks[i] {
-				locked[i] = true
-			}
+	var featureGraph *FeatureGraphReport
+	var primitiveRoute *PrimitiveRouteReport
+	primitiveApplied := false
+	if o.SourcePrimitiveRoute {
+		pr := tryPrimitiveRoute(base, o)
+		primitiveRoute = &pr.Report
+		if pr.Applied {
+			base = pr.Mesh
+			locked = pr.Locks
+			planarStats = pr.Planar
+			featureGraph = pr.Graph
+			primitiveApplied = true
 		}
 	}
+	var mixedReport *MixedTrimReport
+	mixedApplied := false
+	if !primitiveApplied && o.SourceMixedTrim {
+		mr := tryMixedTrimRoute(base, o)
+		mixedReport = mr.Report
+		if mr.Applied {
+			base = mr.Mesh
+			locked = mr.Locks
+			mixedApplied = true
+		}
+	}
+	var planarLocks []bool
+	var guards []circularFaceGuard
 	preStructuredBase := base
 	preStructuredLocked := append([]bool(nil), locked...)
 	structuredChanged := false
-	if (o.SourceCircularStructured || o.SourceFeatureGraph) && filletReport != nil {
-		sb, sl, sr := structuredCircularTessellate(base, filletReport, locked, o.SourceCircularProfileTolerance/tr.Scale)
-		filletReport.Structured = sr
-		locked = sl
-		if sr != nil && sr.Replaced > 0 {
-			base = sb
-			structuredChanged = true
-		}
-	}
-	guards := circularFaceGuards(base, filletReport)
 	buildFG := func() *FeatureGraphReport {
 		if !o.SourceFeatureGraph {
 			return nil
 		}
 		return buildFeatureGraph(base, planarStats, filletReport, o.Target, o.SourceCollapseError, o.Tolerance)
 	}
-	featureGraph := buildFG()
+	if !primitiveApplied {
+		if o.SourcePlanarRegions || o.SourceFeatureGraph {
+			if o.SourcePlanarNear {
+				base = SimplifyPlanarNear(base, min(.01, o.SourceCollapseError/4))
+			} else {
+				base = SimplifyPlanarExact(base)
+			}
+		}
+		planarLocks = base.planarLocks
+		planarStats = base.Planar
+		if o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph || o.SourceCircularSelect {
+			var r CircularFilletReport
+			bands := o.SourceCircularFilletBands || o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph || o.SourceCircularSelect
+			expand := o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph || o.SourceCircularSelect
+			locked, r = circularFilletLocksConfigured(base, bands, max(0, o.Target/8), expand, o.SourceCircularMaxFlat/tr.Scale, o.SourceCircularFlatPercent)
+			filletReport = &r
+		}
+		if o.SourceFeatureGraph && len(planarLocks) > 0 {
+			for i := 0; i < len(planarLocks) && i < len(locked); i++ {
+				if planarLocks[i] {
+					locked[i] = true
+				}
+			}
+		}
+		preStructuredBase = base
+		preStructuredLocked = append([]bool(nil), locked...)
+		structuredChanged = false
+		if (o.SourceCircularStructured || o.SourceFeatureGraph || o.SourceCircularSelect) && filletReport != nil {
+			var sb Mesh
+			var sl []bool
+			var sr *StructuredFilletReport
+			if o.sourceCircularMask != nil {
+				sb, sl, sr = structuredCircularTessellateMasked(base, filletReport, locked, o.SourceCircularProfileTolerance/tr.Scale, o.sourceCircularMask)
+			} else {
+				sb, sl, sr = structuredCircularTessellate(base, filletReport, locked, o.SourceCircularProfileTolerance/tr.Scale)
+			}
+			filletReport.Structured = sr
+			locked = sl
+			if sr != nil && sr.Replaced > 0 {
+				base = sb
+				structuredChanged = true
+			}
+		}
+		guards = circularFaceGuards(base, filletReport)
+		featureGraph = buildFG()
+	}
 	weights := []float64{0}
-	if o.SourceFeatureWeight > 0 {
+	if o.SourceFeatureWeight > 0 && !primitiveApplied {
 		weights = append(weights, o.SourceFeatureWeight)
 	}
 	type reduceResult struct {
@@ -328,7 +401,7 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 			tic := time.Now()
 			cfg := SimplifyConfig{Rounds: 180, MaxTriangles: o.Target, MaxError: o.SourceCollapseError, MaxEdge: 40, MinDot: .92, FeatureAngle: o.SourceFeatureAngle, FeatureWeight: w, Optimal: o.SourceOptimalQEM, LockVertices: rlocked, CircularFaceGuards: rguards}
 			var m Mesh
-			if o.SourceHeapSimplify || o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph {
+			if o.SourceHeapSimplify || o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph || o.SourceCircularSelect || primitiveApplied {
 				m = SimplifyHeap(rbase, cfg)
 			} else {
 				m = Simplify(rbase, cfg)
@@ -359,7 +432,13 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 			}
 			fans, winding := ManifoldFans(normMesh.Index, normMesh.Vertices)
 			boundaryOK := t.Boundary == ref.Boundary
-			if !boundaryOK && planarStats != nil && (o.SourcePlanarRegions || o.SourceFeatureGraph) {
+			if !boundaryOK && o.SourcePrimitiveRoute && primitiveApplied {
+				// A validated canonical primitive replay can change the number of
+				// boundary edges while preserving the exact boundary loops/Euler.
+				boundaryOK = sourceBoundaryLoopCount(Scan{Position: normMesh.Position, Index: normMesh.Index}) ==
+					sourceBoundaryLoopCount(Scan{Position: q.Position, Index: q.Index})
+			}
+			if !boundaryOK && planarStats != nil && (o.SourcePlanarRegions || o.SourceFeatureGraph || (o.SourceMixedTrim && mixedApplied)) {
 				// The opt-in planar fast path may collapse verified exact collinear or
 				// tolerance-bounded free-boundary chains; boundary loop count, Euler,
 				// components and all manifold/crossing gates still must match.
@@ -473,21 +552,38 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	if best.Triangles > o.Target {
 		warnings = append(warnings, "Collapse guards stopped above the triangle target.")
 	}
-	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{SourcePlacement: best.Placement, SourceHeap: best.Heap, SourcePlanar: planarStats, SourceCircularFillets: filletReport, SourceFeatureGraph: featureGraph, SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
+	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{SourcePlacement: best.Placement, SourceHeap: best.Heap, SourcePlanar: planarStats, SourceCircularFillets: filletReport, SourceFeatureGraph: featureGraph, SourcePrimitiveRoute: primitiveRoute, SourceMixedTrim: mixedReport, SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
 	finalizeBuildFlags(&out)
 	out.Source = sourcePreview(s, tr, original)
 	// For an actual feature-route change, compare the old guarded source path
 	// using the SAME prepared/repaired source, not a second repair pass.
-	if (o.SourceCircularStructured || o.SourceFeatureGraph) && (structuredChanged || (o.SourceFeatureGraph && planarStats != nil && planarStats.ReplacedComponents > 0)) {
+	if !primitiveApplied && !o.sourceSkipFeatureComparison && (o.SourceCircularStructured || o.SourceFeatureGraph || o.SourceCircularSelect) && (structuredChanged || (o.SourceFeatureGraph && planarStats != nil && planarStats.ReplacedComponents > 0) || (o.SourceCircularSelect && filletReport != nil && len(filletReport.Rings)+len(filletReport.Coaxial) > 0)) {
 		baselineO := o
 		baselineO.SourceCircularStructured = false
 		baselineO.SourceFeatureGraph = false
+		baselineO.SourceCircularSelect = false
+		baselineO.sourceCircularMask = nil
+		baselineO.sourceSkipFeatureComparison = false
 		// Both experimental modes activate existing circular detection and heap
 		// guards; preserve those for the comparison.
 		baselineO.SourceCoaxialFillets = true
 		baselineO.SourceCircularFilletBands = true
 		baseline, err := buildSourceDetailPrepared(baselineO, prep, cache)
 		if err == nil {
+			if o.SourceCircularSelect {
+				buildHybrid := func(mask map[string]bool) (BuildResult, error) {
+					ho := o
+					ho.SourceCircularSelect = false
+					ho.SourceCircularStructured = true
+					ho.sourceCircularMask = mask
+					ho.sourceSkipFeatureComparison = true
+					return buildSourceDetailPrepared(ho, prep, cache)
+				}
+				chosen, selection := runCircularSelection(o, tr, preStructuredBase, out, baseline, filletReport, o.Tolerance*tr.Scale, buildHybrid)
+				chosen.Report.SourceCircularSelection = selection
+				chosen.Report.ElapsedMS = float64(time.Since(start)) / 1e6
+				return chosen, nil
+			}
 			cand, guard := featureCandidateMetrics(out.Report), featureCandidateMetrics(baseline.Report)
 			use, why := preferFeatureCandidate(cand, guard, o.Tolerance*tr.Scale)
 			sel := "feature"
@@ -503,6 +599,81 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 				baseline.Report.Attempts += out.Report.Attempts
 				return baseline, nil
 			}
+			out.Report.SourceFeatureComparison = compare
+			out.Report.ElapsedMS = float64(time.Since(start)) / 1e6
+			out.Report.Attempts += baseline.Report.Attempts
+		}
+	}
+	// A primitive route is a new opt-in candidate, never a replacement for the
+	// established path. Compare it against the same prepared source with the
+	// primitive switch off and keep the guarded result unless the primitive
+	// candidate passes the existing geometry/target gates without regressing
+	// measured whole-mesh error.
+	if primitiveApplied && primitiveRoute != nil {
+		baselineO := o
+		baselineO.SourcePrimitiveRoute = false
+		baseline, err := buildSourceDetailPrepared(baselineO, prep, cache)
+		if err == nil {
+			cand, guard := featureCandidateMetrics(out.Report), featureCandidateMetrics(baseline.Report)
+			use, why := preferFeatureCandidate(cand, guard, o.Tolerance*tr.Scale)
+			sel := "feature"
+			if !use {
+				sel = "guarded"
+			}
+			compare := &SourceFeatureComparison{Selected: sel, Reason: why, Candidate: cand, Guarded: guard}
+			if !use {
+				primitiveRoute.Applied = false
+				primitiveRoute.Fallback = true
+				primitiveRoute.FallbackReason = "whole-model comparison selected guarded path: " + why
+				for i := range primitiveRoute.Selections {
+					primitiveRoute.Selections[i].Selected = false
+					if primitiveRoute.Selections[i].Note != "" {
+						primitiveRoute.Selections[i].Note += "; "
+					}
+					primitiveRoute.Selections[i].Note += "reverted by whole-model comparison"
+				}
+				baseline.Report.Options = o
+				baseline.Report.SourcePrimitiveRoute = primitiveRoute
+				baseline.Report.Warnings = append(baseline.Report.Warnings, "Primitive route reverted to guarded source-detail output: "+why)
+				baseline.Report.SourceFeatureComparison = compare
+				baseline.Report.ElapsedMS = float64(time.Since(start)) / 1e6
+				baseline.Report.Attempts += out.Report.Attempts
+				return baseline, nil
+			}
+			out.Report.SourceFeatureComparison = compare
+			out.Report.ElapsedMS = float64(time.Since(start)) / 1e6
+			out.Report.Attempts += baseline.Report.Attempts
+		}
+	}
+	// The mixed-surface fixed-trim route is an independent candidate. Compare
+	// it with the same prepared source and the mixed switch off; only keep the
+	// candidate when the existing target/geometry and whole-model gates agree.
+	if mixedApplied && mixedReport != nil && !o.sourceSkipFeatureComparison {
+		baselineO := o
+		baselineO.SourceMixedTrim = false
+		baselineO.sourceSkipFeatureComparison = true
+		baseline, err := buildSourceDetailPrepared(baselineO, prep, cache)
+		if err == nil {
+			cand, guard := featureCandidateMetrics(out.Report), featureCandidateMetrics(baseline.Report)
+			use, why := preferFeatureCandidate(cand, guard, o.Tolerance*tr.Scale)
+			sel := "feature"
+			if !use {
+				sel = "guarded"
+			}
+			compare := &SourceFeatureComparison{Selected: sel, Reason: why, Candidate: cand, Guarded: guard}
+			if !use {
+				mixedReport.Applied = false
+				mixedReport.Fallback = true
+				mixedReport.FallbackReason = "whole-model comparison selected guarded path: " + why
+				baseline.Report.Options = o
+				baseline.Report.SourceMixedTrim = mixedReport
+				baseline.Report.Warnings = append(baseline.Report.Warnings, "Mixed-trim candidate reverted to guarded source-detail output: "+why)
+				baseline.Report.SourceFeatureComparison = compare
+				baseline.Report.ElapsedMS = float64(time.Since(start)) / 1e6
+				baseline.Report.Attempts += out.Report.Attempts
+				return baseline, nil
+			}
+			out.Report.SourceMixedTrim = mixedReport
 			out.Report.SourceFeatureComparison = compare
 			out.Report.ElapsedMS = float64(time.Since(start)) / 1e6
 			out.Report.Attempts += baseline.Report.Attempts
