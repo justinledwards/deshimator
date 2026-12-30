@@ -8,6 +8,7 @@ import (
 // StructuredStripReport records one independently retessellated circular or
 // toric strip. It is an experimental, source-derived candidate report.
 type StructuredStripReport struct {
+	RimAligned        bool                 `json:"rimAligned,omitempty"`
 	Concentric        *ConcentricFacetPlan `json:"concentric,omitempty"`
 	Kind              string               `json:"kind"`
 	Index             int                  `json:"index"`
@@ -794,8 +795,8 @@ func structuredCircularTessellateMasked(base Mesh, rep *CircularFilletReport, lo
 		}
 		sr.BoundaryA, sr.BoundaryB = len(rowA.ids), len(rowB.ids)
 		// Opt-in adaptive azimuth allocation for measured compatible rings.
-		// Fixed trim rows are never moved; if their phase is ambiguous, keep
-		// the existing baseline candidate rather than assume symmetry.
+		// Fixed trim rows are never moved. Irregular rim phases are bridged
+		// using the existing zipper without claiming rim alignment.
 		var plan *ConcentricFacetPlan
 		if len(concentric) > 0 && concentric[0] && len(selected) > 2 {
 			uniform := func(r structuredRow) bool {
@@ -812,15 +813,15 @@ func structuredCircularTessellateMasked(base Mesh, rep *CircularFilletReport, lo
 				return true
 			}
 			na, nb := len(rowA.ids), len(rowB.ids)
-			if !uniform(rowA) || !uniform(rowB) {
-				reject("concentric planner requires measured uniform immutable rims")
-				return
-			}
 			g := facetGCD(na, nb)
 			common := na / g * nb
-			if common > 1024 || math.Abs(math.Remainder(rowA.angles[0]-rowB.angles[0], 2*math.Pi/float64(common))) > 1e-4 {
-				reject("immutable rim phases incompatible")
-				return
+			// An irregular original rim can still remain immutable while a
+			// common phase is used across the newly generated interior rows.
+			// The zipper then connects the exact old rim to that lattice.
+			// Do not infer repetition or modify rim vertices from a count.
+			rimAligned := uniform(rowA) && uniform(rowB) && common <= 1024 && math.Abs(math.Remainder(rowA.angles[0]-rowB.angles[0], 2*math.Pi/float64(common))) <= 1e-4
+			if !rimAligned {
+				g = 1
 			}
 			var goals []CircularFacetGoal
 			for _, k := range selected[1 : len(selected)-1] {
@@ -831,10 +832,12 @@ func structuredCircularTessellateMasked(base Mesh, rep *CircularFilletReport, lo
 				reject(err.Error())
 				return
 			}
-			p.CommonSegments = p.CommonSegments / facetGCD(p.CommonSegments, common) * common
-			if p.CommonSegments > 1024 {
-				reject("common lattice would exceed cap")
-				return
+			if rimAligned {
+				lattice := p.CommonSegments / facetGCD(p.CommonSegments, common) * common
+				if lattice <= 1024 {
+					p.CommonSegments = lattice
+					sr.RimAligned = true
+				}
 			}
 			plan = &p
 			sr.Concentric = plan

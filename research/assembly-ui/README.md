@@ -120,3 +120,17 @@ transforms, preserving source coordinate values without merging. Unitless
 STL/OBJ source gets an explicit conventional millimeter label; individual
 STL exports still exist. A ZIP/XML round-trip test verifies exact coordinates
 and identities. No combined STL is emitted for intersecting parts.
+
+Second exact frozen-set qualification (same 34 input hashes, no mismatched
+part partitions): 30/34 complete independently valid raw-fit sets, up from
+28; 23/34 independently valid raw-fit joint STLs, up from 21. Teapot and
+goblets are the two gained cases. All 30 complete sets smaller, three met
+the aggressive original triangle target. Four deliberate negatives remain
+partial/refused; no prior passes regressed. Explicit Boolean unions are
+separate from this tally.
+
+General spline strip candidate now tessellates actual shared-station cubic
+guides, deterministically choosing shorter diagonals and auditing topology
+and intersections. Synthetic multi-guide surface passes measured chord
+and sagitta tests; duplicate-guide degeneracy is refused. Automatic detection,
+trim-preserving replacement and general mesh qualification are still needed.
