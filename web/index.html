@@ -6,8 +6,9 @@ details{border:1px solid var(--rule);border-radius:6px;margin-top:12px;padding:1
 <section id="assembly-notice" hidden style="border:1px solid #ffc38f;padding:10px;border-radius:6px;margin:10px 0">
 <strong>Multiple parts detected</strong><p id="assembly-summary" class="hint"></p>
 <button id="assembly-keep" type="button" class="primary">Keep parts separate &amp; solve</button>
+<button id="assembly-merge" type="button" hidden>Preview merge of overlapping solids</button>
 <button id="assembly-cancel" type="button">Cancel</button>
-<p class="hint">Boolean merge preview is under validation, not available in this build. Separate parts keep their original positions; intentional overlaps will not be removed.</p>
+<p class="hint">Separate parts keep their original positions. Merge is optional and removes buried surfaces only after verification. Touching or nested shells are not auto-merged.</p>
 </section><h3>Reconstruction settings</h3>
 <label class="check"><input data-setting id="auto-structural" type="checkbox"> Detect analytic structure first (experimental)</label>
 <label class="check"><input data-setting id="source-detail" type="checkbox"> Preserve source detail (STL only)</label>

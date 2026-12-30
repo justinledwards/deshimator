@@ -611,6 +611,7 @@ func webBuild(scan solver.Scan, o solver.BuildOptions, q url.Values) (any, error
 func serve(args []string) {
 	f := flag.NewFlagSet("serve", flag.ExitOnError)
 	port := f.Int("port", 48921, "local port")
+	helper := f.String("union-helper", defaultUnionHelper(), "explicit native union backend (experimental)")
 	f.Parse(args)
 	address := fmt.Sprintf("127.0.0.1:%d", *port)
 	mime.AddExtensionType(".mjs", "text/javascript")
@@ -697,11 +698,18 @@ func serve(args []string) {
 			if err != nil {
 				return err
 			}
-			out := map[string]any{"preview": p}
+			out := map[string]any{"preview": p, "mergeAvailable": *helper != ""}
 			if p.Components > 1 && len(s.Index)/3 <= 350000 {
 				out["mesh"] = solver.Mesh{Position: s.Position, Index: s.Index, Vertices: len(s.Position) / 3, Triangles: len(s.Index) / 3}
 			}
 			return send(w, out)
+		}
+		if r.URL.Query().Get("assembly-choice") == "merge" {
+			u, err := webUnion(r.Context(), s, *helper)
+			if err != nil {
+				return err
+			}
+			return send(w, u)
 		}
 		if r.URL.Query().Get("assembly-choice") != "" {
 			a, err := webComponentAssembly(s, o, r.URL.Query())
@@ -756,6 +764,10 @@ func main() {
 		demo(args)
 	case "unpack":
 		unpack(args)
+	case "merge":
+		if code := mergeCommand(args); code != 0 {
+			os.Exit(code)
+		}
 	case "components":
 		if code := componentsCommand(args); code != 0 {
 			os.Exit(code)
@@ -765,7 +777,7 @@ func main() {
 			os.Exit(code)
 		}
 	case "help", "-h", "--help":
-		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source | components]")
+		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source | components | merge]")
 	default:
 		log.Fatal("unknown command; use 'help'")
 	}

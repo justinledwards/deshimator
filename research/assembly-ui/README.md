@@ -49,7 +49,7 @@ POST an indexed mesh, STL, OBJ, or PLY to
 /api/reconstruct?name=mesh.stl&assembly-inspect=true.
 For a multipart input, the returned preview supplies counts and witnesses.
 POST same original with assembly-choice=keep and desired target/goal. A
-request for assembly-choice=merge returns 422 until the kernel is qualified.
+request for assembly-choice=merge returns 422 unless a backend is configured.
 On the public barramundi fish, preflight found three parts and two
 intersecting pairs; Keep returned 3/3 verified parts, 3864 -> 3124 triangles,
 and no joint STL. Full solver and CLI Go tests passed; JS syntax checked.
@@ -86,3 +86,30 @@ and no joint STL. Full solver and CLI Go tests passed; JS syntax checked.
   sampled actual splines meet test bounds. Not yet integrated into a
   general surface retessellation route; sample planning alone cannot
   guarantee final triangle edge lengths on arbitrary meshes.
+
+## Explicit native-backed merge prototype
+
+The float32-aware Manifold input/output API solved the two failed pot exports.
+All three initial public test meshes passed exact stored STL topology after
+using MeshGL rather than MeshGL64. The Go orchestration now performs an
+explicit intersecting-shell group union, preserves disjoint groups, rejects
+touching/nested/invalid inputs, checks actual float32 topology, verifies
+sampled material occupancy and unchanged bounds, and checks sampled
+reverse exterior distance. The new web preview requires a distinct click,
+and accepting/downloading/reducing the preview is also explicit.
+Five of six tested real models pass: the two pots, fish, tea set, olives.
+Bananas refuses an invalid individual shell. This is not general union
+coverage or a released build.
+
+Build the optional statically linked native companion with:
+`cmake -S native/union -B build/union && cmake --build build/union --config Release`.
+Use system compiler compatible with the host C/C++ headers. The kernel is
+pinned to the tested Apache-2.0 upstream commit. Package the executable
+`deshimator-union` (or .exe) alongside the Go executable, or specify
+`-union-helper` for serve and `-helper` for merge. The Go executable will
+discover only a sibling named deshimator-union. No runtime Python,
+MeshLab, Go compiler or system package manager is needed.
+Linux actual verification complete; macOS/Windows native builds and
+packaged browser smoke remain outstanding. The core is Go while the
+proven native Boolean implementation remains C++; do not claim a pure-Go
+Boolean algorithm.
