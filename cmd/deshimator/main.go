@@ -279,6 +279,7 @@ func pack(args []string, batch bool) {
 	in := f.String("in", "", "input mesh file or folder")
 	out := f.String("out", "result", "output prefix or batch folder")
 	o := opts(f)
+	organic := f.Bool("organic", false, "explicit original organic curve field, combine with -boundary-trim for measured open charts")
 	geometryFirst := f.Bool("geometry-first", false, "experimental closed-shell GF1, target 0 defers reduction, positive targets enable validated feedback")
 	sourceRepair := f.Bool("source-repair", false, "source-derived topology repair only: no triangle reduction, no DSH curve recipe, labeled report")
 	noReduce := f.Bool("no-reduce", true, "explicitly defer reduction with -geometry-first, required with -source-repair")
@@ -286,6 +287,9 @@ func pack(args []string, batch bool) {
 	f.Parse(args)
 	if *in == "" {
 		log.Fatal("-in is required")
+	}
+	if *organic && (*geometryFirst || *sourceRepair || o.AutoStructural || o.SourceDetail) {
+		log.Fatal("-organic requires the original curve pathway")
 	}
 	if *geometryFirst {
 		var deferBudget bool
@@ -365,7 +369,7 @@ func pack(args []string, batch bool) {
 			s, e := solver.LoadScan(p, 1)
 			if e == nil {
 				var r solver.BuildResult
-				r, e = solver.Build(s, o.build())
+				r, e = buildSelected(s, o, *organic)
 				if e == nil {
 					e = output(filepath.Join(*out, v.Name()), r)
 				}
@@ -384,7 +388,7 @@ func pack(args []string, batch bool) {
 	if e != nil {
 		log.Fatal(e)
 	}
-	r, e := solver.Build(s, o.build())
+	r, e := buildSelected(s, o, *organic)
 	if e != nil {
 		log.Fatal(e)
 	}
@@ -392,6 +396,14 @@ func pack(args []string, batch bool) {
 		log.Fatal(e)
 	}
 }
+func buildSelected(s solver.Scan, o *options, organic bool) (solver.BuildResult, error) {
+	r, e := solver.Build(s, o.build())
+	if e == nil && organic {
+		r.Report.Mode = "organic-" + r.Report.Mode
+	}
+	return r, e
+}
+
 func demo(args []string) {
 	f := flag.NewFlagSet("demo", flag.ExitOnError)
 	kind := f.String("kind", "torus", "sphere, torus, wavy, cube")
@@ -581,7 +593,7 @@ func serve(args []string) {
 			return e
 		}
 		var stl bytes.Buffer
-		if e = solver.WriteSTL(&stl, q.Mesh); e != nil {
+		if e = q.WriteSTL(&stl); e != nil {
 			return e
 		}
 		return send(w, map[string]any{"mesh": q.Mesh, "stl": stl.Bytes(), "config": c, "imported": true, "solveMs": q.TotalMS, "stream": q.Stream})

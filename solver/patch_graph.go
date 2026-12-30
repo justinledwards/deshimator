@@ -10,6 +10,8 @@ import (
 // input units. Region indices refer to Regions, face indices to the input.
 // No inferred curve replaces a measured boundary in this diagnostic.
 type PatchGraph struct {
+	Transitions            []TransitionProposal `json:",omitempty"`
+	CurvatureExtrema       []VertexEvent        `json:",omitempty"`
 	Transform              CoordinateTransform
 	Regions                []SurfacePatch
 	Seams                  []PatchSeam
@@ -66,7 +68,12 @@ func ExtractPatchGraph(input Scan) (PatchGraph, error) {
 	if err != nil {
 		return PatchGraph{}, err
 	}
-	return extractPatches(s, tr)
+	g, err := extractPatches(s, tr)
+	if err == nil {
+		g.CurvatureExtrema = vertexEvents(s)
+		g.Transitions = g.proposeTransitions()
+	}
+	return g, err
 }
 func extractPatches(s Scan, tr CoordinateTransform) (PatchGraph, error) {
 	g := PatchGraph{Transform: tr}

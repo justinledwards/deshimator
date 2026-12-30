@@ -16,6 +16,8 @@ var geometryMagic = [8]byte{'D', 'S', 'H', 'G', 'F', '1', 0, 0}
 // GF1 stores only the winning decisions and quantized section curves.
 // The temporary signed lattice is always inferred again during replay.
 type geometryPlan struct {
+	Continue    bool       `json:",omitempty"`
+	Allowance   float64    `json:",omitempty"`
 	Trim        *TrimGraph `json:",omitempty"`
 	Transform   CoordinateTransform
 	Step        float64
@@ -38,13 +40,16 @@ func (p geometryPlan) check() error {
 			return fmt.Errorf("invalid GF1 transform")
 		}
 	}
+	if (p.Continue && p.Allowance <= 0) || !finite(p.Allowance) || p.Allowance < 0 || p.Allowance > .16 || p.Allowance > 0 && (p.Guarded || p.Reduction == 0) {
+		return fmt.Errorf("invalid collapse allowance")
+	}
 	if p.Trim != nil {
 		if p.Step != 0 || len(p.Parents) > 0 || len(p.Hot) > 0 || p.Reduction != 0 || p.Guarded || p.MatchBounds {
 			return fmt.Errorf("invalid analytic settings")
 		}
 		return nil
 	}
-	if (p.Step != .65 && p.Step != .47) || len(p.Parents) > 16 || len(p.Hot) > 12 || p.Reduction < 0 || p.Reduction > 1000000 || (p.Reduction > 0 && p.Reduction < 4) || (p.Reduction == 0 && p.Guarded) || (!p.Guarded && len(p.Hot) > 0) {
+	if (p.Step != .65 && p.Step != .47) || len(p.Parents) > 16 || len(p.Hot) > 12 || p.Reduction < 0 || p.Reduction > 1000000 || (p.Reduction > 0 && p.Reduction < 4) || (p.Reduction == 0 && p.Guarded) || (!p.Guarded && p.Allowance == 0 && len(p.Hot) > 0) {
 		return fmt.Errorf("unsupported geometry settings")
 	}
 	for i, j := range p.Parents {
@@ -201,6 +206,16 @@ func (p geometryPlan) reduce(m Mesh) Mesh {
 	if p.Reduction == 0 {
 		return m
 	}
+	if p.Continue {
+		first := p
+		first.Allowance = 0
+		first.Continue = false
+		first.Hot = nil
+		m = first.reduceStage(m)
+	}
+	return p.reduceStage(m)
+}
+func (p geometryPlan) reduceStage(m Mesh) Mesh {
 	c := SimplifyConfig{MaxTriangles: p.Reduction, MaxEdge: 5, MaxError: .11, MinDot: .65, FeatureAngle: 25, FeatureWeight: .2, PreserveBounds: true, PlanarMaxEdge: 27, PlanarMaxError: .04, Rounds: 36}
 	for _, j := range p.Parents {
 		if j.Kind == "plane" {
@@ -211,5 +226,9 @@ func (p geometryPlan) reduce(m Mesh) Mesh {
 		c.MaxError = .055
 		c.MinDot = .8
 	}
-	return simplifyMesh(m, c, &collapseFeedback{p.Hot, p.Guarded})
+	if p.Allowance > 0 {
+		c.MaxError += p.Allowance
+		c.MaxEdge *= min(2, math.Sqrt(c.MaxError/.11))
+	}
+	return simplifyMesh(m, c, &collapseFeedback{Hot: p.Hot})
 }

@@ -29,6 +29,9 @@ type TrimBand struct {
 }
 
 func (g PatchGraph) analyticTrim() (*TrimGraph, error) {
+	if len(g.Regions) == len(g.FaceRegion) {
+		return nil, fmt.Errorf("no multi-face surface support")
+	}
 	if len(g.Regions) > 96 || len(g.Seams) > 256 {
 		return nil, fmt.Errorf("outside bounded trim graph")
 	}

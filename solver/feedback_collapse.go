@@ -2,11 +2,10 @@ package solver
 
 import "math"
 
-// Hot cells come from a rejected, fully evaluated reduction. Restrict
+// Hot cells come from a fully evaluated reduction. Restrict
 // collapses in those neighborhoods before trading away accuracy elsewhere.
 type collapseFeedback struct {
-	Hot     []Vec
-	Guarded bool
+	Hot []Vec
 }
 
 func (f collapseFeedback) propose(q quadric, a, b, p Vec, e float64) (Vec, float64) {
@@ -23,7 +22,7 @@ func (f collapseFeedback) propose(q quadric, a, b, p Vec, e float64) (Vec, float
 			p, e = x, v
 		}
 	}
-	if f.Guarded {
+	if len(f.Hot) > 0 {
 		for _, lo := range f.Hot {
 			// Smooth overlap avoids a hard jump in density at the cell border.
 			d := boxDistance(mid, Box{lo, add(lo, Vec{10, 10, 10})})

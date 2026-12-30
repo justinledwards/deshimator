@@ -107,6 +107,12 @@ func triDistance(p Vec, t tri) float64 {
 	return min(segDistance(p, t.a, t.b), segDistance(p, t.b, t.c), segDistance(p, t.c, t.a))
 }
 func (t *tree) distance(p Vec) float64 {
+	d, _ := t.nearestFace(p)
+	return d
+}
+
+func (t *tree) nearestFace(p Vec) (float64, int) {
+	face := -1
 	best := math.Inf(1)
 	var visit func(*node)
 	visit = func(n *node) {
@@ -116,7 +122,10 @@ func (t *tree) distance(p Vec) float64 {
 		if n.left == nil {
 			for _, i := range n.triangles {
 				if boxDistance(p, t.t[i].box) < best {
-					best = min(best, triDistance(p, t.t[i]))
+					if d := triDistance(p, t.t[i]); d < best {
+						best = d
+						face = i
+					}
 				}
 			}
 			return
@@ -130,7 +139,7 @@ func (t *tree) distance(p Vec) float64 {
 		}
 	}
 	visit(t.root)
-	return math.Sqrt(best)
+	return math.Sqrt(best), face
 }
 func overlap(a, b Box) bool {
 	for k := 0; k < 3; k++ {
@@ -253,6 +262,11 @@ func Validate(scan Scan, held []Vec, m Mesh) Validation {
 	}
 	mt := makeTree(m.Position, m.Index)
 	st := makeTree(scan.Position, scan.Index)
+	return validateTrees(scan, held, m, st, mt)
+}
+
+func validateTrees(scan Scan, held []Vec, m Mesh, st, mt *tree) Validation {
+	var v Validation
 	d := make([]float64, len(held))
 	for i, p := range held {
 		d[i] = mt.distance(p)

@@ -22,6 +22,8 @@ type SignAudit struct {
 	CrossingEdges, ExtractedQuads, TransientBytes  int
 }
 type GeometryTrial struct {
+	WorstShellError                                               float64
+	Residual                                                      ResidualAudit
 	Stage, Failure                                                string
 	Step                                                          float64
 	Output                                                        Topology
@@ -31,6 +33,8 @@ type GeometryTrial struct {
 	ParentCount, Moved, Joint, Requested, ProtectedCells          int
 }
 type GeometryAudit struct {
+	WeldedVertices                  int
+	ReorientedShell                 bool
 	Status, Reason, TrimRejection   string
 	Source                          SourceDiagnosis
 	Regions, Seams, EligibleParents int
@@ -79,7 +83,7 @@ func emittedGeometry(m Mesh, tr CoordinateTransform) (Mesh, error) {
 	return result, nil
 }
 
-func (b *geometryCandidate) check(s Scan, p *BuildReport, n int) {
+func (b *geometryCandidate) check(s Scan, p *BuildReport, n int, src *tree) {
 	t := &b.trial
 	t.Step = b.plan.Step
 	t.ParentCount = len(b.plan.Parents)
@@ -94,7 +98,8 @@ func (b *geometryCandidate) check(s Scan, p *BuildReport, n int) {
 		t.Failure = "empty output"
 		return
 	}
-	v := Validate(s, nil, m)
+	dst := makeTree(m.Position, m.Index)
+	v := validateTrees(s, nil, m, src, dst)
 	b.validation = v
 	t.Output = TopologyOf(m.Position, m.Index)
 	t.BoundaryLoops, t.BadBoundary = BoundaryLoopTopology(m.Index)
@@ -102,9 +107,12 @@ func (b *geometryCandidate) check(s Scan, p *BuildReport, n int) {
 	t.TopologyOK = closedForVolume(t.Output) && v.Pinched == 0 && v.Winding == 0 && v.Crossings == 0 && t.Output.Euler == p.Input.Euler && t.Output.Components == p.Input.Components && t.BadBoundary == 0 && t.BoundaryLoops == 0
 	if t.TopologyOK && p.Input.Components > 1 {
 		d, err := DiagnoseSourceTopology(Scan{Position: m.Position, Index: m.Index})
-		t.TopologyOK = err == nil && d.TotalCrossings == 0 && validateWitnessShellNesting(d) == nil && sameShells(p.Geometry.Source, d)
+		placement, matched := shellPlacement(p.Geometry.Source, d)
+		t.TopologyOK = err == nil && d.TotalCrossings == 0 && validateWitnessShellNesting(d) == nil && matched
+		t.WorstShellError = placement * p.Transform.Scale
 	}
-	b.detail = ValidateDetail(s, m, n)
+	b.detail = detailTrees(s, src, dst, n)
+	t.Residual = auditResiduals(src, dst, p.Transform.Scale)
 	b.dimensions = CompareDimensions(s, m, p.Transform, p.NormalizedTolerance)
 	b.volume = CompareVolume(s, m, p.Input, t.Output, p.SourcePinchedVertices, p.SourceWindingErrors, v.Pinched, v.Winding, v.Crossings+p.SourceInputCrossings, p.Transform, p.NormalizedTolerance)
 	sc := p.Transform.Scale
@@ -120,6 +128,8 @@ func (b *geometryCandidate) check(s Scan, p *BuildReport, n int) {
 	switch {
 	case !t.TopologyOK:
 		t.Failure = "topology, orientation or intersection"
+	case t.WorstShellError > p.SourceUnitGoal:
+		t.Failure = "per-shell bounds or volume"
 	case !b.dimensions.Passed:
 		t.Failure = "axis extrema or span"
 	case !b.volume.Applicable || !b.volume.Passed:
@@ -136,9 +146,10 @@ func (b *geometryCandidate) check(s Scan, p *BuildReport, n int) {
 		t.GeometryOK = true
 	}
 }
-func sameShells(src, dst SourceDiagnosis) bool {
+func shellPlacement(src, dst SourceDiagnosis) (float64, bool) {
+	worst := 0.
 	if len(src.Shells) != len(dst.Shells) {
-		return false
+		return 0, false
 	}
 	// Match material orientation and Euler per shell, plus placement. A lost
 	// island compensated by a new speck elsewhere must not pass global counts.
@@ -157,11 +168,20 @@ func sameShells(src, dst SourceDiagnosis) bool {
 			}
 		}
 		if best < 0 {
-			return false
+			return 0, false
 		}
 		used[best] = true
+		b := dst.Shells[best]
+		if a.SurfaceArea <= 0 {
+			return 0, false
+		}
+		worst = max(worst, math.Abs(a.SignedVolume-b.SignedVolume)/a.SurfaceArea)
+		for k := range 3 {
+			lo, hi := a.Bounds.Lo[k]-b.Bounds.Lo[k], a.Bounds.Hi[k]-b.Bounds.Hi[k]
+			worst = max(worst, math.Abs(lo), math.Abs(hi), math.Abs(hi-lo))
+		}
 	}
-	return true
+	return worst, true
 }
 func (t GeometryTrial) loss() float64 {
 	return max(t.Area, t.Reverse, t.High, t.Local, t.Bounds, t.VolumeEquivalent) + .25*(t.Area+t.Reverse+t.High+t.Local+t.Bounds+t.VolumeEquivalent)
@@ -212,6 +232,27 @@ func BuildGeometryFirst(input Scan, o GeometryOptions) (result BuildResult, err 
 	if e != nil {
 		return result, a.reject(e.Error())
 	}
+	if !finite(tr.Scale) || tr.Scale <= 0 || !finite(norm(tr.Center)) {
+		return result, a.reject("invalid coordinate transform")
+	}
+	if err = sourceValidateScan(s); err != nil {
+		return result, a.reject(err.Error())
+	}
+	a.WeldedVertices = (len(input.Position) - len(s.Position)) / 3
+	if a.WeldedVertices > 0 {
+		raw := make(map[Vec]bool, len(s.Position)/3)
+		for i := 0; i < len(input.Position); i += 3 {
+			raw[Vec(input.Position[i:i+3])] = true
+		}
+		if len(raw) != len(s.Position)/3 {
+			return result, a.reject("coordinate normalization merged distinct input vertices")
+		}
+	}
+	// Normalize may reverse one entirely inverted closed shell. Compare
+	// the ordered first face to record that decision despite exact welding.
+	before := patchPoint(input.Position, input.Index[1])
+	normalized := mul(sub(before, tr.Center), 1/tr.Scale)
+	a.ReorientedShell = normalized != patchPoint(s.Position, s.Index[1])
 	p.Transform = tr
 	p.Input = TopologyOf(s.Position, s.Index)
 	p.MeasurementTopology = p.Input
@@ -250,7 +291,8 @@ func BuildGeometryFirst(input Scan, o GeometryOptions) (result BuildResult, err 
 	if e = validateWitnessShellNesting(a.Source); e != nil {
 		return result, a.reject(e.Error())
 	}
-	if e = ValidateWitnessReference(s); e != nil {
+	src, e := witnessReferenceTree(s)
+	if e != nil {
 		return result, a.reject(e.Error())
 	}
 	graph, e := extractPatches(s, tr)
@@ -265,7 +307,7 @@ func BuildGeometryFirst(input Scan, o GeometryOptions) (result BuildResult, err 
 	var measured Scan
 	var best geometryCandidate
 	consider := func(b *geometryCandidate) {
-		b.check(s, p, max(25000, o.Detail))
+		b.check(s, p, max(25000, o.Detail), src)
 		b.index = len(a.Trials)
 		a.Trials = append(a.Trials, b.trial)
 		if b.better(best) {
@@ -288,7 +330,7 @@ func BuildGeometryFirst(input Scan, o GeometryOptions) (result BuildResult, err 
 					a.Trials = append(a.Trials, GeometryTrial{Stage: "chord-budget", Failure: err.Error()})
 				} else if small.Triangles < m.Triangles {
 					b := geometryCandidate{mesh: small, plan: plan, trial: GeometryTrial{Stage: "chord-budget"}}
-					b.check(s, p, max(25000, o.Detail))
+					b.check(s, p, max(25000, o.Detail), src)
 					b.index = len(a.Trials)
 					a.Trials = append(a.Trials, b.trial)
 					if b.trial.GeometryOK {
@@ -348,37 +390,7 @@ func BuildGeometryFirst(input Scan, o GeometryOptions) (result BuildResult, err 
 		return result, a.reject("no complete topology-preserving reconstruction")
 	}
 	if best.plan.Trim == nil && best.trial.GeometryOK && !a.BudgetDeferred && best.mesh.Triangles > o.Target {
-		// All reductions restart from the same verified base. Never compound
-		// a rejected approximation. Keep the smallest passing result.
-		base := best
-		try := func(plan geometryPlan, stage string) geometryCandidate {
-			t := time.Now()
-			m := plan.reduce(base.mesh)
-			p.SolveMS += float64(time.Since(t)) / 1e6
-			b := geometryCandidate{mesh: m, recipe: base.recipe, plan: plan, trial: GeometryTrial{Stage: stage}}
-			consider(&b)
-			return b
-		}
-		plan := base.plan
-		plan.Reduction = max(4, o.Target)
-		first := try(plan, "reduction")
-		if !first.trial.GeometryOK {
-			plan.Guarded = true
-			bins := first.detail.WorstBins
-			for _, bin := range bins {
-				if len(plan.Hot) == 12 || bin.Stats.P95 < .65*goal {
-					break
-				}
-				plan.Hot = append(plan.Hot, bin.Bounds)
-			}
-			protected := try(plan, "local-protection")
-			if !protected.trial.GeometryOK && protected.mesh.Triangles < base.mesh.Triangles {
-				plan.Reduction = min(1000000, (base.mesh.Triangles+3*protected.mesh.Triangles)/4)
-				if plan.Reduction > protected.mesh.Triangles {
-					try(plan, "intermediate")
-				}
-			}
-		}
+		reduceVerified(&best, o.Target, p, consider)
 	}
 	a.Selected = best.index
 	p.Attempts = len(a.Trials)
@@ -439,4 +451,72 @@ func BuildGeometryFirst(input Scan, o GeometryOptions) (result BuildResult, err 
 		p.Warnings = append(p.Warnings, a.Status+" "+a.Reason)
 	}
 	return result, nil
+}
+
+// Keep the smallest passing result. An unsuccessful attempt can influence
+// the next proposal's density, never the input geometry for that proposal.
+func reduceVerified(winner *geometryCandidate, target int, p *BuildReport, consider func(*geometryCandidate)) {
+	base := *winner
+	goal := p.NormalizedTolerance
+	try := func(input Mesh, plan geometryPlan, stage string) geometryCandidate {
+		t := time.Now()
+		m := plan.reduceStage(input)
+		p.SolveMS += float64(time.Since(t)) / 1e6
+		b := geometryCandidate{mesh: m, recipe: base.recipe, plan: plan, trial: GeometryTrial{Stage: stage}}
+		consider(&b)
+		return b
+	}
+	plan := base.plan
+	plan.Reduction = max(4, target)
+	first := try(base.mesh, plan, "reduction")
+	protect := func(threshold float64) {
+		for _, bin := range first.detail.WorstBins {
+			if len(plan.Hot) >= 12 || bin.Stats.P95 < threshold*goal {
+				break
+			}
+			plan.Hot = append(plan.Hot, bin.Bounds)
+		}
+	}
+	if !first.trial.GeometryOK {
+		plan.Guarded = true
+		protect(.65)
+		safe := try(base.mesh, plan, "local-protection")
+		if !safe.trial.GeometryOK && safe.mesh.Triangles < base.mesh.Triangles {
+			plan.Reduction = min(1000000, (base.mesh.Triangles+3*safe.mesh.Triangles)/4)
+			if plan.Reduction > safe.mesh.Triangles {
+				try(base.mesh, plan, "intermediate")
+			}
+		}
+		return
+	}
+	if first.mesh.Triangles <= plan.Reduction {
+		return
+	}
+	// Estimate available error for proposing a step. The measured residual
+	// of the complete candidate is authoritative, even if just one more
+	// collapse is needed. Also guard the sampled tails against regressions.
+	t := first.trial
+	used := max(t.Area, t.Reverse, t.High, t.Local) / p.Transform.Scale
+	spare := math.Sqrt(max(0, goal*goal-used*used))
+	if spare <= 0 {
+		return
+	}
+	plan.Allowance = min(.16, .55*spare)
+	protect(.82)
+	for _, continuation := range []bool{true, false} {
+		plan.Continue = continuation
+		input, stage := base.mesh, "budget-feedback"
+		if continuation {
+			input, stage = first.mesh, "progressive"
+		}
+		previous := *winner
+		alt := try(input, plan, stage)
+		if winner.index == alt.index && (alt.trial.Maximum > max(1.25*t.Maximum, 1.5*p.SourceUnitGoal) || alt.trial.Residual.AbsoluteP99 > max(1.25*t.Residual.AbsoluteP99, p.SourceUnitGoal)) {
+			p.Geometry.Trials[alt.index].Failure = "tail regression, retained previous result"
+			*winner = previous
+		}
+		if winner.mesh.Triangles <= target {
+			return
+		}
+	}
 }

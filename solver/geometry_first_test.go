@@ -223,3 +223,126 @@ func TestCollapsedEdgeHasNoDirection(t *testing.T) {
 		t.Fatalf("collapsed edge joined charts: %+v %v", d.Connectivity, e)
 	}
 }
+
+// Independent tangent strips with two planar parents and either a
+// circular transition, a bevel, or a sharp junction. No CAD kernel.
+func tangentPanel(n int, rad float64) Scan {
+	var line []Vec
+	line = append(line, Vec{-6, 0, 0}, Vec{-3, 0, 0}, Vec{})
+	if n > 0 {
+		for i := 1; i <= n; i++ {
+			a := math.Pi * float64(i) / (2 * float64(n))
+			line = append(line, Vec{rad * math.Sin(a), 0, rad * (1 - math.Cos(a))})
+		}
+	} else {
+		rad = 0
+	}
+	line = append(line, Vec{rad, 0, rad + 3}, Vec{rad, 0, rad + 6})
+	var s Scan
+	frame := MakeSectionFrame(Vec{13, 41, -26})
+	for i, a := range line {
+		for _, h := range []float64{-2.1, 3.5} {
+			a[1] = h
+			v := frame.to(a)
+			s.Position = append(s.Position, v[:]...)
+		}
+		if i > 0 {
+			j := 2 * i
+			s.Index = append(s.Index, j-2, j, j-1, j-1, j, j+1)
+		}
+	}
+	return s
+}
+func TestParentTransitionEvidence(t *testing.T) {
+	for _, q := range []struct {
+		n      int
+		radius float64
+		want   string
+	}{{0, 0, ""}, {1, .52, "chamfer-candidate"}, {21, .38, "constant-radius-fillet-candidate"}, {32, 1.7, "constant-radius-fillet-candidate"}} {
+		g, e := ExtractPatchGraph(tangentPanel(q.n, q.radius))
+		if e != nil {
+			t.Fatal(e)
+		}
+		if q.n == 0 {
+			if len(g.Transitions) != 0 {
+				t.Fatal("inferred a blend at a hard junction")
+			}
+			continue
+		}
+		if len(g.Transitions) != 1 || g.Transitions[0].Kind != q.want {
+			t.Fatalf("%d: got %+v, regions %+v", q.n, g.Transitions, g.Regions)
+		}
+		x := g.Transitions[0]
+		if q.n > 1 && math.Abs(x.Radius*g.Transform.Scale-q.radius) > 1e-6 {
+			t.Fatal("wrong radius", x)
+		}
+		intersection := toSource(x.ParentPoint, g.Transform)
+		actual := MakeSectionFrame(Vec{13, 41, -26}).to(Vec{q.radius, 0, 0})
+		if norm(cross(sub(actual, intersection), x.Direction)) > 1e-5 {
+			t.Fatalf("bad extended parent intersection: %+v", x)
+		}
+	}
+}
+
+func TestCurvatureVertexEvents(t *testing.T) {
+	for _, k := range []string{"convex-apex", "concave-trough", "saddle"} {
+		var s Scan
+		s.Position = []float64{0, 0, 0}
+		for i := range 8 {
+			a := float64(i) * math.Pi / 4
+			h := -.4
+			if k == "concave-trough" {
+				h = .4
+			}
+			if k == "saddle" {
+				h = .35 * math.Cos(2*a)
+			}
+			s.Position = append(s.Position, math.Cos(a), math.Sin(a), h)
+			s.Index = append(s.Index, 0, i+1, (i+1)%8+1)
+		}
+		g, e := ExtractPatchGraph(s)
+		if e != nil || len(g.CurvatureExtrema) != 1 || g.CurvatureExtrema[0].Kind != k {
+			t.Fatalf("expected %s got %+v %v", k, g.CurvatureExtrema, e)
+		}
+	}
+}
+
+func TestMixedCandidateGuards(t *testing.T) {
+	g, e := ExtractPatchGraph(tangentPanel(16, .76))
+	if e != nil {
+		t.Fatal(e)
+	}
+	// An absent parent or a measured gap cannot become a tangent fillet.
+	for i, s := range g.Seams {
+		if s.Regions[1] >= 0 && s.Curve == "line" {
+			g.Seams[i].Controls[0] = add(s.Controls[0], Vec{2, 3, 4})
+			break
+		}
+	}
+	if len(g.proposeTransitions()) != 0 {
+		t.Fatal("unsupported tangency proposed")
+	}
+	s, _ := Demo("cube")
+	for i := 0; i < len(s.Index); i += 3 {
+		s.Index[i+1], s.Index[i+2] = s.Index[i+2], s.Index[i+1]
+	}
+	r, e := BuildGeometryFirst(s, GeometryOptions{Target: 10000})
+	if e != nil || !r.Report.Geometry.ReorientedShell || r.Report.Accepted {
+		t.Fatal("inverted shell reporting", e)
+	}
+}
+
+func TestShellPlacementPreservesTinyComponents(t *testing.T) {
+	a := SourceShell{SignedVolume: 1, SurfaceArea: 6, Bounds: Box{Vec{-1, -1, -1}, Vec{1, 1, 1}}}
+	b := a
+	b.Bounds.Lo[0] = -.7
+	b.SignedVolume = .91
+	err, ok := shellPlacement(SourceDiagnosis{Shells: []SourceShell{a}}, SourceDiagnosis{Shells: []SourceShell{b}})
+	if !ok || err < .29 {
+		t.Fatal("unrecorded shell shrinkage", err)
+	}
+	b.SignedVolume = -1
+	if _, ok = shellPlacement(SourceDiagnosis{Shells: []SourceShell{a}}, SourceDiagnosis{Shells: []SourceShell{b}}); ok {
+		t.Fatal("reversed material accepted")
+	}
+}
