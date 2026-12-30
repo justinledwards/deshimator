@@ -76,11 +76,15 @@ func ValidateSignWitnessArtifact(r Recipe, c Config) error {
 			return fmt.Errorf("invalid witness output transform")
 		}
 	}
+	if c.Simplify.MaxTriangles < 4 || c.Simplify.MaxTriangles > 1000000 ||
+		(c.Simplify.MaxEdge != 1.7 && c.Simplify.MaxEdge != 5.0) {
+		return fmt.Errorf("unsupported reduction configuration")
+	}
 	w := c.SignWitness
 	expected := Config{Step: c.Step, Support: 1.5, SampleStep: min(.45, c.Step*.45),
 		Offset: Vec{.2, .4, .6}, OutputScale: c.OutputScale, OutputCenter: c.OutputCenter,
 		Slab: true, CompleteCells: true, HermiteQEF: c.HermiteQEF,
-		Simplify: SimplifyConfig{MaxTriangles: 1000000, MaxError: .11, MaxEdge: 1.7, MinDot: .65}}
+		Simplify: SimplifyConfig{MaxTriangles: c.Simplify.MaxTriangles, MaxError: .11, MaxEdge: c.Simplify.MaxEdge, MinDot: .65}}
 	c.SignWitness = nil
 	if !reflect.DeepEqual(c, expected) {
 		return fmt.Errorf("unsupported witness settings")

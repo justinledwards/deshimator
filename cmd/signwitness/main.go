@@ -44,6 +44,8 @@ func main() {
 	out := f.String("out", "", "output prefix or STL path for unpack")
 	mode := f.String("mode", "signs", "signs or distances")
 	step := f.Float64("step", .65, "grid step normalized units")
+	target := f.Int("target", 1000000, "experimental target triangles; 1000000 means no reduction")
+	maxEdge := f.Float64("max-edge", 1.7, "experimental maximum collapse edge, 1.7 or 5.0 (normalized)")
 	hermite := f.Bool("hermite", false, "experimental QEF vertices")
 	f.Parse(os.Args[2:])
 	if *in == "" || *out == "" {
@@ -71,7 +73,7 @@ func main() {
 			log.Fatal(e)
 		}
 		r = s.QuantizeRecipe(r, 512, 2048)
-		c := s.Config{Step: *step, Support: 1.5, SampleStep: min(.45, *step*.45), Offset: s.Vec{.2, .4, .6}, OutputScale: tr.Scale, OutputCenter: tr.Center, Slab: true, CompleteCells: true, HermiteQEF: *hermite, Simplify: s.SimplifyConfig{MaxTriangles: 1000000, MaxError: .11, MaxEdge: 1.7, MinDot: .65}}
+		c := s.Config{Step: *step, Support: 1.5, SampleStep: min(.45, *step*.45), Offset: s.Vec{.2, .4, .6}, OutputScale: tr.Scale, OutputCenter: tr.Center, Slab: true, CompleteCells: true, HermiteQEF: *hermite, Simplify: s.SimplifyConfig{MaxTriangles: *target, MaxError: .11, MaxEdge: *maxEdge, MinDot: .65}}
 		w, e := s.MeasureSignWitness(scan, r, c, *mode == "distances")
 		if e != nil {
 			log.Fatal(e)
