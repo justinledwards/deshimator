@@ -256,106 +256,179 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	sourceCrossings := prep.sourceCrossings
 	s := prep.s
 	base := Mesh{Position: q.Position, Index: q.Index, Vertices: len(q.Position) / 3, Triangles: len(q.Index) / 3}
-	if o.SourcePlanarRegions {
+	if o.SourcePlanarRegions || o.SourceFeatureGraph {
 		if o.SourcePlanarNear {
 			base = SimplifyPlanarNear(base, min(.01, o.SourceCollapseError/4))
 		} else {
 			base = SimplifyPlanarExact(base)
 		}
 	}
+	planarLocks := base.planarLocks
 	planarStats := base.Planar
 	var filletReport *CircularFilletReport
 	var locked []bool
-	if o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets {
+	if o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph {
 		var r CircularFilletReport
-		locked, r = circularFilletLocksConfigured(base, o.SourceCircularFilletBands || o.SourceCoaxialFillets, max(0, o.Target/8), o.SourceCoaxialFillets, o.SourceCircularMaxFlat/tr.Scale, o.SourceCircularFlatPercent)
+		bands := o.SourceCircularFilletBands || o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph
+		expand := o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph
+		locked, r = circularFilletLocksConfigured(base, bands, max(0, o.Target/8), expand, o.SourceCircularMaxFlat/tr.Scale, o.SourceCircularFlatPercent)
 		filletReport = &r
 	}
+	if o.SourceFeatureGraph && len(planarLocks) > 0 {
+		for i := 0; i < len(planarLocks) && i < len(locked); i++ {
+			if planarLocks[i] {
+				locked[i] = true
+			}
+		}
+	}
+	preStructuredBase := base
+	preStructuredLocked := append([]bool(nil), locked...)
+	structuredChanged := false
+	if (o.SourceCircularStructured || o.SourceFeatureGraph) && filletReport != nil {
+		sb, sl, sr := structuredCircularTessellate(base, filletReport, locked, o.SourceCircularProfileTolerance/tr.Scale)
+		filletReport.Structured = sr
+		locked = sl
+		if sr != nil && sr.Replaced > 0 {
+			base = sb
+			structuredChanged = true
+		}
+	}
 	guards := circularFaceGuards(base, filletReport)
+	buildFG := func() *FeatureGraphReport {
+		if !o.SourceFeatureGraph {
+			return nil
+		}
+		return buildFeatureGraph(base, planarStats, filletReport, o.Target, o.SourceCollapseError, o.Tolerance)
+	}
+	featureGraph := buildFG()
 	weights := []float64{0}
 	if o.SourceFeatureWeight > 0 {
 		weights = append(weights, o.SourceFeatureWeight)
 	}
-	bestScore := math.Inf(1)
-	var best Mesh
-	var bd DetailReport
-	var bv Validation
-	var bt Topology
-	var bestPass bool
-	var bestFans, bestWinding int
-	var bestDimensions DimensionReport
-	var bestVolume VolumeReport
-	var before int
-	var maxMove, selected, solveMS float64
-	attempts := 0
-	for _, w := range weights {
-		tic := time.Now()
-		cfg := SimplifyConfig{Rounds: 180, MaxTriangles: o.Target, MaxError: o.SourceCollapseError, MaxEdge: 40, MinDot: .92, FeatureAngle: o.SourceFeatureAngle, FeatureWeight: w, Optimal: o.SourceOptimalQEM, LockVertices: locked, CircularFaceGuards: guards}
-		var m Mesh
-		if o.SourceHeapSimplify || o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets {
-			m = SimplifyHeap(base, cfg)
-		} else {
-			m = Simplify(base, cfg)
-		}
-		if m.Triangles == 0 {
-			continue
-		}
-		old := makeTree(m.Position, m.Index).crossings()
-		move := 0.
-		if old > 0 && old <= 128 && o.SourceRepairLimit > 0 {
-			adjusted, _, _, d := UntangleLocal(Scan{Position: m.Position, Index: m.Index}, min(o.SourceRepairLimit, o.Tolerance))
-			m.Position = adjusted.Position
-			move = d
-		}
-		duration := float64(time.Since(tic)) / 1e6
-		normMesh, physical := roundTripSourceMesh(m, tr)
-		normMesh.Placement, physical.Placement = m.Placement, m.Placement
-		normMesh.Heap, physical.Heap = m.Heap, m.Heap
-		v := validateWithCache(s, nil, normMesh, cache)
-		t := TopologyOf(normMesh.Position, normMesh.Index)
-		if t.Triangles == 0 {
-			continue
-		}
-		d := validateDetailWithCache(s, normMesh, o.DetailSamples, cache)
-		local := 0.
-		if len(d.WorstBins) > 0 {
-			local = d.WorstBins[0].Stats.P95
-		}
-		fans, winding := ManifoldFans(normMesh.Index, normMesh.Vertices)
-		boundaryOK := t.Boundary == ref.Boundary
-		if !boundaryOK && planarStats != nil && o.SourcePlanarRegions {
-			// The opt-in planar fast path may collapse verified exact collinear or
-			// tolerance-bounded free-boundary chains; boundary loop count, Euler,
-			// components and all manifold/crossing gates still must match.
-			boundaryOK = sourceBoundaryLoopCount(Scan{Position: normMesh.Position, Index: normMesh.Index}) ==
-				sourceBoundaryLoopCount(Scan{Position: q.Position, Index: q.Index})
-		}
-		topologyOK := fans == 0 && winding == 0 && refFans == 0 && refWinding == 0 && ref.NonManifold == 0 && ref.Degenerate == 0 && ref.DuplicateFaces == 0 && t.NonManifold == 0 && t.Degenerate == 0 && t.DuplicateFaces == 0 && v.Crossings == 0 && t.Components == ref.Components && t.Euler == ref.Euler && boundaryOK
-		// A source that appeared closed before cleanup may not be treated as an
-		// intentional open surface if unresolved holes are exposed.
-		if original.Boundary == 0 && ref.Boundary != 0 {
-			topologyOK = false
-		}
-		dim := CompareDimensions(s, normMesh, tr, o.Tolerance)
-		vol := CompareVolume(s, normMesh, original, t, refFans, refWinding, fans, winding, max(0, sourceCrossings)+v.Crossings, tr, o.Tolerance)
-		accuracy := dim.Applicable && dim.Passed && (!vol.Applicable || vol.Passed) && d.Area.P95 <= o.Tolerance && d.ReverseArea.P95 <= o.Tolerance && d.HighCurvature.P95 <= o.Tolerance && local <= o.Tolerance
-		pass := topologyOK && accuracy
-		v.Passed = pass
-		score := d.Area.P95 + d.ReverseArea.P95 + d.HighCurvature.P95 + local + dim.MaxError/tr.Scale
-		if vol.Applicable {
-			score += vol.EquivalentDisplacement / tr.Scale
-		}
-		if !topologyOK {
-			score += 100 + float64(t.NonManifold+t.Degenerate+t.DuplicateFaces+v.Crossings)*10 + float64(absInt(t.Boundary-ref.Boundary))
-		}
-		attempts++
-		if (pass && !bestPass) || (pass == bestPass && score < bestScore) {
-			bestScore = score
-			bestFans, bestWinding = fans, winding
-			bestDimensions, bestVolume = dim, vol
-			best, bd, bv, bt, bestPass, before, maxMove, selected, solveMS = physical, d, v, t, pass, old, move, w, duration
-		}
+	type reduceResult struct {
+		best           Mesh
+		bd             DetailReport
+		bv             Validation
+		bt             Topology
+		bestPass       bool
+		bestFans       int
+		bestWinding    int
+		bestDimensions DimensionReport
+		bestVolume     VolumeReport
+		before         int
+		maxMove        float64
+		selected       float64
+		solveMS        float64
+		attempts       int
 	}
+	reduce := func(rbase Mesh, rlocked []bool, rguards []circularFaceGuard) reduceResult {
+		var rr reduceResult
+		bestScore := math.Inf(1)
+		for _, w := range weights {
+			tic := time.Now()
+			cfg := SimplifyConfig{Rounds: 180, MaxTriangles: o.Target, MaxError: o.SourceCollapseError, MaxEdge: 40, MinDot: .92, FeatureAngle: o.SourceFeatureAngle, FeatureWeight: w, Optimal: o.SourceOptimalQEM, LockVertices: rlocked, CircularFaceGuards: rguards}
+			var m Mesh
+			if o.SourceHeapSimplify || o.SourceCircularFillets || o.SourceCircularFilletBands || o.SourceCoaxialFillets || o.SourceCircularStructured || o.SourceFeatureGraph {
+				m = SimplifyHeap(rbase, cfg)
+			} else {
+				m = Simplify(rbase, cfg)
+			}
+			if m.Triangles == 0 {
+				continue
+			}
+			old := makeTree(m.Position, m.Index).crossings()
+			move := 0.
+			if old > 0 && old <= 128 && o.SourceRepairLimit > 0 {
+				adjusted, _, _, d := UntangleLocal(Scan{Position: m.Position, Index: m.Index}, min(o.SourceRepairLimit, o.Tolerance))
+				m.Position = adjusted.Position
+				move = d
+			}
+			duration := float64(time.Since(tic)) / 1e6
+			normMesh, physical := roundTripSourceMesh(m, tr)
+			normMesh.Placement, physical.Placement = m.Placement, m.Placement
+			normMesh.Heap, physical.Heap = m.Heap, m.Heap
+			v := validateWithCache(s, nil, normMesh, cache)
+			t := TopologyOf(normMesh.Position, normMesh.Index)
+			if t.Triangles == 0 {
+				continue
+			}
+			d := validateDetailWithCache(s, normMesh, o.DetailSamples, cache)
+			local := 0.
+			if len(d.WorstBins) > 0 {
+				local = d.WorstBins[0].Stats.P95
+			}
+			fans, winding := ManifoldFans(normMesh.Index, normMesh.Vertices)
+			boundaryOK := t.Boundary == ref.Boundary
+			if !boundaryOK && planarStats != nil && (o.SourcePlanarRegions || o.SourceFeatureGraph) {
+				// The opt-in planar fast path may collapse verified exact collinear or
+				// tolerance-bounded free-boundary chains; boundary loop count, Euler,
+				// components and all manifold/crossing gates still must match.
+				boundaryOK = sourceBoundaryLoopCount(Scan{Position: normMesh.Position, Index: normMesh.Index}) ==
+					sourceBoundaryLoopCount(Scan{Position: q.Position, Index: q.Index})
+			}
+			topologyOK := fans == 0 && winding == 0 && refFans == 0 && refWinding == 0 && ref.NonManifold == 0 && ref.Degenerate == 0 && ref.DuplicateFaces == 0 && t.NonManifold == 0 && t.Degenerate == 0 && t.DuplicateFaces == 0 && v.Crossings == 0 && t.Components == ref.Components && t.Euler == ref.Euler && boundaryOK
+			if original.Boundary == 0 && ref.Boundary != 0 {
+				topologyOK = false
+			}
+			dim := CompareDimensions(s, normMesh, tr, o.Tolerance)
+			vol := CompareVolume(s, normMesh, original, t, refFans, refWinding, fans, winding, max(0, sourceCrossings)+v.Crossings, tr, o.Tolerance)
+			accuracy := dim.Applicable && dim.Passed && (!vol.Applicable || vol.Passed) && d.Area.P95 <= o.Tolerance && d.ReverseArea.P95 <= o.Tolerance && d.HighCurvature.P95 <= o.Tolerance && local <= o.Tolerance
+			pass := topologyOK && accuracy
+			v.Passed = pass
+			score := d.Area.P95 + d.ReverseArea.P95 + d.HighCurvature.P95 + local + dim.MaxError/tr.Scale
+			if vol.Applicable {
+				score += vol.EquivalentDisplacement / tr.Scale
+			}
+			if !topologyOK {
+				score += 100 + float64(t.NonManifold+t.Degenerate+t.DuplicateFaces+v.Crossings)*10 + float64(absInt(t.Boundary-ref.Boundary))
+			}
+			rr.attempts++
+			if (pass && !rr.bestPass) || (pass == rr.bestPass && score < bestScore) {
+				bestScore = score
+				rr.bestFans, rr.bestWinding = fans, winding
+				rr.bestDimensions, rr.bestVolume = dim, vol
+				rr.best, rr.bd, rr.bv, rr.bt, rr.bestPass, rr.before, rr.maxMove, rr.selected, rr.solveMS = physical, d, v, t, pass, old, move, w, duration
+			}
+		}
+		return rr
+	}
+	rr := reduce(base, locked, guards)
+	wholeModelFallback := false
+	if structuredChanged && (rr.best.Triangles == 0 || rr.best.Triangles > o.Target || !rr.bestPass) {
+		// Accept only a validated whole-model structured candidate; otherwise
+		// restore the pre-structured base and rerun the established guarded path.
+		wholeModelFallback = true
+		base = preStructuredBase
+		locked = preStructuredLocked
+		if filletReport.Structured != nil {
+			fr := &StructuredFilletReport{Strips: append([]StructuredStripReport(nil), filletReport.Structured.Strips...), InputTriangles: base.Triangles,
+				OutputTriangles: base.Triangles, Fallback: true, FallbackReason: "whole-model target or geometry gate failed; reverted to pre-structured base"}
+			for i := range fr.Strips {
+				if fr.Strips[i].Accepted {
+					fr.Strips[i].Accepted = false
+					fr.Strips[i].Reason = "reverted by whole-model validation"
+				}
+				fr.Rejected++
+			}
+			fr.Replaced = 0
+			filletReport.Structured = fr
+		}
+		guards = circularFaceGuards(base, filletReport)
+		featureGraph = buildFG()
+		rr = reduce(base, locked, guards)
+	}
+	_ = wholeModelFallback
+	best := rr.best
+	bd := rr.bd
+	bv := rr.bv
+	bt := rr.bt
+	bestPass := rr.bestPass
+	bestFans, bestWinding := rr.bestFans, rr.bestWinding
+	bestDimensions := rr.bestDimensions
+	bestVolume := rr.bestVolume
+	before := rr.before
+	maxMove, selected, solveMS := rr.maxMove, rr.selected, rr.solveMS
+	attempts := rr.attempts
 	if best.Triangles == 0 {
 		return out, fmt.Errorf("no source-detail surface")
 	}
@@ -365,6 +438,9 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 		normBest.Position[i] = (normBest.Position[i] - tr.Center[i%3]) / tr.Scale
 	}
 	occupancy := compareOccupancyWithCache(s, normBest, tr, bestVolume, 32, cache)
+	if featureGraph != nil {
+		finalizeFeatureGraph(featureGraph, s, normBest, bd.Area.P95, bd.HighCurvature.P95, o.Target, bestPass)
+	}
 	var stl bytes.Buffer
 	if e := WriteSTL(&stl, best); e != nil {
 		return out, e
@@ -397,8 +473,40 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 	if best.Triangles > o.Target {
 		warnings = append(warnings, "Collapse guards stopped above the triangle target.")
 	}
-	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{SourcePlacement: best.Placement, SourceHeap: best.Heap, SourcePlanar: planarStats, SourceCircularFillets: filletReport, SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
+	out = BuildResult{Mesh: best, STL: stl.Bytes(), Report: BuildReport{SourcePlacement: best.Placement, SourceHeap: best.Heap, SourcePlanar: planarStats, SourceCircularFillets: filletReport, SourceFeatureGraph: featureGraph, SourceInputCrossings: sourceCrossings, Dimensions: bestDimensions, Volume: bestVolume, Occupancy: occupancy, Mode: "source-detail", Input: original, Output: bt, Validation: bv, Detail: bd, Passed: bestPass, Warnings: warnings, Transform: tr, SourceUnitsP95: bd.Area.P95 * tr.Scale, NormalizedTolerance: o.Tolerance, Attempts: attempts, SolveMS: solveMS, ElapsedMS: float64(time.Since(start)) / 1e6, STLBytes: stl.Len(), TriangleGoal: o.Target, SourceUnitGoal: o.Tolerance * tr.Scale, MeasurementTopology: ref, Options: o, SourcePinchedVertices: refFans, SourceWindingErrors: refWinding, OutputPinchedVertices: bestFans, OutputWindingErrors: bestWinding, SourceCrossingsBefore: before, SourceRepairMaxMove: maxMove * tr.Scale, SourceSelectedWeight: selected}}
 	finalizeBuildFlags(&out)
 	out.Source = sourcePreview(s, tr, original)
+	// For an actual feature-route change, compare the old guarded source path
+	// using the SAME prepared/repaired source, not a second repair pass.
+	if (o.SourceCircularStructured || o.SourceFeatureGraph) && (structuredChanged || (o.SourceFeatureGraph && planarStats != nil && planarStats.ReplacedComponents > 0)) {
+		baselineO := o
+		baselineO.SourceCircularStructured = false
+		baselineO.SourceFeatureGraph = false
+		// Both experimental modes activate existing circular detection and heap
+		// guards; preserve those for the comparison.
+		baselineO.SourceCoaxialFillets = true
+		baselineO.SourceCircularFilletBands = true
+		baseline, err := buildSourceDetailPrepared(baselineO, prep, cache)
+		if err == nil {
+			cand, guard := featureCandidateMetrics(out.Report), featureCandidateMetrics(baseline.Report)
+			use, why := preferFeatureCandidate(cand, guard, o.Tolerance*tr.Scale)
+			sel := "feature"
+			if !use {
+				sel = "guarded"
+			}
+			compare := &SourceFeatureComparison{Selected: sel, Reason: why, Candidate: cand, Guarded: guard}
+			if !use {
+				baseline.Report.Options = o
+				baseline.Report.Warnings = append(baseline.Report.Warnings, "Feature candidate reverted to guarded source-detail output: "+why)
+				baseline.Report.SourceFeatureComparison = compare
+				baseline.Report.ElapsedMS = float64(time.Since(start)) / 1e6
+				baseline.Report.Attempts += out.Report.Attempts
+				return baseline, nil
+			}
+			out.Report.SourceFeatureComparison = compare
+			out.Report.ElapsedMS = float64(time.Since(start)) / 1e6
+			out.Report.Attempts += baseline.Report.Attempts
+		}
+	}
 	return out, nil
 }

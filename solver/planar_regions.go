@@ -6,7 +6,18 @@ import (
 )
 
 // PlanarRegionStats describes the opt-in region-based planar fast path.
+type PlanarRegionRecord struct {
+	StableID         string `json:"stableId"`
+	SourceFaces      int    `json:"sourceFaces"`
+	OutputFaces      int    `json:"outputFaces"`
+	Holes            int    `json:"holes"`
+	BoundaryLoops    int    `json:"boundaryLoops"`
+	BoundaryVertices int    `json:"boundaryVertices"`
+	Bounds           Box    `json:"bounds"`
+	Exact            bool   `json:"exact"`
+}
 type PlanarRegionStats struct {
+	Regions                []PlanarRegionRecord `json:"regions,omitempty"`
 	Mode                   string
 	Band                   float64
 	ExactComponents        int
@@ -254,6 +265,7 @@ func SimplifyPlanarExact(mesh Mesh) Mesh {
 	stamp := 0
 	replacedFaces := make([]bool, nf)
 	repl := map[int][][3]int{}
+	lockOld := map[int]bool{}
 	var patchInfos []int // root ids processed? stats only
 
 	for _, root := range roots {
@@ -481,7 +493,7 @@ func SimplifyPlanarExact(mesh Mesh) Mesh {
 				b, c = c, b
 				n = cross(sub(P[b], P[a]), sub(P[c], P[a]))
 			}
-			if norm(n) < 1e-14 || dot(n, normal) <= 0 {
+			if norm(n) < 1e-7 || dot(n, normal) <= 0 {
 				good = false
 				break
 			}
@@ -505,6 +517,31 @@ func SimplifyPlanarExact(mesh Mesh) Mesh {
 		stats.ReplacedComponents++
 		stats.Holes += len(holes)
 		stats.RejectedComponents--
+		{
+			lo := Vec{math.Inf(1), math.Inf(1), math.Inf(1)}
+			hi := Vec{math.Inf(-1), math.Inf(-1), math.Inf(-1)}
+			for _, fi := range comp {
+				for _, id := range F[fi] {
+					for k := 0; k < 3; k++ {
+						lo[k] = min(lo[k], P[id][k])
+						hi[k] = max(hi[k], P[id][k])
+					}
+				}
+			}
+			rec := PlanarRegionRecord{StableID: "planar-" + itoa(comp[0]), SourceFaces: len(comp), OutputFaces: len(newFaces),
+				Holes: len(holes), BoundaryLoops: 1 + len(holes), BoundaryVertices: len(allIDs), Bounds: Box{lo, hi}, Exact: true}
+			stats.Regions = append(stats.Regions, rec)
+		}
+		for _, f := range newFaces {
+			for _, id := range f {
+				lockOld[id] = true
+			}
+		}
+		for _, loop := range simplifiedIDs {
+			for _, id := range loop {
+				lockOld[id] = true
+			}
+		}
 		replacedFaces[comp[0]] = true
 		for _, fi := range comp[1:] {
 			replacedFaces[fi] = true
@@ -540,5 +577,28 @@ func SimplifyPlanarExact(mesh Mesh) Mesh {
 	out.Collapsed = mesh.Collapsed
 	stats.OutputTriangles = out.Triangles
 	out.Planar = &stats
+	if len(lockOld) > 0 {
+		used := make([]bool, len(P))
+		for _, f := range newFaces {
+			for _, id := range f {
+				used[id] = true
+			}
+		}
+		remap := make([]int, len(P))
+		idx := 0
+		for i, u := range used {
+			if u {
+				remap[i] = idx
+				idx++
+			}
+		}
+		locks := make([]bool, idx)
+		for old := range lockOld {
+			if old < len(remap) && used[old] {
+				locks[remap[old]] = true
+			}
+		}
+		out.planarLocks = locks
+	}
 	return out
 }

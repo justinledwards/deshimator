@@ -21,6 +21,10 @@ details{border:1px solid var(--rule);border-radius:6px;margin-top:12px;padding:1
 <label class="check"><input data-setting id="source-coaxial-fillets" type="checkbox"> Preserve circular fillets and inspect stock/output facets (experimental)</label>
 <div class="row"><label>Max circular flat (source units, 0 off)<input data-setting id="source-circular-max-flat" type="number" min="0" step="any" value="0"></label><label>Max circular flat (% of stock, 0 off)<input data-setting id="source-circular-flat-percent" type="number" min="0" step="any" value="0"></label></div>
 <p class="hint">If both are set, the stricter per-feature limit wins. Orange marks the largest sampled stock chord; cyan marks the output. A detected feature may miss the limit when the source or triangle budget is insufficient. Undetected features are not certified.</p>
+<label class="check"><input data-setting id="source-circular-structured" type="checkbox"> Structured circular-strip remeshing (experimental; keeps shared rim boundaries)</label>
+<label class="single">Circular profile deviation (source units, 0 auto)<input data-setting id="source-circular-profile-tol" type="number" min="0" step="any" value="0"></label>
+<label class="check"><input data-setting id="source-feature-graph" type="checkbox"> Feature-aware planar / circular / QEM routing (experimental)</label>
+<p class="hint">Structured strips independently select angular and profile station counts. Failed or uncovered features use the guarded fallback; the feature budget is an estimate, not guaranteed acceptance.</p>
 <label class="check"><input data-setting id="source-planar-regions" type="checkbox"> Exact planar patch reduction (experimental)</label>
 <label class="check"><input data-setting id="source-planar-near" type="checkbox"> Allow near-planar patches (experimental; requires planar reduction)</label>
 <p class="hint">For higher quality try optimal placement and the incremental priority queue together. These options can miss the target or take longer; validation gates remain active.</p>

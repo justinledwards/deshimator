@@ -23,6 +23,7 @@ type CircularFilletReport struct {
 	Coaxial                                         []CoaxialFillet
 	AxisSeeds                                       int
 	FlatRequested, FlatTargetMet                    bool
+	Structured                                      *StructuredFilletReport `json:"structured,omitempty"`
 }
 
 type filletEdgeFaces struct{ a, b, count int }

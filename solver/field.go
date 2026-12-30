@@ -53,6 +53,7 @@ type Mesh struct {
 	Placement            *SimplifyPlacementStats `json:"placement,omitempty"`
 	Heap                 *SimplifyHeapStats      `json:"heap,omitempty"`
 	Planar               *PlanarRegionStats      `json:"planar,omitempty"`
+	planarLocks          []bool
 }
 
 func add(a, b Vec) Vec         { return Vec{a[0] + b[0], a[1] + b[1], a[2] + b[2]} }

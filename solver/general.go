@@ -191,6 +191,9 @@ type BuildOptions struct {
 	SourceCoaxialFillets                                                            bool    `json:",omitempty"`
 	SourceCircularFilletBands                                                       bool    `json:",omitempty"`
 	SourceCircularFillets                                                           bool    `json:",omitempty"`
+	SourceCircularStructured                                                        bool    `json:",omitempty"`
+	SourceCircularProfileTolerance                                                  float64 `json:",omitempty"`
+	SourceFeatureGraph                                                              bool    `json:",omitempty"`
 	SourcePlanarRegions                                                             bool    `json:",omitempty"`
 	SourcePlanarNear                                                                bool    `json:",omitempty"`
 	SourceCollapseError, SourceFeatureAngle, SourceFeatureWeight, SourceRepairLimit float64
@@ -210,6 +213,7 @@ type BuildOptions struct {
 	PlanarReserve                                                                   int
 }
 type BuildReport struct {
+	SourceFeatureComparison                                             *SourceFeatureComparison `json:",omitempty"`
 	BoundaryTrimApplied                                                 bool
 	SourceBoundaryLoops, OutputBoundaryLoops, OutputBoundaryBadVertices int
 	SourceInputCrossings                                                int                     // -1 if invalid topology precludes a solid-volume check
@@ -218,6 +222,7 @@ type BuildReport struct {
 	SourceHeap                                                          *SimplifyHeapStats      `json:",omitempty"`
 	SourceCircularFillets                                               *CircularFilletReport   `json:",omitempty"`
 	SourcePlanar                                                        *PlanarRegionStats      `json:",omitempty"`
+	SourceFeatureGraph                                                  *FeatureGraphReport     `json:",omitempty"`
 	OriginalDetail                                                      *DetailReport           `json:",omitempty"`
 	OriginalDimensions                                                  *DimensionReport        `json:",omitempty"`
 	Occupancy                                                           OccupancyReport
