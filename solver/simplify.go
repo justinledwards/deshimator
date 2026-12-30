@@ -20,6 +20,7 @@ type SimplifyConfig struct {
 	PlanarReserve                 int
 	BoundaryError                 float64 `json:",omitempty"`
 	PlanarMaxEdge, PlanarMaxError float64
+	PreserveBounds                bool `json:",omitempty"` // experimental: pin deterministic AABB extrema
 }
 type quadric [10]float64
 
@@ -91,6 +92,28 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 	P := make([]Vec, len(mesh.Position)/3)
 	for i := range P {
 		copy(P[i][:], mesh.Position[i*3:i*3+3])
+	}
+	// The candidate positions are endpoints or their midpoint. Pinning one
+	// incident vertex at each original extremum therefore preserves AABB
+	// exactly, without forcing dense triangulation across entire flat faces.
+	var extrema []bool
+	if c.PreserveBounds && len(mesh.Index) > 0 {
+		extrema = make([]bool, len(P))
+		lo, hi := [3]int{mesh.Index[0], mesh.Index[0], mesh.Index[0]}, [3]int{mesh.Index[0], mesh.Index[0], mesh.Index[0]}
+		for _, v := range mesh.Index {
+			for k := range 3 {
+				if P[v][k] < P[lo[k]][k] {
+					lo[k] = v
+				}
+				if P[v][k] > P[hi[k]][k] {
+					hi[k] = v
+				}
+			}
+		}
+		for k := range 3 {
+			extrema[lo[k]] = true
+			extrema[hi[k]] = true
+		}
 	}
 	F := make([][3]int, len(mesh.Index)/3)
 	for i := range F {
@@ -255,6 +278,9 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 				continue
 			}
 			a, b := v.key[0], v.key[1]
+			if len(extrema) > 0 && (extrema[a] || extrema[b]) {
+				continue
+			}
 			if boundary && (len(boundaryAdj[a]) != 2 || len(boundaryAdj[b]) != 2) {
 				continue
 			}

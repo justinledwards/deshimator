@@ -54,3 +54,29 @@ func TestSignWitnessClosedBox(t *testing.T) {
 		t.Fatal("accepted open reference")
 	}
 }
+
+func TestPreserveBoundsCollapse(t *testing.T) {
+	scan := RefineForMeasurement(steppedTestBox(-3, 3, -2, 2, -1, 1, false), .4)
+	m := Mesh{Position: scan.Position, Index: scan.Index, Vertices: len(scan.Position) / 3, Triangles: len(scan.Index) / 3}
+	r := Simplify(m, SimplifyConfig{MaxTriangles: 16, MaxEdge: 5, PreserveBounds: true})
+	if r.Triangles >= m.Triangles {
+		t.Fatalf("expected simplification, %d to %d", m.Triangles, r.Triangles)
+	}
+	bounds := func(m Mesh) (lo, hi Vec) {
+		for k := range 3 {
+			lo[k] = m.Position[k]
+			hi[k] = m.Position[k]
+		}
+		for i, v := range m.Position {
+			k := i % 3
+			lo[k] = min(lo[k], v)
+			hi[k] = max(hi[k], v)
+		}
+		return
+	}
+	alo, ahi := bounds(m)
+	blo, bhi := bounds(r)
+	if alo != blo || ahi != bhi {
+		t.Fatalf("bounds changed %v,%v to %v,%v", alo, ahi, blo, bhi)
+	}
+}
