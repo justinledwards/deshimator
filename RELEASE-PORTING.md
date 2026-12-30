@@ -131,3 +131,7 @@ Codex isolated branch 56ef652 integrated as research commits a68e6cd, 6bc0b39, 2
 ## Dec 30 — independent GF1 unseen qualification (research only)
 
 [Report](research/holdouts/gf1-qualification/README.md) and [root audit](research/holdouts/gf1-qualification/ROOT-AUDIT.md): 20 unseen real inputs, 7 QA-valid closed; 6 geometry passes, only 2 strict targets; 14 refusals, including all 13 defective/open inputs. QEM led matched-count P95 on all six emitted cases. Both strict outputs and two refusals independently reproduced on Linux, and three identical synthetic Linux recipes replayed byte-for-byte on macOS arm64. Do not promote GF1 to main yet; repair, closed mechanical holdouts, recipe compactness and matched-budget accuracy remain gates. Raw third-party geometry and intermediate data remain private.
+
+## Dec 30 — bounded local unfolding repair integrated on research
+
+[Research report](research/holdouts/seam-repair/REPORT.md), [independent audit](research/holdouts/seam-repair/ROOT-AUDIT.md). New explicit `source -unfold` path repairs both frozen Benchys, zero independently detected illegal pairs and unchanged topology/extrema; strict GF1 30k/replay exact on both. Four repairs and 13 verified clean out of 25, eight refused (worker matrix), with three strict post-repair GF1 passes. Independent original/transformed replay, source-derived detail, two negative controls and legacy organic replay pass; all Go tests and vet pass. Not a main release: challenge on independent holdouts and preserve fine relief before claiming GF1 feature fidelity.
