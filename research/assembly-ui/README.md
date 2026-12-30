@@ -134,3 +134,11 @@ guides, deterministically choosing shorter diagonals and auditing topology
 and intersections. Synthetic multi-guide surface passes measured chord
 and sagitta tests; duplicate-guide degeneracy is refused. Automatic detection,
 trim-preserving replacement and general mesh qualification are still needed.
+
+Real circular alignment test on frozen Benchy: all three detected
+structured strips accepted (interior counts 62 / 60 / 62, irregular
+existing rim samples preserved unchanged; no claim of rim alignment).
+30,000 triangles, independent exact output and raw-reference gates pass.
+Independent forward P95 0.001776058 vs prior 0.001776511 source units;
+reverse P95 0.001783706 vs prior 0.001764534. Comparable, not a demonstrated
+accuracy improvement. Use only opt-in until broader comparative evidence.
