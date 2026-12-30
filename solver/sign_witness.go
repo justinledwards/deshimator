@@ -219,6 +219,9 @@ func witnessReferenceTree(scan Scan) (*tree, error) {
 	// at odd depth. Otherwise treating every geometric shell as parity
 	// would silently turn nested outward solids into a cavity.
 	if top.Components > 1 {
+		if top.Components > 256 {
+			return nil, fmt.Errorf("too many components for bounded witness nesting validation")
+		}
 		d, e := DiagnoseSourceTopology(scan)
 		if e != nil {
 			return nil, e
@@ -236,7 +239,7 @@ func witnessReferenceTree(scan Scan) (*tree, error) {
 
 func validateWitnessShellNesting(d SourceDiagnosis) error {
 	n := len(d.Shells)
-	if n > 4096 {
+	if n > 256 {
 		return fmt.Errorf("too many shells for witness nesting validation")
 	}
 	parent := make([]int, n)

@@ -1,0 +1,115 @@
+{
+  "Name": "clean_torus.stable.mac.stl",
+  "Input": {
+    "Vertices": 64938,
+    "Triangles": 129876,
+    "Edges": 194814,
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": 0
+  },
+  "Output": {
+    "Vertices": 64938,
+    "Triangles": 129876,
+    "Edges": 194814,
+    "Boundary": 0,
+    "NonManifold": 0,
+    "Degenerate": 0,
+    "DuplicateFaces": 0,
+    "Components": 1,
+    "Euler": 0
+  },
+  "InputEdgeIslands": 1,
+  "InputManifoldIslands": 1,
+  "OutputEdgeIslands": 1,
+  "OutputManifoldIslands": 1,
+  "InputFans": 0,
+  "InputWinding": 0,
+  "InputCrossings": 0,
+  "OutputFans": 0,
+  "OutputWinding": 0,
+  "OutputCrossings": 0,
+  "InputValid": true,
+  "OutputValid": true,
+  "ComponentCountPreserved": true,
+  "EulerPreserved": true,
+  "BoundaryKindPreserved": true,
+  "ComparableTopology": true,
+  "FitPass": true,
+  "GeometryPass": true,
+  "Goal": 0.1495187860001548,
+  "Area": 2.6691014209337014e-15,
+  "Reverse": 2.6404916848681783e-15,
+  "High": 3.1046984477890797e-15,
+  "Local": 3.921446227606279e-15,
+  "Bounds": 0,
+  "VolumeEquivalent": 4.568123887869589e-15,
+  "Dim": {
+    "Applicable": true,
+    "Passed": true,
+    "InputMin": [
+      -26.984556198120117,
+      -26.98488426208496,
+      -6.991304874420166
+    ],
+    "InputMax": [
+      26.984102249145508,
+      26.98394203186035,
+      6.986612319946289
+    ],
+    "InputSpan": [
+      53.968658447265625,
+      53.96882629394531,
+      13.977917194366455
+    ],
+    "OutputMin": [
+      -26.984556198120117,
+      -26.98488426208496,
+      -6.991304874420166
+    ],
+    "OutputMax": [
+      26.984102249145508,
+      26.98394203186035,
+      6.986612319946289
+    ],
+    "OutputSpan": [
+      53.968658447265625,
+      53.96882629394531,
+      13.977917194366455
+    ],
+    "MinDelta": [
+      0,
+      0,
+      0
+    ],
+    "MaxDelta": [
+      0,
+      0,
+      0
+    ],
+    "SpanDelta": [
+      0,
+      0,
+      0
+    ],
+    "MaxError": 0,
+    "Goal": 0.1495187860001548
+  },
+  "Vol": {
+    "Applicable": true,
+    "Passed": true,
+    "InputVolume": 19211.739333201927,
+    "OutputVolume": 19211.7393332019,
+    "Delta": -2.516180317656892e-11,
+    "RelativeChangePercent": -1.309709794629788e-13,
+    "InputSurfaceArea": 5508.1262667557585,
+    "EquivalentDisplacement": 4.568123887869589e-15,
+    "Goal": 0.1495187860001548,
+    "AllowedVolumeError": 823.5683525408858,
+    "Reason": ""
+  },
+  "EvalMS": 1101.71475
+}
