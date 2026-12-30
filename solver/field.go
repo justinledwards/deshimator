@@ -37,6 +37,7 @@ type Config struct {
 	Padding                   float64
 	Repair                    RepairConfig
 	BoundaryTrim              *MeasuredBoundary `json:",omitempty"`
+	SignWitness               *SignWitness      `json:",omitempty"` // experimental closed-reference sign constraints
 }
 type Mesh struct {
 	Position             []float64 `json:"position"`
@@ -462,6 +463,15 @@ func fieldFromSamples(r Recipe, c Config, pts []sample) Mesh {
 	}
 	pos := func(x, y, z float64) Vec { return Vec{lo[0] + x*c.Step, lo[1] + y*c.Step, lo[2] + z*c.Step} }
 	vals, dist := make([]float32, storage), make([]float32, storage)
+	var witnessDist []uint16
+	if c.SignWitness != nil {
+		var err error
+		witnessDist, err = c.SignWitness.expand(dims)
+		if err != nil {
+			return Mesh{}
+		}
+		c.CompleteCells = true
+	}
 	workers := c.Workers
 	if workers < 1 {
 		workers = runtime.GOMAXPROCS(0)
@@ -469,6 +479,26 @@ func fieldFromSamples(r Recipe, c Config, pts []sample) Mesh {
 	fillPoint := func(x, y, z int, work *scratch) {
 		k := idx(x, y, z)
 		v, d := s.query(pos(float64(x), float64(y), float64(z)), work)
+		if c.SignWitness != nil {
+			absolute := math.Abs(v)
+			global := x + nx*(y+ny*z)
+			if !finite(absolute) {
+				absolute = c.Step
+			}
+			if witnessDist != nil {
+				absolute = c.Step
+				if witnessDist[global] > 0 {
+					absolute = float64(witnessDist[global]) * c.Step / 4096
+				}
+			}
+			absolute = max(.002, absolute)
+			if c.SignWitness.inside(global) {
+				v = -absolute
+			} else {
+				v = absolute
+			}
+			d = 0
+		}
 		vals[k] = float32(v)
 		dist[k] = float32(d)
 		if finite(float64(vals[k])) && math.Abs(float64(vals[k])) < .002 {

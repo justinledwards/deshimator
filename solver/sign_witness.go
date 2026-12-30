@@ -1,0 +1,244 @@
+package solver
+
+import (
+	"fmt"
+	"math"
+	"reflect"
+	"sort"
+)
+
+// SignWitness is sampled topology evidence, not a set of source triangles.
+// Bits store one closure sign per lattice point. Optional quantized distances
+// are stored only for nodes adjoining an opposite sign, in canonical order.
+type SignWitness struct {
+	Dims          [3]int
+	Bits          []byte
+	Magnitudes    []uint16
+	AmbiguousRays int
+}
+
+func (w *SignWitness) inside(i int) bool { return w.Bits[i>>3]&(1<<uint(i&7)) != 0 }
+func (w *SignWitness) nearBoundary(i int) bool {
+	nx, ny, nz := w.Dims[0], w.Dims[1], w.Dims[2]
+	x, y, z := i%nx, (i/nx)%ny, i/(nx*ny)
+	b := w.inside(i)
+	return (x > 0 && w.inside(i-1) != b) || (x < nx-1 && w.inside(i+1) != b) ||
+		(y > 0 && w.inside(i-nx) != b) || (y < ny-1 && w.inside(i+nx) != b) ||
+		(z > 0 && w.inside(i-nx*ny) != b) || (z < nz-1 && w.inside(i+nx*ny) != b)
+}
+func witnessSize(d [3]int) (int, error) {
+	n := 1
+	for _, a := range d {
+		if a < 2 || a > 1024 || n > 24000000/a {
+			return 0, fmt.Errorf("unsupported witness lattice dimensions")
+		}
+		n *= a
+	}
+	return n, nil
+}
+func (w *SignWitness) expand(d [3]int) ([]uint16, error) {
+	n, e := witnessSize(d)
+	if e != nil {
+		return nil, e
+	}
+	if w.Dims != d || len(w.Bits) != (n+7)/8 {
+		return nil, fmt.Errorf("witness lattice mismatch")
+	}
+	if len(w.Magnitudes) == 0 {
+		return nil, nil
+	}
+	v := make([]uint16, n)
+	j := 0
+	for i := 0; i < n; i++ {
+		if w.nearBoundary(i) {
+			if j >= len(w.Magnitudes) || w.Magnitudes[j] == 0 {
+				return nil, fmt.Errorf("invalid witness magnitude")
+			}
+			v[i] = w.Magnitudes[j]
+			j++
+		}
+	}
+	if j != len(w.Magnitudes) {
+		return nil, fmt.Errorf("trailing witness magnitudes")
+	}
+	return v, nil
+}
+
+// ValidateSignWitnessArtifact restricts the experimental decoder to the
+// bounded settings emitted by signwitness pack. Run before allocating samples.
+func ValidateSignWitnessArtifact(r Recipe, c Config) error {
+	if c.SignWitness == nil || !finite(c.Step) || c.Step < .35 || c.Step > 1.5 ||
+		!finite(c.OutputScale) || c.OutputScale <= 0 || c.OutputScale > 1e30 {
+		return fmt.Errorf("invalid witness configuration")
+	}
+	for _, x := range c.OutputCenter {
+		if !finite(x) || math.Abs(x) > 1e35 {
+			return fmt.Errorf("invalid witness output transform")
+		}
+	}
+	w := c.SignWitness
+	expected := Config{Step: c.Step, Support: 1.5, SampleStep: min(.45, c.Step*.45),
+		Offset: Vec{.2, .4, .6}, OutputScale: c.OutputScale, OutputCenter: c.OutputCenter,
+		Slab: true, CompleteCells: true, HermiteQEF: c.HermiteQEF,
+		Simplify: SimplifyConfig{MaxTriangles: 1000000, MaxError: .11, MaxEdge: 1.7, MinDot: .65}}
+	c.SignWitness = nil
+	if !reflect.DeepEqual(c, expected) {
+		return fmt.Errorf("unsupported witness settings")
+	}
+	if e := validateGrid(r, c); e != nil {
+		return e
+	}
+	if r.Scale != 512 || r.NormalScale != 2048 || len(r.Curves) == 0 || len(r.Curves) > 100000 {
+		return fmt.Errorf("invalid witness curve metadata")
+	}
+	var d [3]int
+	for i := range 3 {
+		if math.Abs(r.Lo[i]) > 51 || math.Abs(r.Hi[i]) > 51 {
+			return fmt.Errorf("witness bounds outside normalized domain")
+		}
+		lo := r.Lo[i] - c.Step*(.9+c.Offset[i])
+		hi := r.Hi[i] + c.Step*.9
+		d[i] = int(math.Ceil((hi-lo)/c.Step)) + 1
+	}
+	n, e := witnessSize(d)
+	if e != nil {
+		return e
+	}
+	if w.Dims != d || len(w.Bits) != (n+7)/8 || w.AmbiguousRays < 0 || w.AmbiguousRays > 3*d[0]*d[1] {
+		return fmt.Errorf("invalid witness bitset")
+	}
+	if n%8 != 0 && w.Bits[len(w.Bits)-1]>>uint(n%8) != 0 {
+		return fmt.Errorf("nonzero witness padding bits")
+	}
+	nx, ny, nz := d[0], d[1], d[2]
+	count := 0
+	inside := false
+	for i := 0; i < n; i++ {
+		x, y, z := i%nx, (i/nx)%ny, i/(nx*ny)
+		if w.inside(i) {
+			inside = true
+			if x == 0 || x == nx-1 || y == 0 || y == ny-1 || z == 0 || z == nz-1 {
+				return fmt.Errorf("inside sign on witness exterior")
+			}
+		}
+		if len(w.Magnitudes) > 0 && w.nearBoundary(i) {
+			if count >= len(w.Magnitudes) || w.Magnitudes[count] == 0 {
+				return fmt.Errorf("invalid witness distances")
+			}
+			count++
+		}
+	}
+	if !inside || count != len(w.Magnitudes) {
+		return fmt.Errorf("empty occupancy or invalid distance count")
+	}
+	sampleCount, controls := 0., 0
+	for _, g := range r.Curves {
+		if len(g.Controls) < 4 || len(g.Controls) != len(g.Normals) || !finite(g.Length) || g.Length < 0 || !finite(g.Offset) || g.Axis < 0 || g.Axis > 2 {
+			return fmt.Errorf("invalid witness curve")
+		}
+		controls += len(g.Controls)
+		sampleCount += max(4, math.Ceil(g.Length/c.SampleStep)+1)
+		if controls > 1000000 || sampleCount > 8000000 {
+			return fmt.Errorf("witness curve budget exceeded")
+		}
+		for j, p := range g.Controls {
+			for k, v := range p {
+				normal := g.Normals[j][k]
+				if !finite(v) || v != math.Round(v) || math.Abs(v/r.Scale) > 80 || !finite(normal) || normal != math.Round(normal) || math.Abs(normal/r.NormalScale) > 4 {
+					return fmt.Errorf("invalid witness curve coordinate")
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// MeasureSignWitness is deliberately restricted to clean, closed sources.
+// A whole grid ray parity provides topology evidence from the original
+// during measurement; regeneration only sees the recorded signs and curves.
+// Alternate deterministic infinitesimal offsets avoid edge-aligned rays.
+func MeasureSignWitness(scan Scan, r Recipe, c Config, measureDistance bool) (*SignWitness, error) {
+	if c.Step <= 0 || !finite(c.Step) {
+		return nil, fmt.Errorf("invalid witness step")
+	}
+	top := TopologyOf(scan.Position, scan.Index)
+	fans, winding := ManifoldFans(scan.Index, len(scan.Position)/3)
+	if !closedForVolume(top) || fans != 0 || winding != 0 {
+		return nil, fmt.Errorf("witness requires clean closed oriented reference")
+	}
+	tree := makeTree(scan.Position, scan.Index)
+	if tree.crossings() != 0 {
+		return nil, fmt.Errorf("witness reference has crossings")
+	}
+	var lo Vec
+	var d [3]int
+	for i := range 3 {
+		lo[i] = r.Lo[i] - c.Step*(.9+c.Offset[i])
+		hi := r.Hi[i] + c.Step*.9
+		if c.Padding > c.Step*.9 {
+			lo[i] = r.Lo[i] - c.Padding - c.Step*c.Offset[i]
+			hi = r.Hi[i] + c.Padding
+		}
+		d[i] = int(math.Ceil((hi-lo[i])/c.Step)) + 1
+	}
+	n, e := witnessSize(d)
+	if e != nil {
+		return nil, e
+	}
+	w := &SignWitness{Dims: d, Bits: make([]byte, (n+7)/8)}
+	nx, ny, nz := d[0], d[1], d[2]
+	dir := Vec{0, 0, 1}
+	eps := max(1e-10, c.Step*1e-9)
+	zStart := lo[2] - 2*c.Step
+	jitters := [][2]float64{{0, 0}, {.000001, .0000017}, {-.0000013, .0000021}, {.0000029, -.0000011}}
+	for y := 0; y < ny; y++ {
+		for x := 0; x < nx; x++ {
+			var hits []float64
+			ok := false
+			for _, j := range jitters {
+				p := Vec{lo[0] + float64(x)*c.Step + j[0]*c.Step, lo[1] + float64(y)*c.Step + j[1]*c.Step, zStart}
+				hits, ok = lineHits(tree, p, dir, eps)
+				if ok {
+					break
+				}
+				w.AmbiguousRays++
+			}
+			if !ok {
+				return nil, fmt.Errorf("unresolved ray parity at %d,%d", x, y)
+			}
+			for z := 0; z < nz; z++ {
+				// On exact intersections choose exterior. Crossing classification
+				// is checked by the downstream geometry gates.
+				height := lo[2] + float64(z)*c.Step - zStart
+				k := sort.SearchFloat64s(hits, height)
+				if k%2 == 1 && (k == len(hits) || math.Abs(hits[k]-height) > eps) {
+					i := x + nx*(y+ny*z)
+					w.Bits[i>>3] |= 1 << uint(i&7)
+				}
+			}
+		}
+	}
+	for z := 0; z < nz; z++ {
+		for y := 0; y < ny; y++ {
+			for x := 0; x < nx; x++ {
+				i := x + nx*(y+ny*z)
+				if (x == 0 || x == nx-1 || y == 0 || y == ny-1 || z == 0 || z == nz-1) && w.inside(i) {
+					return nil, fmt.Errorf("witness intersects lattice exterior")
+				}
+			}
+		}
+	}
+	if measureDistance {
+		for i := 0; i < n; i++ {
+			if !w.nearBoundary(i) {
+				continue
+			}
+			x, y, z := i%nx, (i/nx)%ny, i/(nx*ny)
+			p := Vec{lo[0] + float64(x)*c.Step, lo[1] + float64(y)*c.Step, lo[2] + float64(z)*c.Step}
+			dist := tree.distance(p)
+			q := uint16(min(65535, max(1, math.Round(dist/c.Step*4096))))
+			w.Magnitudes = append(w.Magnitudes, q)
+		}
+	}
+	return w, nil
+}

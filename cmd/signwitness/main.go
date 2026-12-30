@@ -1,0 +1,135 @@
+// signwitness is an isolated experiment. Its recipe is NOT a pure curve
+// descriptor: it includes sampled closed-shell topology evidence.
+package main
+
+import (
+	"bytes"
+	"compress/gzip"
+	s "deshimator/solver"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"log"
+	"math"
+	"os"
+	"time"
+)
+
+type artifact struct {
+	Version string
+	Recipe  s.Recipe
+	Config  s.Config
+}
+
+func writeMesh(path string, a artifact) error {
+	m := s.Solve(a.Recipe, a.Config).Mesh
+	if m.Triangles == 0 {
+		return fmt.Errorf("empty witness reconstruction")
+	}
+	s.RestoreCoordinates(&m, a.Config)
+	f, e := os.Create(path)
+	if e != nil {
+		return e
+	}
+	defer f.Close()
+	return s.WriteSTL(f, m)
+}
+func main() {
+	if len(os.Args) < 2 {
+		log.Fatal("usage: signwitness pack/unpack")
+	}
+	f := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
+	in := f.String("in", "", "input STL/OBJ or witness recipe")
+	out := f.String("out", "", "output prefix or STL path for unpack")
+	mode := f.String("mode", "signs", "signs or distances")
+	step := f.Float64("step", .65, "grid step normalized units")
+	hermite := f.Bool("hermite", false, "experimental QEF vertices")
+	f.Parse(os.Args[2:])
+	if *in == "" || *out == "" {
+		log.Fatal("missing in/out")
+	}
+	switch os.Args[1] {
+	case "pack":
+		t := time.Now()
+		scan, e := s.LoadScan(*in, 1)
+		if e != nil {
+			log.Fatal(e)
+		}
+		scan, tr, e := s.Normalize(scan)
+		if e != nil {
+			log.Fatal(e)
+		}
+		if *mode != "signs" && *mode != "distances" {
+			log.Fatal("bad mode")
+		}
+		if math.IsNaN(*step) || *step < .35 || *step > 1.5 {
+			log.Fatal("step out of range")
+		}
+		r, _, e := s.MeasureOriented(s.RefineForMeasurement(scan, 2.5), .9, .045, s.Vec{})
+		if e != nil {
+			log.Fatal(e)
+		}
+		r = s.QuantizeRecipe(r, 512, 2048)
+		c := s.Config{Step: *step, Support: 1.5, SampleStep: min(.45, *step*.45), Offset: s.Vec{.2, .4, .6}, OutputScale: tr.Scale, OutputCenter: tr.Center, Slab: true, CompleteCells: true, HermiteQEF: *hermite, Simplify: s.SimplifyConfig{MaxTriangles: 1000000, MaxError: .11, MaxEdge: 1.7, MinDot: .65}}
+		w, e := s.MeasureSignWitness(scan, r, c, *mode == "distances")
+		if e != nil {
+			log.Fatal(e)
+		}
+		c.SignWitness = w
+		if e = s.ValidateSignWitnessArtifact(r, c); e != nil {
+			log.Fatal(e)
+		}
+		a := artifact{"DSHW-experimental-1", r, c}
+		var b bytes.Buffer
+		g, _ := gzip.NewWriterLevel(&b, gzip.BestCompression)
+		if e = json.NewEncoder(g).Encode(a); e != nil {
+			log.Fatal(e)
+		}
+		if e = g.Close(); e != nil {
+			log.Fatal(e)
+		}
+		if e = os.WriteFile(*out+".witness.gz", b.Bytes(), 0644); e != nil {
+			log.Fatal(e)
+		}
+		if e = writeMesh(*out+".stl", a); e != nil {
+			log.Fatal(e)
+		}
+		fmt.Printf("witness grid %v, bit bytes %d, measured boundary magnitudes %d, ambiguous ray retries %d, compressed %dB, elapsed %s\n", w.Dims, len(w.Bits), len(w.Magnitudes), w.AmbiguousRays, b.Len(), time.Since(t))
+	case "unpack":
+		src, e := os.Open(*in)
+		if e != nil {
+			log.Fatal(e)
+		}
+		defer src.Close()
+		g, e := gzip.NewReader(src)
+		if e != nil {
+			log.Fatal(e)
+		}
+		defer g.Close()
+		var a artifact
+		// Read to EOF to check gzip checksum, detect inflated-size overflow and
+		// reject trailing JSON rather than accepting a truncated prefix.
+		encoded, e := io.ReadAll(io.LimitReader(g, (64<<20)+1))
+		if e != nil {
+			log.Fatal(e)
+		}
+		if len(encoded) > 64<<20 {
+			log.Fatal("witness artifact exceeds limit")
+		}
+		if e = json.Unmarshal(encoded, &a); e != nil {
+			log.Fatal(e)
+		}
+		if a.Version != "DSHW-experimental-1" {
+			log.Fatal("invalid witness version")
+		}
+		if e = s.ValidateSignWitnessArtifact(a.Recipe, a.Config); e != nil {
+			log.Fatal(e)
+		}
+		if e = writeMesh(*out, a); e != nil {
+			log.Fatal(e)
+		}
+	default:
+		log.Fatal("unknown action")
+	}
+}
