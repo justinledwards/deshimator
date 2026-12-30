@@ -1,0 +1,41 @@
+# Hull-only spline reconstruction, orientation/phase and Hilbert probes
+
+Dec 30, 2026. Tests use the **actual repaired stock CC0 classic Benchy**, not the earlier hand-guided CAD rebuild. Exact source SHA-256 `eb5b805285e97658d80811e707a65a4cda2df3cfe34c455fb6eafd00b82a6e93`. Clip source triangles at z=.4 and 8.2 mm and retain the largest connected exterior component (33,879 triangles; intentional open annular band, one component, Euler 0, two measured boundary loops). Clipping exposes two small interior components, excluded as interior, not exterior. Independent QA: zero defects on the exterior reference. It is a lower outer hull band, not the entire boat or a closed solid.
+
+## Direct comparison, ~4k triangles
+
+The v0.3.6 heap+optimal source-detail route returns 3,999 triangles, P95 .003350 mm / reverse .003361 / worst local .006193, clean topology. The default organic source-free spline route with boundary trim initially returned 4k triangles, .019256 P95, but an extra boundary loop. Fine and coarse settings also failed topology; no pass claimed.
+
+**Successful source-free spline:** use a single Cartesian measurement frame, section spacing .25 normalized units, fit tolerance .005, grid .24, support .45 (the last is crucial near the close stern fold), quantization 256, padding 1.2, Hermite and slab, boundary trim, target 4000, goal .1 mm. Actual file 4,000 triangles, Euler 0 and two intended boundary loops, one component, zero independent illegal intersections/nonmanifold/pinches/winding/degenerates. Independent forward P95 .016870 mm, reverse .013943, worst local .079394. 224,995-byte recipe, 29,614 control points, approx 4.2 s measured pack; **byte-identical replay with the released v0.3.6 unpacker** (2.4 s). Direct reduction is much more accurate at this budget; the spline recipe is a different source-free representation, not a smaller file than an uncompressed 200,084-byte STL for this particular test.
+
+## Angle sweeps
+
+20 fixed frames: identity plus 19 reproducible Fibonacci-hemisphere directions (each frame has three orthogonal section families). Fixed spacing .5, fit .025, grid .30, support .9, fixed candidate offset, one solve per frame. All 20 hit ~4k; P95 .015587–.020908, local .067953–.098268. All fail exact intended topology; extra loops persisted. The best frame locates the source-absent hole near x -24.7, y=0, z≈.6 mm (low stern compound bend, perimeter 1.46 mm). This proves orientation affects accuracy but is not sufficient alone. Full [ledger](data/angle-sweep.json).
+
+Combining independent measured curves before one solve (not choosing only a best frame) at same section spacing:
+
+| Frames | P95 mm | Output loops | Compressed recipe |
+|---:|---:|---:|---:|
+| 1 | .018262 | 3 | 105491 |
+| 3 | .015357 | 3 | 330101 |
+| 5 | .016027 | 3 | 564800 |
+| 10 | .019312 | 3 | 1161698 |
+| 20 | .017350 | 3 | 2329793 |
+
+All fail the two-loop geometry gate; indiscriminate union isn't a win.
+
+## Knots, lattice and local support
+
+Justin asked whether too few knots caused the hole. At fixed grid/support, tightening fit tolerance .025→.005 increased controls 36,814→45,368 without fixing it. Denser sections doubled controls; tighter grid also didn't fix the extra loop by itself. The first pass with all 92,123 controls and support reduced .9→.45 achieved 3,999 triangles, .017399 P95, two loops/Euler 0, zero independent defects and exact v0.3.6 replay (720,098-byte recipe). Reducing to one frame, still tight knots, grid and support, achieved the compact successful result above. One frame with only 24,082 controls failed; 29,614 passed. Both support locality and curve representation mattered. See [knot study](data/knot-study.json), [compact study](data/compact-local.json). No automatic per-region support learned yet.
+
+## Start-phase and segment-length sweeps
+
+The existing measurement starts at normalized min+.37 and divides fitted paths at arc length >15 (max 40 controls). The isolated experiment exposes section-plane phase (fraction of spacing), initial arc segmentation phase, segment size and maximum controls. Nine preset candidates at matched ~4k, local support .45, fit .005. Legacy and 87.5% phase pass; 12.5%, 37.5%, 62.5% fail boundaries (3–5 loops), though forward P95 similar. Short (7.5) and long (30) staggered segmentation and two naive half-spacing phase unions failed. See [ledger](data/phase-study.json). Supports Justin's idea to select complementary curves using local geometric residual, topology and coverage, not blindly union all phases. Next step: score each candidate curve/group against held-out source witness bins, add only useful curves where coverage or residual improves, re-evaluate intersecting curves and whole topology, retain a sparse coverage ledger.
+
+## Mapped chart and Hilbert experiment (rejected)
+
+A cylindrical radial chart fails the star-shaped check near z=.766 (multiple intersections differing 5.37 mm). Perimeter-arc-length mapping fails single-loop sections higher up due to subtle features; on a separately clipped smoother band (.4–5.8 mm; 15,115 verified reference triangles), it can produce 4k triangles but is inaccurate because correspondence of extrema across z is unstable. Six aligned ratios, staggered row intervals, and Hilbert-ordered adaptive refinement at 64² / 128² probe size were tested. Existing QEM on the SAME narrower band .001276 P95; existing source-free field .008125 P95 but 4 loops. Aligned chart best forward ~.074 mm, reverse ~2.2 mm; staggered .104184 forward / 2.212575 reverse, clean topology but wrong fit. Both fine Hilbert and greedy chart Delaunay candidates fold badly (thousands of intersections). None accepted. This does not disprove Hilbert-guided discovery: it demonstrates the unresolved correspondence problem in the underlying chart. Reuse reliable section anchors and measured local curvature before more Hilbert probing. No recipe claims for rejected outputs.
+
+## Reproduce
+
+Use public release source at commit `4212334` to apply `git apply --unidiff-zero measure-experiment-v036.patch` into an isolated checkout; this is NOT integrated into release code. Original `clip-hull.py`, `exterior.py`, measurement sweep scripts and mapped-chart diagnostic scripts retained here. Inputs named stock-hull-exterior.stl etc generated locally from verified stock. All actual input/output binaries withheld from git; only code and aggregate numerical results. Scripts use numpy/scipy for research chart experiment, Go for actual organic solver and exact replay. No private scans. All tested modes and failures preserved. The direct path remains preferable at this hull budget; the source-free result merits adaptive curve/phase selection and a compact representation, then independent holdouts.

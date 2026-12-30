@@ -1,0 +1,91 @@
+--- a/solver/general.go
++++ b/solver/general.go
+@@ -201,0 +202,3 @@
++	MeasurePhase, MeasurePhase2, MeasureArcLength, MeasureArcPhase                  float64
++	MeasureMaxControls                                                              int
++	MultiAngleSweeps                                                                int
+@@ -410,0 +414,3 @@
++	}
++	if o.MeasureArcLength <= 0 {
++		o.MeasureArcLength = 15
+@@ -411,0 +418,6 @@
++	if o.MeasureArcPhase <= 0 {
++		o.MeasureArcPhase = 1
++	}
++	if o.MeasureMaxControls <= 0 {
++		o.MeasureMaxControls = 40
++	}
+@@ -491 +503,22 @@
+-			r, held, e = MeasureOriented(measurementMesh, o.Spacing, o.FitTolerance, angles)
++			r, held, e = measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, angles, o.MeasurePhase, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls)
++			if e == nil && o.MeasurePhase2 >= 0 {
++				rr, hh, err := measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, angles, o.MeasurePhase2, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls)
++				if err == nil {
++					r.Curves = append(r.Curves, rr.Curves...)
++					held = append(held, hh...)
++				} else {
++					e = err
++				}
++			}
++			if e == nil && o.MultiAngleSweeps > 1 {
++				directions := []Vec{{0, 0, 0}, {0, 88.4920422458, 0}, {-85.4552235721, -4.91013331248, 47.117950494}, {82.4386585643, 0.655846945053, 4.92847175254}, {-79.2819785116, 7.90030566393, -35.986425907}, {67.8343270345, -51.1155256816, -62.374045938}, {71.620293881, 23.3570528308, 50.0345288121}, {-69.9171245689, -4.93657124692, 13.2445552389}, {66.3196451351, -10.6334616658, -22.8190428134}, {-51.6556208543, 43.8536177526, -41.2139659418}, {-47.7962498165, -41.9006998014, 36.3690398997}, {55.5928102841, 12.0442074647, 16.9442735214}, {-52.2623632659, 8.53835086963, -10.8596249375}, {37.1133431818, -34.4110119975, -23.1519412716}, {16.3166762758, 42.2392073595, 11.1327267396}, {-36.7284308596, -17.7891965205, 12.8417233977}, {35.184425943, -3.48578628143, -2.45451464437}, {-21.6845295396, 20.8432321516, -8.05296372519}, {-1.08645399821, -22.8951640605, 0.42272379456}, {9.49758320162, 9.17123148628, 1.52743446558}}
++				for _, frame := range directions[1:min(len(directions), o.MultiAngleSweeps)] {
++					rr, hh, err := measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, frame, o.MeasurePhase, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls)
++					if err != nil {
++						e = err
++						break
++					}
++					r.Curves = append(r.Curves, rr.Curves...)
++					held = append(held, hh...)
++				}
++			}
+--- a/solver/measure.go
++++ b/solver/measure.go
+@@ -356,0 +357,3 @@
++	return fitSectionConfigured(path, axis, offset, tolerance, 40)
++}
++func fitSectionConfigured(path []sectionPoint, axis int, offset, tolerance float64, maxControls int) (Curve, bool) {
+@@ -375 +378 @@
+-	limit := max(4, min(40, len(p)-1))
++	limit := max(4, min(maxControls, len(p)-1))
+@@ -401,0 +405,3 @@
++	return measureSurfaceConfigured(scan, spacing, maxExtent, tolerance, -1, 15, 1, 40)
++}
++func measureSurfaceConfigured(scan Scan, spacing, maxExtent, tolerance, phase, arcLength, arcPhase float64, maxControls int) (Recipe, []Vec, error) {
+@@ -427,0 +434,3 @@
++		if phase >= 0 {
++			start = r.Lo[axis] + max(1e-6, phase*spacing)
++		}
+@@ -455,0 +465 @@
++					limit := arcLength * arcPhase
+@@ -459,2 +469,2 @@
+-						if arc > 15 && len(segment) >= 7 {
+-							if c, ok := fitSection(segment, axis, v, tolerance); ok {
++						if arc > limit && len(segment) >= 7 {
++							if c, ok := fitSectionConfigured(segment, axis, v, tolerance, maxControls); ok {
+@@ -463,0 +474 @@
++							limit = arcLength
+@@ -467 +478 @@
+-					if c, ok := fitSection(segment, axis, v, tolerance); ok {
++					if c, ok := fitSectionConfigured(segment, axis, v, tolerance, maxControls); ok {
+--- a/solver/orientation.go
++++ b/solver/orientation.go
+@@ -28,0 +29,3 @@
++	return measureOrientedConfigured(s, spacing, tol, angles, -1, 15, 1, 40)
++}
++func measureOrientedConfigured(s Scan, spacing, tol float64, angles Vec, phase, arcLength, arcPhase float64, maxControls int) (Recipe, []Vec, error) {
+@@ -30 +33 @@
+-		return MeasureSurfacePrecision(s, spacing, 110, tol)
++		return measureSurfaceConfigured(s, spacing, 110, tol, phase, arcLength, arcPhase, maxControls)
+@@ -51 +54 @@
+-	r, held, e := MeasureSurfacePrecision(q, spacing, 180, tol)
++	r, held, e := measureSurfaceConfigured(q, spacing, 180, tol, phase, arcLength, arcPhase, maxControls)
+--- a/cmd/deshimator/main.go
++++ b/cmd/deshimator/main.go
+@@ -62,0 +63,6 @@
++	f.Float64Var(&o.MeasurePhase, "measure-phase", -1, "research: section-plane start as fraction of spacing (-1 legacy)")
++	f.Float64Var(&o.MeasurePhase2, "measure-phase2", -1, "research: complementary second start phase (-1 off)")
++	f.Float64Var(&o.MeasureArcLength, "measure-arc-length", 15, "research: maximum fitted spline segment length")
++	f.Float64Var(&o.MeasureArcPhase, "measure-arc-phase", 1, "research: first segment fraction of maximum fitted length")
++	f.IntVar(&o.MeasureMaxControls, "measure-max-controls", 40, "research: maximum controls on each measured curve")
++	f.IntVar(&o.MultiAngleSweeps, "multi-angle-sweeps", 1, "research: combine independent oblique section frames into one solve")
