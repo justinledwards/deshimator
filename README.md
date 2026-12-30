@@ -1,7 +1,7 @@
-# Deshimator 0.3.5 — general mesh reconstruction (research preview)
+# Deshimator 0.3.6 — general mesh reconstruction (research preview)
 
 A standalone, native Go tool for fitting compact oriented cubic spline
-measurements to a mesh and regenerating a new triangle surface. Version 0.3.5
+measurements to a mesh and regenerating a new triangle surface. Version 0.3.6
 also offers optional source-preserving STL simplification. No anatomical
 assumptions, training data, GPU inference, external service, or bundled
 source mesh. The examples are analytic surfaces generated on demand.
@@ -39,6 +39,37 @@ Windows PowerShell: `go build -o deshimator.exe ./cmd/deshimator`
 then `./deshimator.exe serve`. It binds only to localhost. The local upload
 server uses a temporary file which is removed after the job, limits mesh
 uploads to 128 MiB and DSH uploads to 64 MiB, and handles one job at a time.
+
+## Optional circular feature constraints
+
+In **Preserve source detail**, open **Advanced goals & parameters** and enable
+**Preserve circular fillets and inspect stock/output facets**. The solver
+detects complete circular tangent loops and connected coaxial rounded profiles,
+protects shared measured loops, and audits the longest sampled circumferential
+chord. Enter **Max circular flat** in source units, as a percentage of each
+feature's measured stock maximum, or both (the stricter wins). A value of zero
+disables that bound; 100% requests the measured stock size and 200% permits
+twice it. Orange/cyan overlays show the measured source/output chord endpoints.
+
+```sh
+./deshimator pack -in model.stl -out circular -source-detail \
+  -source-heap-simplify -source-optimal-qem -source-circular-max-flat .25 \
+  -target 30000 -relative-goal .00277
+```
+
+The percentage equivalent is `-source-circular-flat-percent 200`; detection
+without a requested limit is `-source-coaxial-fillets`. Results are STL-only.
+The sampled circular constraint is separate from topology, bidirectional
+geometry errors and triangle target. An unmet or unevaluated requested flat
+limit is reported and withholds strict acceptance, including when no complete
+circle is detected. Limits may be missed at a tight budget, and not all
+rounds or arbitrary sweeping fillets are detected. Seven sections per
+detected fillet are sampled, not an analytic guarantee over every section.
+Feature-specific overrides and independent angular/meridional budget
+allocation are active research, not release features.
+
+See [measured circular-fillet experiment](research/circular-fillets/REPORT.md)
+for the positive/negative controls and rejected attempts.
 
 ## Safer source processing
 

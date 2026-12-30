@@ -118,6 +118,9 @@ func output(prefix string, r solver.BuildResult) error {
 	}
 	if r.Report.Mode == "source-detail" {
 		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; source-detail STL only; geometry-passed=%v; target-met=%v; accepted=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, r.Report.GeometryPassed, r.Report.TargetMet, r.Report.Accepted)
+		if c := r.Report.SourceCircularFillets; c != nil && c.FlatRequested {
+			fmt.Printf("circular features=%d; sampled-flat-target-met=%v\n", len(c.Rings)+len(c.Coaxial), c.FlatTargetMet)
+		}
 	} else {
 		fmt.Printf("%s: %d -> %d triangles; area P95 %.5g source units; %d-byte recipe; geometry-passed=%v; target-met=%v; accepted=%v\n", prefix, r.Report.Input.Triangles, r.Report.Output.Triangles, r.Report.SourceUnitsP95, len(r.DSH), r.Report.GeometryPassed, r.Report.TargetMet, r.Report.Accepted)
 	}

@@ -1,3 +1,13 @@
+# 0.3.6 — optional circular-fillets fidelity control (research preview)
+
+- Detect complete circular cap tangent loops and connected coaxial rounded transitions. Protect measured loops and sample bands during source-detail reduction; optional angular-width constraints reject overly wide contractions.
+- Set maximum sampled circumferential flat length in source units or as a percentage of stock per detected feature. Both constraints, if set, use the stricter bound. CLI and Advanced source-detail settings; measured stock/output chord lengths and X-ray markers. A requested limit that is missed or cannot be evaluated withholds strict acceptance.
+- On stock Benchy at 30k triangles, all three chimney blends met the 0.25 mm setting: longest sampled output chords .2363, .2452, .2294 mm. All 16 independent radial check sections improved and independent written-STL geometry audit found zero topology or intersection defects. Whole-model raw area P95 changes from .001446 to .002036 mm: local fidelity uses some of the fixed triangle budget.
+- Four rounded synthetic controls, including rotated and inward bore examples, met their 300%-of-stock sampled limits at 1,800 triangles; four sharp/chamfer/elliptic controls were correctly ignored. Broader performance is reported in release verification.
+- Optional only. No change to source-free recipes or automatic default. The user-selectable per-feature overrides, structured retessellation and allocation experiments remain research; not in this release. Source-detail continues to export STL and report, not a source-free recipe.
+
+**Limits:** Circle detection is conservative and does not imply complete feature recall. The audited chord lengths are seven sampled cross-sections per detected feature, not a global analytic maximum, and some limits/budgets will be missed. Existing topology and geometry gates remain. See [study](research/circular-fillets/REPORT.md).
+
 # 0.3.5 — faster verified source processing and optional detail-preserving reduction (research preview)
 
 - Automatic bounded source unfolding repair is included from main. It can repair supported folded slivers without filling holes, Boolean union or inventing missing geometry. Ambiguous defects remain explicitly provisional; strict original-reference acceptance is withheld.
