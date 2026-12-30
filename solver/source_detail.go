@@ -44,6 +44,88 @@ func roundTripSourceMesh(m Mesh, t CoordinateTransform) (Mesh, Mesh) {
 // reconstruction. It simplifies the input surface, not a sampled field.
 func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	start := time.Now()
+	direct, err := buildSourceDetail(input, o)
+	if err != nil || o.SkipSourceUnfold {
+		return direct, err
+	}
+	info := &direct.Report
+	// Only investigate closed inputs with evidence of defects. Intentional
+	// open surfaces, clean inputs, and ordinary spline packs are unchanged.
+	suspect := info.ReferenceDefective || info.Input.NonManifold > 0 || info.SourcePinchedVertices > 0 || info.SourceWindingErrors > 0
+	if info.Input.Boundary != 0 || !suspect {
+		return direct, nil
+	}
+	refuse := func(reason string) (BuildResult, error) {
+		info.Passed = false
+		info.Validation.Passed = false
+		info.GeometryPassed = false
+		info.Accepted = false
+		info.ReferenceDefective = true
+		info.ElapsedMS = float64(time.Since(start)) / 1e6
+		info.Warnings = append(info.Warnings, "Automatic bounded unfolding refused; source-detail candidate is diagnostic only. "+reason)
+		return direct, nil
+	}
+	fixed, e := RepairSourceFolds(input, min(20000, info.Options.DetailSamples))
+	if e != nil {
+		return refuse(e.Error())
+	}
+	info.SourceUnfold = &fixed.Report
+	if fixed.Report.Folds == nil {
+		return refuse("No verification record.")
+	}
+	if !fixed.Report.Folds.Verified {
+		return refuse(fixed.Report.Folds.Rejection)
+	}
+	// Read the repaired mesh as a new measured reference. Preserve the user's
+	// original tolerance and all independent gates; never claim raw validity.
+	candidate, e := buildSourceDetail(Scan{Position: fixed.Mesh.Position, Index: fixed.Mesh.Index}, o)
+	if e != nil {
+		return refuse(e.Error())
+	}
+	if !candidate.Report.GeometryPassed {
+		return refuse("Reduction of the verified repair did not meet its geometry gates.")
+	}
+	// Validate the final written-coordinate mesh with the stronger intersection
+	// predicate too, including illegal contacts at shared vertices/edges.
+	if len(seamPairs(makeTree(candidate.Mesh.Position, candidate.Mesh.Index), 1, 0)) != 0 {
+		return refuse("Reduced candidate has an illegal exact intersection or contact.")
+	}
+	raw, tr, e := Normalize(input)
+	if e != nil {
+		return refuse(e.Error())
+	}
+	normalized := candidate.Mesh
+	normalized.Position = append([]float64(nil), candidate.Mesh.Position...)
+	for i, v := range normalized.Position {
+		normalized.Position[i] = (v - tr.Center[i%3]) / tr.Scale
+	}
+	tol := info.SourceUnitGoal / tr.Scale
+	d := ValidateDetail(raw, normalized, info.Options.DetailSamples)
+	dim := CompareDimensions(raw, normalized, tr, tol)
+	local := 0.
+	if len(d.WorstBins) > 0 {
+		local = d.WorstBins[0].Stats.P95
+	}
+	if !dim.Applicable || !dim.Passed || max(d.Area.P95, d.ReverseArea.P95, d.HighCurvature.P95, local) > tol {
+		return refuse("Reduction did not meet the original surface/axis error gates.")
+	}
+	p := &candidate.Report
+	p.SourceUnfold = &fixed.Report
+	p.OriginalDetail = &d
+	p.OriginalDimensions = &dim
+	p.Input = info.Input
+	p.SourceInputCrossings = info.SourceInputCrossings
+	p.ReferenceDefective = true
+	p.SourceUnitsP95 = d.Area.P95 * tr.Scale
+	p.ElapsedMS = float64(time.Since(start)) / 1e6
+	p.Warnings = append(p.Warnings, "Automatic bounded unfolding verified before source-detail reduction. Geometry and volume assessed against repaired reference; independent original-surface and axis errors also pass. Original reference was defective, no strict raw-reference acceptance or DSH.")
+	candidate.Source = direct.Source
+	finalizeBuildFlags(&candidate)
+	return candidate, nil
+}
+
+func buildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
+	start := time.Now()
 	var out BuildResult
 	s, tr, e := Normalize(input)
 	if e != nil {

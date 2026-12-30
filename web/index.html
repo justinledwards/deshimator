@@ -15,6 +15,7 @@ details{border:1px solid var(--rule);border-radius:6px;margin-top:12px;padding:1
 <div class="preset"><button type="button" id="precision">Precision preset</button><button type="button" id="reset-settings">Reset defaults</button></div>
 <p class="hint">All distances below are normalized to a longest extent of 100 unless labeled source units. P95 is a statistical goal, not a maximum error guarantee.</p>
 <div id="source-params" hidden><h4>Source-detail settings</h4>
+<label class="check"><input data-setting id="skip-source-unfold" type="checkbox"> Skip automatic bounded defect repair</label>
 <div class="row">
 <label>Collapse error<input data-setting id="source-collapse-error" type="number" min=".001" max="1" step="any" value=".045"></label>
 <label>Max untangle movement<input data-setting id="source-repair-limit" type="number" min="0" max=".5" step="any" value=".05"></label>

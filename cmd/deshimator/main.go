@@ -29,7 +29,8 @@ func opts(f *flag.FlagSet) *options {
 	o := &options{}
 	f.BoolVar(&o.BoundaryTrim, "boundary-trim", false, "experimental measured open-boundary trim")
 	f.BoolVar(&o.AutoStructural, "auto-structural", false, "try verified analytical extrusion before the generic curve field")
-	f.BoolVar(&o.SourceDetail, "source-detail", false, "simplify original surface with exact seam cleanup (STL only)")
+	f.BoolVar(&o.SourceDetail, "source-detail", false, "simplify original surface with bounded defect repair when needed (STL only)")
+	f.BoolVar(&o.SkipSourceUnfold, "skip-source-unfold", false, "skip automatic bounded repair in source-detail mode")
 	f.Float64Var(&o.SourceCollapseError, "source-collapse-error", .045, "normalized source-detail collapse error")
 	f.Float64Var(&o.SourceFeatureAngle, "source-feature-angle", 28, "crease angle used for optional feature weighting")
 	f.Float64Var(&o.SourceFeatureWeight, "source-feature-weight", 0, "optional alternate crease-weighted candidate; compared against baseline")
@@ -135,6 +136,14 @@ func writeSourceRepairOutput(prefix string, r solver.SourceRepairResult) error {
 	if e := solver.WriteSTL(&stl, r.Mesh); e != nil {
 		return e
 	}
+	if r.Report.Folds != nil {
+		clear(stl.Bytes()[:80])
+		label := "diagnostic only"
+		if r.Report.Folds.Verified {
+			label = "verified"
+		}
+		copy(stl.Bytes(), "Deshimator source-derived unfold "+label)
+	}
 	if e := os.WriteFile(prefix+".stl", stl.Bytes(), 0644); e != nil {
 		return e
 	}
@@ -171,9 +180,41 @@ func sourceCommand(args []string) int {
 	out := f.String("out", "source-repaired", "output prefix")
 	noReduce := f.Bool("no-reduce", true, "repair topology without triangle reduction (only supported mode; output = repaired input)")
 	detail := f.Int("detail", 4096, "verification surface samples")
+	unfold := f.Bool("unfold", false, "experimental source-derived repair of local folded slivers in closed binary STL")
 	f.Parse(args)
 	if *in == "" {
 		log.Fatal("-in is required")
+	}
+	if *unfold {
+		if !*noReduce {
+			log.Fatal("-unfold requires -no-reduce")
+		}
+		src, e := os.Stat(*in)
+		if e != nil {
+			log.Fatal(e)
+		}
+		for _, suffix := range []string{".stl", "-report.json"} {
+			if dst, err := os.Stat(*out + suffix); err == nil && os.SameFile(src, dst) {
+				log.Fatal("choose a different output prefix to preserve the source")
+			}
+		}
+		scan, e := solver.LoadScan(*in, 1)
+		if e != nil {
+			log.Fatal(e)
+		}
+		r, e := solver.RepairSourceFolds(scan, *detail)
+		if e != nil {
+			log.Fatal(e)
+		}
+		if e = writeSourceRepairOutput(*out, r); e != nil {
+			log.Fatal(e)
+		}
+		a := r.Report.Folds
+		fmt.Printf("  verified=%v checked=%v conflicts=%d remaining=%d trial-vertices=%d max-move=%.12g reason=%q\n", a.Verified, a.PairsChecked, len(a.Initial), len(a.Remaining), len(a.Edits), a.MaxMove, a.Rejection)
+		if !a.Verified {
+			return 2
+		}
+		return 0
 	}
 	if !*noReduce {
 		log.Fatal("source repair currently supports only -no-reduce topology repair; triangle reduction is not implemented")
@@ -212,16 +253,16 @@ func trySourceDetailFallback(s solver.Scan, o solver.BuildOptions, reason string
 	if o.SourceDetail {
 		return solver.BuildResult{}, false, reason
 	}
-	// Automatic simplification is allowed only with an independently
-	// comparable original reference. The user's explicit source-detail
-	// mode remains available for inspecting locally repaired candidates.
+	// Automatic simplification requires an independently comparable original
+	// reference or an explicitly verified bounded preprocessing repair.
 	w, _, err := solver.Normalize(s)
 	if err != nil {
 		return solver.BuildResult{}, false, reason + "; source reference: " + err.Error()
 	}
 	t := solver.TopologyOf(w.Position, w.Index)
 	fans, winding := solver.ManifoldFans(w.Index, len(w.Position)/3)
-	if t.NonManifold != 0 || t.Degenerate != 0 || t.DuplicateFaces != 0 || fans != 0 || winding != 0 || t.Components > 256 {
+	rawDefective := t.NonManifold != 0 || t.Degenerate != 0 || t.DuplicateFaces != 0 || fans != 0 || winding != 0
+	if t.Components > 256 || (rawDefective && (t.Boundary != 0 || o.SkipSourceUnfold)) {
 		return solver.BuildResult{}, false, reason + "; original source topology is defective or ambiguous"
 	}
 	o.SourceDetail = true
@@ -233,13 +274,19 @@ func trySourceDetailFallback(s solver.Scan, o solver.BuildOptions, reason string
 	if !r.Report.GeometryPassed || len(r.DSH) != 0 {
 		return solver.BuildResult{}, false, reason + "; source-detail geometry gate failed"
 	}
-	diag, err := solver.DiagnoseSourceTopology(w)
-	if err != nil || diag.TotalCrossings != 0 || solver.SourceNestedOrientationAmbiguous(diag) {
-		return solver.BuildResult{}, false, reason + "; original source has unresolved geometric intersections or ambiguous nesting"
-	}
-	for _, finding := range diag.Findings {
-		if finding.Code == solver.SourceCodeShellTouching || finding.Code == solver.SourceCodeShellIntersecting || finding.Code == solver.SourceCodeInvertedShell {
-			return solver.BuildResult{}, false, reason + "; original source has ambiguous shell relations"
+	verifiedUnfold := r.Report.SourceUnfold != nil && r.Report.SourceUnfold.Folds != nil && r.Report.SourceUnfold.Folds.Verified && r.Report.OriginalDetail != nil && r.Report.OriginalDimensions != nil
+	if !verifiedUnfold {
+		if rawDefective {
+			return solver.BuildResult{}, false, reason + "; original defects lack verified repair"
+		}
+		diag, err := solver.DiagnoseSourceTopology(w)
+		if err != nil || diag.TotalCrossings != 0 || solver.SourceNestedOrientationAmbiguous(diag) {
+			return solver.BuildResult{}, false, reason + "; original source has unresolved geometric intersections or ambiguous nesting"
+		}
+		for _, finding := range diag.Findings {
+			if finding.Code == solver.SourceCodeShellTouching || finding.Code == solver.SourceCodeShellIntersecting || finding.Code == solver.SourceCodeInvertedShell {
+				return solver.BuildResult{}, false, reason + "; original source has ambiguous shell relations"
+			}
 		}
 	}
 	r.Report.FallbackReason = reason
@@ -465,7 +512,7 @@ func queryOptions(q url.Values) (solver.BuildOptions, error) {
 			*v = n
 		}
 	}
-	for k, v := range map[string]*bool{"boundary-trim": &o.BoundaryTrim, "auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
+	for k, v := range map[string]*bool{"boundary-trim": &o.BoundaryTrim, "auto-structural": &o.AutoStructural, "source-detail": &o.SourceDetail, "skip-source-unfold": &o.SkipSourceUnfold, "angle-search": &o.AngleSearch, "hermite": &o.HermiteQEF, "slab": &o.Slab, "clean-source": &o.CleanSource, "repair": &o.RepairHoles, "planar-optimize": &o.PlanarOptimize} {
 		if raw := q.Get(k); raw != "" {
 			b, e := strconv.ParseBool(raw)
 			if e != nil {

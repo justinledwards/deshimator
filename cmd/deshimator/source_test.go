@@ -143,3 +143,24 @@ func TestWebSourcePartial(t *testing.T) {
 		t.Fatal("partial not labeled")
 	}
 }
+
+func TestWebSourceDetailUnfold(t *testing.T) {
+	box := cliTestBox()
+	box.Index = append(box.Index, box.Index[:3]...)
+	o := solver.BuildOptions{SourceDetail: true, Target: 12, DetailSamples: 2000, AbsoluteTolerance: .05}
+	v, e := webBuild(box, o, url.Values{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	r, ok := v.(solver.BuildResult)
+	if !ok || !r.Report.GeometryPassed || !r.Report.TargetMet || r.Report.Accepted || !r.Report.ReferenceDefective || r.Report.SourceUnfold == nil || r.Report.SourceUnfold.Folds == nil || !r.Report.SourceUnfold.Folds.Verified || len(r.DSH) != 0 {
+		t.Fatalf("source-detail web result not validated or labeled: %+v", r.Report)
+	}
+	o.SourceDetail = false
+	// Safe fallback is not allowed to accept a defective reference unless
+	// the verified preprocessing and both sets of gates have succeeded.
+	r, ok, _ = trySourceDetailFallback(box, o, "test reconstruction failure")
+	if !ok || r.Report.SourceUnfold == nil || !r.Report.SourceUnfold.Folds.Verified || r.Report.OriginalDetail == nil || r.Report.FallbackReason == "" || r.Report.Accepted {
+		t.Fatal("verified fallback not selected")
+	}
+}

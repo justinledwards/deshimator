@@ -182,6 +182,7 @@ type BuildOptions struct {
 	RelativeTolerance float64 // fraction of rotation-invariant intrinsic extent; absolute argument wins
 
 	SourceDetail                                                                    bool
+	SkipSourceUnfold                                                                bool `json:",omitempty"`
 	SourceCollapseError, SourceFeatureAngle, SourceFeatureWeight, SourceRepairLimit float64
 	Target                                                                          int
 	Spacing, Grid, Support, Tolerance                                               float64
@@ -201,7 +202,10 @@ type BuildOptions struct {
 type BuildReport struct {
 	BoundaryTrimApplied                                                 bool
 	SourceBoundaryLoops, OutputBoundaryLoops, OutputBoundaryBadVertices int
-	SourceInputCrossings                                                int // -1 if invalid topology precludes a solid-volume check
+	SourceInputCrossings                                                int                 // -1 if invalid topology precludes a solid-volume check
+	SourceUnfold                                                        *SourceRepairReport `json:",omitempty"`
+	OriginalDetail                                                      *DetailReport       `json:",omitempty"`
+	OriginalDimensions                                                  *DimensionReport    `json:",omitempty"`
 	Occupancy                                                           OccupancyReport
 	Dimensions                                                          DimensionReport
 	Volume                                                              VolumeReport
