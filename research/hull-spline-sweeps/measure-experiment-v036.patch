@@ -1,25 +1,27 @@
 --- a/solver/general.go
 +++ b/solver/general.go
-@@ -201,0 +202,4 @@
+@@ -201,0 +202,5 @@
 +	MeasurePhase, MeasurePhase2, MeasureArcLength, MeasureArcPhase                  float64
 +	MeasureMaxControls                                                              int
 +	MeasureCoverageSelect                                                           bool
++	MeasureHybridGuides                                                             bool
 +	MultiAngleSweeps                                                                int
-@@ -411,0 +416,9 @@
+@@ -410,0 +416,6 @@
++	}
 +	if o.MeasureArcLength <= 0 {
 +		o.MeasureArcLength = 15
 +	}
 +	if o.MeasureArcPhase <= 0 {
 +		o.MeasureArcPhase = 1
-+	}
+@@ -411,0 +423,3 @@
 +	if o.MeasureMaxControls <= 0 {
 +		o.MeasureMaxControls = 40
 +	}
-@@ -491 +504,22 @@
+@@ -491 +505,22 @@
 -			r, held, e = MeasureOriented(measurementMesh, o.Spacing, o.FitTolerance, angles)
-+			r, held, e = measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, angles, o.MeasurePhase, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls)
++			r, held, e = measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, angles, o.MeasurePhase, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls, o.MeasureHybridGuides)
 +			if e == nil && o.MeasurePhase2 >= 0 {
-+				rr, hh, err := measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, angles, o.MeasurePhase2, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls)
++				rr, hh, err := measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, angles, o.MeasurePhase2, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls, o.MeasureHybridGuides)
 +				if err == nil {
 +					r.Curves = append(r.Curves, rr.Curves...)
 +					held = append(held, hh...)
@@ -30,7 +32,7 @@
 +			if e == nil && o.MultiAngleSweeps > 1 {
 +				directions := []Vec{{0, 0, 0}, {0, 88.4920422458, 0}, {-85.4552235721, -4.91013331248, 47.117950494}, {82.4386585643, 0.655846945053, 4.92847175254}, {-79.2819785116, 7.90030566393, -35.986425907}, {67.8343270345, -51.1155256816, -62.374045938}, {71.620293881, 23.3570528308, 50.0345288121}, {-69.9171245689, -4.93657124692, 13.2445552389}, {66.3196451351, -10.6334616658, -22.8190428134}, {-51.6556208543, 43.8536177526, -41.2139659418}, {-47.7962498165, -41.9006998014, 36.3690398997}, {55.5928102841, 12.0442074647, 16.9442735214}, {-52.2623632659, 8.53835086963, -10.8596249375}, {37.1133431818, -34.4110119975, -23.1519412716}, {16.3166762758, 42.2392073595, 11.1327267396}, {-36.7284308596, -17.7891965205, 12.8417233977}, {35.184425943, -3.48578628143, -2.45451464437}, {-21.6845295396, 20.8432321516, -8.05296372519}, {-1.08645399821, -22.8951640605, 0.42272379456}, {9.49758320162, 9.17123148628, 1.52743446558}}
 +				for _, frame := range directions[1:min(len(directions), o.MultiAngleSweeps)] {
-+					rr, hh, err := measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, frame, o.MeasurePhase, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls)
++					rr, hh, err := measureOrientedConfigured(measurementMesh, o.Spacing, o.FitTolerance, frame, o.MeasurePhase, o.MeasureArcLength, o.MeasureArcPhase, o.MeasureMaxControls, o.MeasureHybridGuides)
 +					if err != nil {
 +						e = err
 +						break
@@ -39,7 +41,7 @@
 +					held = append(held, hh...)
 +				}
 +			}
-@@ -506,0 +541,3 @@
+@@ -506,0 +542,3 @@
 +		if o.MeasureCoverageSelect {
 +			chosen, _ = selectUsefulCurves(measurementMesh, chosen, o.Support)
 +		}
@@ -55,31 +57,49 @@
 @@ -401,0 +405,3 @@
 +	return measureSurfaceConfigured(scan, spacing, maxExtent, tolerance, -1, 15, 1, 40)
 +}
-+func measureSurfaceConfigured(scan Scan, spacing, maxExtent, tolerance, phase, arcLength, arcPhase float64, maxControls int) (Recipe, []Vec, error) {
++func measureSurfaceConfigured(scan Scan, spacing, maxExtent, tolerance, phase, arcLength, arcPhase float64, maxControls int, hybrid ...bool) (Recipe, []Vec, error) {
 @@ -427,0 +434,3 @@
 +		if phase >= 0 {
 +			start = r.Lo[axis] + max(1e-6, phase*spacing)
 +		}
-@@ -455,0 +465 @@
+@@ -451,0 +461,4 @@
++				if j%2 == 0 && len(hybrid) > 0 && hybrid[0] {
++					r.Curves = append(r.Curves, hybridSection(path, axis, v, spacing, tolerance, arcLength, maxControls)...)
++					continue
++				}
+@@ -455,0 +469 @@
 +					limit := arcLength * arcPhase
-@@ -459,2 +469,2 @@
+@@ -459,2 +473,2 @@
 -						if arc > 15 && len(segment) >= 7 {
 -							if c, ok := fitSection(segment, axis, v, tolerance); ok {
 +						if arc > limit && len(segment) >= 7 {
 +							if c, ok := fitSectionConfigured(segment, axis, v, tolerance, maxControls); ok {
-@@ -463,0 +474 @@
+@@ -463,0 +478 @@
 +							limit = arcLength
-@@ -467 +478 @@
+@@ -467 +482 @@
 -					if c, ok := fitSection(segment, axis, v, tolerance); ok {
 +					if c, ok := fitSectionConfigured(segment, axis, v, tolerance, maxControls); ok {
+--- a/solver/orientation.go
++++ b/solver/orientation.go
+@@ -28,0 +29,3 @@
++	return measureOrientedConfigured(s, spacing, tol, angles, -1, 15, 1, 40)
++}
++func measureOrientedConfigured(s Scan, spacing, tol float64, angles Vec, phase, arcLength, arcPhase float64, maxControls int, hybrid ...bool) (Recipe, []Vec, error) {
+@@ -30 +33 @@
+-		return MeasureSurfacePrecision(s, spacing, 110, tol)
++		return measureSurfaceConfigured(s, spacing, 110, tol, phase, arcLength, arcPhase, maxControls, hybrid...)
+@@ -51 +54 @@
+-	r, held, e := MeasureSurfacePrecision(q, spacing, 180, tol)
++	r, held, e := measureSurfaceConfigured(q, spacing, 180, tol, phase, arcLength, arcPhase, maxControls, hybrid...)
 --- a/cmd/deshimator/main.go
 +++ b/cmd/deshimator/main.go
-@@ -62,0 +63,7 @@
+@@ -62,0 +63,8 @@
 +	f.Float64Var(&o.MeasurePhase, "measure-phase", -1, "research: section-plane start as fraction of spacing (-1 legacy)")
 +	f.Float64Var(&o.MeasurePhase2, "measure-phase2", -1, "research: complementary second start phase (-1 off)")
 +	f.Float64Var(&o.MeasureArcLength, "measure-arc-length", 15, "research: maximum fitted spline segment length")
 +	f.Float64Var(&o.MeasureArcPhase, "measure-arc-phase", 1, "research: first segment fraction of maximum fitted length")
 +	f.IntVar(&o.MeasureMaxControls, "measure-max-controls", 40, "research: maximum controls on each measured curve")
++	f.BoolVar(&o.MeasureHybridGuides, "measure-hybrid-guides", false, "research: preserve long flat connected runs and fit curved transitions")
 +	f.BoolVar(&o.MeasureCoverageSelect, "measure-coverage-select", false, "research: select complementary source-measured curves with cached witnesses")
 +	f.IntVar(&o.MultiAngleSweeps, "multi-angle-sweeps", 1, "research: combine independent oblique section frames into one solve")
 --- /dev/null
@@ -292,4 +312,552 @@
 +	raw, _ := json.Marshal(report)
 +	fmt.Println("CURVE_COVERAGE", string(raw))
 +	return out, report
++}
+--- /dev/null
++++ b/solver/hybrid_guides.go
+@@ -0,0 +1,94 @@
++package solver
++
++import "math"
++
++// Research only. Every guide follows an actual connected source section.
++// Flat straight runs use exact linear cubic controls; curved runs retain the
++// existing spline fit and original measurement spacing (no coverage pruning).
++func hybridSection(path []sectionPoint, axis int, offset, spacing, tolerance, arcLength float64, maxControls int) []Curve {
++	if len(path) < 2 {
++		return nil
++	}
++	var out []Curve
++	step := min(.6, spacing*.4)
++	// Preserve all endpoints and normals; avoid a line hypothesis that crosses
++	// a transition or misses a source section. Require >=3 raw segments.
++	flatEnd := func(i int) int {
++		last := i
++		for j := i + 3; j < len(path); j++ {
++			a, b := path[i], path[j]
++			ab := sub(b.p, a.p)
++			len2 := dot(ab, ab)
++			if len2 < 1e-12 {
++				continue
++			}
++			if len2 > 120*120 {
++				break
++			}
++			ok := true
++			for k := i; k <= j; k++ {
++				t := dot(sub(path[k].p, a.p), ab) / len2
++				if t < -1e-8 || t > 1+1e-8 || norm(sub(path[k].p, add(a.p, mul(ab, t)))) > tolerance*.8 ||
++					dot(unit(path[k].n), unit(add(mul(a.n, 1-t), mul(b.n, t)))) < math.Cos(2*math.Pi/180) ||
++					dot(unit(a.n), unit(path[k].n)) < math.Cos(4*math.Pi/180) {
++					ok = false
++					break
++				}
++			}
++			if !ok {
++				break
++			}
++			if len2 > 6*6 {
++				last = j
++			}
++		}
++		return last
++	}
++	addCurved := func(a, b int) {
++		if b <= a {
++			return
++		}
++		dense := densifySection(path[a:b+1], step)
++		start := 0
++		arc := 0.
++		for k := 1; k < len(dense); k++ {
++			arc += norm(sub(dense[k].p, dense[k-1].p))
++			if arc > arcLength && k-start >= 6 && len(dense)-k >= 5 {
++				if c, ok := fitSectionConfigured(dense[start:k+1], axis, offset, tolerance, maxControls); ok {
++					out = append(out, c)
++				}
++				start = k
++				arc = 0
++			}
++		}
++		seg := dense[start:]
++		// Avoid dropping a short bridge due only to original fitter's min sample count.
++		if len(seg) >= 2 && len(seg) < 5 {
++			seg = densifySection(seg, max(norm(sub(seg[len(seg)-1].p, seg[0].p))/8, 1e-5))
++		}
++		if c, ok := fitSectionConfigured(seg, axis, offset, tolerance, maxControls); ok {
++			out = append(out, c)
++		}
++	}
++	start := 0
++	for i := 0; i < len(path)-1; {
++		j := flatEnd(i)
++		if j <= i {
++			i++
++			continue
++		}
++		addCurved(start, i)
++		a, b := path[i], path[j]
++		c := Curve{Length: norm(sub(b.p, a.p)), Axis: axis, Offset: offset, Controls: make([]Vec, 4), Normals: make([]Vec, 4)}
++		for k := 0; k < 4; k++ {
++			t := float64(k) / 3
++			c.Controls[k] = add(mul(a.p, 1-t), mul(b.p, t))
++			c.Normals[k] = add(mul(a.n, 1-t), mul(b.n, t))
++		}
++		out = append(out, c)
++		i = j
++		start = j
++	}
++	addCurved(start, len(path)-1)
++	return out
++}
+--- /dev/null
++++ b/solver/hybrid_guides_test.go
+@@ -0,0 +1,42 @@
++package solver
++
++import (
++	"math"
++	"testing"
++)
++
++func TestHybridStraightSourceRun(t *testing.T) {
++	var p []sectionPoint
++	for i := 0; i <= 20; i++ {
++		p = append(p, sectionPoint{Vec{float64(i), 0, 0}, Vec{0, 1, 0}})
++	}
++	r := hybridSection(p, 2, 0, .25, .005, 15, 40)
++	if len(r) != 1 || len(r[0].Controls) != 4 || math.Abs(r[0].Length-20) > 1e-12 {
++		t.Fatalf("expected one exact linear cubic, got %+v", r)
++	}
++	for i := 0; i <= 20; i++ {
++		if d := norm(sub(spline(r[0].Controls, float64(i)/20), p[i].p)); d > 1e-10 {
++			t.Fatalf("point %d: %g", i, d)
++		}
++	}
++}
++func TestHybridRejectFalseStraightOnCurvedSource(t *testing.T) {
++	var p []sectionPoint
++	for i := 0; i <= 60; i++ {
++		a := float64(i) * .02
++		p = append(p, sectionPoint{Vec{20 * math.Cos(a), 20 * math.Sin(a), 0}, Vec{math.Cos(a), math.Sin(a), 0}})
++	}
++	r := hybridSection(p, 2, 0, .25, .005, 15, 40)
++	if len(r) == 0 {
++		t.Fatal("curved region disappeared")
++	}
++	// Recovered guides must include both ends; don't bridge this bent section with a chord.
++	if norm(sub(r[0].Controls[0], p[0].p)) > 1e-10 || norm(sub(r[len(r)-1].Controls[len(r[len(r)-1].Controls)-1], p[len(p)-1].p)) > 1e-10 {
++		t.Fatal("lost endpoints")
++	}
++	for _, c := range r {
++		if len(c.Controls) == 4 && norm(sub(c.Controls[3], c.Controls[0])) > 6 && norm(sub(c.Controls[1], add(mul(c.Controls[0], 2./3), mul(c.Controls[3], 1./3)))) < 1e-10 {
++			t.Fatal("large straight chord on a curved source")
++		}
++	}
++}
+--- /dev/null
++++ b/solver/triangle_groups_probe_test.go
+@@ -0,0 +1,403 @@
++package solver
++
++import (
++	"encoding/json"
++	"fmt"
++	"math"
++	"os"
++	"sort"
++	"testing"
++	"time"
++)
++
++type groupProbeFace struct {
++	n      Vec
++	area   float64
++	edges  [3]float64
++	center Vec
++	ids    [3]int
++}
++type groupProbeRegion struct {
++	Faces                                                          int
++	Area, PlaneP95, PlaneMax, QuadP95, QuadMax, CubicP95, CubicMax float64
++	Fit                                                            string
++	Center                                                         Vec
++}
++type groupProbeResult struct {
++	Ratio, Angle                                                                                                                float64
++	Components, LargeComponents, ExpandedFaces, AmbiguousFaces                                                                  int
++	TotalArea, PlanarArea, QuadOnlyArea, CubicOnlyArea, UnresolvedArea, ExpandedArea, AmbiguousArea, ShallowQuadArea, ElapsedMS float64
++	Regions                                                                                                                     []groupProbeRegion
++}
++
++func groupProbeFit(m [][]float64, b []float64) ([]float64, bool) {
++	n := len(b)
++	for i := 0; i < n; i++ {
++		p := i
++		for j := i + 1; j < n; j++ {
++			if math.Abs(m[j][i]) > math.Abs(m[p][i]) {
++				p = j
++			}
++		}
++		if math.Abs(m[p][i]) < 1e-10 {
++			return nil, false
++		}
++		m[i], m[p] = m[p], m[i]
++		b[i], b[p] = b[p], b[i]
++		div := m[i][i]
++		for k := i; k < n; k++ {
++			m[i][k] /= div
++		}
++		b[i] /= div
++		for j := 0; j < n; j++ {
++			if i == j {
++				continue
++			}
++			f := m[j][i]
++			for k := i; k < n; k++ {
++				m[j][k] -= m[i][k] * f
++			}
++			b[j] -= b[i] * f
++		}
++	}
++	return b, true
++}
++
++type groupModel struct {
++	center, u, v, n Vec
++	size            float64
++	coef            []float64
++}
++
++func (m groupModel) residual(p Vec) (float64, Vec) {
++	q := sub(p, m.center)
++	x, y, z := dot(q, m.u)/m.size, dot(q, m.v)/m.size, dot(q, m.n)/m.size
++	w := []float64{1, x, y, x * x, x * y, y * y, x * x * x, x * x * y, x * y * y, y * y * y}
++	dx := []float64{0, 1, 0, 2 * x, y, 0, 3 * x * x, 2 * x * y, y * y, 0}
++	dy := []float64{0, 0, 1, 0, x, 2 * y, 0, x * x, 2 * x * y, 3 * y * y}
++	f, a, b := 0., 0., 0.
++	for i, c := range m.coef {
++		f += c * w[i]
++		a += c * dx[i]
++		b += c * dy[i]
++	}
++	return math.Abs(z-f) * m.size, unit(sub(sub(m.n, mul(m.u, a)), mul(m.v, b)))
++}
++
++type groupHypothesis struct {
++	model groupModel
++	faces []int
++}
++
++func fitGroupProbe(s Scan, faces []groupProbeFace, ids []int, center, normal Vec, degree int) (float64, float64, groupModel, bool) {
++	axis := Vec{1, 0, 0}
++	if math.Abs(dot(axis, normal)) > .8 {
++		axis = Vec{0, 1, 0}
++	}
++	u := unit(cross(axis, normal))
++	v := cross(normal, u)
++	vert := map[int]bool{}
++	var verts []int
++	for _, i := range ids {
++		for _, j := range faces[i].ids {
++			if !vert[j] {
++				vert[j] = true
++				verts = append(verts, j)
++			}
++		}
++	}
++	sort.Ints(verts)
++	size := 0.
++	for _, i := range verts {
++		q := sub(Vec(s.Position[3*i:3*i+3]), center)
++		size = max(size, math.Abs(dot(q, u)), math.Abs(dot(q, v)))
++	}
++	if size <= 1e-10 || len(verts) < 10 {
++		return 0, 0, groupModel{}, false
++	}
++	dim := (degree + 1) * (degree + 2) / 2
++	if len(verts) < dim*4 {
++		return 0, 0, groupModel{}, false
++	}
++	row := func(p Vec) ([]float64, float64) {
++		q := sub(p, center)
++		x, y, z := dot(q, u)/size, dot(q, v)/size, dot(q, normal)/size
++		w := []float64{1, x, y, x * x, x * y, y * y, x * x * x, x * x * y, x * y * y, y * y * y}
++		return w[:dim], z
++	}
++	mat := make([][]float64, dim)
++	bb := make([]float64, dim)
++	for i := range mat {
++		mat[i] = make([]float64, dim)
++	}
++	for i, j := range verts {
++		if i%5 == 2 {
++			continue
++		}
++		w, z := row(Vec(s.Position[3*j : 3*j+3]))
++		for a := range w {
++			bb[a] += w[a] * z
++			for b := range w {
++				mat[a][b] += w[a] * w[b]
++			}
++		}
++	}
++	coef, ok := groupProbeFit(mat, bb)
++	if !ok {
++		return 0, 0, groupModel{}, false
++	}
++	err := func(p Vec) float64 {
++		w, z := row(p)
++		fit := 0.
++		for i, k := range w {
++			fit += k * coef[i]
++		}
++		return math.Abs(z-fit) * size
++	}
++	var errors []float64
++	maxerr := 0.
++	for i, j := range verts {
++		e := err(Vec(s.Position[3*j : 3*j+3]))
++		maxerr = max(maxerr, e)
++		if i%5 == 2 {
++			errors = append(errors, e)
++		}
++	}
++	for _, i := range ids {
++		e := err(faces[i].center)
++		errors = append(errors, e)
++		maxerr = max(maxerr, e)
++	}
++	sort.Float64s(errors)
++	return errors[int(.95*float64(len(errors)-1))], maxerr, groupModel{center, u, v, normal, size, coef}, true
++}
++
++func TestResearchTriangleGroups(t *testing.T) {
++	path := os.Getenv("DSH_GROUP_PROBE_INPUT")
++	if path == "" {
++		t.Skip("optional research fixture")
++	}
++	s, e := LoadScan(path, 1)
++	if e != nil {
++		t.Fatal(e)
++	}
++	s = weldScan(s)
++	tr := triangleList(s.Position, s.Index)
++	f := make([]groupProbeFace, len(tr))
++	edge := map[[2]int][]int{}
++	area := 0.
++	for i, q := range tr {
++		n := cross(sub(q.b, q.a), sub(q.c, q.a))
++		a := norm(n) / 2
++		lengths := [3]float64{norm(sub(q.b, q.a)), norm(sub(q.c, q.b)), norm(sub(q.a, q.c))}
++		sort.Float64s(lengths[:])
++		f[i] = groupProbeFace{unit(n), a, lengths, q.center, q.ids}
++		area += a
++		for k := 0; k < 3; k++ {
++			a, b := q.ids[k], q.ids[(k+1)%3]
++			if a > b {
++				a, b = b, a
++			}
++			key := [2]int{a, b}
++			edge[key] = append(edge[key], i)
++		}
++	}
++	adj := make([][]int, len(f))
++	for _, v := range edge {
++		if len(v) == 2 {
++			a, b := v[0], v[1]
++			adj[a] = append(adj[a], b)
++			adj[b] = append(adj[b], a)
++		}
++	}
++	for _, a := range adj {
++		sort.Ints(a)
++	}
++	// Compare sorted edge lengths, scale and local normal continuity; no
++	// hardcoded coordinates, label or topology assumptions.
++	for _, ratio := range []float64{1.3, 1.7, 2.3} {
++		for _, angle := range []float64{4, 12, 25} {
++			start := time.Now()
++			r := groupProbeResult{Ratio: ratio, Angle: angle, TotalArea: area}
++			seen := make([]bool, len(f))
++			var hypotheses []groupHypothesis
++			accepted := make([]bool, len(f))
++			classes := make([]int, len(f))
++			groups := make([]int, len(f))
++			cos := math.Cos(angle * math.Pi / 180)
++			compatible := func(a, b groupProbeFace) bool {
++				if dot(a.n, b.n) < cos || a.area <= 0 || b.area <= 0 {
++					return false
++				}
++				for k := 0; k < 3; k++ {
++					if min(a.edges[k], b.edges[k]) <= 0 || max(a.edges[k], b.edges[k]) > ratio*min(a.edges[k], b.edges[k]) {
++						return false
++					}
++				}
++				return true
++			}
++			for i := range f {
++				if seen[i] {
++					continue
++				}
++				seen[i] = true
++				queue := []int{i}
++				a := 0.
++				p, n := Vec{}, Vec{}
++				for j := 0; j < len(queue); j++ {
++					k := queue[j]
++					a += f[k].area
++					p = add(p, mul(f[k].center, f[k].area))
++					n = add(n, mul(f[k].n, f[k].area))
++					for _, l := range adj[k] {
++						if !seen[l] && compatible(f[k], f[l]) {
++							seen[l] = true
++							queue = append(queue, l)
++						}
++					}
++				}
++				r.Components++
++				if len(queue) < 30 || a <= 0 {
++					continue
++				}
++				r.LargeComponents++
++				p = mul(p, 1/a)
++				n = unit(n)
++				g := groupProbeRegion{Faces: len(queue), Area: a, Center: p, Fit: "unresolved"}
++				// A single-valued height patch is invalid for an overhang.
++				graph := true
++				for _, j := range queue {
++					if dot(n, f[j].n) < .5 {
++						graph = false
++						break
++					}
++				}
++				if graph {
++					p95, mx, mod, ok := fitGroupProbe(s, f, queue, p, n, 1)
++					if ok {
++						g.PlaneP95, g.PlaneMax = p95, mx
++						if p95 <= .05 && mx <= .1 {
++							g.Fit = "plane"
++							r.PlanarArea += a
++							hypotheses = append(hypotheses, groupHypothesis{mod, queue})
++							for _, id := range queue {
++								accepted[id] = true
++							}
++						}
++					}
++					p95, mx, mod, ok = fitGroupProbe(s, f, queue, p, n, 2)
++					if ok {
++						g.QuadP95, g.QuadMax = p95, mx
++						if g.Fit != "plane" && p95 <= .05 && mx <= .1 {
++							g.Fit = "quadratic"
++							r.QuadOnlyArea += a
++							hypotheses = append(hypotheses, groupHypothesis{mod, queue})
++							for _, id := range queue {
++								accepted[id] = true
++							}
++						}
++					}
++					if g.Fit == "unresolved" {
++						p95, mx, mod, ok = fitGroupProbe(s, f, queue, p, n, 3)
++						if ok {
++							g.CubicP95, g.CubicMax = p95, mx
++							if p95 <= .05 && mx <= .1 {
++								g.Fit = "cubic"
++								r.CubicOnlyArea += a
++								hypotheses = append(hypotheses, groupHypothesis{mod, queue})
++								for _, id := range queue {
++									accepted[id] = true
++								}
++							}
++						}
++					}
++				}
++				kind := 0
++				switch g.Fit {
++				case "plane":
++					kind = 1
++					if g.PlaneP95 > .001 && g.QuadP95 > 0 && g.QuadP95 < g.PlaneP95*.5 && g.QuadMax <= .1 {
++						kind = 2
++						r.ShallowQuadArea += a
++					}
++				case "quadratic":
++					kind = 3
++				case "cubic":
++					kind = 4
++				}
++				for _, id := range queue {
++					classes[id] = kind
++					groups[id] = r.LargeComponents
++				}
++				r.Regions = append(r.Regions, g)
++			}
++			r.UnresolvedArea = area - r.PlanarArea - r.QuadOnlyArea - r.CubicOnlyArea
++			// Expand accepted hypotheses through original adjacency only. Never train
++			// on the newly claimed faces. Every vertex, edge midpoint and centroid
++			// must fit and the model normal must remain compatible.
++			best := make([]float64, len(f))
++			claims := make([]int, len(f))
++			for i := range best {
++				best[i] = math.Inf(1)
++			}
++			for _, h := range hypotheses {
++				visited := make([]bool, len(f))
++				q := append([]int(nil), h.faces...)
++				for _, i := range q {
++					visited[i] = true
++				}
++				for j := 0; j < len(q); j++ {
++					for _, i := range adj[q[j]] {
++						if visited[i] {
++							continue
++						}
++						visited[i] = true
++						if accepted[i] {
++							continue
++						}
++						t := tr[i]
++						samples := []Vec{t.a, t.b, t.c, t.center, mul(add(t.a, t.b), .5), mul(add(t.b, t.c), .5), mul(add(t.c, t.a), .5)}
++						worst := 0.
++						valid := true
++						for _, p := range samples {
++							e, n := h.model.residual(p)
++							if e > .05 || dot(n, f[i].n) < math.Cos(12*math.Pi/180) {
++								valid = false
++								break
++							}
++							worst = max(worst, e)
++						}
++						if !valid {
++							continue
++						}
++						q = append(q, i)
++						claims[i]++
++						best[i] = min(best[i], worst)
++					}
++				}
++			}
++			for i, n := range claims {
++				if n == 1 {
++					classes[i] = 5
++					r.ExpandedFaces++
++					r.ExpandedArea += f[i].area
++				}
++				if n > 1 {
++					classes[i] = 6
++					r.AmbiguousFaces++
++					r.AmbiguousArea += f[i].area
++				}
++			}
++			r.ElapsedMS = float64(time.Since(start)) / 1e6
++			sort.Slice(r.Regions, func(i, j int) bool { return r.Regions[i].Area > r.Regions[j].Area })
++			if path := os.Getenv("DSH_GROUP_PROBE_LABELS"); path != "" && ratio == 1.3 && angle == 4 {
++				data, _ := json.Marshal(map[string]any{"classes": classes, "groups": groups})
++				if err := os.WriteFile(path, data, 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			j, _ := json.Marshal(r)
++			fmt.Println("TRIANGLE_GROUP_PROBE", string(j))
++		}
++	}
 +}
