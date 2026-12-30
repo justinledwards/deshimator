@@ -1,0 +1,846 @@
+{
+  "fixtures": {
+    "d_clean_box": {
+      "bytes": 684,
+      "expected": {
+        "contacts": 0,
+        "nearContact": 0,
+        "properCrossings": 0,
+        "status": "clean"
+      },
+      "file": "d_clean_box.stl",
+      "inputSignedVolumeSum": 1.0,
+      "kind": "diagnostic",
+      "sha256": "bcc7f719136db376b776ea5d76198ad76984e31be244877d0824d4a02cee0633",
+      "triangles": 12
+    },
+    "d_disjoint_boxes": {
+      "bytes": 1284,
+      "expected": {
+        "contacts": 0,
+        "nearContact": 0,
+        "properCrossings": 0,
+        "status": "clean"
+      },
+      "file": "d_disjoint_boxes.stl",
+      "inputSignedVolumeSum": 2.0,
+      "kind": "diagnostic",
+      "sha256": "2757aaa482d6d7b299017df5ad1468629b6c69ca1508dfa423f1ce09ec1b7893",
+      "triangles": 24
+    },
+    "d_intersecting_boxes": {
+      "bytes": 1284,
+      "expected": {
+        "contacts": 4,
+        "edgeOnEdge": 4,
+        "nearContact": 0,
+        "properCrossings": 8,
+        "status": "unsupported"
+      },
+      "file": "d_intersecting_boxes.stl",
+      "inputSignedVolumeSum": 10.0,
+      "kind": "diagnostic",
+      "sha256": "8fac5531b0c03fe5beeb19cae6d8e14ff49f1efe17f3530c8ca4c85f0f4b9922",
+      "triangles": 24
+    },
+    "d_near_contact_boxes": {
+      "bytes": 1284,
+      "expected": {
+        "contacts": 0,
+        "minNearContact": 1,
+        "properCrossings": 0,
+        "status": "unsupported"
+      },
+      "file": "d_near_contact_boxes.stl",
+      "inputSignedVolumeSum": 2.0,
+      "kind": "diagnostic",
+      "sha256": "af808a92210412f97341085a66df40fe02ab93b57cc4d20e079b740ea61dcb7f",
+      "triangles": 24
+    },
+    "d_partial_face_touch": {
+      "bytes": 1284,
+      "expected": {
+        "contactsMin": 1,
+        "minCoplanarOverlap": 1,
+        "properCrossings": 0,
+        "status": "unsupported"
+      },
+      "file": "d_partial_face_touch.stl",
+      "inputSignedVolumeSum": 5.0,
+      "kind": "diagnostic",
+      "sha256": "5c9ea6e50fbf0e8c7e8729e074dc3ded654cf778e117ba2ea84fdcb8965f6522",
+      "triangles": 24
+    },
+    "d_touching_vertex_on_edge": {
+      "bytes": 884,
+      "expected": {
+        "contacts": 6,
+        "nearContact": 0,
+        "properCrossings": 0,
+        "status": "unsupported",
+        "vertexOnEdge": 6
+      },
+      "file": "d_touching_vertex_on_edge.stl",
+      "inputSignedVolumeSum": 1.1666666666666665,
+      "kind": "diagnostic",
+      "sha256": "4da95f6470614679d1a0f23698975cfdc134920e5bf4a2c9303930d0ff7c6609",
+      "triangles": 16
+    },
+    "d_touching_vertex_on_face": {
+      "bytes": 884,
+      "expected": {
+        "contacts": 3,
+        "nearContact": 0,
+        "properCrossings": 0,
+        "status": "unsupported",
+        "vertexOnFace": 3
+      },
+      "file": "d_touching_vertex_on_face.stl",
+      "inputSignedVolumeSum": 1.1666666666666667,
+      "kind": "diagnostic",
+      "sha256": "466e6641a033d55bc698f125b984aa05ea10212651a41e55eaa6052377a9da9b",
+      "triangles": 16
+    },
+    "u_box_with_cavity": {
+      "bytes": 1284,
+      "expected": {
+        "boundedEmpty": 1,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            4
+          ]
+        ],
+        "euler": 4,
+        "inputNetShells": 2,
+        "removedInternalFaces": 0,
+        "solidComponents": 1,
+        "status": "exact",
+        "surfaceComponents": 2,
+        "volume": 56.0
+      },
+      "file": "u_box_with_cavity.stl",
+      "inputSignedVolumeSum": 55.99999999999999,
+      "kind": "union",
+      "sha256": "3b7ed7e70334a38406caed3bb8f73370d02cc019a6c94e636d6fca2233f681e4",
+      "solids": [
+        {
+          "cavities": [
+            {
+              "hi": [
+                3,
+                3,
+                3
+              ],
+              "lo": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "outer": {
+            "hi": [
+              4,
+              4,
+              4
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "triangles": 24
+    },
+    "u_box_with_cavity_filled_by_overlap": {
+      "bytes": 1884,
+      "expected": {
+        "boundedEmpty": 1,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            4,
+            4
+          ]
+        ],
+        "euler": 4,
+        "inputNetShells": 3,
+        "removedInternalFaces": 0,
+        "solidComponents": 1,
+        "status": "exact",
+        "surfaceComponents": 2,
+        "volume": 58.0
+      },
+      "file": "u_box_with_cavity_filled_by_overlap.stl",
+      "inputSignedVolumeSum": 58.99999999999999,
+      "kind": "union",
+      "sha256": "3166eb297deea6b4ec1c24feb358f696ac210f618735de5217495157b0c72054",
+      "solids": [
+        {
+          "cavities": [
+            {
+              "hi": [
+                3,
+                3,
+                3
+              ],
+              "lo": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "outer": {
+            "hi": [
+              4,
+              4,
+              4
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              5,
+              2.5,
+              2.5
+            ],
+            "lo": [
+              2,
+              1.5,
+              1.5
+            ]
+          }
+        }
+      ],
+      "triangles": 36
+    },
+    "u_box_with_cavity_plus_island_in_cavity": {
+      "bytes": 1884,
+      "expected": {
+        "boundedEmpty": 1,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            4
+          ]
+        ],
+        "euler": 6,
+        "inputNetShells": 3,
+        "removedInternalFaces": 0,
+        "solidComponents": 2,
+        "status": "exact",
+        "surfaceComponents": 3,
+        "volume": 57.0
+      },
+      "file": "u_box_with_cavity_plus_island_in_cavity.stl",
+      "inputSignedVolumeSum": 56.99999999999999,
+      "kind": "union",
+      "sha256": "6cb597b1a9423f43fb5ed0e7217ba7523c833fe1ca5b53cbf38ceac88a77fc43",
+      "solids": [
+        {
+          "cavities": [
+            {
+              "hi": [
+                3,
+                3,
+                3
+              ],
+              "lo": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "outer": {
+            "hi": [
+              4,
+              4,
+              4
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              2.5,
+              2.5,
+              2.5
+            ],
+            "lo": [
+              1.5,
+              1.5,
+              1.5
+            ]
+          }
+        }
+      ],
+      "triangles": 36
+    },
+    "u_box_with_cavity_plus_overlap": {
+      "bytes": 1884,
+      "expected": {
+        "boundedEmpty": 1,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            4,
+            4
+          ]
+        ],
+        "euler": 4,
+        "inputNetShells": 3,
+        "removedInternalFaces": 0,
+        "solidComponents": 1,
+        "status": "exact",
+        "surfaceComponents": 2,
+        "volume": 57.0
+      },
+      "file": "u_box_with_cavity_plus_overlap.stl",
+      "inputSignedVolumeSum": 57.49999999999999,
+      "kind": "union",
+      "sha256": "a6a6e6caf14c27fd024584a61407ea92596d1a55d6e7cd899cbede1119bf8aca",
+      "solids": [
+        {
+          "cavities": [
+            {
+              "hi": [
+                3,
+                3,
+                3
+              ],
+              "lo": [
+                1,
+                1,
+                1
+              ]
+            }
+          ],
+          "outer": {
+            "hi": [
+              4,
+              4,
+              4
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              5,
+              1,
+              1
+            ],
+            "lo": [
+              3.5,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "triangles": 36
+    },
+    "u_duplicate_coincident_shells": {
+      "bytes": 1284,
+      "expected": {
+        "reasonContains": "duplicate_same_orientation_faces_ambiguous",
+        "status": "refused"
+      },
+      "file": "u_duplicate_coincident_shells.stl",
+      "inputSignedVolumeSum": 2.0,
+      "kind": "union_refused",
+      "sha256": "3a60bdd9ac30179a8f4b8cac07a12c6452c12dc95b1673dce0c043907be9b966",
+      "triangles": 24
+    },
+    "u_edge_touching_boxes_ambiguous": {
+      "bytes": 1284,
+      "expected": {
+        "reasonContains": "net_shell_invalid",
+        "status": "refused"
+      },
+      "file": "u_edge_touching_boxes_ambiguous.stl",
+      "inputSignedVolumeSum": 2.0,
+      "kind": "union_refused",
+      "sha256": "5418cdca3ba53ab723948ad4a22c5a3ccadd8ba38d84589d6ebb5806871e0eef",
+      "triangles": 24
+    },
+    "u_inverted_shell_no_parent": {
+      "bytes": 684,
+      "expected": {
+        "reasonContains": "inverted_shell_without_containing_outer",
+        "status": "refused"
+      },
+      "file": "u_inverted_shell_no_parent.stl",
+      "inputSignedVolumeSum": -1.0,
+      "kind": "union_refused",
+      "sha256": "73f0a8463d10930b944d4871a4b054bf6a7e06fd48edfef0f80c60a763975369",
+      "triangles": 12
+    },
+    "u_nested_outward_shells_ambiguous": {
+      "bytes": 1284,
+      "expected": {
+        "reasonContains": "nested_outward_shells_ambiguous",
+        "status": "refused"
+      },
+      "file": "u_nested_outward_shells_ambiguous.stl",
+      "inputSignedVolumeSum": 28.0,
+      "kind": "union_refused",
+      "sha256": "ca15589e9d271dd8621cc8d8c10e54ba8a29d542140f76fbbfc202aebfebca89",
+      "triangles": 24
+    },
+    "u_non_axis_rotated_box": {
+      "bytes": 684,
+      "expected": {
+        "reasonContains": "unsupported_non_axis_aligned_face",
+        "status": "refused"
+      },
+      "file": "u_non_axis_rotated_box.stl",
+      "inputSignedVolumeSum": 2.0,
+      "kind": "union_refused",
+      "sha256": "d8435729f7931626a218602dfc27dec3822b2b3364f4d75968d5bc1b4222a75a",
+      "triangles": 12
+    },
+    "u_non_box_overlapping_shells": {
+      "bytes": 884,
+      "expected": {
+        "reasonContains": "unsupported_non_axis_aligned_face",
+        "status": "refused"
+      },
+      "file": "u_non_box_overlapping_shells.stl",
+      "inputSignedVolumeSum": 21.333333333333332,
+      "kind": "union_refused",
+      "sha256": "51d727179f0975a6f8bcb396aa2b93e62616ceab1e065f2ca57e4732dc8cdb30",
+      "triangles": 16
+    },
+    "u_open_box_shell_ambiguous": {
+      "bytes": 634,
+      "expected": {
+        "reasonContains": "open_or_inconsistently_oriented_surface",
+        "status": "refused"
+      },
+      "file": "u_open_box_shell_ambiguous.stl",
+      "inputSignedVolumeSum": 1.0,
+      "kind": "union_refused",
+      "sha256": "a238e556ab8f0e757efa970697d148b5f2898017eae692c9bf979b60c332a9da",
+      "triangles": 11
+    },
+    "u_partial_face_touch": {
+      "bytes": 1284,
+      "expected": {
+        "boundedEmpty": 0,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "euler": 2,
+        "inputNetShells": 2,
+        "removedInternalFaces": 0,
+        "solidComponents": 1,
+        "status": "exact",
+        "surfaceComponents": 1,
+        "volume": 5.0
+      },
+      "file": "u_partial_face_touch.stl",
+      "inputSignedVolumeSum": 5.0,
+      "kind": "union",
+      "sha256": "9975e0d2e2a52d913ed7f2b6fae09d653a5a66f3045b951a003b5f84f80d7295",
+      "solids": [
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              2,
+              2,
+              1
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              1.5,
+              1.5,
+              2
+            ],
+            "lo": [
+              0.5,
+              0.5,
+              1
+            ]
+          }
+        }
+      ],
+      "triangles": 24
+    },
+    "u_single_box": {
+      "bytes": 684,
+      "expected": {
+        "boundedEmpty": 0,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            3
+          ]
+        ],
+        "euler": 2,
+        "inputNetShells": 1,
+        "removedInternalFaces": 0,
+        "solidComponents": 1,
+        "status": "exact",
+        "surfaceComponents": 1,
+        "volume": 6.0
+      },
+      "file": "u_single_box.stl",
+      "inputSignedVolumeSum": 6.0,
+      "kind": "union",
+      "sha256": "c1fae2ff5d6aaa3d49cdfc98cec514259634ab68641f41e07d21922f0adb7ea1",
+      "solids": [
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              2,
+              1,
+              3
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "triangles": 12
+    },
+    "u_three_boxes_chain": {
+      "bytes": 1884,
+      "expected": {
+        "boundedEmpty": 0,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            2,
+            2
+          ]
+        ],
+        "euler": 2,
+        "inputNetShells": 3,
+        "removedInternalFaces": 0,
+        "solidComponents": 1,
+        "status": "exact",
+        "surfaceComponents": 1,
+        "volume": 20.0
+      },
+      "file": "u_three_boxes_chain.stl",
+      "inputSignedVolumeSum": 24.0,
+      "kind": "union",
+      "sha256": "70a939ab61011999f7200af06560b434a0fccb67863a104e39cb024803c9747a",
+      "solids": [
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              2,
+              2,
+              2
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              3.5,
+              2,
+              2
+            ],
+            "lo": [
+              1.5,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              5,
+              2,
+              2
+            ],
+            "lo": [
+              3,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "triangles": 36
+    },
+    "u_touching_full_face": {
+      "bytes": 1284,
+      "expected": {
+        "boundedEmpty": 0,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "euler": 2,
+        "inputNetShells": 1,
+        "removedInternalFaces": 4,
+        "solidComponents": 1,
+        "status": "exact",
+        "surfaceComponents": 1,
+        "volume": 2.0
+      },
+      "file": "u_touching_full_face.stl",
+      "inputSignedVolumeSum": 2.0,
+      "kind": "union",
+      "sha256": "9158286133c1ed3297820c02519ef726301a9bdafb4cfb672693ca4c37802495",
+      "solids": [
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              1,
+              1,
+              1
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              2,
+              1,
+              1
+            ],
+            "lo": [
+              1,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "triangles": 24
+    },
+    "u_two_disjoint_boxes": {
+      "bytes": 1284,
+      "expected": {
+        "boundedEmpty": 0,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            3
+          ]
+        ],
+        "euler": 4,
+        "inputNetShells": 2,
+        "removedInternalFaces": 0,
+        "solidComponents": 2,
+        "status": "exact",
+        "surfaceComponents": 2,
+        "volume": 2.0
+      },
+      "file": "u_two_disjoint_boxes.stl",
+      "inputSignedVolumeSum": 2.0,
+      "kind": "union",
+      "sha256": "dc691114599a900a81035aa5ed80721f41a6885e56238524dcad7491062c63b7",
+      "solids": [
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              1,
+              1,
+              1
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              3,
+              3,
+              3
+            ],
+            "lo": [
+              2,
+              2,
+              2
+            ]
+          }
+        }
+      ],
+      "triangles": 24
+    },
+    "u_two_overlapping_boxes": {
+      "bytes": 1284,
+      "expected": {
+        "boundedEmpty": 0,
+        "bounds": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            2,
+            2
+          ]
+        ],
+        "euler": 2,
+        "inputNetShells": 2,
+        "removedInternalFaces": 0,
+        "solidComponents": 1,
+        "status": "exact",
+        "surfaceComponents": 1,
+        "volume": 9.0
+      },
+      "file": "u_two_overlapping_boxes.stl",
+      "inputSignedVolumeSum": 10.0,
+      "kind": "union",
+      "sha256": "38d001eeb4459e68edb4adf9f40e9fcdac602c627b5b444d9fe4b4b258539ba4",
+      "solids": [
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              2,
+              2,
+              2
+            ],
+            "lo": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "cavities": [],
+          "outer": {
+            "hi": [
+              3,
+              1.5,
+              1.5
+            ],
+            "lo": [
+              1,
+              0.5,
+              0.5
+            ]
+          }
+        }
+      ],
+      "triangles": 24
+    }
+  }
+}

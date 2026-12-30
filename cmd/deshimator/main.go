@@ -165,9 +165,24 @@ func sourceCommand(args []string) int {
 	out := f.String("out", "source-repaired", "output prefix")
 	noReduce := f.Bool("no-reduce", true, "repair topology without triangle reduction (only supported mode; output = repaired input)")
 	detail := f.Int("detail", 4096, "verification surface samples")
+	sourceUnion := f.Bool("source-union", false, "explicit opt-in exact source-derived union experiment for axis-aligned orthogonal shells (NOT default; ambiguous cases retain input unchanged)")
 	f.Parse(args)
 	if *in == "" {
 		log.Fatal("-in is required")
+	}
+	if *sourceUnion {
+		s, e := solver.LoadScan(*in, 1)
+		if e != nil {
+			log.Fatal(e)
+		}
+		refused, e := sourceUnionOne(s, *out)
+		if e != nil {
+			log.Fatal(e)
+		}
+		if refused {
+			return 2
+		}
+		return 0
 	}
 	if !*noReduce {
 		log.Fatal("source repair currently supports only -no-reduce topology repair; triangle reduction is not implemented")
@@ -181,6 +196,79 @@ func sourceCommand(args []string) int {
 		log.Fatal(e)
 	}
 	if partial {
+		return 2
+	}
+	return 0
+}
+
+func sourceUnionOne(s solver.Scan, prefix string) (refused bool, err error) {
+	r, e := solver.UnionSourceShells(s, solver.SourceUnionOptions{})
+	if e != nil {
+		return false, e
+	}
+	if e = os.MkdirAll(filepath.Dir(prefix), 0755); e != nil {
+		return false, e
+	}
+	var stl bytes.Buffer
+	if e = solver.WriteSTL(&stl, r.Mesh); e != nil {
+		return false, e
+	}
+	if e = os.WriteFile(prefix+".stl", stl.Bytes(), 0644); e != nil {
+		return false, e
+	}
+	raw, e := json.MarshalIndent(r.Report, "", "  ")
+	if e != nil {
+		return false, e
+	}
+	if e = os.WriteFile(prefix+"-report.json", raw, 0644); e != nil {
+		return false, e
+	}
+	p := r.Report
+	fmt.Printf("%s: mode=%s source-derived=%v source-free=%v recipe-emitted=%v explicit-opt-in=%v exact-union=%v approximate=%v status=%s refused=%v retained-input=%v; %d -> %d triangles; shells %d -> %d (net=%d); removed-internal-faces=%d; validation-passed=%v; union-volume=%.12g; elapsed=%.1f ms; STL=%d bytes; report=%s-report.json\n",
+		prefix, p.Mode, p.SourceDerived, p.SourceFree, p.RecipeEmitted, p.ExplicitOptIn, p.ExactUnion, p.Approximate, p.Status, p.Refused, p.RetainedInput, p.InputTriangles, p.OutputTriangles, p.Before.VertexComponents, p.OutputShells, p.InputNetShells, p.RemovedInternalFaces, p.Validation.Passed, p.Validation.OutputSignedVolume, p.ElapsedMS, stl.Len(), prefix)
+	for _, reason := range p.Reasons {
+		fmt.Printf("  refused reason: %s\n", reason)
+	}
+	if p.Validation.Passed {
+		fmt.Printf("  validation: boundary=%d nonManifold=%d components=%d expectedComponents=%d euler=%d expectedEuler=%d volumeDelta=%g residualCrossings=%d\n",
+			p.Validation.OutputTopology.Boundary, p.Validation.OutputTopology.NonManifold, p.Validation.OutputTopology.Components, p.Validation.ExpectedBoundaryComponents, p.Validation.OutputTopology.Euler, p.Validation.ExpectedSurfaceEuler, p.Validation.VolumeDelta, p.Validation.ResidualProperCrossings+p.Validation.ResidualContacts+p.Validation.ResidualNearContacts)
+	}
+	return p.Refused, nil
+}
+
+func intersectionsCommand(args []string) int {
+	f := flag.NewFlagSet("intersections", flag.ExitOnError)
+	in := f.String("in", "", "input mesh file (STL/OBJ/PLY/JSON)")
+	out := f.String("out", "intersections", "output prefix (writes <out>-intersections.json)")
+	nearTol := f.Float64("near-tol", 0, "near-contact tolerance in input units (0 = max(1e-12, extent*1e-9))")
+	samples := f.Int("samples", 16, "max sorted samples per list (capped at 16)")
+	f.Parse(args)
+	if *in == "" {
+		log.Fatal("-in is required")
+	}
+	s, e := solver.LoadScan(*in, 1)
+	if e != nil {
+		log.Fatal(e)
+	}
+	d, e := solver.DiagnoseSourceIntersectionsWithOptions(s, solver.SourceIntersectionOptions{NearTolerance: *nearTol, SampleLimit: *samples})
+	if e != nil {
+		log.Fatal(e)
+	}
+	raw, e := json.MarshalIndent(d, "", "  ")
+	if e != nil {
+		log.Fatal(e)
+	}
+	if e = os.MkdirAll(filepath.Dir(*out), 0755); e != nil {
+		log.Fatal(e)
+	}
+	path := *out + "-intersections.json"
+	if e = os.WriteFile(path, raw, 0644); e != nil {
+		log.Fatal(e)
+	}
+	c := d.Counts
+	fmt.Printf("%s: mode=%s source-derived=%v source-free=%v recipe-emitted=%v; triangles=%d shells=%d; properCrossings=%d (self=%d, shellPair=%d); contacts=%d; nearContact=%d; degenerateSkipped=%d; repairStatus=%s; report=%s\n",
+		*out, d.Mode, d.SourceDerived, d.SourceFree, d.RecipeEmitted, d.Triangles, d.Shells, c.ProperCrossings, d.SelfCounts.ProperCrossings, d.ShellPairCounts.ProperCrossings, c.Contacts, c.NearContact, d.DegenerateSkipped, d.Repair.Status, path)
+	if d.Repair.Status == "unsupported" || d.Counts.NearContact > 0 {
 		return 2
 	}
 	return 0
@@ -513,8 +601,16 @@ func main() {
 		if code := sourceCommand(args); code != 0 {
 			os.Exit(code)
 		}
+	case "source-union":
+		if code := sourceCommand(append([]string{"-source-union"}, args...)); code != 0 {
+			os.Exit(code)
+		}
+	case "intersections":
+		if code := intersectionsCommand(args); code != 0 {
+			os.Exit(code)
+		}
 	case "help", "-h", "--help":
-		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source]")
+		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source | source-union | intersections]")
 	default:
 		log.Fatal("unknown command; use 'help'")
 	}
