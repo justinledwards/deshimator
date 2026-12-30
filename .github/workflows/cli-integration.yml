@@ -1,0 +1,23 @@
+name: Real CLI integration
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.3'
+          cache: false
+      - name: Execute CLI, HTTP, replay and coverage tests
+        env:
+          GOTOOLCHAIN: go1.26.3
+        run: python3 tools/cli/integration.py --combined
