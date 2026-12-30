@@ -1,0 +1,25 @@
+{
+  "new": {
+    "cases": 12,
+    "geometry": 7,
+    "strict": 2,
+    "reduced_geometry": 4,
+    "replay_exact": 7,
+    "mismatches": [],
+    "pack_median_emitted_s": 0.605812667
+  },
+  "frozen": {
+    "cases": 25,
+    "geometry": 17,
+    "strict": 6,
+    "reduced_geometry": 14,
+    "replay_exact": 17,
+    "mismatches": [],
+    "pack_median_emitted_s": 1.90364
+  },
+  "legacy_organic_recipe_replay": {
+    "matched": 110,
+    "tested": 110,
+    "reference": "public v0.3.4 verified output hashes"
+  }
+}

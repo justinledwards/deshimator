@@ -1,0 +1,10 @@
+# Independent second run and research integration
+
+2026-12-29. Reviewed original Codex commits f9bd282, 72a3168, 56ef652, cherry-picked cleanly into the research branch after the independent feature benchmark and guided Benchy decision log. No main or release changes. Opt-in only.
+
+- Rebuilt the standalone CLI and benchmark runner, regenerated the 12 procedural fixtures, reran all 25 frozen inputs from hash-checked manifest, and evaluated output STLs using the previously built separate QA program. **37/37** status, output count, strict/geometry verdict, recipe and STL hashes matched the original reported rows. All 24 emitted recipes reproduced their STLs exactly. The other 13 inputs explicitly refused.
+- Frozen set: 17/25 geometry, 14 smaller valid outputs, 6 strict triangle targets; all 17 eligible closed inputs passed. Procedural set: 7/12 geometry, 4 smaller valid outputs, 2 strict. See ROOT-AUDIT.json. No new independent real CAD models in this rerun; the fixed corpus is a development regression set, not a blind holdout.
+- Re-ran all 110 archived private legacy curve recipes against the verified v0.3.4 output hashes; **110/110 exact**. Aggregate only; no individual data, hashes, meshes or recipes in the public audit.
+- Integrated checkout: full Go suite and vet pass. Re-ran the opt-in equal-count and loft-shoulder experiments; both pass. The three-guide joint refinement reaches 5/5 synthetic geometry passes versus 2/5 for single guide, with known parent loft. This is not an automatic parent discovery result.
+
+Keep closed-shell GF1 separate from organic or source-derived fallback. The result confirms improved geometry/reduction on supported cases. Benchy remains a refusal, the general graph remains incomplete, some valid outputs are larger or above budget, and no full automatic CAD reconstruction claim is made. Cross-architecture GF1 replay remains unverified. Before promoting a release, independently test defaults, compatibility, UI and a genuinely unseen real cohort; add source-safe handling of distinct coincident indexed shells without guessing union semantics.
