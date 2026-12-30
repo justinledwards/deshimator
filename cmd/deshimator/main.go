@@ -737,12 +737,16 @@ func main() {
 		demo(args)
 	case "unpack":
 		unpack(args)
+	case "components":
+		if code := componentsCommand(args); code != 0 {
+			os.Exit(code)
+		}
 	case "source":
 		if code := sourceCommand(args); code != 0 {
 			os.Exit(code)
 		}
 	case "help", "-h", "--help":
-		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source]")
+		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source | components]")
 	default:
 		log.Fatal("unknown command; use 'help'")
 	}
