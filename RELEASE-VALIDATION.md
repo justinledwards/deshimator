@@ -1,12 +1,14 @@
 # 0.3.9 candidate verification
 
+Existing v0.3.8 default and guarded CLI paths: all 68 frozen runs (34 models × two modes) reproduce the exact prior output hashes and return codes. See [regression ledger](research/assembly-ui/release-v039-regression.jsonl).
+
 Independent frozen component cohort: 34 identical input hashes, zero
 partition mismatches. Complete independently valid, raw-fit part sets 30/34
 (previous component experiment 28/34); joint independently valid raw-fit STLs
 23/34 (previous 21/34). All complete sets smaller; three aggressive target
 passes. Four deliberate defective/open controls refuse/partial, not falsely
 closed. Teapot 4002 faces and three goblets 8478 faces are the two extra wins.
-Component benchmark evidence is recorded in the sanitized ledger.
+Component benchmark evidence is recorded in the [sanitized ledger](research/assembly-ui/release-v039-components.jsonl).
 
 Mac/Linux native merge: five accepted public overlapping mesh fixtures
 produce bit-identical written STLs; exact topology and occupancy gates pass.

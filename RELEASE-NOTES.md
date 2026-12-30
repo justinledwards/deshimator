@@ -4,6 +4,7 @@
 - Separate-part 3MF assembly plus individual STLs; joint STL only with verified topology and clearance. Optional preview/accept Boolean union using the bundled native companion; source untouched.
 - Bounded crossed circular-profile repair and raw-defective-reference fallback require exact output topology and independently measured raw fit. In the frozen 34-model suite, 30 complete part sets and 23 joint STLs pass; all 30 complete sets are smaller. Only three met the aggressive target; four deliberate negative controls remain refused/partial. No previous part-set pass regressed.
 - Optional compatible angular lattice for circular strips, preserving fixed trims and using per-ring chord bounds. Real Benchy 30k retains independent validity and comparable error. General cubic and B-spline facet planning and strip tessellation are library experiments, not a general automatic feature-reconstruction route.
+- Exactly 68/68 previous default/guard CLI outputs and return codes match v0.3.8.
 - Native Boolean merge verified on five of six real overlapping models, same output bytes on Apple silicon and Linux x64; invalid bananas source refused. Windows helper cross-built for x64, execution untested. No private scans or raw benchmark meshes included.
 - The teapot's independently solved welded lid is a measured research proof of concept, not automatically detected or exposed as a release feature.
 
