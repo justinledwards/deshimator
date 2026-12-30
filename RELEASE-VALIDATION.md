@@ -56,3 +56,9 @@ learned policies, or research-only data is promoted with this branch.
 The 0.3.3 opt-in analytic/trim support and strengthened report gates
 are included. Cross-platform binary compilation does not establish
 cross-machine deterministic fitting or all-platform runtime tests.
+
+Packaging: native Go builds succeeded for macOS ARM64, Linux AMD64,
+and Windows AMD64. The actual packaged Mac and Linux executables
+both repaired the same synthetic duplicate-face input (13 → 12),
+emitting byte-identical binary STL on those two machines. Windows was
+cross-compiled, not runtime-tested.
