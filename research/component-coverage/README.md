@@ -50,3 +50,23 @@ original gap. This does not guarantee a particular printer's clearance.
 `audit_stl.py` independently reads exported binary STL and checks topology,
 consistent winding, signed volume and manifest counts. It does not certify
 self-intersections; the Go route uses the existing exact seam/contact audit.
+
+## Reproduce the public-asset sample
+
+Download from the linked primary sources, then convert only geometry with
+Blender 4.3.2. Use the independently recorded source hashes in the cohort
+ledger to distinguish different conversions.
+
+```sh
+python3 research/component-coverage/fetch_inputs.py ./public-inputs
+blender -b -t 4 --python research/component-coverage/convert_inputs.py -- ./public-inputs
+# For each model, use floor(0.3 * source triangles) for both arms:
+deshimator pack -source-detail -source-optimal-qem -source-heap-simplify \
+  -in ./public-inputs/model.stl -out ./guarded -target 30000 -relative-goal .00277 -detail 10000
+deshimator components -in ./public-inputs/model.stl -out ./components-result \
+  -target 30000 -relative-goal .00277 -detail 10000
+python3 research/component-coverage/audit_stl.py ./components-result
+```
+
+Replace the illustrative 30,000 face count with each model's actual requested
+target. The original input asset licenses are in the accompanying report.
