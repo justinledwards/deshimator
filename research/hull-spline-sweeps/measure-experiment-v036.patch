@@ -457,7 +457,7 @@
 +}
 --- /dev/null
 +++ b/solver/triangle_groups_probe_test.go
-@@ -0,0 +1,403 @@
+@@ -0,0 +1,499 @@
 +package solver
 +
 +import (
@@ -466,6 +466,7 @@
 +	"math"
 +	"os"
 +	"sort"
++	"strconv"
 +	"testing"
 +	"time"
 +)
@@ -484,10 +485,11 @@
 +	Center                                                         Vec
 +}
 +type groupProbeResult struct {
-+	Ratio, Angle                                                                                                                float64
-+	Components, LargeComponents, ExpandedFaces, AmbiguousFaces                                                                  int
-+	TotalArea, PlanarArea, QuadOnlyArea, CubicOnlyArea, UnresolvedArea, ExpandedArea, AmbiguousArea, ShallowQuadArea, ElapsedMS float64
-+	Regions                                                                                                                     []groupProbeRegion
++	Goal, BuildMS                                                                                                                                                                          float64
++	Ratio, Angle                                                                                                                                                                           float64
++	Components, LargeComponents, ExpandedFaces, AmbiguousFaces                                                                                                                             int
++	TotalArea, PlanarArea, QuadOnlyArea, CubicOnlyArea, UnresolvedArea, ExpandedArea, AmbiguousArea, ShallowQuadArea, RemainingPlaneArea, RemainingQuadArea, RemainingCubicArea, ElapsedMS float64
++	Regions                                                                                                                                                                                []groupProbeRegion
 +}
 +
 +func groupProbeFit(m [][]float64, b []float64) ([]float64, bool) {
@@ -532,9 +534,9 @@
 +func (m groupModel) residual(p Vec) (float64, Vec) {
 +	q := sub(p, m.center)
 +	x, y, z := dot(q, m.u)/m.size, dot(q, m.v)/m.size, dot(q, m.n)/m.size
-+	w := []float64{1, x, y, x * x, x * y, y * y, x * x * x, x * x * y, x * y * y, y * y * y}
-+	dx := []float64{0, 1, 0, 2 * x, y, 0, 3 * x * x, 2 * x * y, y * y, 0}
-+	dy := []float64{0, 0, 1, 0, x, 2 * y, 0, x * x, 2 * x * y, 3 * y * y}
++	w := []float64{1, x, y, x * x, x * y, y * y, x * x * x, x * x * y, x * y * y, y * y * y, x * x * y * y, x * x * x * y, x * y * y * y, x * x * x * y * y, x * x * y * y * y, x * x * x * y * y * y}
++	dx := []float64{0, 1, 0, 2 * x, y, 0, 3 * x * x, 2 * x * y, y * y, 0, 2 * x * y * y, 3 * x * x * y, y * y * y, 3 * x * x * y * y, 2 * x * y * y * y, 3 * x * x * y * y * y}
++	dy := []float64{0, 0, 1, 0, x, 2 * y, 0, x * x, 2 * x * y, 3 * y * y, 2 * x * x * y, x * x * x, 3 * x * y * y, 2 * x * x * x * y, 3 * x * x * y * y, 3 * x * x * x * y * y}
 +	f, a, b := 0., 0., 0.
 +	for i, c := range m.coef {
 +		f += c * w[i]
@@ -576,13 +578,16 @@
 +		return 0, 0, groupModel{}, false
 +	}
 +	dim := (degree + 1) * (degree + 2) / 2
++	if degree == 4 {
++		dim = 16
++	}
 +	if len(verts) < dim*4 {
 +		return 0, 0, groupModel{}, false
 +	}
 +	row := func(p Vec) ([]float64, float64) {
 +		q := sub(p, center)
 +		x, y, z := dot(q, u)/size, dot(q, v)/size, dot(q, normal)/size
-+		w := []float64{1, x, y, x * x, x * y, y * y, x * x * x, x * x * y, x * y * y, y * y * y}
++		w := []float64{1, x, y, x * x, x * y, y * y, x * x * x, x * x * y, x * y * y, y * y * y, x * x * y * y, x * x * x * y, x * y * y * y, x * x * x * y * y, x * x * y * y * y, x * x * x * y * y * y}
 +		return w[:dim], z
 +	}
 +	mat := make([][]float64, dim)
@@ -642,6 +647,11 @@
 +		t.Fatal(e)
 +	}
 +	s = weldScan(s)
++	buildStart := time.Now()
++	goal := .05
++	if v, e := strconv.ParseFloat(os.Getenv("DSH_GROUP_REL"), 64); e == nil && v > 0 {
++		goal = v * IntrinsicExtent(s)
++	}
 +	tr := triangleList(s.Position, s.Index)
 +	f := make([]groupProbeFace, len(tr))
 +	edge := map[[2]int][]int{}
@@ -673,12 +683,13 @@
 +	for _, a := range adj {
 +		sort.Ints(a)
 +	}
++	buildMS := float64(time.Since(buildStart)) / 1e6
 +	// Compare sorted edge lengths, scale and local normal continuity; no
 +	// hardcoded coordinates, label or topology assumptions.
 +	for _, ratio := range []float64{1.3, 1.7, 2.3} {
 +		for _, angle := range []float64{4, 12, 25} {
 +			start := time.Now()
-+			r := groupProbeResult{Ratio: ratio, Angle: angle, TotalArea: area}
++			r := groupProbeResult{Ratio: ratio, Angle: angle, TotalArea: area, Goal: goal, BuildMS: buildMS}
 +			seen := make([]bool, len(f))
 +			var hypotheses []groupHypothesis
 +			accepted := make([]bool, len(f))
@@ -736,7 +747,7 @@
 +					p95, mx, mod, ok := fitGroupProbe(s, f, queue, p, n, 1)
 +					if ok {
 +						g.PlaneP95, g.PlaneMax = p95, mx
-+						if p95 <= .05 && mx <= .1 {
++						if p95 <= goal && mx <= 2*goal {
 +							g.Fit = "plane"
 +							r.PlanarArea += a
 +							hypotheses = append(hypotheses, groupHypothesis{mod, queue})
@@ -748,7 +759,7 @@
 +					p95, mx, mod, ok = fitGroupProbe(s, f, queue, p, n, 2)
 +					if ok {
 +						g.QuadP95, g.QuadMax = p95, mx
-+						if g.Fit != "plane" && p95 <= .05 && mx <= .1 {
++						if g.Fit != "plane" && p95 <= goal && mx <= 2*goal {
 +							g.Fit = "quadratic"
 +							r.QuadOnlyArea += a
 +							hypotheses = append(hypotheses, groupHypothesis{mod, queue})
@@ -761,7 +772,7 @@
 +						p95, mx, mod, ok = fitGroupProbe(s, f, queue, p, n, 3)
 +						if ok {
 +							g.CubicP95, g.CubicMax = p95, mx
-+							if p95 <= .05 && mx <= .1 {
++							if p95 <= goal && mx <= 2*goal {
 +								g.Fit = "cubic"
 +								r.CubicOnlyArea += a
 +								hypotheses = append(hypotheses, groupHypothesis{mod, queue})
@@ -776,7 +787,7 @@
 +				switch g.Fit {
 +				case "plane":
 +					kind = 1
-+					if g.PlaneP95 > .001 && g.QuadP95 > 0 && g.QuadP95 < g.PlaneP95*.5 && g.QuadMax <= .1 {
++					if g.PlaneP95 > goal*.02 && g.QuadP95 > 0 && g.QuadP95 < g.PlaneP95*.5 && g.QuadMax <= 2*goal {
 +						kind = 2
 +						r.ShallowQuadArea += a
 +					}
@@ -797,10 +808,11 @@
 +			// must fit and the model normal must remain compatible.
 +			best := make([]float64, len(f))
 +			claims := make([]int, len(f))
++			owners := make([]int, len(f))
 +			for i := range best {
 +				best[i] = math.Inf(1)
 +			}
-+			for _, h := range hypotheses {
++			for hi, h := range hypotheses {
 +				visited := make([]bool, len(f))
 +				q := append([]int(nil), h.faces...)
 +				for _, i := range q {
@@ -821,7 +833,7 @@
 +						valid := true
 +						for _, p := range samples {
 +							e, n := h.model.residual(p)
-+							if e > .05 || dot(n, f[i].n) < math.Cos(12*math.Pi/180) {
++							if e > goal || dot(n, f[i].n) < math.Cos(12*math.Pi/180) {
 +								valid = false
 +								break
 +							}
@@ -832,6 +844,7 @@
 +						}
 +						q = append(q, i)
 +						claims[i]++
++						owners[i] = hi
 +						best[i] = min(best[i], worst)
 +					}
 +				}
@@ -848,8 +861,91 @@
 +					r.AmbiguousArea += f[i].area
 +				}
 +			}
++			// Second pass: ignore triangle size/aspect mismatch on still-unclaimed
++			// faces; preserve the previously validated regions and ambiguity.
++			for _, angle2 := range []float64{4, 12} {
++				seen2 := make([]bool, len(f))
++				for a := range f {
++					if seen2[a] || classes[a] != 0 {
++						continue
++					}
++					seen2[a] = true
++					q := []int{a}
++					area2 := 0.
++					p, n := Vec{}, Vec{}
++					for j := 0; j < len(q); j++ {
++						i := q[j]
++						area2 += f[i].area
++						p = add(p, mul(f[i].center, f[i].area))
++						n = add(n, mul(f[i].n, f[i].area))
++						for _, k := range adj[i] {
++							if !seen2[k] && classes[k] == 0 && dot(f[i].n, f[k].n) >= math.Cos(angle2*math.Pi/180) {
++								seen2[k] = true
++								q = append(q, k)
++							}
++						}
++					}
++					if len(q) < 24 || area2 <= 0 {
++						continue
++					}
++					p = mul(p, 1/area2)
++					n = unit(n)
++					graph := true
++					for _, j := range q {
++						if dot(n, f[j].n) < .5 {
++							graph = false
++							break
++						}
++					}
++					if !graph {
++						continue
++					}
++					for degree := 1; degree <= 3; degree++ {
++						p95, mx, _, ok := fitGroupProbe(s, f, q, p, n, degree)
++						if !ok || p95 > goal || mx > 2*goal {
++							continue
++						}
++						switch degree {
++						case 1:
++							r.RemainingPlaneArea += area2
++						case 2:
++							r.RemainingQuadArea += area2
++						case 3:
++							r.RemainingCubicArea += area2
++						}
++						for _, i := range q {
++							classes[i] = 6 + degree
++							groups[i] = r.LargeComponents + 1000 + a
++						}
++						break
++					}
++				}
++			}
 +			r.ElapsedMS = float64(time.Since(start)) / 1e6
 +			sort.Slice(r.Regions, func(i, j int) bool { return r.Regions[i].Area > r.Regions[j].Area })
++			if os.Getenv("DSH_MERGE_PARENT_PROBE") == "1" && ratio == 1.3 && angle == 4 {
++				probeParentMerge(t, s, f, hypotheses, groups, classes, adj, area)
++			}
++			if out := os.Getenv("DSH_TRIMMED_HANDLE_OUT"); out != "" && ratio == 1.3 && angle == 4 {
++				if os.Getenv("DSH_EXPAND_HANDLE_TRIM") == "1" {
++					for hi := range hypotheses {
++						h := &hypotheses[hi]
++						visited := make([]bool, len(f))
++						for _, i := range h.faces {
++							visited[i] = true
++						}
++						for j := 0; j < len(h.faces); j++ {
++							for _, i := range adj[h.faces[j]] {
++								if !visited[i] && claims[i] == 1 && owners[i] == hi {
++									visited[i] = true
++									h.faces = append(h.faces, i)
++								}
++							}
++						}
++					}
++				}
++				probeTrimmedHandles(t, s, f, hypotheses, groups, out)
++			}
 +			if path := os.Getenv("DSH_GROUP_PROBE_LABELS"); path != "" && ratio == 1.3 && angle == 4 {
 +				data, _ := json.Marshal(map[string]any{"classes": classes, "groups": groups})
 +				if err := os.WriteFile(path, data, 0600); err != nil {
@@ -858,6 +954,977 @@
 +			}
 +			j, _ := json.Marshal(r)
 +			fmt.Println("TRIANGLE_GROUP_PROBE", string(j))
++		}
++	}
++}
+--- /dev/null
++++ b/solver/trimmed_handles_probe_test.go
+@@ -0,0 +1,438 @@
++package solver
++
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"math"
++	"os"
++	"path/filepath"
++	"sort"
++	"strconv"
++	"testing"
++)
++
++type trimmedHandles struct {
++	Tolerance float64
++	Control   [4][4]Vec
++	Loops     [][][2]float64
++}
++type handleResult struct {
++	Group, SourceFaces, BoundaryPoints, ReplayFaces int
++	SourceArea, ForwardP95, ReverseP95, MaxError    float64
++	RecipeBytes                                     int
++	ReplayExact, TopologyPassed                     bool
++	Reason                                          string
++}
++
++func bern3(t float64) [4]float64 {
++	q := 1 - t
++	return [4]float64{q * q * q, 3 * t * q * q, 3 * t * t * q, t * t * t}
++}
++func (r trimmedHandles) at(p [2]float64) Vec {
++	a, b := bern3(p[0]), bern3(p[1])
++	v := Vec{}
++	for i := 0; i < 4; i++ {
++		for j := 0; j < 4; j++ {
++			v = add(v, mul(r.Control[i][j], a[i]*b[j]))
++		}
++	}
++	return v
++}
++func (m groupModel) world(x, y float64) Vec {
++	w := []float64{1, x, y, x * x, x * y, y * y, x * x * x, x * x * y, x * y * y, y * y * y, x * x * y * y, x * x * x * y, x * y * y * y, x * x * x * y * y, x * x * y * y * y, x * x * x * y * y * y}
++	h := 0.
++	for i, k := range m.coef {
++		h += w[i] * k
++	}
++	return add(m.center, mul(add(add(mul(m.u, x), mul(m.v, y)), mul(m.n, h)), m.size))
++}
++
++func makeTrimmedHandles(s Scan, f []groupProbeFace, h groupHypothesis) (trimmedHandles, error) {
++	var r trimmedHandles
++	type edge struct{ a, b int }
++	counts := map[edge]int{}
++	dirs := map[edge]edge{}
++	lo, hi := [2]float64{math.Inf(1), math.Inf(1)}, [2]float64{math.Inf(-1), math.Inf(-1)}
++	uv := func(id int) [2]float64 {
++		q := sub(Vec(s.Position[id*3:id*3+3]), h.model.center)
++		return [2]float64{dot(q, h.model.u) / h.model.size, dot(q, h.model.v) / h.model.size}
++	}
++	for _, i := range h.faces {
++		t := f[i].ids
++		for j := 0; j < 3; j++ {
++			a, b := t[j], t[(j+1)%3]
++			k := edge{min(a, b), max(a, b)}
++			counts[k]++
++			dirs[k] = edge{a, b}
++			v := uv(a)
++			for p := 0; p < 2; p++ {
++				lo[p] = min(lo[p], v[p])
++				hi[p] = max(hi[p], v[p])
++			}
++		}
++	}
++	if hi[0]-lo[0] < 1e-9 || hi[1]-lo[1] < 1e-9 {
++		return r, fmt.Errorf("degenerate local domain")
++	}
++	next := map[int]int{}
++	incoming := map[int]int{}
++	var starts []int
++	for k, count := range counts {
++		if count == 1 {
++			d := dirs[k]
++			if _, ok := next[d.a]; ok {
++				return r, fmt.Errorf("branching trim")
++			}
++			next[d.a] = d.b
++			incoming[d.b]++
++			starts = append(starts, d.a)
++		} else if count != 2 {
++			return r, fmt.Errorf("nonmanifold feature")
++		}
++	}
++	sort.Ints(starts)
++	visited := map[int]bool{}
++	for _, start := range starts {
++		if visited[start] {
++			continue
++		}
++		var loop [][2]float64
++		i := start
++		for {
++			if incoming[i] != 1 {
++				return r, fmt.Errorf("open trim")
++			}
++			if visited[i] {
++				if i != start {
++					return r, fmt.Errorf("branching/repeated trim")
++				}
++				break
++			}
++			visited[i] = true
++			p := uv(i)
++			for k := 0; k < 2; k++ {
++				p[k] = (p[k] - lo[k]) / (hi[k] - lo[k])
++			}
++			loop = append(loop, p)
++			j, ok := next[i]
++			if !ok {
++				return r, fmt.Errorf("open trim")
++			}
++			i = j
++		}
++		if len(loop) < 3 {
++			return r, fmt.Errorf("short trim")
++		}
++		r.Loops = append(r.Loops, loop)
++	}
++	if len(r.Loops) == 0 {
++		return r, fmt.Errorf("no trim")
++	}
++	sort.Slice(r.Loops, func(i, j int) bool {
++		return math.Abs(signedArea2Loop(r.Loops[i])) > math.Abs(signedArea2Loop(r.Loops[j]))
++	})
++	// Convert the degree <=3 polynomial graph to exact bicubic Bernstein
++	// handles using tensor interpolation, first in u and then v.
++	solve := func(v [4]Vec) [4]Vec {
++		var res [4]Vec
++		for k := 0; k < 3; k++ {
++			m := make([][]float64, 4)
++			b := make([]float64, 4)
++			for i := 0; i < 4; i++ {
++				a := bern3(float64(i) / 3)
++				m[i] = append([]float64(nil), a[:]...)
++				b[i] = v[i][k]
++			}
++			x, ok := groupProbeFit(m, b)
++			if !ok {
++				panic("bernstein interpolation")
++			}
++			for i := 0; i < 4; i++ {
++				res[i][k] = x[i]
++			}
++		}
++		return res
++	}
++	var tmp [4][4]Vec
++	for j := 0; j < 4; j++ {
++		var p [4]Vec
++		for i := 0; i < 4; i++ {
++			p[i] = h.model.world(lo[0]+(hi[0]-lo[0])*float64(i)/3, lo[1]+(hi[1]-lo[1])*float64(j)/3)
++		}
++		v := solve(p)
++		for i := 0; i < 4; i++ {
++			tmp[i][j] = v[i]
++		}
++	}
++	for i := 0; i < 4; i++ {
++		r.Control[i] = solve(tmp[i])
++	}
++	return r, nil
++}
++
++// Research trim simplification: RDP on actual model points, anchored at
++// deterministic opposite points, independent from any patch interior mesh.
++func simplifyHandleTrim(r trimmedHandles, tol float64) trimmedHandles {
++	out := r
++	out.Loops = nil
++	for _, loop := range r.Loops {
++		if len(loop) <= 3 {
++			out.Loops = append(out.Loops, loop)
++			continue
++		}
++		p := make([]Vec, len(loop))
++		far := 1
++		for i, q := range loop {
++			p[i] = r.at(q)
++			if norm(sub(p[i], p[0])) > norm(sub(p[far], p[0])) {
++				far = i
++			}
++		}
++		keep := make([]bool, len(loop))
++		keep[0] = true
++		keep[far] = true
++		var chain func(a, b int)
++		chain = func(a, b int) {
++			if b-a < 2 {
++				return
++			}
++			x, y := p[a%len(p)], p[b%len(p)]
++			ab := sub(y, x)
++			den := dot(ab, ab)
++			worst := 0.
++			idx := -1
++			for i := a + 1; i < b; i++ {
++				q := p[i%len(p)]
++				t := 0.
++				if den > 0 {
++					t = math.Max(0, math.Min(1, dot(sub(q, x), ab)/den))
++				}
++				d := norm(sub(q, add(x, mul(ab, t))))
++				if d > worst {
++					worst = d
++					idx = i
++				}
++			}
++			if worst > tol && idx >= 0 {
++				keep[idx%len(p)] = true
++				chain(a, idx)
++				chain(idx, b)
++			}
++		}
++		chain(0, far)
++		chain(far, len(loop))
++		var l [][2]float64
++		for i, q := range loop {
++			if keep[i] {
++				l = append(l, q)
++			}
++		}
++		if len(l) < 3 {
++			l = loop
++		}
++		out.Loops = append(out.Loops, l)
++	}
++	return out
++}
++
++func (r trimmedHandles) tessellate(tol float64) (Mesh, error) {
++	var m Mesh
++	uv := append([][2]float64(nil), r.Loops[0]...)
++	for _, l := range r.Loops[1:] {
++		uv = append(uv, l...)
++	}
++	ts, e := triangulateCap2(r.Loops[0], r.Loops[1:])
++	if e != nil {
++		return m, e
++	}
++	mid := func(a, b [2]float64) [2]float64 { return [2]float64{(a[0] + b[0]) / 2, (a[1] + b[1]) / 2} }
++	pos := make([]Vec, len(uv))
++	for i, p := range uv {
++		pos[i] = r.at(p)
++	}
++	for pass := 0; pass < 16; pass++ {
++		mark := map[[2]int]bool{}
++		for _, t := range ts {
++			longest := [2]int{}
++			maxLen := -1.
++			for k := 0; k < 3; k++ {
++				a, b := t[k], t[(k+1)%3]
++				key := [2]int{min(a, b), max(a, b)}
++				p, q := pos[a], pos[b]
++				l := norm(sub(p, q))
++				if l > maxLen {
++					maxLen = l
++					longest = key
++				}
++				if norm(sub(r.at(mid(uv[a], uv[b])), mul(add(p, q), .5))) > tol {
++					mark[key] = true
++				}
++			}
++			q := [2]float64{(uv[t[0]][0] + uv[t[1]][0] + uv[t[2]][0]) / 3, (uv[t[0]][1] + uv[t[1]][1] + uv[t[2]][1]) / 3}
++			if norm(sub(r.at(q), mul(add(add(pos[t[0]], pos[t[1]]), pos[t[2]]), 1./3))) > tol {
++				mark[longest] = true
++			}
++		}
++		if len(mark) == 0 {
++			break
++		}
++		if pass == 15 || len(ts) > 100000 {
++			return m, fmt.Errorf("adaptive tessellation bound")
++		}
++		split := map[[2]int]int{}
++		keys := make([][2]int, 0, len(mark))
++		for k := range mark {
++			keys = append(keys, k)
++		}
++		sort.Slice(keys, func(i, j int) bool {
++			if keys[i][0] != keys[j][0] {
++				return keys[i][0] < keys[j][0]
++			}
++			return keys[i][1] < keys[j][1]
++		})
++		for _, k := range keys {
++			p := mid(uv[k[0]], uv[k[1]])
++			split[k] = len(uv)
++			uv = append(uv, p)
++			pos = append(pos, r.at(p))
++		}
++		var out [][3]int
++		for _, t := range ts {
++			mid := [3]int{-1, -1, -1}
++			cnt := 0
++			for i := 0; i < 3; i++ {
++				a, b := t[i], t[(i+1)%3]
++				if m, ok := split[[2]int{min(a, b), max(a, b)}]; ok {
++					mid[i] = m
++					cnt++
++				}
++			}
++			switch cnt {
++			case 0:
++				out = append(out, t)
++			case 1:
++				for i, m := range mid {
++					if m < 0 {
++						continue
++					}
++					a, b, c := t[i], t[(i+1)%3], t[(i+2)%3]
++					out = append(out, [3]int{a, m, c}, [3]int{m, b, c})
++					break
++				}
++			case 2:
++				for i, m := range mid {
++					n := mid[(i+1)%3]
++					if m < 0 || n < 0 {
++						continue
++					}
++					a, b, c := t[i], t[(i+1)%3], t[(i+2)%3]
++					out = append(out, [3]int{m, b, n})
++					if norm(sub(pos[a], pos[n])) < norm(sub(pos[m], pos[c])) {
++						out = append(out, [3]int{a, m, n}, [3]int{a, n, c})
++					} else {
++						out = append(out, [3]int{a, m, c}, [3]int{m, n, c})
++					}
++					break
++				}
++			case 3:
++				a, b, c := t[0], t[1], t[2]
++				m, n, p := mid[0], mid[1], mid[2]
++				out = append(out, [3]int{a, m, p}, [3]int{m, b, n}, [3]int{p, n, c}, [3]int{m, n, p})
++			}
++		}
++		ts = out
++	}
++	for _, v := range pos {
++		m.Position = append(m.Position, v[:]...)
++	}
++	for _, t := range ts {
++		m.Index = append(m.Index, t[:]...)
++	}
++	m.Vertices = len(pos)
++	m.Triangles = len(ts)
++	return m, nil
++}
++func probeTrimmedHandles(t *testing.T, s Scan, f []groupProbeFace, h []groupHypothesis, groups []int, outdir string) {
++	if e := os.MkdirAll(outdir, 0700); e != nil {
++		t.Fatal(e)
++	}
++	tol := .02
++	if v, e := strconv.ParseFloat(os.Getenv("DSH_HANDLE_TOL"), 64); e == nil && v > 0 {
++		tol = v
++	}
++	for _, region := range h {
++		res := handleResult{Group: groups[region.faces[0]], SourceFaces: len(region.faces)}
++		for _, i := range region.faces {
++			res.SourceArea += f[i].area
++		}
++		if res.SourceFaces < 100 {
++			continue
++		}
++		recipe, e := makeTrimmedHandles(s, f, region)
++		if e == nil {
++			if os.Getenv("DSH_SIMPLIFY_HANDLE_TRIM") == "1" {
++				recipe = simplifyHandleTrim(recipe, .002)
++			}
++			for _, l := range recipe.Loops {
++				res.BoundaryPoints += len(l)
++			}
++			recipe.Tolerance = tol
++			data, _ := json.Marshal(recipe)
++			res.RecipeBytes = len(data)
++			var decoded trimmedHandles
++			if e = json.Unmarshal(data, &decoded); e == nil {
++				var replay Mesh
++				replay, e = decoded.tessellate(decoded.Tolerance)
++				if e == nil {
++					var ref Scan
++					ref.Position = s.Position
++					for _, i := range region.faces {
++						ref.Index = append(ref.Index, f[i].ids[:]...)
++					}
++					// Copy only referenced source points for original patch validation.
++					ref = weldScan(ref)
++					a, b := makeTree(ref.Position, ref.Index), makeTree(replay.Position, replay.Index)
++					stats := func(ts []tri, other *tree) (float64, float64) {
++						var errs []float64
++						mx := 0.
++						for _, t := range ts {
++							for _, p := range []Vec{t.a, t.b, t.c, t.center} {
++								d := other.distance(p)
++								errs = append(errs, d)
++								mx = max(mx, d)
++							}
++						}
++						sort.Float64s(errs)
++						return errs[int(.95*float64(len(errs)-1))], mx
++					}
++					fp, fm := stats(a.t, b)
++					rp, rm := stats(b.t, a)
++					res.ForwardP95, res.ReverseP95, res.MaxError = fp, rp, max(fm, rm)
++					res.ReplayFaces = replay.Triangles
++					v := Validate(ref, nil, replay)
++					res.TopologyPassed = v.Passed && fp < .1 && rp < .1 && res.MaxError < .15
++					var file1, file2 bytes.Buffer
++					WriteSTL(&file1, replay)
++					rep2, err := decoded.tessellate(decoded.Tolerance)
++					if err == nil {
++						WriteSTL(&file2, rep2)
++						res.ReplayExact = bytes.Equal(file1.Bytes(), file2.Bytes())
++					}
++					if e = os.WriteFile(filepath.Join(outdir, fmt.Sprintf("group-%d.json", res.Group)), data, 0600); e == nil {
++						e = os.WriteFile(filepath.Join(outdir, fmt.Sprintf("group-%d.stl", res.Group)), file1.Bytes(), 0600)
++					}
++					// Explicit source patch file for local independent comparisons only.
++					var sr bytes.Buffer
++					WriteSTL(&sr, Mesh{Position: ref.Position, Index: ref.Index, Triangles: len(ref.Index) / 3})
++					os.WriteFile(filepath.Join(outdir, fmt.Sprintf("group-%d-reference.stl", res.Group)), sr.Bytes(), 0600)
++				}
++			}
++		}
++		if e != nil {
++			res.Reason = e.Error()
++		}
++		data, _ := json.Marshal(res)
++		fmt.Println("TRIMMED_HANDLE_PROBE", string(data))
++	}
++}
+--- /dev/null
++++ b/solver/parent_merge_probe_test.go
+@@ -0,0 +1,391 @@
++package solver
++
++import (
++	"encoding/json"
++	"fmt"
++	"math"
++	"os"
++	"sort"
++	"testing"
++	"time"
++)
++
++type parentCandidate struct {
++	ids, faces     []int
++	area           float64
++	center, normal Vec
++	model          groupModel
++	p95, mx        float64
++}
++
++func probeParentMerge(t *testing.T, s Scan, f []groupProbeFace, h []groupHypothesis, groups, classes []int, adj [][]int, total float64) {
++	start := time.Now()
++	describe := func(ids, faces []int) parentCandidate {
++		c := parentCandidate{ids: ids, faces: faces}
++		for _, i := range faces {
++			v := f[i]
++			c.area += v.area
++			c.center = add(c.center, mul(v.center, v.area))
++			c.normal = add(c.normal, mul(v.n, v.area))
++		}
++		c.center = mul(c.center, 1/c.area)
++		c.normal = unit(c.normal)
++		return c
++	}
++	var candidates []parentCandidate
++	for _, a := range h {
++		c := describe([]int{groups[a.faces[0]]}, a.faces)
++		if c.area >= total*.04 {
++			c.model = a.model
++			candidates = append(candidates, c)
++		}
++	}
++	initial := len(candidates)
++	for _, c := range candidates {
++		fmt.Printf("PARENT_SEED %v area %.3f center %v\n", c.ids, c.area, c.center)
++	}
++	// Test-only known Y symmetry plane, checked using actual reflected points
++	// and both fitted parents; no symmetry asserted from triangle counts.
++	for i, a := range candidates {
++		for j, b := range candidates {
++			if j <= i || a.center[1]*b.center[1] >= 0 {
++				continue
++			}
++			p := a.center
++			p[1] = -p[1]
++			if norm(sub(p, b.center)) > 1.5 {
++				continue
++			}
++			var errs []float64
++			for _, id := range a.faces {
++				v := f[id].center
++				v[1] = -v[1]
++				e, _ := b.model.residual(v)
++				errs = append(errs, e)
++			}
++			for _, id := range b.faces {
++				v := f[id].center
++				v[1] = -v[1]
++				e, _ := a.model.residual(v)
++				errs = append(errs, e)
++			}
++			sort.Float64s(errs)
++			fmt.Printf("PARENT_MIRROR %v %v P95 %.6f max %.6f\n", a.ids, b.ids, errs[int(.95*float64(len(errs)-1))], errs[len(errs)-1])
++		}
++	}
++	for {
++		bi, bj := -1, -1
++		var best parentCandidate
++		for i, a := range candidates {
++			for j, b := range candidates {
++				if j <= i || a.center[1]*b.center[1] < 0 {
++					continue
++				}
++				ids := append(append([]int{}, a.ids...), b.ids...)
++				faces := append(append([]int{}, a.faces...), b.faces...)
++				c := describe(ids, faces)
++				graph := true
++				for _, k := range faces {
++					if dot(c.normal, f[k].n) < .5 {
++						graph = false
++						break
++					}
++				}
++				if !graph {
++					continue
++				}
++				p95, mx, model, ok := fitGroupProbe(s, f, faces, c.center, c.normal, 4)
++				if !ok {
++					continue
++				}
++				c.p95, c.mx, c.model = p95, mx, model
++				fmt.Printf("PARENT_MERGE_TRIAL %v P95 %.6f max %.6f\n", ids, p95, mx)
++				if p95 > .05 || mx > .1 {
++					continue
++				}
++				var angles []float64
++				for _, k := range faces {
++					_, n := model.residual(f[k].center)
++					angles = append(angles, math.Acos(math.Max(-1, math.Min(1, dot(n, f[k].n))))*180/math.Pi)
++				}
++				sort.Float64s(angles)
++				if angles[int(.95*float64(len(angles)-1))] > 12 {
++					continue
++				}
++				if bi < 0 || c.area > best.area || (c.area == best.area && c.p95 < best.p95) {
++					bi, bj, best = i, j, c
++				}
++			}
++		}
++		if bi < 0 {
++			break
++		}
++		fmt.Printf("PARENT_MERGE_ACCEPT %v area %.3f P95 %.6f max %.6f\n", best.ids, best.area, best.p95, best.mx)
++		candidates[bi] = best
++		candidates = append(candidates[:bj], candidates[bj+1:]...)
++	}
++	// Challenge the rectangular green and ambiguous islands against the
++	// fitted broad parent held fixed; none of these faces trained the model.
++	green := map[int][]int{}
++	for i, k := range classes {
++		if k == 2 {
++			green[groups[i]] = append(green[groups[i]], i)
++		}
++	}
++	gkeys := []int{}
++	for k := range green {
++		gkeys = append(gkeys, k)
++	}
++	sort.Ints(gkeys)
++	for _, k := range gkeys {
++		q := green[k]
++		a := describe([]int{k}, q)
++		best := math.Inf(1)
++		var bestID []int
++		mx := 0.
++		for _, p := range candidates {
++			if p.center[1]*a.center[1] < 0 || len(p.model.coef) == 0 {
++				continue
++			}
++			var es []float64
++			for _, i := range q {
++				for _, id := range f[i].ids {
++					e, _ := p.model.residual(Vec(s.Position[id*3 : id*3+3]))
++					es = append(es, e)
++				}
++				e, _ := p.model.residual(f[i].center)
++				es = append(es, e)
++			}
++			sort.Float64s(es)
++			p95 := es[int(.95*float64(len(es)-1))]
++			if p95 < best {
++				best = p95
++				mx = es[len(es)-1]
++				bestID = p.ids
++			}
++		}
++		fmt.Printf("PARENT_GREEN_HOLDOUT group %d area %.3f parent %v P95 %.6f max %.6f\n", k, a.area, bestID, best, mx)
++	}
++	// Grow each broad parent using its own measured residual threshold,
++	// source adjacency, and independent normal agreement. Competing claims
++	// remain ambiguous; the remainder includes true fillets and other detail.
++	if out := os.Getenv("DSH_PARENT_HANDLE_OUT"); out != "" {
++		seed := make([]int, len(f))
++		claims := make([]int, len(f))
++		owner := make([]int, len(f))
++		for i := range seed {
++			seed[i] = -1
++			owner[i] = -1
++		}
++		for i, c := range candidates {
++			for _, id := range c.faces {
++				seed[id] = i
++				claims[id] = 1
++				owner[id] = i
++			}
++		}
++		for hi, c := range candidates {
++			eps := .05
++			ang := 8.
++			if c.p95 > 0 && c.p95 < .003 {
++				eps = .006
++				ang = 4
++			}
++			vis := make([]bool, len(f))
++			q := append([]int(nil), c.faces...)
++			for _, i := range q {
++				vis[i] = true
++			}
++			for j := 0; j < len(q); j++ {
++				for _, i := range adj[q[j]] {
++					if vis[i] || seed[i] >= 0 {
++						continue
++					}
++					vis[i] = true
++					face := f[i]
++					points := []Vec{face.center}
++					for _, id := range face.ids {
++						points = append(points, Vec(s.Position[3*id:3*id+3]))
++					}
++					for k := 0; k < 3; k++ {
++						a, b := points[k+1], points[(k+1)%3+1]
++						points = append(points, mul(add(a, b), .5))
++					}
++					ok := true
++					for _, p := range points {
++						e, n := c.model.residual(p)
++						if e > eps || dot(face.n, n) < math.Cos(ang*math.Pi/180) {
++							ok = false
++							break
++						}
++					}
++					if !ok {
++						continue
++					}
++					q = append(q, i)
++					claims[i]++
++					owner[i] = hi
++				}
++			}
++		}
++		var recipes []groupHypothesis
++		labels := make([]int, len(f))
++		a := 0.
++		amb := 0.
++		for hi, c := range candidates {
++			q := append([]int(nil), c.faces...)
++			vis := make([]bool, len(f))
++			for _, i := range q {
++				vis[i] = true
++			}
++			for j := 0; j < len(q); j++ {
++				for _, i := range adj[q[j]] {
++					if !vis[i] && claims[i] == 1 && owner[i] == hi {
++						vis[i] = true
++						q = append(q, i)
++					}
++				}
++			}
++			if os.Getenv("DSH_REGULARIZE_PARENT_TRIM") == "1" {
++				newQ, count, removed, ok := regularizeParentMembership(f, adj, q)
++				fmt.Printf("PARENT_TRIM_REGULARIZE %v removed %d area %.8f ok %v\n", c.ids, count, removed, ok)
++				if ok {
++					q = newQ
++				}
++			}
++			for _, i := range q {
++				a += f[i].area
++				labels[i] = hi + 1
++			}
++			recipes = append(recipes, groupHypothesis{c.model, q})
++		}
++		for i, n := range claims {
++			if n > 1 && labels[i] == 0 {
++				amb += f[i].area
++				labels[i] = len(candidates) + 1
++			}
++		}
++		fmt.Printf("PARENT_EXPANSION unique %.4f%% ambiguous %.4f%%\n", 100*a/total, 100*amb/total)
++		data, _ := json.Marshal(labels)
++		if e := os.WriteFile(out+"-labels.json", data, 0600); e != nil {
++			t.Fatal(e)
++		}
++		probeTrimmedHandles(t, s, f, recipes, groups, out)
++	}
++	var ids [][]int
++	areas := 0.
++	for _, c := range candidates {
++		ids = append(ids, c.ids)
++		areas += c.area
++	}
++	j, _ := json.Marshal(map[string]any{"Initial": initial, "Final": len(candidates), "Groups": ids, "AreaPct": areas / total * 100, "ElapsedMS": float64(time.Since(start)) / 1e6})
++	fmt.Println("PARENT_MERGE_RESULT", string(j))
++}
++
++// Repair only the region membership of a pinched trim, never the source
++// geometry or fit. Every dropped face remains explicitly unresolved.
++func regularizeParentMembership(f []groupProbeFace, adj [][]int, original []int) ([]int, int, float64, bool) {
++	selected := make([]bool, len(f))
++	incident := map[int][]int{}
++	total := 0.
++	for _, i := range original {
++		selected[i] = true
++		total += f[i].area
++		for _, v := range f[i].ids {
++			incident[v] = append(incident[v], i)
++		}
++	}
++	vs := make([]int, 0, len(incident))
++	for v := range incident {
++		vs = append(vs, v)
++	}
++	sort.Ints(vs)
++	for pass := 0; pass < 12; pass++ {
++		changes := 0
++		for _, v := range vs {
++			local := map[int]bool{}
++			for _, i := range incident[v] {
++				if selected[i] {
++					local[i] = true
++				}
++			}
++			seen := map[int]bool{}
++			var comps [][]int
++			var areas []float64
++			for _, i := range incident[v] {
++				if !local[i] || seen[i] {
++					continue
++				}
++				q := []int{i}
++				seen[i] = true
++				a := 0.
++				for j := 0; j < len(q); j++ {
++					k := q[j]
++					a += f[k].area
++					for _, l := range adj[k] {
++						if local[l] && !seen[l] {
++							seen[l] = true
++							q = append(q, l)
++						}
++					}
++				}
++				comps = append(comps, q)
++				areas = append(areas, a)
++			}
++			if len(comps) < 2 {
++				continue
++			}
++			keep := 0
++			for i, a := range areas {
++				if a > areas[keep] {
++					keep = i
++				}
++			}
++			for i, q := range comps {
++				if i != keep {
++					for _, k := range q {
++						if selected[k] {
++							selected[k] = false
++							changes++
++						}
++					}
++				}
++			}
++		}
++		if changes == 0 {
++			break
++		}
++	}
++	// Keep largest edge-connected remaining region only; disconnected scraps
++	// are not pretended to be part of the same trim loop.
++	seen := make([]bool, len(f))
++	var best []int
++	maxArea := 0.
++	for _, a := range original {
++		if !selected[a] || seen[a] {
++			continue
++		}
++		q := []int{a}
++		seen[a] = true
++		area := 0.
++		for j := 0; j < len(q); j++ {
++			k := q[j]
++			area += f[k].area
++			for _, l := range adj[k] {
++				if selected[l] && !seen[l] {
++					seen[l] = true
++					q = append(q, l)
++				}
++			}
++		}
++		if area > maxArea {
++			maxArea = area
++			best = q
++		}
++	}
++	removed := total - maxArea
++	if total <= 0 || removed > total*.005 {
++		return original, 0, 0, false
++	}
++	return best, len(original) - len(best), removed, true
++}
+--- /dev/null
++++ b/solver/parent_qem_compare_test.go
+@@ -0,0 +1,57 @@
++package solver
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"sort"
++	"testing"
++)
++
++func TestResearchParentQEMCompare(t *testing.T) {
++	root := os.Getenv("DSH_PARENT_COMPARISON")
++	if root == "" {
++		t.Skip("optional research fixtures")
++	}
++	for _, tol := range []string{".02", ".04", ".08"} {
++		for _, g := range []string{"2", "3", "11", "17"} {
++			paths := []string{filepath.Join(root, "merged-parent-bound-"+tol, "group-"+g+"-reference.stl"), filepath.Join(root, "merged-parent-bound-"+tol, "group-"+g+".stl"), filepath.Join(root, "parent-qem-comparison", "qem-"+tol+"-"+g+".stl")}
++			sc := []Scan{}
++			for _, p := range paths {
++				s, e := LoadScan(p, 1)
++				if e != nil {
++					t.Fatal(e)
++				}
++				sc = append(sc, s)
++			}
++			a := makeTree(sc[0].Position, sc[0].Index)
++			stats := func(ts []tri, other *tree) (float64, float64) {
++				var e []float64
++				mx := 0.
++				for _, t := range ts {
++					for _, p := range []Vec{t.a, t.b, t.c, t.center} {
++						d := other.distance(p)
++						e = append(e, d)
++						mx = max(mx, d)
++					}
++				}
++				sort.Float64s(e)
++				return e[int(.95*float64(len(e)-1))], mx
++			}
++			type result struct {
++				Triangles                        int
++				ForwardP95, ReverseP95, MaxError float64
++			}
++			results := []result{}
++			for _, s := range sc[1:] {
++				b := makeTree(s.Position, s.Index)
++				f, fm := stats(a.t, b)
++				r, rm := stats(b.t, a)
++				results = append(results, result{len(s.Index) / 3, f, r, max(fm, rm)})
++			}
++			j, _ := json.Marshal(map[string]any{"tolerance": tol, "group": g, "source": len(sc[0].Index) / 3, "handles": results[0], "qem": results[1]})
++			fmt.Println("PARENT_QEM_COMPARE", string(j))
++		}
++	}
++}
+--- /dev/null
++++ b/solver/parent_bounded_qem_probe_test.go
+@@ -0,0 +1,73 @@
++package solver
++
++import (
++	"encoding/json"
++	"fmt"
++	"math"
++	"os"
++	"path/filepath"
++	"sort"
++	"testing"
++	"time"
++)
++
++func TestResearchParentBoundedQEM(t *testing.T) {
++	root := os.Getenv("DSH_PARENT_COMPARISON")
++	if root == "" {
++		t.Skip("optional research fixtures")
++	}
++	out := filepath.Join(root, "parent-bounded-qem")
++	if e := os.MkdirAll(out, 0700); e != nil {
++		t.Fatal(e)
++	}
++	for _, tc := range []struct {
++		g      string
++		target int
++	}{{"2", 77}, {"11", 62}, {"3", 989}, {"17", 677}} {
++		path := filepath.Join(root, "merged-parent-bound-.04", "group-"+tc.g+"-reference.stl")
++		raw, e := LoadScan(path, 1)
++		if e != nil {
++			t.Fatal(e)
++		}
++		s, tr, e := Normalize(raw)
++		if e != nil {
++			t.Fatal(e)
++		}
++		ref := makeTree(raw.Position, raw.Index)
++		for _, err := range []float64{.002, .006, .02} {
++			start := time.Now()
++			m := Simplify(Mesh{Position: s.Position, Index: s.Index, Triangles: len(s.Index) / 3, Vertices: len(s.Position) / 3}, SimplifyConfig{Rounds: 180, MaxTriangles: tc.target, MaxError: .045, MaxEdge: 40, MinDot: .92, FeatureAngle: 28, Optimal: true, BoundaryError: err / tr.Scale})
++			for i := range m.Position {
++				m.Position[i] = m.Position[i]*tr.Scale + tr.Center[i%3]
++			}
++			tt := makeTree(m.Position, m.Index)
++			stats := func(ts []tri, other *tree) (float64, float64) {
++				var es []float64
++				mx := 0.
++				for _, v := range ts {
++					for _, p := range []Vec{v.a, v.b, v.c, v.center} {
++						d := other.distance(p)
++						es = append(es, d)
++						mx = max(mx, d)
++					}
++				}
++				sort.Float64s(es)
++				return es[int(.95*float64(len(es)-1))], mx
++			}
++			f, fm := stats(ref.t, tt)
++			r, rm := stats(tt.t, ref)
++			name := fmt.Sprintf("group-%s-bound-%.3f", tc.g, err)
++			file, e := os.Create(filepath.Join(out, name+".stl"))
++			if e != nil {
++				t.Fatal(e)
++			}
++			if e = WriteSTL(file, m); e != nil {
++				t.Fatal(e)
++			}
++			file.Close()
++			v := Validate(raw, nil, m)
++			j, _ := json.Marshal(map[string]any{"group": tc.g, "target": tc.target, "triangles": m.Triangles, "boundary": err, "p95": f, "reverse": r, "maximum": math.Max(fm, rm), "valid": v.Passed, "ms": float64(time.Since(start)) / 1e6})
++			fmt.Println("PARENT_BOUNDED_QEM", string(j))
 +		}
 +	}
 +}

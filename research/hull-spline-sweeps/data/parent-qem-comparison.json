@@ -1,0 +1,218 @@
+[
+  {
+    "group": "2",
+    "handles": {
+      "Triangles": 99,
+      "ForwardP95": 0.012143826628756172,
+      "ReverseP95": 0.008177730594033965,
+      "MaxError": 0.01914877852394972
+    },
+    "qem": {
+      "Triangles": 194,
+      "ForwardP95": 0.00863848289947607,
+      "ReverseP95": 0.004953729203254006,
+      "MaxError": 0.013161126062747358
+    },
+    "source": 1130,
+    "tolerance": ".02",
+    "run": "metrics.log"
+  },
+  {
+    "group": "3",
+    "handles": {
+      "Triangles": 1541,
+      "ForwardP95": 0.02672897070522745,
+      "ReverseP95": 0.026687171414112282,
+      "MaxError": 0.0594320514526471
+    },
+    "qem": {
+      "Triangles": 1541,
+      "ForwardP95": 0.0019992713782255116,
+      "ReverseP95": 0.0022169716252512,
+      "MaxError": 0.0035477947989548094
+    },
+    "source": 6957,
+    "tolerance": ".02",
+    "run": "metrics.log"
+  },
+  {
+    "group": "11",
+    "handles": {
+      "Triangles": 88,
+      "ForwardP95": 0.011796226032068754,
+      "ReverseP95": 0.008543836134900073,
+      "MaxError": 0.01822324967344169
+    },
+    "qem": {
+      "Triangles": 181,
+      "ForwardP95": 0.007901402678802027,
+      "ReverseP95": 0.0027284030922016065,
+      "MaxError": 0.014138964441005323
+    },
+    "source": 1089,
+    "tolerance": ".02",
+    "run": "metrics.log"
+  },
+  {
+    "group": "17",
+    "handles": {
+      "Triangles": 981,
+      "ForwardP95": 0.027939851076856332,
+      "ReverseP95": 0.03232301127811107,
+      "MaxError": 0.06308986329603573
+    },
+    "qem": {
+      "Triangles": 981,
+      "ForwardP95": 0.004779378563051131,
+      "ReverseP95": 0.004891011372442422,
+      "MaxError": 0.008582268516719099
+    },
+    "source": 6921,
+    "tolerance": ".02",
+    "run": "metrics.log"
+  },
+  {
+    "group": "2",
+    "handles": {
+      "Triangles": 77,
+      "ForwardP95": 0.022646690755141866,
+      "ReverseP95": 0.01178858310398503,
+      "MaxError": 0.034027873127702876
+    },
+    "qem": {
+      "Triangles": 194,
+      "ForwardP95": 0.00863848289947607,
+      "ReverseP95": 0.004953729203254006,
+      "MaxError": 0.013161126062747358
+    },
+    "source": 1130,
+    "tolerance": ".04",
+    "run": "metrics.log"
+  },
+  {
+    "group": "3",
+    "handles": {
+      "Triangles": 989,
+      "ForwardP95": 0.03442033647556024,
+      "ReverseP95": 0.032086039213164656,
+      "MaxError": 0.0594320514526471
+    },
+    "qem": {
+      "Triangles": 989,
+      "ForwardP95": 0.005111501979657204,
+      "ReverseP95": 0.005308383329892796,
+      "MaxError": 0.007607690503442041
+    },
+    "source": 6957,
+    "tolerance": ".04",
+    "run": "metrics.log"
+  },
+  {
+    "group": "11",
+    "handles": {
+      "Triangles": 62,
+      "ForwardP95": 0.02838692048956912,
+      "ReverseP95": 0.013871888473211181,
+      "MaxError": 0.03766716275403004
+    },
+    "qem": {
+      "Triangles": 181,
+      "ForwardP95": 0.007901402678802027,
+      "ReverseP95": 0.0027284030922016065,
+      "MaxError": 0.014138964441005323
+    },
+    "source": 1089,
+    "tolerance": ".04",
+    "run": "metrics.log"
+  },
+  {
+    "group": "17",
+    "handles": {
+      "Triangles": 677,
+      "ForwardP95": 0.03565572292877352,
+      "ReverseP95": 0.03485649404220007,
+      "MaxError": 0.06308986329603573
+    },
+    "qem": {
+      "Triangles": 775,
+      "ForwardP95": 0.012334415351440278,
+      "ReverseP95": 0.014086996961645096,
+      "MaxError": 0.020870887822734288
+    },
+    "source": 6921,
+    "tolerance": ".04",
+    "run": "metrics.log"
+  },
+  {
+    "group": "2",
+    "handles": {
+      "Triangles": 63,
+      "ForwardP95": 0.0452658437441604,
+      "ReverseP95": 0.012650574981103457,
+      "MaxError": 0.07940779018691918
+    },
+    "qem": {
+      "Triangles": 194,
+      "ForwardP95": 0.00863848289947607,
+      "ReverseP95": 0.004953729203254006,
+      "MaxError": 0.013161126062747358
+    },
+    "source": 1130,
+    "tolerance": ".08",
+    "run": "metrics.log"
+  },
+  {
+    "group": "3",
+    "handles": {
+      "Triangles": 573,
+      "ForwardP95": 0.05447194586660625,
+      "ReverseP95": 0.04386996967203035,
+      "MaxError": 0.08958564521191147
+    },
+    "qem": {
+      "Triangles": 813,
+      "ForwardP95": 0.010715140189408022,
+      "ReverseP95": 0.01249977480391565,
+      "MaxError": 0.01839641994274949
+    },
+    "source": 6957,
+    "tolerance": ".08",
+    "run": "metrics.log"
+  },
+  {
+    "group": "11",
+    "handles": {
+      "Triangles": 48,
+      "ForwardP95": 0.046301249621326625,
+      "ReverseP95": 0.023716439449163698,
+      "MaxError": 0.07642203106753036
+    },
+    "qem": {
+      "Triangles": 181,
+      "ForwardP95": 0.007901402678802027,
+      "ReverseP95": 0.0027284030922016065,
+      "MaxError": 0.014138964441005323
+    },
+    "source": 1089,
+    "tolerance": ".08",
+    "run": "metrics.log"
+  },
+  {
+    "group": "17",
+    "handles": {
+      "Triangles": 363,
+      "ForwardP95": 0.05899624184500457,
+      "ReverseP95": 0.04543062400022955,
+      "MaxError": 0.08882456414319329
+    },
+    "qem": {
+      "Triangles": 775,
+      "ForwardP95": 0.012334415351440278,
+      "ReverseP95": 0.014086996961645096,
+      "MaxError": 0.020870887822734288
+    },
+    "source": 6921,
+    "tolerance": ".08",
+    "run": "metrics.log"
+  }
+]
