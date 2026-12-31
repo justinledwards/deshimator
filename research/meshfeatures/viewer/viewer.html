@@ -27,7 +27,7 @@
 </div>
 <aside>
 <h2>Classification</h2><div id="summary"></div>
-<div class="tab" id="modes"><button>Features</button><button>Surfaces</button><button>Forest</button><button>Curvature</button></div>
+<div class="tab" id="modes"><button>Features</button><button>Surfaces</button><button>Forest</button><button>Curvature</button><button>Subtypes</button></div>
 <div class="row"><h3 id="heading">Region count</h3><button id="all">Show all</button></div>
 <div id="legend"></div>
 <div class="filter"><label><input id="isolate" type="checkbox">Isolate</label><label><input type="checkbox" id="edges">Sharp edges</label><label><input type="checkbox" id="points">Corners</label></div>
@@ -45,9 +45,9 @@
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const names=["plane","cylinder","cone","sphere","torus","freeform","chamfer","fillet","bore","blend","detail","unresolved","flat","ridge","trough","convex_cap","concave_bowl","saddle","other"];
-const colors=["#52b9b1","#537fee","#b480df","#e689cc","#bd653e","#8198ae","#db4974","#ff984b","#d65964","#efc65a","#3bb577","#3d4651","#bdcdd1","#eb9234","#3074c7","#e0464b","#21448c","#a05bc7","#6e6186"];
-const label=s=>s==="detail"?"Fine relief":s==="blend"?"Estimated blend":s[0].toUpperCase()+s.slice(1).replace("_"," ");
+const names=["plane","cylinder","cone","sphere","torus","freeform","chamfer","fillet","bore","blend","detail","unresolved","flat","ridge","trough","convex_cap","concave_bowl","saddle","other","analytic","near_planar","quadratic_elliptic","quadratic_hyperbolic","quadratic_parabolic","cubic","extruded_profile","ruled_loft","axisymmetric","blend_ribbon","transition_ribbon","stitch_ribbon","unresolved_freeform"];
+const colors=["#52b9b1","#537fee","#b480df","#e689cc","#bd653e","#8198ae","#db4974","#ff984b","#d65964","#efc65a","#3bb577","#3d4651","#bdcdd1","#eb9234","#3074c7","#e0464b","#21448c","#a05bc7","#6e6186","#7aa6b8","#46b89e","#2c8fd6","#c94c8a","#52a65b","#e87a2e","#7f63d1","#2fa3b8","#d6a328","#f0b84a","#df627a","#9e4f38","#586573"];
+const label=s=>s==="detail"?"Fine relief":s==="blend"?"Estimated blend":s[0].toUpperCase()+s.slice(1).replaceAll("_"," ");
 const count=n=>n.toLocaleString("en-US"), fmt=(n,d=3)=>Number(n.toFixed(d)).toString();
 async function start(){
  const data=Uint8Array.from(atob($("payload").textContent),c=>c.charCodeAt(0));
@@ -69,16 +69,20 @@ async function start(){
  if(!gl)throw Error("WebGL 2 is unavailable. You can still export the report.");
  const modelLabel=f=>!f.prediction?"unresolved":names.includes(f.prediction.label)?f.prediction.label:"other";
  const labels=regs.map(f=>[f.detail?"detail":f.feature||f.surface,f.surface,modelLabel(f)]);
- const coords=new Float32Array(ni*3),attrs=new Float32Array(ni*4),region=new Float32Array(ni);
+ const coords=new Float32Array(ni*3),attrs=new Float32Array(ni*4),subAttr=new Float32Array(ni),region=new Float32Array(ni);
  let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
- const counts=[{},{},{},{}];
+ const counts=[{},{},{},{},{}];
  for(const row of labels)row.forEach((c,i)=>counts[i][c]=(counts[i][c]||0)+1);
+ const stNames=r.subtypeNames||[];
  for(let i=0;i<total;i++){
   const id=r.faceRegion[i],s=r.curvature[i].shape;
+  const st=(r.faceSubtype&&stNames[r.faceSubtype[i]])||(id>=0&&regs[id].surface==="freeform"?"unresolved_freeform":id>=0?"analytic":"unresolved");
   counts[3][s]=(counts[3][s]||0)+1;
+  counts[4][st]=(counts[4][st]||0)+1;
   const attr=[...(labels[id]||["unresolved","unresolved","unresolved"]),s].map(c=>names.indexOf(c));
+  const stIdx=Math.max(0,names.indexOf(st));
   for(let j=3*i;j<3*i+3;j++){
-   attrs.set(attr,j*4);region[j]=id;
+   attrs.set(attr,j*4);subAttr[j]=stIdx;region[j]=id;
    for(let k=0;k<3;k++){
     let x=coords[3*j+k]=pos[3*idx[j]+k];lo[k]=Math.min(lo[k],x);hi[k]=Math.max(hi[k],x);
    }
@@ -97,6 +101,7 @@ async function start(){
  layout(location=0) in vec3 vertex;
  layout(location=1) in vec4 category;
  layout(location=2) in float region;
+ layout(location=3) in float subtype;
  uniform vec3 center,scale;
  uniform vec2 pan;
  uniform mat3 view;
@@ -105,7 +110,7 @@ async function start(){
  flat out int cat,face,id;
  void main(){
   point=view*(vertex-center);
-  cat=int(category[mode]);id=int(region);
+  cat=mode==4?int(subtype):int(category[mode]);id=int(region);
   face=gl_VertexID/3+1;
   gl_Position=vec4(point*scale+vec3(pan,pass>1?-.00004:0.),1.);
   gl_PointSize=7.;
@@ -115,7 +120,7 @@ async function start(){
  precision highp int;
  flat in int cat,face,id;
  in vec3 point;
- uniform vec3 palette[19];
+ uniform vec3 palette[32];
  uniform int selected,filterID,pass,solo;
  out vec4 frag;
  void main(){
@@ -147,7 +152,7 @@ async function start(){
   gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0);
  }
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
- attr(0,3,coords);attr(1,4,attrs);attr(2,1,region);
+ attr(0,3,coords);attr(1,4,attrs);attr(2,1,region);attr(3,1,subAttr);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,lines,gl.STATIC_DRAW);
  const dotVAO=gl.createVertexArray();gl.bindVertexArray(dotVAO);
  attr(0,3,dots);attr(2,1,dotKinds);
@@ -246,12 +251,13 @@ async function start(){
  }
  function panel(){
   [...$("modes").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===mode));
-  $("heading").textContent=mode===3?"Triangle count":"Region count";
+  $("heading").textContent=mode>=3?"Triangle count":"Region count";
   $("modeNote").textContent=[
    "Fine relief includes lettering and rims. Switch to Surfaces to see the underlying geometry.",
    "Surface fits use the original vertices. Freeform regions have no accepted analytic fit.",
    "Raw random forest predictions. The vote shows how many trees agree. Unresolved regions are skipped.",
-   "Signed principal curvature at each face. Convex bending is positive with outward normals."
+   "Signed principal curvature at each face. Convex bending is positive with outward normals.",
+   "Per-face freeform surface subtypes ranked by held-out 80/20 area-weighted residuals."
   ][mode];
   $("legend").replaceChildren();
   for(const [i,key] of names.entries()){
@@ -286,8 +292,14 @@ async function start(){
   if(f.localRadius)stat(el,"Estimated radius",fmt(f.localRadius)+" "+units);
   if(f.width)stat(el,f.detail?"Relief depth":"Width",fmt(f.width,4)+" "+units);
   if(f.prediction)stat(el,"Forest",label(f.prediction.label||"other")+" · "+fmt(f.prediction.vote*100,1)+"% vote");
+  if(f.subtype){
+   stat(el,"Subtype",label(f.subtype.kind)+" ("+fmt(f.subtype.confidence*100,0)+"%)");
+   if(f.subtype.winner&&f.subtype.winner.heldOutP95>0)stat(el,"Held-out P95",fmt(f.subtype.winner.heldOutP95,5)+" "+units);
+   if(f.subtype.subpatches&&f.subtype.subpatches.length)stat(el,"Subpatches",count(f.subtype.subpatches.length));
+  }
   if(tri>=0){
    const cur=r.curvature[tri];stat(el,"Face "+count(tri),label(cur.shape));
+   if(r.faceSubtype&&stNames[r.faceSubtype[tri]])stat(el,"Face subtype",label(stNames[r.faceSubtype[tri]]));
    if(cur.shape!=="unresolved")stat(el,"Curvature",fmt(cur.min,4)+", "+fmt(cur.max,4)+" / "+units);
   }
   if(f.supports)for(const id of f.supports)text($("links"),"button","Support #"+id).onclick=()=>choose(id);

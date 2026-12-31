@@ -129,9 +129,13 @@ func (m *mesh) chamfer(r *Region, a, b contact) bool {
 
 func (m *mesh) blend(r *Region, a, b contact) bool {
 	limit := 13.
-	// Strong model evidence allows slightly coarser tangent sampling.
-	// Both contacts and a supported geometric fit are still required.
+	// Strong model or strip-pattern evidence allows slightly coarser tangent
+	// sampling. Both contacts and a supported geometric fit are still required.
 	if r.Prediction != nil && r.Prediction.Label == "fillet" && r.Prediction.Vote >= .65 {
+		limit = 18
+	} else if !m.Options.DisablePatternEvidence && r.Pattern != nil &&
+		r.Pattern.OrientationCoherence >= .72 && r.Pattern.BoundaryContrast >= .45 &&
+		(r.Pattern.Arrangement == "structured_strip" || r.Pattern.Arrangement == "periodic_band") {
 		limit = 18
 	}
 	if max(a.turn, b.turn) > limit {
@@ -194,28 +198,66 @@ func (m *mesh) describe() {
 		}
 		if r.Surface == "cylinder" && r.Model.Sweep == 360 && r.Model.Inward {
 			r.Feature = "bore"
+			continue
 		}
+		type cand struct {
+			feature string
+			width   float64
+			a, b    int
+			score   float64
+		}
+		var best *cand
 		for k, a := range border.contacts {
-			if r.Feature != "" || a.length < .08*border.length {
+			if a.length < .08*border.length {
 				break
 			}
 			for _, b := range border.contacts[k+1:] {
 				if b.length < .045*border.length || b.length < .12*a.length {
 					break
 				}
+				oldW := r.Width
+				feat := ""
 				if m.chamfer(r, a, b) {
-					r.Feature = "chamfer"
+					feat = "chamfer"
 				} else if m.blend(r, a, b) {
-					r.Feature = "fillet"
+					feat = "fillet"
 					if r.Surface == "freeform" {
-						r.Feature = "blend"
+						feat = "blend"
 					}
 				} else {
+					r.Width = oldW
 					continue
 				}
-				r.Supports = []int{a.id, b.id}
+				w := r.Width
+				r.Width = oldW
+				if m.Options.DisablePatternEvidence {
+					r.Feature = feat
+					r.Width = w
+					r.Supports = []int{a.id, b.id}
+					best = nil
+					break
+				}
+				// Rank competing support pairs by contact length and down-rank
+				// narrow stitch-band neighbors in favor of primary parent surfaces.
+				score := (a.length + b.length) / max(1e-9, border.length)
+				if pa := m.Regions[a.id].Pattern; pa != nil {
+					score *= 1 - 0.5*pa.StitchScore
+				}
+				if pb := m.Regions[b.id].Pattern; pb != nil {
+					score *= 1 - 0.5*pb.StitchScore
+				}
+				if best == nil || score > best.score {
+					best = &cand{feature: feat, width: w, a: a.id, b: b.id, score: score}
+				}
+			}
+			if r.Feature != "" {
 				break
 			}
+		}
+		if r.Feature == "" && best != nil {
+			r.Feature = best.feature
+			r.Width = best.width
+			r.Supports = []int{best.a, best.b}
 		}
 	}
 }

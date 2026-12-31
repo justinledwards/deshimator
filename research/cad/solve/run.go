@@ -22,6 +22,7 @@ type Component struct {
 	Part                        ir.Part
 	DetectedRegions, Primitives int
 	Detection                   map[string]int          `json:",omitempty"`
+	Patterns                    *PatternDiagnostic      `json:",omitempty"`
 	Pattern                     *PatternEvidence        `json:",omitempty"`
 	Shell                       *ShellEvidence          `json:",omitempty"`
 	Source                      *audit.SelfReport       `json:",omitempty"`
@@ -299,6 +300,7 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 				c.regions = p.report
 				c.DetectedRegions = len(p.report.Regions)
 				c.Primitives = len(p.probe.Regions)
+				c.Patterns = summarizePatterns(p.report)
 			}
 			if err != nil {
 				cg = blank()

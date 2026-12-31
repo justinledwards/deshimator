@@ -11,7 +11,7 @@ func (m *mesh) segment() {
 	// this *before* growing planes keeps a faceted cylinder in one piece.
 	m.components(func(ids []int) {
 		p := m.patch(ids)
-		if kind, model := p.fit(); model != nil {
+		if kind, model := p.fit(); model != nil && (m.Options.DisablePatternEvidence || kind != "torus" || !m.hasStrongInternalSeam(ids)) {
 			m.assign(ids, kind, model)
 		} else if len(ids) >= 3 {
 			m.trimmedCylinder(p)
@@ -19,11 +19,17 @@ func (m *mesh) segment() {
 			m.densePlanes(ids)
 		}
 	})
+	if !m.Options.DisablePatternEvidence {
+		m.recoverStripSurfaces()
+	}
 	m.components(func(ids []int) {
-		if kind, model := m.patch(ids).fit(); model != nil {
+		if kind, model := m.patch(ids).fit(); model != nil && (m.Options.DisablePatternEvidence || kind != "torus" || !m.hasStrongInternalSeam(ids)) {
 			m.assign(ids, kind, model)
 		} else if len(ids) >= 16 {
 			m.rounds(ids)
+			if !m.Options.DisablePatternEvidence {
+				m.patternRounds(ids)
+			}
 		}
 	})
 	m.components(func(ids []int) {
@@ -32,6 +38,9 @@ func (m *mesh) segment() {
 		}
 	})
 	m.splitBlends()
+	if !m.Options.DisablePatternEvidence {
+		m.splitMixedFreeform()
+	}
 	m.consolidate()
 }
 

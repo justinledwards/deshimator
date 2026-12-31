@@ -12,6 +12,9 @@ import (
 type Options struct {
 	// KeepDescriptors includes the ordered classifier inputs in the report.
 	KeepDescriptors bool `json:"keepDescriptors,omitempty"`
+	// DisablePatternEvidence turns off pattern-guided split/merge/ranking for
+	// geometry-only baseline comparison while still recording pattern diagnostics.
+	DisablePatternEvidence bool `json:"disablePatternEvidence,omitempty"`
 	// Distance in source units. Zero uses 0.003% of the bounding box diagonal.
 	Tolerance float64 `json:"tolerance"`
 	// SharpAngle in degrees. Zero uses 32.
@@ -56,7 +59,9 @@ type Region struct {
 	Width      float64            `json:"width,omitempty"`
 	Detail     bool               `json:"detail,omitempty"`
 	// LocalRadius is a curvature estimate for a non-analytic blend.
-	LocalRadius float64 `json:"localRadius,omitempty"`
+	LocalRadius float64          `json:"localRadius,omitempty"`
+	Pattern     *TrianglePattern `json:"pattern,omitempty"`
+	Subtype     *SurfaceSubtype  `json:"subtype,omitempty"`
 }
 
 // Edge identifies a source triangle and the side from corner Side to
@@ -84,8 +89,13 @@ type Report struct {
 	Regions         []Region    `json:"regions"`
 	// FaceRegion[i] indexes Regions for index[3*i:3*i+3], or -1 for
 	// a degenerate or repeated face.
-	FaceRegion []int  `json:"faceRegion"`
-	Edges      []Edge `json:"edges"`
+	FaceRegion   []int         `json:"faceRegion"`
+	Edges        []Edge        `json:"edges"`
+	Seams        []RegionSeam  `json:"seams,omitempty"`
+	PatternStats *PatternStats `json:"patternStats,omitempty"`
+	SubtypeNames []string      `json:"subtypeNames,omitempty"`
+	FaceSubtype  []int         `json:"faceSubtype,omitempty"`
+	SubtypeStats *SubtypeStats `json:"subtypeStats,omitempty"`
 }
 
 type face struct {
@@ -99,6 +109,12 @@ type mesh struct {
 	*Report
 	p              []Vec
 	f              []face
+	fpat           []facePat
+	vdeg           []int
+	medArea        float64
+	medEdge        float64
+	stripRecovered int
+	patternSplits  int
 	size, sharpCos float64
 	// Scratch storage for overlapping growth trials.
 	stamp []int
@@ -139,12 +155,15 @@ func analyze(position []float64, index []int, opts Options, schema []string, pre
 	if err != nil {
 		return nil, err
 	}
+	m.initFacePatterns()
 	m.segment()
 	m.curvatureMap()
+	m.analyzePatterns()
 	if err := m.predict(predict); err != nil {
 		return nil, err
 	}
 	m.describe()
+	m.classifyFreeformSubtypes()
 	return m.Report, nil
 }
 

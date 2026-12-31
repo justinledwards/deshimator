@@ -51,4 +51,15 @@ func TestReportBytes(t *testing.T) {
 	if !bytes.Equal(got, want.Bytes()) {
 		t.Fatal("embedded report differs from the Go export")
 	}
+	if !strings.Contains(html.String(), "<button>Subtypes</button>") {
+		t.Fatal("viewer HTML missing Subtypes mode tab")
+	}
+	for _, st := range meshfeatures.SubtypeNames() {
+		if !strings.Contains(html.String(), `"`+st+`"`) {
+			t.Fatalf("viewer HTML palette missing subtype %q", st)
+		}
+	}
+	if len(r.SubtypeNames) == 0 || len(r.FaceSubtype) != len(idx)/3 {
+		t.Fatalf("unexpected subtype payload: names=%d faceSubtype=%d", len(r.SubtypeNames), len(r.FaceSubtype))
+	}
 }

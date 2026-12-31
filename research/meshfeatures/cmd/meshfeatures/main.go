@@ -32,6 +32,7 @@ func run() error {
 	units := flag.String("units", "units", "display units, e.g. mm (no rescaling)")
 	weights := flag.String("model", "", "custom forest JSON or .mfc (default uses embedded compact model)")
 	flag.BoolVar(&opts.KeepDescriptors, "descriptors", false, "include model input vectors in JSON")
+	flag.BoolVar(&opts.DisablePatternEvidence, "no-pattern", false, "disable triangle-pattern split/merge/ranking (geometry-only baseline)")
 	flag.Float64Var(&opts.Tolerance, "tol", 0, "maximum vertex residual in input units (0 = automatic)")
 	flag.Float64Var(&opts.SharpAngle, "sharp", 0, "crease angle in degrees (0 = 32)")
 	flag.Float64Var(&opts.ReliefDepth, "relief", 0, "fine-detail depth in input units (0 = automatic)")
@@ -196,4 +197,30 @@ func summary(w io.Writer, r *meshfeatures.Report) {
 		edges[e.Kind]++
 	}
 	fmt.Fprintf(w, "Region tags %v\nEdges %v\n", roles, edges)
+	if ps := r.PatternStats; ps != nil {
+		g0, g1, shiftSeams := 0, 0, 0
+		for _, s := range r.Seams {
+			if s.Continuity == "G0_crease" {
+				g0++
+			} else {
+				g1++
+			}
+			if s.PatternShiftFraction >= 0.35 || s.AreaRatio >= 2.2 || s.AspectRatioJump >= 2.0 {
+				shiftSeams++
+			}
+		}
+		fmt.Fprintf(w, "Pattern evidence enabled=%t stripRecovered=%d patternSplits=%d stitchBands=%d arrangements=%v seams(G0=%d G1=%d patternShift=%d)\n",
+			ps.Enabled, ps.StripRecoveredRegions, ps.PatternSplitRegions, ps.StitchBandRegions, ps.ArrangementCounts, g0, g1, shiftSeams)
+	}
+	if ss := r.SubtypeStats; ss != nil && ss.FreeformArea > 0 {
+		fmt.Fprintf(w, "Freeform subtypes: %.2f%% of freeform area classified (%d subpatches)\n", 100*ss.ClassifiedFreeformFrac, ss.SubpatchCount)
+		var stNames []string
+		for k := range ss.AreaFractionBySubtype {
+			stNames = append(stNames, k)
+		}
+		sort.Strings(stNames)
+		for _, k := range stNames {
+			fmt.Fprintf(w, "  %-22s %6.2f%% of freeform (%6.2f%% of mesh)\n", k, 100*ss.AreaFractionBySubtype[k], 100*ss.AreaBySubtype[k]/r.Area)
+		}
+	}
 }
