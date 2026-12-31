@@ -187,23 +187,42 @@ therefore reports it as a **candidate**, not verified. The audit also reports a
 source defect (one degenerate triangle on the body), so that audit can never
 mark this body verified even if the fit improves.
 
-Coarse body evidence from the 9-station graph:
+Coarse body evidence, both recorded presets:
 
-- 9 measured stations of 286 valid feature levels, 62-point simplified sections,
-  coarse simplification budget `0.3796`.
-- Geometric midpoint deviation up to `5.594`; 8 intervals exceed the coarse
-  target. Ignored 28 extra material islands on 11 levels and 66 interior holes
-  on 42 levels; 11 fragmented levels used a nearest single-island proxy.
-- Independent audit errors: source→output P95 `1.5076`, P99 `2.5529`,
-  max `4.0412`; output→source P95 `1.2690`, P99 `2.2418`, max `4.4297`.
-- Assembly verified area stays `0.28246`; candidate area fraction becomes
-  `1.0` because the body is now a valid candidate. All earlier verified cases
-  (spacer, gear, Trenchy wheels and section sweep) are unchanged.
+- The solver default is **17 measured stations** of 286 valid feature levels
+  (`defaultCoarseStations`). The compact **9-station** alternative is retained
+  through `solve.Options{CoarseStations: 9}` and the CLI flag
+  `-coarse-stations 9`. Both use 62-point simplified sections and the same
+  `0.3796` simplification budget. Both graphs flag the same omissions: 28
+  extra material islands on 11 levels, 66 interior holes on 42 levels and 11
+  fragmented levels using a nearest single-island proxy. Geometric midpoint
+  deviation reaches `5.594` for 9 stations (8 intervals over target) and
+  `5.81` for 17 stations (16 intervals over target).
+- Both outputs are single closed components with zero boundary, non-manifold,
+  degenerate or crossing defects and Euler 2. The independent audit reports
+  both as **candidates**: the source has one degenerate triangle, so this
+  audit can never mark the body verified.
+- The 17-station variant was briefly reverted on visual-quality grounds and
+  then restored: fidelity progress must not be discarded solely for
+  tessellation density. Both alternatives are compared and kept; the selection
+  below uses topology, bidirectional/global/local/peak error and volume, plus
+  the QA renderer, not mesh size alone.
 
-A 17-station variant of the same global sweep reduced P95 to about `0.95` but
-was reverted: it is still a large global sweep and Justin's visual review says
-the result remains folded and does not meet quality. Density of a single
-whole-body sweep is not the right axis.
+| Metric | 9-station compact | 17-station default |
+|---|---:|---:|
+| output triangles | 721,448 | 1,132,946 |
+| topology | 1 closed component, 0 boundary/non-manifold/degenerate/crossings, Euler 2 | same |
+| source→output P95 / P99 / max | 1.5076 / 2.5529 / 4.0412 | 0.9544 / 2.2008 / 4.2088 |
+| output→source P95 / P99 / max | 1.2690 / 2.2418 / 4.4297 | 0.9815 / 2.0934 / 4.4360 |
+| local worst P95 | 3.5239 | 3.7296 |
+| volume delta / relative | +597.74 / +1.814% | +722.01 / +2.191% |
+| QA centroid P95 / max | 1.520 / 3.153 | 0.9354 / 2.197 |
+| QA normal-deviation P95 | 74.3° | 77.5° |
+
+Both were independently built, audited and rendered. Assembly verified area
+stays `0.28246`; candidate area fraction is `1.0`. All earlier verified cases
+(spacer, gear, Trenchy wheels and section sweep) are unchanged under either
+preset.
 
 ### Visual QA renderer
 
@@ -226,7 +245,8 @@ and `clusters.json` (numeric residuals by measured region and spatial cell).
 Boundary and region labels come from generic `meshfeatures` analysis; no model
 names or coordinates are used.
 
-Coarse body visual/numeric diagnosis (`qa-coarse4`):
+Coarse body visual/numeric diagnosis (`qa-coarse4`, 9 stations; `qa-coarse5b`,
+17 stations):
 
 - P95 `1.52`, P99 `2.23`, max `3.15` by centroid samples; normal P95 `74.3°`.
   The images, not the P95, show the real problem: the three-quarter body is
@@ -240,6 +260,11 @@ Coarse body visual/numeric diagnosis (`qa-coarse4`):
 - Spatial clusters point at the wheel-arch/end transitions around
   `x≈-0.7..15`, `y≈382..447`, and the shell around `z≈64..98`; these are the
   locations for local patch frames and guide curves, not another global sweep.
+- The 17-station QA pass (`qa-coarse5b`) lowers centroid P95 to `0.9354` and
+  max to `2.197`; the largest freeform share falls (region 688 16.5%, 695
+  10.9%) while the relatively unresolved cylinders `554`/`557` now dominate at
+  ~7.9%/6.7% each. Its views remain visibly folded. The improvement is real and
+  preserved, but visual quality still requires local patch geometry.
 
 Next reconstruction direction: per-patch local frames from measured connected
 regions, face normals, curvature/flow directions and boundary trajectories
@@ -250,3 +275,23 @@ slopes, then extend/intersect/trim/blend. Neon's pattern-aware detector
 facet planes (588→448), finds 23 cylinders and two fillets (R≈0.821), and
 reports the largest freeform region as 98.6% uniform quad-grid, i.e. pattern
 shifts cannot segment it — local curvature/flow guides are required.
+
+### Local patch frames (in progress)
+
+`research/cad/solve/patch.go` adds measured per-region frame candidates from
+the area-weighted connected-triangle normal, normal-variation principal
+directions, in-plane extent and boundary trajectory, plus a straight-plane
+station grid with held-out sample error. `TestLocalPatchFrameEvidence`
+(gated by `CADIR_CASE`) runs it on the largest regions and reports:
+
+- Planar region `532` and freeform `687` produce single-chart 9×9 grids with
+  held-out P95 `0.0268` and `0.0645`.
+- The largest freeform regions `688`, `695`, `714` and planar `131` do **not**
+  form a single straight-plane chart: their sections split into 4–28 chain
+  endpoints. This confirms that the largest shells need multi-chart splitting
+  or intrinsic curvature/flow-line coordinates before they can become native
+  local patch solids.
+
+No reconstruction default changes from this work yet; the two coarse presets
+remain the valid candidates while local chart splitting and guide curves are
+built.

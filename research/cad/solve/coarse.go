@@ -9,6 +9,11 @@ import (
 	ir "deshimator/research/cadir"
 )
 
+// defaultCoarseStations is the recorded fidelity baseline for the coarse
+// whole-body fallback. The compact 9-station alternative is preserved through
+// the generic Options.CoarseStations budget.
+const defaultCoarseStations = 17
+
 type coarseLevel struct {
 	level   float64
 	hull    []V
@@ -50,7 +55,10 @@ func (p *part) coarseHullLoft() (ir.Graph, error) {
 	u, v := basis(ax.direction)
 	coarseTol := p.scale * 5e-3
 	simplifyTol := coarseTol
-	const stationCount = 9
+	stationCount := p.coarseStations
+	if stationCount < 2 {
+		stationCount = defaultCoarseStations
+	}
 
 	var levels []coarseLevel
 	failed := 0

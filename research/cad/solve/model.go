@@ -113,6 +113,9 @@ type part struct {
 	polar       *PatternEvidence
 	shell       *ShellEvidence
 	ops         map[string]int
+	// coarseStations is the measured-station budget for the coarse
+	// whole-body fallback. Zero uses the default fidelity baseline.
+	coarseStations int
 }
 type builder struct {
 	*part

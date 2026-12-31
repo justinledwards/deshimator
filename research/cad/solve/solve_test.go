@@ -629,3 +629,60 @@ func TestRegionFrameEvidence(t *testing.T) {
 		t.Log(line)
 	}
 }
+
+// TestLocalPatchFrameEvidence exercises local measured chart selection on the
+// largest coherent regions. It reports held-out grid error and makes no native
+// claim; the solver route uses choosePatchGrid only through its own checks.
+func TestLocalPatchFrameEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect local patch frames")
+	}
+	top := 8
+	if v := os.Getenv("CADIR_PATCH_TOP"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			top = n
+		}
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	order := make([]int, len(p.report.Regions))
+	for i := range order {
+		order[i] = i
+	}
+	sort.SliceStable(order, func(i, j int) bool {
+		a, b := p.report.Regions[order[i]], p.report.Regions[order[j]]
+		if a.Area != b.Area {
+			return a.Area > b.Area
+		}
+		return a.ID < b.ID
+	})
+	n := 0
+	for _, id := range order {
+		if n >= top {
+			break
+		}
+		r, err := patchRegionEvidence(&p, id)
+		if err != nil {
+			t.Logf("region %d: %v", id, err)
+			n++
+			continue
+		}
+		g, rr, err := choosePatchGrid(&p, id, 9, 9)
+		if err != nil {
+			t.Logf("region %d %s area %.2f coherence %.3f: NO CHART: %v", id, p.report.Regions[id].Surface, r.area, r.coherence, err)
+			n++
+			continue
+		}
+		t.Logf("region %d %s area %.2f coherence %.3f %s grid %dx%d cover %.2f holdoutP95 %.4g max %.4g", id, p.report.Regions[id].Surface, rr.area, rr.coherence, g.frame.label, len(g.rows), g.cols, g.coverage, g.holdoutP95, g.holdoutMax)
+		n++
+	}
+}

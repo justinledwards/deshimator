@@ -38,12 +38,13 @@ func run(args []string) error {
 	in := f.String("in", "", "input graph or original STL for discover")
 	modules := f.String("modules", os.Getenv("CADIR_BREPJS_NODE_MODULES"), "directory containing pinned brepjs and occt-wasm")
 	out := f.String("out", "", "output path (must not exist)")
+	coarseStations := f.Int("coarse-stations", 17, "measured stations for the coarse whole-body fallback (9 is the recorded compact alternative)")
 	if err := f.Parse(args[1:]); err != nil {
 		return err
 	}
 	a := brepjs.Adapter{}
 	if args[0] == "discover" || args[0] == "replay" {
-		report, e := solve.Run(context.Background(), args[0], *in, *out, *modules)
+		report, e := solve.RunWithOptions(context.Background(), args[0], *in, *out, *modules, solve.Options{CoarseStations: *coarseStations})
 		if e != nil {
 			return e
 		}
