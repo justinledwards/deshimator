@@ -524,7 +524,7 @@ func TestFreeformSubtypeSyntheticSuite(t *testing.T) {
 		case "ruled_loft":
 			return buildHeightSheet("ruled_loft", "ruled_loft", halfSpan, baseZ, nx, ny, func(u, v float64) float64 {
 				ur, vr := rotUV(u, v, 27)
-				return 2.2 * ((ur*ur*ur - 0.45*ur) + vr*(0.85*ur*ur*ur - 0.6*ur*ur + 0.5*ur + 0.2))
+				return 2.2 * ((ur*ur*ur - 0.45*ur) + vr*(0.85*ur*ur*ur-0.6*ur*ur+0.5*ur+0.2))
 			}, irregular, seed)
 		case "cubic":
 			return buildHeightSheet("cubic", "cubic", halfSpan, baseZ, nx, ny, func(u, v float64) float64 {
@@ -769,4 +769,158 @@ func TestPublicFixturesSubtypeBenchmark(t *testing.T) {
 			}
 		}
 	}
+}
+
+// TestFreeformSubtypeRigidInvariance checks that discovery is coordinate
+// invariant: a rigid rotation plus uniform scale, translation, vertex/triangle
+// shuffle and corner rotation must return the same subtype distribution,
+// subpatch count, top fitted chart families, held-out residuals and relative
+// chart-frame geometry. No global axis is assumed by the detector.
+func TestFreeformSubtypeRigidInvariance(t *testing.T) {
+	const halfSpan = 20.0
+	cases := []subtypeLabeledMesh{
+		buildHeightSheet("quadratic_elliptic", "quadratic_elliptic", halfSpan, -12, 22, 22, func(u, v float64) float64 {
+			return 2.8 * (u*u + 0.62*v*v)
+		}, false, 111),
+		buildHeightSheet("quadratic_parabolic", "quadratic_parabolic", halfSpan, -12, 22, 22, func(u, v float64) float64 {
+			return 2.8 * u * u
+		}, false, 112),
+		buildHeightSheet("extruded_profile", "extruded_profile", halfSpan, -12, 22, 22, func(u, v float64) float64 {
+			return 3.4 * (u*u*u + 0.25*u*u - 0.55*u)
+		}, false, 113),
+		buildHeightSheet("ruled_loft", "ruled_loft", halfSpan, -12, 22, 22, func(u, v float64) float64 {
+			return 2.2 * ((u*u*u - 0.45*u) + v*(0.85*u*u*u-0.6*u*u+0.5*u+0.2))
+		}, false, 114),
+		buildHeightSheet("cubic", "cubic", halfSpan, -12, 22, 22, func(u, v float64) float64 {
+			return 2.2 * (0.9*u*u*u + 0.7*u*u*v - 0.5*u*v*v + 0.65*v*v*v + 0.25*u*u)
+		}, false, 115),
+		buildRevolvedSolid("axisymmetric", 44, 22, 30.0, func(t float64) float64 {
+			return 13.0 + 1.4*t - 3.6*t*t + 0.7*t*t*t
+		}, false, 116),
+	}
+	type chartSig struct {
+		kind string
+		area float64
+		rel  float64
+	}
+	collect := func(r *Report) []chartSig {
+		var out []chartSig
+		for _, reg := range r.Regions {
+			if reg.Subtype == nil || len(reg.Subtype.Subpatches) != 0 || reg.Subtype.Winner == nil {
+				continue
+			}
+			w := reg.Subtype.Winner
+			out = append(out, chartSig{w.Kind, reg.Area / r.Area, w.RelHeldOutP95})
+		}
+		sort.SliceStable(out, func(i, j int) bool { return out[i].area > out[j].area })
+		if len(out) > 5 {
+			out = out[:5]
+		}
+		return out
+	}
+	for i, lm := range cases {
+		t.Run(lm.name, func(t *testing.T) {
+			x := transformSubtypeLabeled(lm, 20261231+int64(i))
+			r1, err := Analyze(lm.pos, lm.idx, Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			r2, err := Analyze(x.pos, x.idx, Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			st1, st2 := r1.SubtypeStats, r2.SubtypeStats
+			if st1 == nil || st2 == nil {
+				t.Fatal("missing subtype stats")
+			}
+			if d := math.Abs(st1.ClassifiedFreeformFrac - st2.ClassifiedFreeformFrac); d > 0.02 {
+				t.Errorf("classified freeform fraction differs by %.3f under rigid transform", d)
+			}
+			if d := st1.SubpatchCount - st2.SubpatchCount; d < -1 || d > 1 {
+				t.Errorf("subpatch count differs under rigid transform: %d vs %d", st1.SubpatchCount, st2.SubpatchCount)
+			}
+			for k, v := range st1.AreaFractionBySubtype {
+				if d := math.Abs(v - st2.AreaFractionBySubtype[k]); d > 0.03 {
+					t.Errorf("subtype area fraction %s differs by %.3f under rigid transform", k, d)
+				}
+			}
+			c1, c2 := collect(r1), collect(r2)
+			if len(c1) != len(c2) {
+				t.Fatalf("top-chart count differs under rigid transform: %d vs %d", len(c1), len(c2))
+			}
+			for k := range c1 {
+				if c1[k].kind != c2[k].kind {
+					t.Errorf("top chart %d kind differs under rigid transform: %s vs %s", k, c1[k].kind, c2[k].kind)
+				}
+				if d := math.Abs(c1[k].area-c2[k].area) / max(1e-12, c1[k].area); d > 0.05 {
+					t.Errorf("top chart %d area differs by %.3f under rigid transform", k, d)
+				}
+				tol := max(2e-3, 0.25*c1[k].rel)
+				if d := math.Abs(c1[k].rel - c2[k].rel); d > tol {
+					t.Errorf("top chart %d held-out P95 relative differs by %.5f under rigid transform (%.5f vs %.5f)", k, d, c1[k].rel, c2[k].rel)
+				}
+			}
+			// Relative chart-frame geometry: the sorted multiset of absolute
+			// pairwise axis dot products and normalized chart scales must be
+			// identical after a rigid transform, regardless of axis labels.
+			frames := func(r *Report) (rel []float64, scales []float64) {
+				var fr []*LocalFrame
+				for _, reg := range r.Regions {
+					if reg.Subtype == nil || len(reg.Subtype.Subpatches) != 0 {
+						continue
+					}
+					if f := subtypeFrameOf(reg.Subtype); f != nil {
+						fr = append(fr, f)
+					}
+					if len(fr) == 4 {
+						break
+					}
+				}
+				for a := 0; a < len(fr); a++ {
+					for b := a + 1; b < len(fr); b++ {
+						var dots []float64
+						for _, x := range []Vec{fr[a].U, fr[a].V, fr[a].N} {
+							for _, y := range []Vec{fr[b].U, fr[b].V, fr[b].N} {
+								dots = append(dots, math.Abs(x.dot(y)))
+							}
+						}
+						sort.Float64s(dots)
+						rel = append(rel, dots...)
+					}
+					scales = append(scales, fr[a].Scale/math.Sqrt(max(1e-12, r.Area)))
+				}
+				sort.Float64s(scales)
+				return rel, scales
+			}
+			rel1, sc1 := frames(r1)
+			rel2, sc2 := frames(r2)
+			if len(rel1) != len(rel2) {
+				t.Fatalf("frame relation count differs: %d vs %d", len(rel1), len(rel2))
+			}
+			for k := range rel1 {
+				if d := math.Abs(rel1[k] - rel2[k]); d > 0.02 {
+					t.Errorf("relative chart-frame axis dot %d differs by %.4f under rigid transform", k, d)
+				}
+			}
+			if len(sc1) == len(sc2) {
+				for k := range sc1 {
+					ratio := sc1[k] / max(1e-12, sc2[k])
+					if ratio < 0.98 || ratio > 1.02 {
+						t.Errorf("normalized chart scale %d differs: ratio %.4f", k, ratio)
+					}
+				}
+			}
+		})
+	}
+}
+
+// subtypeFrameOf returns the winning frame of a whole-region subtype.
+func subtypeFrameOf(st *SurfaceSubtype) *LocalFrame {
+	if st == nil {
+		return nil
+	}
+	if st.Winner != nil && st.Winner.Frame != nil {
+		return st.Winner.Frame
+	}
+	return st.Frame
 }

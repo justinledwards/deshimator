@@ -587,3 +587,89 @@ Exact replay of the one-chart frozen-subtype graph succeeded: all four parts
 replayed, the body remained valid, and the replayed body STL matched the
 original byte-for-byte (1,150,102 triangles, SHA-256
 `5eb13db07bc1f15a23c2288f17e55aa40f7b30edc66409cdc65fff2e1edceb04`).
+
+## Round 8: frozen subpatches, seam failure, and coordinate invariance (2026-12-31)
+
+### Frozen subpatch consumption and the two-chart attempt
+
+`subtypeCharts` now consumes `Region.Subtype.Subpatches` through the exposed
+`FaceIDs` and trims with `faceSetBoundaryLoops`; `subtypeChartResidual` uses the
+chart face set. Charts whose measured face-set boundary fails or has more than
+one outer loop are filtered before selection, so budgeted builds do not fail on
+an untrimmable chart. This removed the degree-4-boundary `600`-sub2 chart
+(105 -> 101 charts before the axis-probe change; 97 after it). The current chart
+order is `571` whole (`quadratic_elliptic`, 253.1), `600`-sub1 (`cubic`, 158.7),
+`572`-sub1 (`cubic`, 150.6), `573`-sub1 (`cubic`, 124.1), `600`-sub3
+(`cubic`, 110.9), `653` whole, `581`-sub4, `579`-sub1, `579`-sub2, and so on.
+All of `600`-sub1, `572`-sub1 and `600`-sub3 have simple projected loops
+(1 outer + holes); the trim-prism loop geometry is not self-intersecting.
+
+`-subtype-patches 1` still reproduces the earlier valid `571` candidate exactly
+(1,150,102 triangles, SHA-256
+`5eb13db07bc1f15a23c2288f17e55aa40f7b30edc66409cdc65fff2e1edceb04`).
+
+The two-chart attempt (`571` + `600`-sub1) is rejected: 106 degenerate faces,
+8 non-manifold edges, 2 duplicate faces, 7 pinched vertices, 4 winding errors,
+90 proper crossings and 790 illegal contacts. Applying `600`-sub1 alone
+reproduces the same failure (106 degenerate, 90 crossings, 790 illegal
+contacts), and its trimmed patch alone (772,658 triangles) is invalid with 5,137
+degenerate faces. The fault is therefore local to that chart's slab/trim, not
+accumulated seam error. `600`-sub1 is a narrow strip (projected v span
+0.36 x frame scale 17 = about 6.1 units), while the slab thickness is a fixed
+`0.08 x ExtentDiameter` = about 6.07 units; the offset surface is likely folding
+inside the strip and producing the degenerate trim. Deriving thickness from the
+measured local hull margin (and/or replacing the thick slab with an extended
+parent-surface intersection) is the next native step.
+
+A fuzzy Boolean union was tested and rejected: `fuseAll(..., {fuzzyValue:
+scale*5e-5})` returned a patch-only solid (40,642 triangles, volume -98.87%);
+all fuzzy code was reverted. Do not retry fuzzy booleans with this pinned kernel
+without first understanding that base-loss behaviour.
+
+### Coordinate-invariant local-axis discovery
+
+`research/meshfeatures/patchAxisProbeAngles` extends the intrinsic PCA-frame
+sweep for `extruded_profile` and `ruled_loft` with:
+
+- 18 evenly spaced section probes over 180 degrees;
+- the triangle-pattern principal axis (plus its perpendicular);
+- the dominant direction of face-normal variation (principal-curvature proxy,
+  plus perpendicular);
+- the principal measured boundary/guide-edge direction (doubled-angle mean,
+  plus perpendicular).
+
+All candidates are expressed in the fitted local frame and deduplicated modulo
+pi; no global axis is used. The 44-case synthetic subtype suite and the new
+`TestFreeformSubtypeRigidInvariance` pass. That regression compares subtype
+distributions, subpatch counts, top-chart kinds/areas/held-out residuals and
+relative chart-frame geometry through a rigid rotation, 2.37x uniform scale,
+translation, vertex/triangle/corner reordering.
+
+The gated `TestSubtypeCoordinateInvariance` (set `CADIR_CASE`) records a real
+remaining gap on whole bodies:
+
+- Trenchy, rotate-only: 777 -> 757 regions, 71 -> 59 subpatches, classified
+  freeform fraction 0.8831 -> 0.8641.
+- Trenchy, permute-only: 777 -> 776 regions, 71 -> 67 subpatches, classified
+  fraction 0.8831 -> 0.8369.
+- Trenchy, rotate+permute: similar drift.
+- Trenchy with pattern evidence disabled: 886 -> 864 regions. The drift
+  therefore originates before the pattern splitter (segmentation, curvature,
+  surface prediction or region description), not only in pattern evidence.
+- Benchy, rotate-only: 1417 -> 1428 regions, 14 -> 14 subpatches, classified
+  fraction 0.9874 -> 0.9909.
+
+By default the body test logs these as `KNOWN GAP` and passes; set
+`CADIR_INVARIANCE_STRICT=1` to make it fail. The synthetic regression is always
+strict. The next detector work is to find the rotation/order-dependent logic in
+segmentation and description (likely index/order tie-breaks, near-degenerate
+PCA sign/eigen swaps, or classifier descriptors that are not rigid invariant),
+because the current one-chart native patch cannot be claimed as a
+coordinate-invariant body reconstruction while discovery itself drifts.
+
+Full default test floor passed after these changes: `research/meshfeatures`
+(including the 44-case subtype suite and synthetic rigid invariance),
+`research/meshfeatures/viewer`, `cmd/cadgraph`, `research/cad/solve`,
+`research/cad/operations`, `research/cadir`, and `research/cadir/brepjs/v203318`.
+The gated Trenchy chart-sequence, loop-geometry, subpatch-evidence and
+coordinate-invariance tests pass in diagnostic mode.

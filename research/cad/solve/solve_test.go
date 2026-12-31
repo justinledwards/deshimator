@@ -3,6 +3,7 @@ package solve
 import (
 	"fmt"
 	"math"
+	"math/rand"
 	"os"
 	"sort"
 	"strconv"
@@ -823,4 +824,397 @@ func TestSubtypeChartEvidence(t *testing.T) {
 		}
 		t.Logf("region %d area %.1f %s cov %.2f conf %.3f heldP95 %.6g max %.6g normalAgree %.3f frameScale %.3g coefs %d residualP95 %.6g residualMax %.6g samples %d loops %v bbox %.2f,%.2f,%.2f..%.2f,%.2f,%.2f loopErr %v", c.region, c.area, c.kind, c.coverage, c.confidence, c.heldOutP95, c.maxError, c.normalAgreement, c.frame.Scale, len(c.winner.Coefficients), p95, mx, n, loopSizes, lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], lerr)
 	}
+}
+
+// TestSubtypeSubpatchEvidence reports the frozen subpatches of the largest
+// freeform regions, including their face membership, frames and winners.
+func TestSubtypeSubpatchEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect frozen subtype subpatches")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	order := make([]int, len(p.report.Regions))
+	for i := range order {
+		order[i] = i
+	}
+	sort.SliceStable(order, func(i, j int) bool {
+		a, b := p.report.Regions[order[i]], p.report.Regions[order[j]]
+		if a.Area != b.Area {
+			return a.Area > b.Area
+		}
+		return a.ID < b.ID
+	})
+	shown := 0
+	for _, id := range order {
+		reg := p.report.Regions[id]
+		if reg.Subtype == nil || len(reg.Subtype.Subpatches) == 0 {
+			continue
+		}
+		if shown >= 5 {
+			break
+		}
+		shown++
+		t.Logf("region %d area %.1f %s %s cov %.2f subpatches %d", id, reg.Area, reg.Surface, reg.Subtype.Kind, reg.Subtype.CoveredFrac, len(reg.Subtype.Subpatches))
+		subs := append([]mf.FreeformSubpatch(nil), reg.Subtype.Subpatches...)
+		sort.SliceStable(subs, func(i, j int) bool {
+			if subs[i].Area != subs[j].Area {
+				return subs[i].Area > subs[j].Area
+			}
+			return subs[i].ID < subs[j].ID
+		})
+		for k, sp := range subs {
+			if k >= 5 {
+				break
+			}
+			w := sp.Winner
+			cov := 0.
+			rel := 0.
+			na := 0.
+			coefs := 0
+			if w != nil {
+				cov = w.Confidence
+				rel = w.RelHeldOutP95
+				na = w.NormalAgreement
+				coefs = len(w.Coefficients)
+			}
+			t.Logf("  sub %d %s faces %d faceIDs %d area %.1f frac %.3f conf %.3f winner %.3f rel %.6f na %.3f coefs %d frame %v", sp.ID, sp.Kind, sp.Faces, len(sp.FaceIDs), sp.Area, sp.AreaFraction, sp.Confidence, cov, rel, na, coefs, sp.Frame != nil)
+		}
+	}
+}
+
+// TestSubtypePatchSequence inspects the combined whole-region/subpatch chart
+// order and verifies that the native graph still constructs for one and two
+// charts. It does not run the kernel.
+func TestSubtypePatchSequence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect the subtype chart sequence")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	charts := subtypeCharts(&p)
+	t.Logf("combined subtype charts: %d", len(charts))
+	for i, c := range charts {
+		if i >= 10 {
+			break
+		}
+		loops, lerr := faceSetBoundaryLoops(&p, c.faces)
+		t.Logf("chart %d region %d sub %d %s area %.1f conf %.3f heldP95 %.6g faces %d loops %d boundaryErr %v", i, c.region, c.subpatch, c.kind, c.area, c.confidence, c.heldOutP95, len(c.faces), len(loops), lerr)
+	}
+	for _, n := range []int{1, 2} {
+		p.subtypePatches = n
+		g, err := p.subtypePatchHullLoft()
+		if err != nil {
+			t.Logf("subtype patches %d graph build error: %v", n, err)
+			continue
+		}
+		t.Logf("subtype patches %d graph built: %d nodes, family %s", n, len(g.Nodes), g.Assembly.Parts[0].Family)
+	}
+}
+
+// TestSubtypeLoopGeometry reports planar validity of the measured face-set
+// boundary loops projected into the frozen chart frame.
+func TestSubtypeLoopGeometry(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect subtype loop geometry")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	charts := subtypeCharts(&p)
+	for i, c := range charts {
+		if i >= 4 {
+			break
+		}
+		loops, err := faceSetBoundaryLoops(&p, c.faces)
+		if err != nil {
+			t.Logf("chart %d region %d sub %d loop error %v", i, c.region, c.subpatch, err)
+			continue
+		}
+		U, Vv := frameVec(c.frame.U), frameVec(c.frame.V)
+		planar := func(l []V) []V {
+			out := make([]V, len(l))
+			for k, q := range l {
+				u, v, _ := subtypeFrameCoordinates(c.frame, q)
+				out[k] = V{u, v, 0}
+			}
+			return out
+		}
+		selfX := 0
+		for _, l := range loops {
+			pl := planar(l)
+			n := len(pl)
+			for a := 0; a < n && selfX == 0; a++ {
+				if segmentCross2D(pl[a], pl[(a+1)%n], pl[(a+2)%n], pl[(a+3)%n]) {
+					selfX++
+				}
+				for b := a + 2; b < n; b++ {
+					if b == (a+n-1)%n || (b+1)%n == a {
+						continue
+					}
+					if segmentCross2D(pl[a], pl[(a+1)%n], pl[b], pl[(b+1)%n]) {
+						selfX++
+					}
+				}
+			}
+		}
+		sizes := make([]int, len(loops))
+		areas := make([]float64, len(loops))
+		depth := make([]int, len(loops))
+		for li, l := range loops {
+			sizes[li] = len(l)
+			areas[li] = dot(loopAreaVec(planar(l)), frameVec(c.frame.N))
+			for lj := range loops {
+				if li != lj && polygonContains2D(loops[li][0], loops[lj], U, Vv) {
+					depth[li]++
+				}
+			}
+		}
+		ulo, uhi := math.Inf(1), math.Inf(-1)
+		vlo, vhi := math.Inf(1), math.Inf(-1)
+		for _, l := range loops {
+			for _, q := range l {
+				u, v, _ := subtypeFrameCoordinates(c.frame, q)
+				ulo, uhi = min(ulo, u), max(uhi, u)
+				vlo, vhi = min(vlo, v), max(vhi, v)
+			}
+		}
+		t.Logf("chart %d region %d sub %d %s loops %d sizes %v planarArea %v depth %v selfIntersections %d frameScale %.4g origin %v u %.5f..%.5f v %.5f..%.5f", i, c.region, c.subpatch, c.kind, len(loops), sizes, areas, depth, selfX, c.frame.Scale, frameVec(c.frame.Origin), ulo, uhi, vlo, vhi)
+	}
+}
+
+// segmentCross2D reports whether two planar segments cross properly.
+func segmentCross2D(a, b, c, d V) bool {
+	o := func(p, q, r V) float64 {
+		return (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])
+	}
+	ab_c, ab_d := o(a, b, c), o(a, b, d)
+	cd_a, cd_b := o(c, d, a), o(c, d, b)
+	return ((ab_c > 0 && ab_d < 0) || (ab_c < 0 && ab_d > 0)) &&
+		((cd_a > 0 && cd_b < 0) || (cd_a < 0 && cd_b > 0))
+}
+
+// applyBodyRigid applies a fixed non-axis rigid rotation and translation.
+func applyBodyRigid(pos []float64) []float64 {
+	ax, ay, az := 0.67, -1.13, 0.89
+	cx, sx := math.Cos(ax), math.Sin(ax)
+	cy, sy := math.Cos(ay), math.Sin(ay)
+	cz, sz := math.Cos(az), math.Sin(az)
+	out := make([]float64, len(pos))
+	for i := 0; i < len(pos); i += 3 {
+		v := mf.Vec{pos[i], pos[i+1], pos[i+2]}
+		y1, z1 := cx*v[1]-sx*v[2], sx*v[1]+cx*v[2]
+		x2, z2 := cy*v[0]+sy*z1, -sy*v[0]+cy*z1
+		out[i] = cz*x2 - sz*y1 + 41.5
+		out[i+1] = sz*x2 + cz*y1 - 28.2
+		out[i+2] = z2 + 17.9
+	}
+	return out
+}
+
+// TestSubtypeCoordinateInvariance checks whole-body subtype discovery under a
+// rigid rotation, a full input reordering, and both together. Set CADIR_CASE
+// to a body mesh. The body currently shows rotation/ordering drift, so drift
+// is recorded as a known gap unless CADIR_INVARIANCE_STRICT=1 asks for a hard
+// failure. The synthetic regression TestFreeformSubtypeRigidInvariance is
+// always strict.
+func TestSubtypeCoordinateInvariance(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to check whole-body subtype coordinate invariance")
+	}
+	strict := os.Getenv("CADIR_INVARIANCE_STRICT") != ""
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	base, err := mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Input-ordering variant with identity coordinates.
+	rng := rand.New(rand.NewSource(20261231))
+	nV := len(s.Pos) / 3
+	vPerm := rng.Perm(nV)
+	invV := make([]int, nV)
+	idPos := make([]float64, len(s.Pos))
+	for newID, oldID := range vPerm {
+		invV[oldID] = newID
+		copy(idPos[3*newID:3*newID+3], s.Pos[3*oldID:3*oldID+3])
+	}
+	nT := len(s.Idx) / 3
+	tPerm := rng.Perm(nT)
+	idIdx := make([]int, len(s.Idx))
+	for newT, oldT := range tPerm {
+		sc := rng.Intn(3)
+		for k := range 3 {
+			idIdx[3*newT+k] = invV[s.Idx[3*oldT+(k+sc)%3]]
+		}
+	}
+	variants := []struct {
+		name string
+		pos  []float64
+		idx  []int
+	}{
+		{"rotate-only", applyBodyRigid(s.Pos), s.Idx},
+		{"permute-only", idPos, idIdx},
+		{"rotate+permute", applyBodyRigid(idPos), idIdx},
+	}
+	type invChart struct {
+		kind string
+		area float64
+		rel  float64
+	}
+	collect := func(r *mf.Report) []invChart {
+		var out []invChart
+		for _, reg := range r.Regions {
+			if reg.Subtype == nil || len(reg.Subtype.Subpatches) != 0 || reg.Subtype.Winner == nil {
+				continue
+			}
+			w := reg.Subtype.Winner
+			out = append(out, invChart{kind: reg.Subtype.Kind, area: reg.Area / r.Area, rel: w.RelHeldOutP95})
+		}
+		sort.SliceStable(out, func(i, j int) bool { return out[i].area > out[j].area })
+		if len(out) > 8 {
+			out = out[:8]
+		}
+		return out
+	}
+	frames := func(r *mf.Report) (dots, scales []float64) {
+		var fr []*mf.LocalFrame
+		for _, reg := range r.Regions {
+			if reg.Subtype == nil || len(reg.Subtype.Subpatches) != 0 {
+				continue
+			}
+			if f := reg.Subtype.Frame; f != nil {
+				fr = append(fr, f)
+			}
+			if len(fr) == 4 {
+				break
+			}
+		}
+		for a := 0; a < len(fr); a++ {
+			for b := a + 1; b < len(fr); b++ {
+				var v []float64
+				for _, x := range []mf.Vec{fr[a].U, fr[a].V, fr[a].N} {
+					for _, y := range []mf.Vec{fr[b].U, fr[b].V, fr[b].N} {
+						v = append(v, math.Abs(x[0]*y[0]+x[1]*y[1]+x[2]*y[2]))
+					}
+				}
+				sort.Float64s(v)
+				dots = append(dots, v...)
+			}
+			scales = append(scales, fr[a].Scale/math.Sqrt(max(1e-12, r.Area)))
+		}
+		sort.Float64s(scales)
+		return dots, scales
+	}
+	baseCharts := collect(base)
+	baseDots, baseScales := frames(base)
+	for _, v := range variants {
+		r2, err := mf.Analyze(v.pos, v.idx, mf.Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		st1, st2 := base.SubtypeStats, r2.SubtypeStats
+		if st1 == nil || st2 == nil {
+			t.Fatal("missing subtype stats")
+		}
+		fail := func(format string, a ...any) {
+			if strict {
+				t.Errorf(v.name+": "+format, a...)
+			} else {
+				t.Logf("KNOWN GAP "+v.name+": "+format, a...)
+			}
+		}
+		t.Logf("%s: regions %d vs %d, subpatches %d vs %d, classified %.4f vs %.4f", v.name, len(base.Regions), len(r2.Regions), st1.SubpatchCount, st2.SubpatchCount, st1.ClassifiedFreeformFrac, st2.ClassifiedFreeformFrac)
+		if d := len(base.Regions) - len(r2.Regions); d < -1 || d > 1 {
+			fail("region count differs: %d vs %d", len(base.Regions), len(r2.Regions))
+		}
+		if d := math.Abs(st1.ClassifiedFreeformFrac - st2.ClassifiedFreeformFrac); d > 0.005 {
+			fail("classified freeform fraction differs by %.4f", d)
+		}
+		if d := st1.SubpatchCount - st2.SubpatchCount; d < -1 || d > 1 {
+			fail("subpatch count differs: %d vs %d", st1.SubpatchCount, st2.SubpatchCount)
+		}
+		for k, x := range st1.AreaFractionBySubtype {
+			if d := math.Abs(x - st2.AreaFractionBySubtype[k]); d > 0.01 {
+				fail("subtype area fraction %s differs by %.4f", k, d)
+			}
+		}
+		c1, c2 := baseCharts, collect(r2)
+		if len(c1) != len(c2) {
+			fail("top-chart count differs: %d vs %d", len(c1), len(c2))
+		} else {
+			for k := range c1 {
+				if c1[k].kind != c2[k].kind {
+					fail("top chart %d kind differs: %s vs %s", k, c1[k].kind, c2[k].kind)
+				}
+				if d := math.Abs(c1[k].area - c2[k].area); d > 0.01 {
+					fail("top chart %d normalized area differs by %.4f", k, d)
+				}
+				if d := math.Abs(c1[k].rel - c2[k].rel); d > max(2e-3, 0.25*c1[k].rel) {
+					fail("top chart %d held-out P95 relative differs by %.5f", k, d)
+				}
+			}
+		}
+		d2, s2 := frames(r2)
+		if len(baseDots) != len(d2) {
+			fail("frame relation count differs: %d vs %d", len(baseDots), len(d2))
+		} else {
+			for k := range baseDots {
+				if d := math.Abs(baseDots[k] - d2[k]); d > 0.02 {
+					fail("relative chart-frame dot %d differs by %.4f", k, d)
+				}
+			}
+		}
+		for k := range baseScales {
+			if k < len(s2) {
+				ratio := baseScales[k] / max(1e-12, s2[k])
+				if ratio < 0.99 || ratio > 1.01 {
+					fail("normalized chart scale %d differs: ratio %.4f", k, ratio)
+				}
+			}
+		}
+	}
+	// Localize the drift: pattern evidence off still segments the mesh into
+	// geometric regions but omits subtype statistics, so compare region counts
+	// only. This distinguishes the pattern splitter from earlier segmentation.
+	off := mf.Options{DisablePatternEvidence: true}
+	rOffBase, err := mf.Analyze(s.Pos, s.Idx, off)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rOffRot, err := mf.Analyze(applyBodyRigid(s.Pos), s.Idx, off)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("pattern-off: regions %d vs %d, subtypeStats present %v/%v", len(rOffBase.Regions), len(rOffRot.Regions), rOffBase.SubtypeStats != nil, rOffRot.SubtypeStats != nil)
 }
