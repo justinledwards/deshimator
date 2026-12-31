@@ -512,3 +512,11 @@ Next construction work, in order:
    runs; keep the 44-case synthetic suite as the active detector floor.
 4. Keep both the new coarse fallback and the recorded pre-integration best
    candidate available until the subtype-native composition is validated.
+
+Integrated-fallback visual QA (cadqa rebuilt against the subtype detector):
+centroid P95 `0.9385`, P99 `1.929`, max `2.197`, normal-deviation P95 `77.3°`;
+top residual regions are now `572` (16.5% of error), `581` (9.3%), cylinders
+`419`/`422` (~7.9%/6.7%), and `600` (6.1%). The matched three-quarter, side and
+top views are still visibly folded, so the current integrated candidate remains
+a valid fallback, not a quality solve. QA artifacts:
+`.dsh-scratch/body/qa-neon-coarse2`.
