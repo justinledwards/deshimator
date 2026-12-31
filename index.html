@@ -68,7 +68,16 @@ summary {color:#eec7ff;}
 #legend {max-width:calc(100% - 32px);}
 @media(max-width:820px) { aside {border-top:1px solid var(--rule);} }
 @media(prefers-reduced-motion:reduce) {button,#drop{transition:none;}}
-</style></head><body data-wasm="true"><header><strong class="wordmark">Deshimator</strong><small>Curve-based mesh reconstruction · research 0.3.9</small><span id="local">● Local only</span></header><main><section id="view"><div id="toolbar"><button data-view="front">Front</button><button data-view="angle">¾</button><button data-view="side">Side</button><button data-view="top">Top</button><button id="wire" aria-pressed="false">Wireframe</button><button id="smooth" aria-pressed="false" title="Switch between actual triangle face normals and interpolated normals">Face shading</button><button id="fit">Fit view</button></div><div id="empty"><strong>Reconstruct a mesh</strong><p>Choose a local file or try a generated shape.</p></div><div id="legend">Original and reconstructed geometry · drag to orbit</div><div id="busy"><span></span>Solving mesh…</div></section><aside><h2>Input</h2><div id="drop"><label for="file">Choose or drop a local file</label><input id="file" type="file" accept=".stl,.obj,.ply,.json,.dsh,.gz"><span id="filename">OBJ, STL, ASCII PLY, mesh JSON, DSH</span></div>
+
+/* Keep the already-loaded source visible and interactive throughout solving. */
+#view.has-preview #busy.running {
+  inset:auto 14px 65px auto;
+  display:flex;align-items:center;gap:9px;
+  padding:10px 13px;border:1px solid var(--rule);border-radius:6px;
+  background:#151020ed;font-size:13px;pointer-events:none;
+}
+#view.has-preview #busy span {width:18px;height:18px;border-width:2px;margin:0;}
+</style></head><body data-wasm="true"><header><strong class="wordmark">Deshimator</strong><small>Curve-based mesh reconstruction · research 0.3.9</small><span id="local">● Local only</span></header><main><section id="view"><div id="toolbar"><button data-view="front">Front</button><button data-view="angle">¾</button><button data-view="side">Side</button><button data-view="top">Top</button><button id="wire" aria-pressed="false">Wireframe</button><button id="smooth" aria-pressed="false" title="Switch between actual triangle face normals and interpolated normals">Face shading</button><button id="fit">Fit view</button></div><div id="empty"><strong>Reconstruct a mesh</strong><p>Choose a local file or try a generated shape.</p></div><div id="legend">Original and reconstructed geometry · drag to orbit</div><div id="busy" role="status"><span></span><b id="busy-label">Solving mesh…</b></div></section><aside><h2>Input</h2><div id="drop"><label for="file">Choose or drop a local file</label><input id="file" type="file" accept=".stl,.obj,.ply,.json,.dsh,.gz"><span id="filename">OBJ, STL, ASCII PLY, mesh JSON, DSH</span></div>
 <section id="assembly-notice" hidden style="border:1px solid #ffd0a0;padding:10px;border-radius:6px;margin:10px 0">
 <strong>Multiple parts detected</strong><p id="assembly-summary" class="hint"></p>
 <button id="assembly-keep" type="button" class="primary">Keep parts separate &amp; solve</button>
@@ -165,4 +174,4 @@ summary {color:#eec7ff;}
 <label>Tiny component span (0 = keep)<input data-setting id="tiny-component" type="number" min="0" max="2" step="any" value="0"></label>
 </div><p class="hint">Repair can fail on sharp/complex openings. Check the full validation report; do not use provisional output for critical parts.</p>
 </details><p class="hint">Original scale and position are restored on export.</p>
-<button class="primary" id="run" disabled>Reconstruct</button><div class="examples"><button data-demo="sphere">Sphere</button><button data-demo="torus">Torus</button><button data-demo="wavy">Organic</button><button data-demo="cube" title="Sharp-edge stress test, not a reduction target">Hard-edge test</button></div><h3>Result</h3><div id="status">Choose a file or an example.</div><div id="metrics"></div><div class="downloads" id="downloads"></div><p id="warnings" class="warn"></p></aside></main><script type="module" src="./app.mjs?v=5d17e3e26b67834b"></script></body></html>
+<button class="primary" id="run" disabled>Reconstruct</button><div class="examples"><button data-demo="sphere">Sphere</button><button data-demo="torus">Torus</button><button data-demo="wavy">Organic</button><button data-demo="cube" title="Sharp-edge stress test, not a reduction target">Hard-edge test</button></div><h3>Result</h3><div id="status">Choose a file or an example.</div><div id="metrics"></div><div class="downloads" id="downloads"></div><p id="warnings" class="warn"></p></aside></main><script type="module" src="./app.mjs?v=b9839aa9353bc933"></script></body></html>

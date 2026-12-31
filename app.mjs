@@ -1,17 +1,17 @@
-import {apiFetch,isWasm} from './wasm-client.mjs?v=5d17e3e26b67834b';
+import {apiFetch,isWasm} from './wasm-client.mjs?v=b9839aa9353bc933';
 import * as T from'three';import{OrbitControls}from'./vendor/OrbitControls.js';
 const $=id=>document.getElementById(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,3000);
 scene.background=new T.Color('#181425');const renderer=new T.WebGPURenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').append(renderer.domElement);await renderer.init();
 scene.add(new T.HemisphereLight(0xffffff,0x486160,2.2));for(let [p,c,intensity]of [[[60,70,110],0xffeee0,3],[[-80,20,-90],0xb9e1ff,1.4]]){let light=new T.DirectionalLight(c,intensity);light.position.set(...p);scene.add(light)}
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;new ResizeObserver(()=>{let v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix();if(group)fit()}).observe($('view'));renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
 if(isWasm){$('local').textContent='● Browser WASM · no upload';document.querySelector('header small').textContent='Curve-based mesh reconstruction · WASM preview';$('assembly-notice').querySelector('p:last-child').textContent='Separate parts retain their original positions. Boolean merge is unavailable in this browser preview.';}
-let file=null,current=null,group=null,wire=false,smooth=false,yaw=0,pitch=0,busy=false,assemblyDecision=null,serial=0,dist=320,links=[];
+let file=null,current=null,group=null,wire=false,smooth=false,yaw=0,pitch=0,busy=false,assemblyDecision=null,serial=0,dist=320,links=[],previewPending=null;
 const format=(v,d=2)=>Number.isFinite(v)?(v!==0&&Math.abs(v)<10**(-d)?v.toExponential(3):v.toLocaleString(undefined,{maximumFractionDigits:d})):'—';const byte=v=>v>=1048576?(v/1048576).toFixed(2)+' MiB':v>=1024?(v/1024).toFixed(1)+' KiB':v+' B';
 function fit(){let wide=!!current?.source,aspect=Math.max(.2,camera.aspect);dist=Math.max(200,(wide?240:110)/(2*Math.tan(camera.fov*Math.PI/360)*aspect)*1.1);controls.target.set(0,0,0);camera.position.set(0,0,dist);controls.update()}
 function geometry(m,center,scale){let g=new T.BufferGeometry();let p=m.position.map((v,i)=>(v-center.getComponent(i%3))*scale);g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(m.index);if(smooth)g.computeVertexNormals();g.computeBoundingBox();return g}
-function draw(reset=false){if(!current?.mesh)return;if(group){scene.remove(group);group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}group=new T.Group();let m=current.source??current.mesh,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.position.length;i++){let k=i%3;lo[k]=Math.min(lo[k],m.position[i]);hi[k]=Math.max(hi[k],m.position[i])}let center=new T.Vector3(...lo.map((v,k)=>(v+hi[k])/2)),scale=100/Math.max(...hi.map((v,k)=>v-lo[k])),separation=current.source?65:0;
+function draw(reset=false){if(!current?.mesh)return;if(group){scene.remove(group);group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}group=new T.Group();let m=current.source??current.mesh,lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.position.length;i++){let k=i%3;lo[k]=Math.min(lo[k],m.position[i]);hi[k]=Math.max(hi[k],m.position[i])}let center=new T.Vector3(...lo.map((v,k)=>(v+hi[k])/2)),scale=100/(Math.max(...hi.map((v,k)=>v-lo[k]))||1),separation=current.source?65:0;
  function model(mesh,x,isResult){let g=geometry(mesh,center,scale),material=new T.MeshStandardMaterial({color:0xd1c1aa,roughness:.8,flatShading:!smooth,side:T.DoubleSide,polygonOffset:wire,polygonOffsetFactor:1,polygonOffsetUnits:1});let obj=new T.Mesh(g,material);obj.position.x=x;obj.rotation.set(pitch,yaw,0);group.add(obj);const report=current.report,fr=report?.SourceCircularFillets,tr=report?.Transform;if(fr&&tr){const feats=[...(fr.Rings??[]),...(fr.Coaxial??[])],marks=feats.map(f=>isResult?f.Flat?.Output:f.Flat?.Source).filter(q=>q?.MaxChord>0&&q?.CompleteSections>0);for(const m of marks){const pt=p=>new T.Vector3(...p.map((v,i)=>(v*tr.Scale+tr.Center[i]-center.getComponent(i))*scale));const a=pt(m.A),b=pt(m.B),length=a.distanceTo(b);if(length<=0)continue;const mat=new T.MeshBasicMaterial({color:isResult?0x20ecdf:0xff9929,depthTest:false,depthWrite:false});const mark=new T.Mesh(new T.CylinderGeometry(.16,.16,length,8),mat);mark.position.copy(a).add(b).multiplyScalar(.5);mark.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());mark.renderOrder=10;obj.add(mark)}}if(current.preview){for(const p of current.preview.pairs??[]){if(p.relation==='disjoint')continue;let mark=new T.Mesh(new T.SphereGeometry(.65,12,8),new T.MeshBasicMaterial({color:0xff9d32,depthTest:false,depthWrite:false}));mark.position.set(...p.location.map((v,k)=>(v-center.getComponent(k))*scale));mark.renderOrder=12;obj.add(mark)}}if(wire){let w=new T.Mesh(g.clone(),new T.MeshBasicMaterial({color:0x1d3439,wireframe:true,side:T.DoubleSide,depthWrite:false}));w.position.copy(obj.position);w.rotation.copy(obj.rotation);group.add(w)}}
- if(current.source)model(current.source,-separation,false);model(current.mesh,separation,true);scene.add(group);$('empty').style.display='none';$('legend').textContent=current.source?(current.sourceRepair?'Left: original · Right: source repair':'Left: original · Right: reconstructed'):(current.sourceRepair?'Source repair output':'Reconstructed geometry');if(reset)fit();
+ if(current.source)model(current.source,-separation,false);model(current.mesh,separation,true);scene.add(group);$('empty').style.display='none';$('view').classList.toggle('has-preview',!!(current.previewOnly||current.provisional));$('legend').textContent=current.provisional?(current.source?'Left: original · Right: provisional · validating':'Provisional reconstruction · validating'):current.previewOnly?'Original mesh · unverified · drag to orbit':current.source?(current.sourceRepair?'Left: original · Right: source repair':'Left: original · Right: reconstructed'):(current.sourceRepair?'Source repair output':'Reconstructed geometry');if(reset)fit();
 }
 function metric(k,v){let row=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');row.className='metric';a.textContent=k;b.textContent=v;row.append(a,b);$('metrics').append(row)}
 function dataBlob(b64){const raw=atob(b64),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Blob([bytes],{type:'application/octet-stream'})}
@@ -37,18 +37,45 @@ settingFields.forEach(f=>f.addEventListener('change',()=>{if(f.id==='source-conc
 $('reset-settings').onclick=()=>{setSettings(defaults);persist();updateMode()};
 $('precision').onclick=()=>{setSettings({...defaults,'target':16000,'goal-units':.1,'spacing':.5,'fit-tolerance':.025,'grid':.3,'support':.9,'quantization':256,'padding':1.2,'hermite':true,'slab':true,'collapse-error':.035,'min-dot':.75,'angle-search':true,'attempts':6});persist();updateMode()};
 
-async function run(kind=null,choice=null){if(busy)return;if(kind){assemblyDecision=null;$('assembly-notice').hidden=true;}updateMixedOptions();if(!kind&&!file)return;for(let f of settingFields){if(!f.checkValidity()){$('advanced').open=true;f.reportValidity();return}}persist();busy=true;let t=++serial;$('busy').classList.add('running');$('run').disabled=true;for(let b of document.querySelectorAll('[data-demo]'))b.disabled=true;$('status').textContent='Processing locally…';let q=settings(),base,fileImport=false;
+async function run(kind=null,choice=null){if(busy)return;if(!kind&&previewPending){const pendingFile=file;await previewPending;if(busy||pendingFile!==file)return;}if(kind){assemblyDecision=null;$('assembly-notice').hidden=true;}updateMixedOptions();if(!kind&&!file)return;for(let f of settingFields){if(!f.checkValidity()){$('advanced').open=true;f.reportValidity();return}}persist();busy=true;$('downloads').replaceChildren();for(const u of links)URL.revokeObjectURL(u);links=[];let t=++serial;$('busy-label').textContent='Solving mesh…';$('busy').classList.add('running');$('run').disabled=true;for(let b of document.querySelectorAll('[data-demo]'))b.disabled=true;$('status').textContent='Processing locally…';let q=settings(),base,fileImport=false;
  try{let path,body;if(kind){q.set('kind',kind);path='/api/demo';base=kind}else{body=file;base=file.name.replace(/\.(dsh(\.gz)?|stl|obj|ply|json)$/i,'');fileImport=/\.dsh(\.gz)?$/i.test(file.name);path=fileImport?'/api/import':'/api/reconstruct';q.set('name',file.name)}if(!kind&&!fileImport&&!choice&&!$('source-repair').checked){
  const qi=new URLSearchParams(q);qi.set('assembly-inspect','true');
  const check=await apiFetch(path+'?'+qi,{method:'POST',body});if(!check.ok)throw Error(await check.text());
  const a=await check.json();if(t!==serial)return;
  if(a.preview.components>1){assemblyDecision={file:body};$('downloads').replaceChildren();$('metrics').replaceChildren();$('warnings').textContent='';for(let u of links)URL.revokeObjectURL(u);links=[];$('assembly-notice').hidden=false;$('assembly-summary').textContent=a.preview.components+' parts · '+a.preview.overlaps+' intersecting pairs · '+a.preview.touches+' touching · '+a.preview.nested+' potentially nested. '+(a.preview.nested?'Nested cavities are ambiguous; no independent solve is allowed.':'Orange markers show detected conflict locations.');$('assembly-keep').disabled=!!a.preview.nested;$('assembly-merge').hidden=!a.mergeAvailable||!a.preview.overlaps||!!a.preview.nested||!!a.preview.touches;$('status').textContent='Choose how to handle the assembly before solving.';if(a.mesh){current={mesh:a.mesh,preview:a.preview};draw(true);$('legend').textContent='Original assembly · orange conflict witnesses';}return;}
  }if(choice)q.set('assembly-choice',choice);
- let res=await apiFetch(path+'?'+q,{method:'POST',body});if(!res.ok)throw Error(await res.text());let r=await res.json();if(t===serial){yaw=0;pitch=kind==="torus"?-Math.PI/3:0;show(r,base,fileImport?file:null)}}
- catch(e){$('status').textContent=e.message;$('status').className='warn'}
+ const source=kind?null:(current?.previewOnly?current.mesh:current?.source);
+ let res=await apiFetch(path+'?'+q,{method:'POST',body,onProgress:mesh=>{
+    if(t!==serial||!busy)return;
+    current={mesh,source,provisional:true};draw(true);
+    $('busy-label').textContent='Validating mesh…';$('status').textContent='Candidate reconstructed. Validating…';$('status').className='warn';
+    $('metrics').replaceChildren();metric('Candidate triangles',format(mesh.triangles??mesh.index.length/3,0));
+ }});if(!res.ok)throw Error(await res.text());let r=await res.json();if(t===serial){yaw=0;pitch=kind==="torus"?-Math.PI/3:0;show(r,base,fileImport?file:null)}}
+ catch(e){$('status').textContent=e.message;$('status').className='warn';if(current?.provisional)$('legend').textContent='Provisional reconstruction · validation did not complete';}
  finally{busy=false;$('busy').classList.remove('running');$('run').disabled=!file;for(let b of document.querySelectorAll('[data-demo]'))b.disabled=false}
 }
-function setFile(f){if(!f||busy)return;assemblyDecision=null;$('assembly-notice').hidden=true;file=f;$('filename').textContent=f.name+' · '+byte(f.size);$('run').disabled=false;updateMode()}
+function setFile(f){
+ if(!f||busy)return;
+ const t=++serial;assemblyDecision=null;$('assembly-notice').hidden=true;file=f;
+ $('filename').textContent=f.name+' · '+byte(f.size);updateMode();
+ current=null;if(group){scene.remove(group);group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});group=null;}
+ $('view').classList.remove('has-preview');$('empty').style.display='grid';$('legend').textContent='Original geometry · drag to orbit';
+ $('metrics').replaceChildren();$('downloads').replaceChildren();$('warnings').textContent='';for(const u of links)URL.revokeObjectURL(u);links=[];
+ $('status').className='';
+ if(/\.dsh(\.gz)?$/i.test(f.name)){$('status').textContent='Recipe selected. Regenerate to preview.';$('run').disabled=false;previewPending=null;return;}
+ $('run').disabled=true;$('status').textContent='Loading original mesh…';
+ previewPending=(async()=>{
+  try {
+   const q=new URLSearchParams({name:f.name,'mesh-preview':'true'});
+   const res=await apiFetch('/api/reconstruct?'+q,{method:'POST',body:f});if(!res.ok)throw Error(await res.text());
+   const r=await res.json();if(t!==serial||file!==f)return;
+   current={mesh:r.mesh,previewOnly:true};yaw=0;pitch=0;draw(true);
+   metric('Input triangles',format(r.mesh.triangles??r.mesh.index.length/3,0));
+   $('status').textContent='Original loaded. Ready to reconstruct.';
+  }catch(e){if(t===serial&&file===f){$('status').className='warn';$('status').textContent='Preview unavailable: '+e.message;}}
+  finally{if(t===serial&&file===f){previewPending=null;$('run').disabled=false;}}
+ })();
+}
 $('file').onchange=()=>setFile($('file').files[0]);$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('dragging')};$('drop').ondragleave=()=>$('drop').classList.remove('dragging');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('dragging');setFile(e.dataTransfer.files[0])};$('run').onclick=()=>run();document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>run(b.dataset.demo));document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{yaw={front:0,angle:-Math.PI/4,side:-Math.PI/2,top:0}[b.dataset.view];pitch=b.dataset.view==='top'?-Math.PI/2:0;draw(true)});$('wire').onclick=()=>{$('wire').classList.toggle('active',wire=!wire);$('wire').setAttribute('aria-pressed',String(wire));draw()};$('smooth').onclick=()=>{$('smooth').classList.toggle('active',smooth=!smooth);$('smooth').setAttribute('aria-pressed',String(smooth));$('smooth').textContent=smooth?'Smooth shading':'Face shading';draw()};$('fit').onclick=fit;
 
 $('assembly-cancel').onclick=()=>{assemblyDecision=null;$('assembly-notice').hidden=true;$('status').textContent='Original unchanged.'};
