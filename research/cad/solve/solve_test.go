@@ -497,3 +497,135 @@ func TestStableProposals(t *testing.T) {
 		}
 	}
 }
+
+// TestRegionFrameEvidence reports measured coherent regions with a local
+// frame derived from connected triangle normals and feature boundary
+// trajectories. It is an evidence diagnostic for patch-frame routing, not an
+// acceptance test.
+func TestRegionFrameEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect patch frames")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Region areas by measured surface.
+	areas := map[string]float64{}
+	counts := map[string]int{}
+	for _, r := range p.report.Regions {
+		areas[r.Surface] += r.Area
+		counts[r.Surface]++
+	}
+	keys := make([]string, 0, len(areas))
+	for k := range areas {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		t.Logf("surface %-10s regions %4d area %.4f", k, counts[k], areas[k])
+	}
+	// Face adjacency by welded vertex pair, for region boundary trajectories.
+	edgeFaces := map[[2]int][]int{}
+	for f := 0; f < p.report.Triangles; f++ {
+		a, b, c := p.m.Idx[3*f], p.m.Idx[3*f+1], p.m.Idx[3*f+2]
+		for _, e := range [][2]int{{a, b}, {b, c}, {c, a}} {
+			if e[0] > e[1] {
+				e[0], e[1] = e[1], e[0]
+			}
+			edgeFaces[e] = append(edgeFaces[e], f)
+		}
+	}
+	order := make([]int, len(p.report.Regions))
+	for i := range order {
+		order[i] = i
+	}
+	sort.SliceStable(order, func(i, j int) bool {
+		a, b := p.report.Regions[order[i]], p.report.Regions[order[j]]
+		if a.Area != b.Area {
+			return a.Area > b.Area
+		}
+		return a.ID < b.ID
+	})
+	for _, idx := range order[:min(24, len(order))] {
+		r := p.report.Regions[idx]
+		// Area-weighted mean normal.
+		var n V
+		areaSum := 0.
+		for f := 0; f < p.report.Triangles; f++ {
+			if p.report.FaceRegion[f] != idx {
+				continue
+			}
+			n = add(n, mul(V(p.m.Normals[f]), p.m.Areas[f]))
+			areaSum += p.m.Areas[f]
+		}
+		if areaSum > 0 {
+			n = unit(n)
+		}
+		u, v := basis(n)
+		// Normal variation in the tangent plane gives principal curvature
+		// directions; zero for an exact plane.
+		var cuu, cuv, cvv float64
+		for f := 0; f < p.report.Triangles; f++ {
+			if p.report.FaceRegion[f] != idx {
+				continue
+			}
+			d := sub(V(p.m.Normals[f]), n)
+			du, dv := dot(d, u), dot(d, v)
+			w := p.m.Areas[f]
+			cuu += w * du * du
+			cuv += w * du * dv
+			cvv += w * dv * dv
+		}
+		// Boundary trajectory direction from edges where a neighboring face is
+		// in a different region or missing.
+		var bxx, bxy, byy float64
+		for e, faces := range edgeFaces {
+			in, out := false, false
+			for _, f := range faces {
+				if p.report.FaceRegion[f] == idx {
+					in = true
+				} else {
+					out = true
+				}
+			}
+			if !in || !out {
+				continue
+			}
+			pa, pb := point(p.m, e[0]), point(p.m, e[1])
+			d := sub(pb, pa)
+			du, dv := dot(d, u), dot(d, v)
+			w := du*du + dv*dv
+			if w <= 0 {
+				continue
+			}
+			bxx += du * du
+			bxy += du * dv
+			byy += dv * dv
+		}
+		ang := func(xx, xy, yy float64) (float64, float64) {
+			tr := xx + yy
+			det := xx*yy - xy*xy
+			disc := math.Sqrt(math.Max(0, tr*tr/4-det))
+			l1, l2 := tr/2+disc, tr/2-disc
+			an := .5 * math.Atan2(2*xy, xx-yy)
+			return l1, l2 + 0*an
+		}
+		l1, l2 := ang(cuu, cuv, cvv)
+		b1, b2 := ang(bxx, bxy, byy)
+		line := fmt.Sprintf("region %d %-9s %-7s area %.4f tris %d localR %.4g", r.ID, r.Surface, r.Feature, r.Area, r.Triangles, r.LocalRadius)
+		if r.Model != nil {
+			line += fmt.Sprintf(" axis %.3f,%.3f,%.3f origin %.2f,%.2f,%.2f r %.4g rms %.3g", r.Model.Axis[0], r.Model.Axis[1], r.Model.Axis[2], r.Model.Origin[0], r.Model.Origin[1], r.Model.Origin[2], r.Model.Radius, r.Model.RMS)
+		}
+		line += fmt.Sprintf(" n %.3f,%.3f,%.3f curv %.3g/%.3g bnd %.3g/%.3g", n[0], n[1], n[2], l1, max(l2, 0), b1, max(b2, 0))
+		line += fmt.Sprintf(" nb %v sup %v", r.Neighbors, r.Supports)
+		t.Log(line)
+	}
+}

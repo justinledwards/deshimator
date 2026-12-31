@@ -176,3 +176,77 @@ the blind result. Raw CLI artifacts for the initial and post-fix runs are in
 * The oblique variant of the generated blind-pocketed block is not a complete
   case in the pre-existing section-sweep path and is therefore not asserted
   as a positive gate.
+
+## Trenchy body: coarse native candidate and visual QA (2026-12-31)
+
+The multiple-material-island cut, deterministic island correspondence and one
+coarse native multi-profile loft are committed at `429ad99`. On `3DTrenchy`
+the body becomes a single closed native solid with 721,448 triangles and **zero**
+boundary, non-manifold, degenerate or crossing defects; the independent audit
+therefore reports it as a **candidate**, not verified. The audit also reports a
+source defect (one degenerate triangle on the body), so that audit can never
+mark this body verified even if the fit improves.
+
+Coarse body evidence from the 9-station graph:
+
+- 9 measured stations of 286 valid feature levels, 62-point simplified sections,
+  coarse simplification budget `0.3796`.
+- Geometric midpoint deviation up to `5.594`; 8 intervals exceed the coarse
+  target. Ignored 28 extra material islands on 11 levels and 66 interior holes
+  on 42 levels; 11 fragmented levels used a nearest single-island proxy.
+- Independent audit errors: source→output P95 `1.5076`, P99 `2.5529`,
+  max `4.0412`; output→source P95 `1.2690`, P99 `2.2418`, max `4.4297`.
+- Assembly verified area stays `0.28246`; candidate area fraction becomes
+  `1.0` because the body is now a valid candidate. All earlier verified cases
+  (spacer, gear, Trenchy wheels and section sweep) are unchanged.
+
+A 17-station variant of the same global sweep reduced P95 to about `0.95` but
+was reverted: it is still a large global sweep and Justin's visual review says
+the result remains folded and does not meet quality. Density of a single
+whole-body sweep is not the right axis.
+
+### Visual QA renderer
+
+`cmd/cadqa` is the repeatable diagnostic companion (it is separate from the
+deterministic solver and never feeds geometry back):
+
+```sh
+.dsh-scratch/body/cadqa \
+  -source ../input/3DTrenchy.stl \
+  -candidate .dsh-scratch/body/coarse4/trenchy/exports/part-0000-hull.stl \
+  -out .dsh-scratch/body/qa-coarse4
+```
+
+It isolates the largest source connected component, then writes
+`views.png` (source/candidate three-quarter, side and top),
+`residuals.png` (source-surface signed nearest distance, red proud/blue
+recessed, plus directional normal deviation), `boundaries.png` (measured
+region boundaries in cyan and creases in orange, projected on both meshes),
+and `clusters.json` (numeric residuals by measured region and spatial cell).
+Boundary and region labels come from generic `meshfeatures` analysis; no model
+names or coordinates are used.
+
+Coarse body visual/numeric diagnosis (`qa-coarse4`):
+
+- P95 `1.52`, P99 `2.23`, max `3.15` by centroid samples; normal P95 `74.3°`.
+  The images, not the P95, show the real problem: the three-quarter body is
+  heavily folded/faceted and the plan view has large swept spikes.
+- Error is concentrated in the large freeform shell: regions 688 (15.1% of
+  source area, 17.5% of error integral), 695 (10.9%, 16.7%) and 714 (5.2%,
+  5.8%). Freeform regions carry 73.5% of total error integral.
+- The cylindrical wheel wells (`554`/`557`, radius ≈ 4.656) contribute 4.3/4.8%
+  of error each and blends `574`/`604` are badly missed. Planar regions carry
+  14.3% of error despite exact source planes.
+- Spatial clusters point at the wheel-arch/end transitions around
+  `x≈-0.7..15`, `y≈382..447`, and the shell around `z≈64..98`; these are the
+  locations for local patch frames and guide curves, not another global sweep.
+
+Next reconstruction direction: per-patch local frames from measured connected
+regions, face normals, curvature/flow directions and boundary trajectories
+(start with the largest coherent freeform shells and the analytic wheel
+wells/blends), match guide curves and parent interfaces from their local
+slopes, then extend/intersect/trim/blend. Neon's pattern-aware detector
+(`neon-pattern-d07de66.patch`, not merged) supports this: it removes bogus
+facet planes (588→448), finds 23 cylinders and two fillets (R≈0.821), and
+reports the largest freeform region as 98.6% uniform quad-grid, i.e. pattern
+shifts cannot segment it — local curvature/flow guides are required.
