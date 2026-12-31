@@ -406,3 +406,22 @@ P95 improvement has not removed the visual folds.
   improvement is numeric, not a visual solution. The default remains coarse17
   (with coarse9 compact), and local patches remain opt-in because the same
   3-chart budget rejects `LowPoly_Trenchy` with 70 proper crossings.
+
+### Round 5: local normal fields and margin-sized slabs (reverted)
+
+Two variants were tested against the best 3-chart signed budget:
+
+- A grid-derived local normal field (sign-aligned to each chart's measured
+  mean normal and neighbor-smoothed) with slab thickness sized from the
+  measured signed margin stayed a valid candidate but was slightly worse:
+  P95 `0.9454`/`0.9797`, P99 `2.1922`/`2.0631`, combined max `4.4409`, volume
+  `+2.165%`, versus the incumbent `0.9454`/`0.9745`, `2.1922`/`2.0079`,
+  `4.2266`, `+2.168%`. Source-to-output P95 was unchanged; reverse P95/P99 and
+  peak regressed.
+- The same local normal field with the original fixed thickness was rejected
+  with 4 illegal contact pairs and 1 coplanar overlap.
+
+Both variants were reverted. The incumbent mean-normal, fixed-thickness signed
+route remains the best measured candidate; the local normal field destabilized
+the Boolean seams more than it improved curved offsets. The experiment is
+recorded here but not retained in the solver.
