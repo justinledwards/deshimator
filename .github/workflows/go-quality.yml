@@ -1,0 +1,33 @@
+name: Go quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.3'
+          cache: false
+      - name: Install pinned analyzers
+        env:
+          GOTOOLCHAIN: go1.26.3
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.0-rc.1
+          go install golang.org/x/tools/cmd/deadcode@v0.49.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          python3 -m venv "$RUNNER_TEMP/treepeat-env"
+          "$RUNNER_TEMP/treepeat-env/bin/python" -m pip install treepeat==0.9.0
+          echo "$RUNNER_TEMP/treepeat-env/bin" >> "$GITHUB_PATH"
+      - name: Run format, vet, tests and regression analysis
+        run: |
+          python3 -B -m unittest discover -s tools/quality -p 'test_*.py'
+          python3 tools/quality/check.py
