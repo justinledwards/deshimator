@@ -1,0 +1,132 @@
+{
+  "status": "partial-support",
+  "steps": [
+    {
+      "name": "build-features",
+      "seconds": 0.158,
+      "exitCode": 0
+    },
+    {
+      "name": "build-ops",
+      "seconds": 0.192,
+      "exitCode": 0
+    },
+    {
+      "name": "build-probe",
+      "seconds": 0.118,
+      "exitCode": 0
+    },
+    {
+      "name": "regions",
+      "seconds": 1.739,
+      "exitCode": 0
+    },
+    {
+      "name": "discover",
+      "seconds": 1.714,
+      "exitCode": 0
+    },
+    {
+      "name": "primitive-proposals",
+      "seconds": 0.328,
+      "exitCode": 0
+    },
+    {
+      "name": "shell",
+      "seconds": 1.676,
+      "exitCode": 0
+    },
+    {
+      "name": "project-parents",
+      "seconds": 0.942,
+      "exitCode": 0
+    },
+    {
+      "name": "fit-relief",
+      "seconds": 1.279,
+      "exitCode": 0
+    },
+    {
+      "name": "graph",
+      "seconds": 0.03,
+      "exitCode": 0
+    },
+    {
+      "name": "kernel",
+      "seconds": 6.779,
+      "exitCode": 0
+    },
+    {
+      "name": "kernel-readback",
+      "seconds": 1.571,
+      "exitCode": 0
+    },
+    {
+      "name": "serialize",
+      "seconds": 0.765,
+      "exitCode": 0
+    },
+    {
+      "name": "build-qa",
+      "seconds": 0.548,
+      "exitCode": 0
+    },
+    {
+      "name": "qa",
+      "seconds": 4.85,
+      "exitCode": 0
+    },
+    {
+      "name": "area",
+      "seconds": 6.867,
+      "exitCode": 0
+    }
+  ],
+  "inputSHA256": "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e",
+  "origin": "measured",
+  "scope": "partial-support",
+  "nodes": 64,
+  "stepReadback": {
+    "valid": true,
+    "solids": 1
+  },
+  "triangles": 130582,
+  "stlSHA256": "a4dcc5b78b822c467051350b4eb3542330530f88476383ac985133f698302f16",
+  "components": 1,
+  "euler": -4,
+  "topologyValid": true,
+  "area": {
+    "goal": 0.099429020679401,
+    "forward": {
+      "area": 9431.089101581398,
+      "p95": 5.580734729766846,
+      "p99": 7.916141033172607,
+      "maximum": 9.741894721984863,
+      "meanSigned": -0.007694403686464154,
+      "coverage": 0.5684355059282437,
+      "tight": 0.5603460598446752
+    },
+    "reverse": {
+      "area": 11432.002236083665,
+      "p95": 12.002564430236816,
+      "p99": 14.546965599060059,
+      "maximum": 14.546965599060059,
+      "meanSigned": -2.147603940217306,
+      "coverage": 0.4651193464802456,
+      "tight": 0.4642831825541328
+    },
+    "percent": {
+      "solved": 55.82469244908803,
+      "ambiguous": 0.06857114054801156,
+      "missing": 44.10673641036436
+    }
+  },
+  "firstMissing": "outer-shell loft and trim network after the measured support",
+  "unresolved": [
+    "exterior shell and interior wall loft",
+    "joint outer cap rolls and bore trim",
+    "freeform relief on shell",
+    "closed hull boundary to native support"
+  ],
+  "seconds": 29.713
+}

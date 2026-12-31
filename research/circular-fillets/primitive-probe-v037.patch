@@ -1,0 +1,651 @@
+--- /dev/null
++++ b/solver/primitive_probe_test.go
+@@ -0,0 +1,648 @@
++package solver
++
++import (
++	"encoding/json"
++	"fmt"
++	"math"
++	"os"
++	"sort"
++	"testing"
++	"time"
++)
++
++type primitiveFace struct {
++	n, center Vec
++	area      float64
++	ids       [3]int
++}
++type primitiveFit struct {
++	Kind                                                                                                                                 string
++	Faces                                                                                                                                int
++	Area, VertexP95, MaxVertexError, NormalP95, RawCentroidP95, RadiusAtOrigin, Slope, AxialMin, AxialMax, AngularCoverage, AngularStart float64
++	Axis, Origin                                                                                                                         Vec
++}
++type primitiveProbe struct {
++	Angle, Goal, TotalArea, PlaneArea, CylinderArea, ConeArea, ElapsedMS float64
++	Fits                                                                 []primitiveFit
++}
++
++func p95Primitive(a []float64) float64 {
++	if len(a) == 0 {
++		return math.Inf(1)
++	}
++	sort.Float64s(a)
++	return a[int(.95*float64(len(a)-1))]
++}
++func solvePrimitive(A [][]float64, b []float64) ([]float64, bool) {
++	n := len(b)
++	for i := 0; i < n; i++ {
++		p := i
++		for j := i + 1; j < n; j++ {
++			if math.Abs(A[j][i]) > math.Abs(A[p][i]) {
++				p = j
++			}
++		}
++		if math.Abs(A[p][i]) < 1e-11 {
++			return nil, false
++		}
++		A[i], A[p] = A[p], A[i]
++		b[i], b[p] = b[p], b[i]
++		v := A[i][i]
++		for k := i; k < n; k++ {
++			A[i][k] /= v
++		}
++		b[i] /= v
++		for j := 0; j < n; j++ {
++			if i == j {
++				continue
++			}
++			v = A[j][i]
++			for k := i; k < n; k++ {
++				A[j][k] -= v * A[i][k]
++			}
++			b[j] -= v * b[i]
++		}
++	}
++	return b, true
++}
++func fitPrimitiveRegion(s Scan, faces []primitiveFace, ids []int, goal float64) primitiveFit {
++	out := primitiveFit{Faces: len(ids), Kind: "unknown"}
++	var avgN, center Vec
++	var verts []int
++	seen := map[int]bool{}
++	for _, i := range ids {
++		f := faces[i]
++		out.Area += f.area
++		avgN = add(avgN, mul(f.n, f.area))
++		center = add(center, mul(f.center, f.area))
++		for _, j := range f.ids {
++			if !seen[j] {
++				seen[j] = true
++				verts = append(verts, j)
++			}
++		}
++	}
++	if out.Area <= 0 || len(verts) < 4 {
++		return out
++	}
++	sort.Ints(verts)
++	center = mul(center, 1/out.Area)
++	avgN = mul(avgN, 1/out.Area)
++	// Plane: charge actual positions and source face normals.
++	if norm(avgN) > .5 {
++		n := unit(avgN)
++		var es, angles []float64
++		mx := 0.
++		for _, i := range verts {
++			d := math.Abs(dot(sub(Vec(s.Position[i*3:i*3+3]), center), n))
++			es = append(es, d)
++			mx = max(mx, d)
++		}
++		for _, i := range ids {
++			angles = append(angles, math.Acos(max(-1., min(1., dot(n, faces[i].n))))*180/math.Pi)
++		}
++		ep, an := p95Primitive(es), p95Primitive(angles)
++		if ep <= goal && mx <= 2*goal && an <= 5 {
++			out.Kind = "plane"
++			out.Axis = n
++			out.Origin = center
++			out.VertexP95 = ep
++			out.MaxVertexError = mx
++			out.NormalP95 = an
++			return out
++		}
++	}
++	if len(verts) < 18 {
++		return out
++	}
++	// Centered covariance of normals: cylinder normals lie in a plane
++	// through zero, cone normals lie on a parallel plane offset from zero.
++	var cov [3][3]float64
++	for _, i := range ids {
++		f := faces[i]
++		d := sub(f.n, avgN)
++		for j := 0; j < 3; j++ {
++			for k := 0; k < 3; k++ {
++				cov[j][k] += f.area * d[j] * d[k]
++			}
++		}
++	}
++	eig := eigSym3Jacobi(cov)
++	if eig[0].val <= 0 || eig[1].val < eig[0].val*.02 || eig[2].val > eig[1].val*.12 {
++		return out
++	}
++	axis := unit(eig[2].vec)
++	k := 0
++	for j := 1; j < 3; j++ {
++		if math.Abs(axis[j]) > math.Abs(axis[k]) {
++			k = j
++		}
++	}
++	if axis[k] < 0 {
++		axis = mul(axis, -1)
++	}
++	u, v := extrusionFrame(axis)
++	scale := 0.
++	for _, i := range verts {
++		scale = max(scale, norm(sub(Vec(s.Position[i*3:i*3+3]), center)))
++	}
++	if scale <= 0 {
++		return out
++	}
++	xyz := func(p Vec) Vec { q := mul(sub(p, center), 1/scale); return Vec{dot(q, u), dot(q, v), dot(q, axis)} }
++	points := make([]Vec, len(verts))
++	for i, j := range verts {
++		points[i] = xyz(Vec(s.Position[j*3 : j*3+3]))
++	}
++	for _, cone := range []bool{false, true} {
++		dim := 3
++		if cone {
++			dim = 5
++		}
++		A := make([][]float64, dim)
++		B := make([]float64, dim)
++		for i := range A {
++			A[i] = make([]float64, dim)
++		}
++		for i, p := range points {
++			if i%5 == 2 {
++				continue
++			}
++			x, y, z := p[0], p[1], p[2]
++			w := []float64{2 * x, 2 * y, 1, z, z * z}
++			val := x*x + y*y
++			for j := 0; j < dim; j++ {
++				B[j] += w[j] * val
++				for k := 0; k < dim; k++ {
++					A[j][k] += w[j] * w[k]
++				}
++			}
++		}
++		coef, ok := solvePrimitive(A, B)
++		if !ok {
++			continue
++		}
++		cx, cy := coef[0], coef[1]
++		rad := func(p Vec) float64 { return math.Hypot(p[0]-cx, p[1]-cy) }
++		sums, sr, sz, srz, szz := 0., 0., 0., 0., 0.
++		for i, p := range points {
++			if i%5 == 2 {
++				continue
++			}
++			r, z := rad(p), p[2]
++			sums++
++			sr += r
++			sz += z
++			srz += r * z
++			szz += z * z
++		}
++		slope := 0.
++		if cone {
++			den := sums*szz - sz*sz
++			if math.Abs(den) < 1e-10 {
++				continue
++			}
++			slope = (sums*srz - sr*sz) / den
++		}
++		r0 := (sr - slope*sz) / sums
++		if r0 <= 0 || math.Abs(slope) > 5 || cone && math.Abs(slope) < goal/scale {
++			continue
++		}
++		var es, raw, an, phi []float64
++		positive, negative := 0., 0.
++		mx := 0.
++		zlo, zhi := math.Inf(1), math.Inf(-1)
++		valid := true
++		for i, p := range points {
++			zlo = min(zlo, p[2])
++			zhi = max(zhi, p[2])
++			rr := r0 + slope*p[2]
++			if rr <= 0 {
++				valid = false
++				break
++			}
++			e := math.Abs(rad(p)-rr) / math.Sqrt(1+slope*slope) * scale
++			mx = max(mx, e)
++			if i%5 == 2 {
++				es = append(es, e)
++			}
++			phi = append(phi, math.Atan2(p[1]-cy, p[0]-cx))
++		}
++		if !valid || zhi-zlo < 1e-5 {
++			continue
++		}
++		for _, i := range ids {
++			f := faces[i]
++			p := xyz(f.center)
++			rr := r0 + slope*p[2]
++			raw = append(raw, math.Abs(rad(p)-rr)/math.Sqrt(1+slope*slope)*scale)
++			n := unit(sub(unit(add(mul(u, p[0]-cx), mul(v, p[1]-cy))), mul(axis, slope)))
++			// Preserve inward surfaces too, but require consistent orientation below.
++			d := dot(n, f.n)
++			if d >= 0 {
++				positive += f.area
++			} else {
++				negative += f.area
++			}
++			an = append(an, math.Acos(max(-1., min(1., math.Abs(d))))*180/math.Pi)
++		}
++		if min(positive, negative) > .01*(positive+negative) {
++			continue
++		}
++		ep, np := p95Primitive(es), p95Primitive(an)
++		sort.Float64s(phi)
++		gap := 2*math.Pi - phi[len(phi)-1] + phi[0]
++		startAngle := phi[0]
++		for i := 1; i < len(phi); i++ {
++			if phi[i]-phi[i-1] > gap {
++				gap = phi[i] - phi[i-1]
++				startAngle = phi[i]
++			}
++		}
++		coverage := (2*math.Pi - gap) * 180 / math.Pi
++		if ep > goal || mx > 2*goal || np > 12 || coverage < 45 {
++			continue
++		}
++		out.Kind = "cylinder"
++		if cone {
++			out.Kind = "cone"
++		}
++		out.Axis = axis
++		out.Origin = add(center, mul(add(mul(u, cx), mul(v, cy)), scale))
++		out.VertexP95 = ep
++		out.MaxVertexError = mx
++		out.NormalP95 = np
++		out.RawCentroidP95 = p95Primitive(raw)
++		out.RadiusAtOrigin = r0 * scale
++		out.Slope = slope
++		out.AxialMin = zlo * scale
++		out.AxialMax = zhi * scale
++		out.AngularCoverage = coverage
++		out.AngularStart = startAngle
++		return out
++	}
++	return out
++}
++func primitiveRegions(s Scan, angle, goal float64) primitiveProbe {
++	start := time.Now()
++	s = weldScan(s)
++	tr := triangleList(s.Position, s.Index)
++	f := make([]primitiveFace, len(tr))
++	e := map[[2]int][]int{}
++	r := primitiveProbe{Angle: angle, Goal: goal}
++	for i, t := range tr {
++		n := cross(sub(t.b, t.a), sub(t.c, t.a))
++		a := norm(n) / 2
++		f[i] = primitiveFace{unit(n), t.center, a, t.ids}
++		r.TotalArea += a
++		for k := 0; k < 3; k++ {
++			a, b := t.ids[k], t.ids[(k+1)%3]
++			key := [2]int{min(a, b), max(a, b)}
++			e[key] = append(e[key], i)
++		}
++	}
++	adj := make([][]int, len(f))
++	for _, c := range e {
++		if len(c) == 2 {
++			adj[c[0]] = append(adj[c[0]], c[1])
++			adj[c[1]] = append(adj[c[1]], c[0])
++		}
++	}
++	for _, a := range adj {
++		sort.Ints(a)
++	}
++	seen := make([]bool, len(f))
++	cos := math.Cos(angle * math.Pi / 180)
++	for i := range f {
++		if seen[i] {
++			continue
++		}
++		seen[i] = true
++		q := []int{i}
++		for j := 0; j < len(q); j++ {
++			k := q[j]
++			for _, l := range adj[k] {
++				if !seen[l] && dot(f[k].n, f[l].n) >= cos {
++					seen[l] = true
++					q = append(q, l)
++				}
++			}
++		}
++		if len(q) < 4 {
++			continue
++		}
++		a := fitPrimitiveRegion(s, f, q, goal)
++		if a.Kind == "unknown" {
++			continue
++		}
++		switch a.Kind {
++		case "plane":
++			r.PlaneArea += a.Area
++		case "cylinder":
++			r.CylinderArea += a.Area
++		case "cone":
++			r.ConeArea += a.Area
++		}
++		r.Fits = append(r.Fits, a)
++	}
++	r.ElapsedMS = float64(time.Since(start)) / 1e6
++	return r
++}
++func makeProbeCone(r0, r1, h float64, segments, rows int, angles Vec, scale float64) Scan {
++	var s Scan
++	f := MakeSectionFrame(angles)
++	addP := func(p Vec) { p = add(mul(f.back(p), scale), Vec{4, 9, -2}); s.Position = append(s.Position, p[:]...) }
++	for j := 0; j <= rows; j++ {
++		t := float64(j) / float64(rows)
++		r := r0 + (r1-r0)*t
++		for i := 0; i < segments; i++ {
++			a := 2 * math.Pi * float64(i) / float64(segments)
++			addP(Vec{r * math.Cos(a), r * math.Sin(a), h * t})
++		}
++	}
++	for j := 0; j < rows; j++ {
++		for i := 0; i < segments; i++ {
++			a, b := j*segments+i, j*segments+(i+1)%segments
++			c, d := a+segments, b+segments
++			s.Index = append(s.Index, a, b, d, a, d, c)
++		}
++	}
++	bottom := len(s.Position) / 3
++	addP(Vec{0, 0, 0})
++	top := len(s.Position) / 3
++	addP(Vec{0, 0, h})
++	for i := 0; i < segments; i++ {
++		j := (i + 1) % segments
++		s.Index = append(s.Index, bottom, j, i, top, rows*segments+i, rows*segments+j)
++	}
++	return s
++}
++func TestPrimitiveSynthetic(t *testing.T) {
++	for _, tc := range []struct {
++		name   string
++		r0, r1 float64
++		angles Vec
++		scale  float64
++	}{{"cylinder", 5, 5, Vec{}, 1}, {"cylinder-rotated", 5, 5, Vec{37, 23, -18}, 2.2}, {"cone", 5, 2, Vec{}, 1}, {"cone-rotated", 5, 2, Vec{38, -52, 19}, .35}} {
++		s := makeProbeCone(tc.r0, tc.r1, 12, 72, 8, tc.angles, tc.scale)
++		r := primitiveRegions(s, 25, IntrinsicExtent(s)*.00085)
++		b, _ := json.Marshal(r)
++		fmt.Println("PRIMITIVE_SYNTHETIC", tc.name, string(b))
++		if (r.PlaneArea+r.CylinderArea+r.ConeArea)/r.TotalArea < .99 {
++			t.Fatalf("fixture %s not recovered", tc.name)
++		}
++	}
++}
++func TestPrimitiveHoldout(t *testing.T) {
++	path := os.Getenv("DSH_PRIMITIVE_INPUT")
++	if path == "" {
++		t.Skip("optional fixture")
++	}
++	s, e := LoadScan(path, 1)
++	if e != nil {
++		t.Fatal(e)
++	}
++	for _, angle := range []float64{12, 25, 40} {
++		r := primitiveRegions(s, angle, IntrinsicExtent(s)*.00085)
++		b, _ := json.Marshal(r)
++		fmt.Println("PRIMITIVE_HOLDOUT", string(b))
++	}
++}
++
++// Canonical replay is only used for an isolated full cylinder/cone whose
++// source region(s) are known. Trimming arbitrary partial surfaces is not
++// silently inferred from the fit. Angular tessellation obeys both chord
++// and sagitta limits; straight generators need no meridian subdivisions.
++func replayPrimitive(f primitiveFit, chord, sagitta float64, caps bool, phase, span float64) (Mesh, int, bool) {
++	r0 := f.RadiusAtOrigin + f.Slope*f.AxialMin
++	r1 := f.RadiusAtOrigin + f.Slope*f.AxialMax
++	r := max(r0, r1)
++	if r0 <= 0 || r1 <= 0 || f.AxialMax <= f.AxialMin || chord <= 0 || sagitta <= 0 {
++		return Mesh{}, 0, false
++	}
++	a := min(2*math.Asin(min(1., chord/(2*r))), 2*math.Acos(max(-1., min(1., 1-sagitta/r))))
++	if a <= 0 {
++		return Mesh{}, 0, false
++	}
++	if span <= 0 || span > 2*math.Pi+1e-9 {
++		return Mesh{}, 0, false
++	}
++	closed := math.Abs(span-2*math.Pi) < 1e-9
++	if caps && !closed {
++		return Mesh{}, 0, false
++	}
++	n := max(3, int(math.Ceil(span/a)))
++	ring := n
++	if !closed {
++		ring = n + 1
++	}
++	if n > 100000 {
++		return Mesh{}, 0, false
++	}
++	u, v := extrusionFrame(f.Axis)
++	m := Mesh{}
++	addPoint := func(p Vec) { m.Position = append(m.Position, p[:]...) }
++	for j := 0; j < 2; j++ {
++		z, rr := f.AxialMin, r0
++		if j == 1 {
++			z, rr = f.AxialMax, r1
++		}
++		for i := 0; i < ring; i++ {
++			theta := phase + span*float64(i)/float64(n)
++			p := add(f.Origin, add(mul(f.Axis, z), mul(add(mul(u, math.Cos(theta)), mul(v, math.Sin(theta))), rr)))
++			addPoint(p)
++		}
++	}
++	for i := 0; i < n; i++ {
++		j := (i + 1) % ring
++		m.Index = append(m.Index, i, j, j+ring, i, j+ring, i+ring)
++	}
++	if caps {
++		b, t := 2*n, 2*n+1
++		addPoint(add(f.Origin, mul(f.Axis, f.AxialMin)))
++		addPoint(add(f.Origin, mul(f.Axis, f.AxialMax)))
++		for i := 0; i < n; i++ {
++			j := (i + 1) % n
++			m.Index = append(m.Index, b, j, i, t, n+i, n+j)
++		}
++	}
++	m.Vertices = len(m.Position) / 3
++	m.Triangles = len(m.Index) / 3
++	return m, n, true
++}
++func TestPrimitiveCanonicalReplay(t *testing.T) {
++	root := os.Getenv("DSH_PRIMITIVE_REPLAY_OUT")
++	if root == "" {
++		t.Skip("research only")
++	}
++	if e := os.MkdirAll(root, 0700); e != nil {
++		t.Fatal(e)
++	}
++	fixtures := []struct {
++		name string
++		s    Scan
++		caps bool
++	}{{"cylinder", makeProbeCone(5, 5, 12, 72, 8, Vec{}, 1), true}, {"cylinder-rotated", makeProbeCone(5, 5, 12, 72, 8, Vec{37, 23, -18}, 2.2), true}, {"cone", makeProbeCone(5, 2, 12, 72, 8, Vec{}, 1), true}, {"cone-rotated", makeProbeCone(5, 2, 12, 72, 8, Vec{38, -52, 19}, .35), true}}
++	// This documented analytic fixture is an uncapped cylindrical strip.
++	if path := os.Getenv("DSH_PRIMITIVE_INPUT"); path != "" {
++		s, e := LoadScan(path, 1)
++		if e != nil {
++			t.Fatal(e)
++		}
++		fixtures = append(fixtures, struct {
++			name string
++			s    Scan
++			caps bool
++		}{"holdout-cylinder", s, false})
++	}
++	for _, x := range fixtures {
++		start := time.Now()
++		goal := IntrinsicExtent(x.s) * .00085
++		r := primitiveRegions(x.s, 25, goal)
++		var f primitiveFit
++		for _, a := range r.Fits {
++			if a.Kind == "cylinder" || a.Kind == "cone" {
++				if a.Area > f.Area {
++					f = a
++				}
++			}
++		}
++		if f.Kind == "" || f.AngularCoverage < 330 {
++			t.Fatalf("full primitive not detected: %s", x.name)
++		}
++		maxR := max(f.RadiusAtOrigin+f.Slope*f.AxialMin, f.RadiusAtOrigin+f.Slope*f.AxialMax)
++		u, v := extrusionFrame(f.Axis)
++		phase := 0.
++		// Seed phase only from a real radial vertex, not assumed stock orientation.
++		for i := 0; i < len(x.s.Position); i += 3 {
++			p := sub(Vec(x.s.Position[i:i+3]), f.Origin)
++			a, b := dot(p, u), dot(p, v)
++			if math.Hypot(a, b) > .5*maxR {
++				phase = math.Atan2(b, a)
++				break
++			}
++		}
++		span := 2 * math.Pi
++		if !x.caps {
++			topo := TopologyOf(x.s.Position, x.s.Index)
++			if topo.Euler == 1 && topo.Boundary > 0 {
++				span = f.AngularCoverage * math.Pi / 180
++				phase = f.AngularStart
++				// The largest gap can be a stock tessellation interval rather than the
++				// real open seam. Recover seam angles from actual axial boundary edges.
++				edges := map[edgeKey]int{}
++				for _, tri := range triangleList(x.s.Position, x.s.Index) {
++					for k := 0; k < 3; k++ {
++						edges[edge(tri.ids[k], tri.ids[(k+1)%3])]++
++					}
++				}
++				angleOf := func(id int) (float64, float64) {
++					p := sub(Vec(x.s.Position[3*id:3*id+3]), f.Origin)
++					return math.Atan2(dot(p, v), dot(p, u)), dot(p, f.Axis)
++				}
++				delta := func(a, b float64) float64 { return math.Abs(math.Atan2(math.Sin(a-b), math.Cos(a-b))) }
++				var seam []float64
++				for e, n := range edges {
++					if n != 1 {
++						continue
++					}
++					a, z := angleOf(e[0])
++					b, w := angleOf(e[1])
++					if math.Abs(z-w) <= goal || delta(a, b)*maxR > 2*goal {
++						continue
++					}
++					found := false
++					for _, q := range seam {
++						if delta(q, a)*maxR <= 2*goal {
++							found = true
++							break
++						}
++					}
++					if !found {
++						seam = append(seam, a)
++					}
++				}
++				if len(seam) != 2 {
++					t.Fatal("cannot uniquely identify two angular boundary seams")
++				}
++				// Pick the directed angular interval containing the source vertices.
++				sort.Float64s(seam)
++				found := false
++				for i := 0; i < 2; i++ {
++					a, b := seam[i], seam[1-i]
++					w := math.Mod(b-a+2*math.Pi, 2*math.Pi)
++					good := true
++					for j := 0; j < len(x.s.Position)/3; j++ {
++						q, _ := angleOf(j)
++						d := math.Mod(q-a+2*math.Pi, 2*math.Pi)
++						if d > w+2*goal/maxR && 2*math.Pi-d > 2*goal/maxR {
++							good = false
++							break
++						}
++					}
++					if good {
++						phase, span = a, w
++						found = true
++						break
++					}
++				}
++				if !found {
++					t.Fatal("angular seam interval does not explain source")
++				}
++
++				// Verify the one-loop rectangular angular/axial trim using all
++				// actual boundary vertices before replaying a cylindrical sector.
++				es := map[edgeKey]int{}
++				for _, tri := range triangleList(x.s.Position, x.s.Index) {
++					for k := 0; k < 3; k++ {
++						es[edge(tri.ids[k], tri.ids[(k+1)%3])]++
++					}
++				}
++				for e, n := range es {
++					if n != 1 {
++						continue
++					}
++					for _, id := range e {
++						p := sub(Vec(x.s.Position[3*id:3*id+3]), f.Origin)
++						z := dot(p, f.Axis)
++						a := math.Atan2(dot(p, v), dot(p, u))
++						sep := func(a, b float64) float64 { return math.Abs(math.Atan2(math.Sin(a-b), math.Cos(a-b))) * maxR }
++						if min(math.Abs(z-f.AxialMin), math.Abs(z-f.AxialMax), sep(a, phase), sep(a, phase+span)) > 2*goal {
++							t.Fatal("irregular trim unsupported")
++						}
++					}
++				}
++			}
++		}
++		m, n, ok := replayPrimitive(f, .08*maxR, goal*.5, x.caps, phase, span)
++		if !ok {
++			t.Fatal("invalid primitive replay")
++		}
++		vld := Validate(x.s, nil, m)
++		a, b := makeTree(x.s.Position, x.s.Index), makeTree(m.Position, m.Index)
++		errs := func(src []tri, dst *tree) (float64, float64) {
++			var a []float64
++			mx := 0.
++			for _, t := range src {
++				for _, p := range []Vec{t.a, t.b, t.c, t.center} {
++					d := dst.distance(p)
++					a = append(a, d)
++					mx = max(mx, d)
++				}
++			}
++			return p95Primitive(a), mx
++		}
++		fp, fm := errs(a.t, b)
++		rp, rm := errs(b.t, a)
++		out, e := os.Create(root + "/" + x.name + ".stl")
++		if e != nil {
++			t.Fatal(e)
++		}
++		if e = WriteSTL(out, m); e != nil {
++			t.Fatal(e)
++		}
++		out.Close()
++		j, _ := json.Marshal(map[string]any{"fixture": x.name, "kind": f.Kind, "sourceTriangles": len(x.s.Index) / 3, "triangles": m.Triangles, "stations": n, "radius": maxR, "chord": 2 * maxR * math.Sin(span/(2*float64(n))), "chordCap": .08 * maxR, "sagitta": maxR * (1 - math.Cos(span/(2*float64(n)))), "goal": goal, "p95": fp, "reverse": rp, "maximum": max(fm, rm), "topology": vld.Passed, "sourceFit": fp <= goal && rp <= goal, "ms": float64(time.Since(start)) / 1e6})
++		fmt.Println("PRIMITIVE_REPLAY", string(j))
++	}
++}

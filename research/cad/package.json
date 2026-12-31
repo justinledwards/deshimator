@@ -1,0 +1,10 @@
+{
+  "name": "deshimator-cad-experiment",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "brepjs":"20.33.18",
+    "occt-wasm":"5.31.0",
+    "manifold-3d":"4.0.0"
+  }
+}

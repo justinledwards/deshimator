@@ -1,0 +1,106 @@
+{
+  "parents": [
+    {
+      "index": 0,
+      "fitStudy": {
+        "stations": 117,
+        "interiors": 222,
+        "seedOnGrowth": {
+          "p95": 0.002654211543078319,
+          "peak": 0.005953806827781492,
+          "signed": -0.00031756742402161094
+        },
+        "adopted": false
+      }
+    },
+    {
+      "index": 1,
+      "fitStudy": {
+        "stations": 116,
+        "interiors": 234,
+        "seedOnGrowth": {
+          "p95": 0.0025738598766246864,
+          "peak": 0.00499631865665996,
+          "signed": -0.0003308976860948778
+        },
+        "adopted": false
+      }
+    },
+    {
+      "index": 2,
+      "fitStudy": {
+        "stations": 745,
+        "interiors": 1420,
+        "seedOnGrowth": {
+          "p95": 0.02338750350616432,
+          "peak": 0.048669485875273574,
+          "signed": -0.002684205492205089
+        },
+        "adopted": true,
+        "cubic": {
+          "p95": 0.020957006049141632,
+          "peak": 0.05702681149945808,
+          "signed": -5.0335578427348735e-05,
+          "rank": 16,
+          "condition": 155.0305697738914
+        },
+        "quartic": {
+          "p95": 0.0031701276591233883,
+          "peak": 0.015879714750157925,
+          "signed": -0.00023751315778921509,
+          "rank": 25,
+          "condition": 910.757980331833
+        }
+      }
+    },
+    {
+      "index": 3,
+      "fitStudy": {
+        "stations": 752,
+        "interiors": 1432,
+        "seedOnGrowth": {
+          "p95": 0.022132443684534334,
+          "peak": 0.046940254194678496,
+          "signed": -0.00236089937776748
+        },
+        "adopted": true,
+        "cubic": {
+          "p95": 0.020904904296282802,
+          "peak": 0.05582738114580433,
+          "signed": 8.406199001429719e-05,
+          "rank": 16,
+          "condition": 153.584218997689
+        },
+        "quartic": {
+          "p95": 0.003393763681210759,
+          "peak": 0.015671933832805296,
+          "signed": -0.00023752978437461387,
+          "rank": 25,
+          "condition": 905.8460581281433
+        }
+      }
+    }
+  ],
+  "latestNativePatchFaces": [
+    {
+      "index": 0,
+      "verifiedFace": true,
+      "wires": 2
+    },
+    {
+      "index": 1,
+      "verifiedFace": true,
+      "wires": 2
+    },
+    {
+      "index": 2,
+      "verifiedFace": true,
+      "wires": 1
+    },
+    {
+      "index": 3,
+      "verifiedFace": true,
+      "wires": 2
+    }
+  ]
+}

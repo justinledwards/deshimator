@@ -1,0 +1,664 @@
+{
+  "role": "output",
+  "qaProtocol": "Independent separate-process QA recomputed from written STL bytes: own binary/ASCII STL parser with exact float32 position welding; own topology/fans/winding/component/shell-volume code; robust orientation predicates with big.Rat exact fallback for seamConflict-based proper-crossing/coplanar/contact audit; own BVH bidirectional area-weighted Halton sampling; no pack report is read by this tool.",
+  "outputSelf": {
+    "mesh": {
+      "path": "model.stl",
+      "sha256": "b172e1ba9fa9b34baa1a6d426ce5c109f0353d0e2cdc14bb4d2cdf77063ae183",
+      "bytes": 612084,
+      "triangles": 12240,
+      "vertices": 6120
+    },
+    "topology": {
+      "vertices": 6120,
+      "triangles": 12240,
+      "edges": 18360,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "degenerateFaces": 0,
+      "duplicateFaces": 0,
+      "components": 1,
+      "eulerTotal": 0,
+      "pinchedVertices": 0,
+      "windingErrors": 0,
+      "closed": true,
+      "closedManifold": true,
+      "closedManifoldComponents": 1,
+      "negativeVolumeComponents": 0,
+      "totalShellSignedVolume": 111.8754628758063,
+      "globalSignedVolume": 111.87546287580633,
+      "surfaceArea": 177.47903389356782,
+      "degeneratePredicate": "normalized by Extent/100, triangle cross-product norm < 1e-7; exact vertex weld on stored STL float32 positions; no epsilon welding",
+      "componentReports": [
+        {
+          "index": 0,
+          "triangles": 12240,
+          "vertices": 6120,
+          "edges": 18360,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "degenerateFaces": 0,
+          "duplicateFaces": 0,
+          "euler": 0,
+          "classification": "closed_manifold",
+          "closed": true,
+          "closedManifold": true,
+          "pinchedVertices": 0,
+          "windingErrors": 0,
+          "selfCrossings": 0,
+          "surfaceArea": 177.47903389356782,
+          "signedVolume": 111.8754628758063,
+          "inwardNegativeVolume": false,
+          "boundsLo": [
+            0.8796544075012207,
+            -8.523965835571289,
+            -0.4790150821208954
+          ],
+          "boundsHi": [
+            8.592510223388672,
+            -0.20401424169540405,
+            7.405911445617676
+          ]
+        }
+      ]
+    },
+    "crossingsAndContacts": {
+      "predicate": "robust orientation predicates (float64 filter + exact math/big.Rat fallback); seamConflict port of repository predicate: face-bbox overlap candidates; shared-simplex moved first; duplicate n=3; n=2 coplanar same-side overlap; n=1 coplanar overlap/contact and proper segment/triangle crossing; n=0 proper crossings require positive-length common chord; coplanar overlap vs zero-area contact separated; legal shared edge/vertex adjacency and coplanar edge-adjacent opposite-side triangles return no conflict",
+      "pairsBBoxOverlapping": 309394,
+      "totalConflictPairs": 0,
+      "properCrossings": 0,
+      "coplanarOverlaps": 0,
+      "coplanarContacts": 0,
+      "nonCoplanarContacts": 0,
+      "contactPairsTotal": 0,
+      "illegalContactPairs": 0,
+      "illegalSharedSimplexContacts": 0,
+      "duplicateFacePairs": 0,
+      "selfCrossings": 0,
+      "shellPairCrossings": 0,
+      "crossingsAndIllegalContactsZero": true
+    },
+    "selfValid": true
+  },
+  "referenceSelf": {
+    "mesh": {
+      "path": "spacer.stl",
+      "sha256": "06a176d729d6ce2c1d03c3829e85a311f8f14332a6f8dda52006c41e5dde1fd2",
+      "bytes": 64084,
+      "triangles": 1280,
+      "vertices": 640
+    },
+    "topology": {
+      "vertices": 640,
+      "triangles": 1280,
+      "edges": 1920,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "degenerateFaces": 0,
+      "duplicateFaces": 0,
+      "components": 1,
+      "eulerTotal": 0,
+      "pinchedVertices": 0,
+      "windingErrors": 0,
+      "closed": true,
+      "closedManifold": true,
+      "closedManifoldComponents": 1,
+      "negativeVolumeComponents": 0,
+      "totalShellSignedVolume": 111.85073512165349,
+      "globalSignedVolume": 111.85073512165351,
+      "surfaceArea": 177.45021802611117,
+      "degeneratePredicate": "normalized by Extent/100, triangle cross-product norm < 1e-7; exact vertex weld on stored STL float32 positions; no epsilon welding",
+      "componentReports": [
+        {
+          "index": 0,
+          "triangles": 1280,
+          "vertices": 640,
+          "edges": 1920,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "degenerateFaces": 0,
+          "duplicateFaces": 0,
+          "euler": 0,
+          "classification": "closed_manifold",
+          "closed": true,
+          "closedManifold": true,
+          "pinchedVertices": 0,
+          "windingErrors": 0,
+          "selfCrossings": 0,
+          "surfaceArea": 177.45021802611117,
+          "signedVolume": 111.85073512165349,
+          "inwardNegativeVolume": false,
+          "boundsLo": [
+            0.879676878452301,
+            -8.523598670959473,
+            -0.479037880897522
+          ],
+          "boundsHi": [
+            8.592495918273926,
+            -0.2044532150030136,
+            7.40590238571167
+          ]
+        }
+      ]
+    },
+    "crossingsAndContacts": {
+      "predicate": "robust orientation predicates (float64 filter + exact math/big.Rat fallback); seamConflict port of repository predicate: face-bbox overlap candidates; shared-simplex moved first; duplicate n=3; n=2 coplanar same-side overlap; n=1 coplanar overlap/contact and proper segment/triangle crossing; n=0 proper crossings require positive-length common chord; coplanar overlap vs zero-area contact separated; legal shared edge/vertex adjacency and coplanar edge-adjacent opposite-side triangles return no conflict",
+      "pairsBBoxOverlapping": 58822,
+      "totalConflictPairs": 0,
+      "properCrossings": 0,
+      "coplanarOverlaps": 0,
+      "coplanarContacts": 0,
+      "nonCoplanarContacts": 0,
+      "contactPairsTotal": 0,
+      "illegalContactPairs": 0,
+      "illegalSharedSimplexContacts": 0,
+      "duplicateFacePairs": 0,
+      "selfCrossings": 0,
+      "shellPairCrossings": 0,
+      "crossingsAndIllegalContactsZero": true
+    },
+    "selfValid": true
+  },
+  "comparison": {
+    "reference": {
+      "path": "spacer.stl",
+      "sha256": "06a176d729d6ce2c1d03c3829e85a311f8f14332a6f8dda52006c41e5dde1fd2",
+      "bytes": 0,
+      "triangles": 1280,
+      "vertices": 640
+    },
+    "relativeGoal": 0.00015334,
+    "goalSourceUnits": 0.001423296155373937,
+    "axisExtremaAndSpans": {
+      "inputMin": [
+        0.879676878452301,
+        -8.523598670959473,
+        -0.479037880897522
+      ],
+      "inputMax": [
+        8.592495918273926,
+        -0.2044532150030136,
+        7.40590238571167
+      ],
+      "inputSpan": [
+        7.712819039821625,
+        8.319145455956459,
+        7.884940266609192
+      ],
+      "outputMin": [
+        0.8796544075012207,
+        -8.523965835571289,
+        -0.4790150821208954
+      ],
+      "outputMax": [
+        8.592510223388672,
+        -0.20401424169540405,
+        7.405911445617676
+      ],
+      "outputSpan": [
+        7.712855815887451,
+        8.319951593875885,
+        7.884926527738571
+      ],
+      "minDeltaAbs": [
+        -2.2470951080322266e-05,
+        -0.00036716461181640625,
+        2.2798776626586914e-05
+      ],
+      "maxDeltaAbs": [
+        1.430511474609375e-05,
+        0.0004389733076095581,
+        9.059906005859375e-06
+      ],
+      "spanDeltaAbs": [
+        3.6776065826416016e-05,
+        0.0008061379194259644,
+        -1.3738870620727539e-05
+      ],
+      "minDeltaRel": [
+        2.913454985045514e-06,
+        4.413489507549343e-05,
+        2.891433017334855e-06
+      ],
+      "maxDeltaRel": [
+        1.8547193538751282e-06,
+        5.2766634497928606e-05,
+        1.149013904927838e-06
+      ],
+      "spanDeltaRel": [
+        4.768174338920642e-06,
+        9.690152957342203e-05,
+        1.7424191124070175e-06
+      ],
+      "extremaAbsErrors": [
+        2.2470951080322266e-05,
+        0.00036716461181640625,
+        2.2798776626586914e-05,
+        1.430511474609375e-05,
+        0.0004389733076095581,
+        9.059906005859375e-06
+      ],
+      "extremaRelErrors": [
+        2.913454985045514e-06,
+        4.413489507549343e-05,
+        2.891433017334855e-06,
+        1.8547193538751282e-06,
+        5.2766634497928606e-05,
+        1.149013904927838e-06
+      ],
+      "maxAbsError": 0.0008061379194259644,
+      "maxRelError": 9.690152957342203e-05,
+      "goal": 0.001423296155373937,
+      "maxErrorOverGoal": 0.5663880397500062,
+      "maxErrorOverBBoxDiag": 5.8350252718676534e-05,
+      "passed": true
+    },
+    "errors": {
+      "referencePath": "spacer.stl",
+      "referenceSha256": "06a176d729d6ce2c1d03c3829e85a311f8f14332a6f8dda52006c41e5dde1fd2",
+      "goalSourceUnits": 0.001423296155373937,
+      "intrinsicExtentReference": 9.281962667105367,
+      "sourceBBoxDiagonal": 13.815500051260939,
+      "sourceToOutput": {
+        "n": 25000,
+        "mean": 0.00016241084573892636,
+        "median": 2.0997848375250567e-07,
+        "p95": 0.0006492291663087065,
+        "p99": 0.0007318363862957941,
+        "max": 0.000796454527431691,
+        "meanNormBBoxDiag": 1.1755697957824056e-05,
+        "medianNormBBoxDiag": 1.5198761027353545e-08,
+        "p95NormBBoxDiag": 4.699280980781086e-05,
+        "p99NormBBoxDiag": 5.297212432270952e-05,
+        "maxNormBBoxDiag": 5.7649344900765916e-05,
+        "meanOverGoal": 0.11410896117839706,
+        "p95OverGoal": 0.456144818390335,
+        "p99OverGoal": 0.5141841938746203,
+        "maxOverGoal": 0.5595845421379936
+      },
+      "outputToSource": {
+        "n": 12500,
+        "mean": 0.00016315652008453397,
+        "median": 2.089270386918623e-07,
+        "p95": 0.000652699967060502,
+        "p99": 0.0007303963610196829,
+        "max": 0.0007976347194199241,
+        "meanNormBBoxDiag": 1.180967170780349e-05,
+        "medianNormBBoxDiag": 1.5122654838164438e-08,
+        "p95NormBBoxDiag": 4.724403493458278e-05,
+        "p99NormBBoxDiag": 5.286789173823786e-05,
+        "maxNormBBoxDiag": 5.773477011041118e-05,
+        "meanOverGoal": 0.11463286784588307,
+        "p95OverGoal": 0.45858338378566105,
+        "p99OverGoal": 0.5131724400869957,
+        "maxOverGoal": 0.5604137384958823
+      },
+      "highCurvatureTop5SourceSamples": {
+        "n": 1250,
+        "mean": 0.00011632689097176479,
+        "median": 0.0001306210797440738,
+        "p95": 0.00019995127830364797,
+        "p99": 0.00021615703870619986,
+        "max": 0.00022378050071755276,
+        "meanNormBBoxDiag": 8.420027544435327e-06,
+        "medianNormBBoxDiag": 9.454676215802411e-06,
+        "p95NormBBoxDiag": 1.4472967142828713e-05,
+        "p99NormBBoxDiag": 1.5645980087884785e-05,
+        "maxNormBBoxDiag": 1.6197785088287726e-05,
+        "meanOverGoal": 0.08173062966027804,
+        "p95OverGoal": 0.14048466129040837,
+        "p99OverGoal": 0.15187073884100374,
+        "maxOverGoal": 0.15722694104991788
+      },
+      "localWorstP95": 0.0007681103969591029,
+      "localWorstP95NormBBoxDiag": 5.559772676407739e-05,
+      "localWorstBin": {
+        "originNormalized": [
+          40,
+          0,
+          30
+        ],
+        "boundsNormalized": [
+          40,
+          0,
+          30
+        ],
+        "stats": {
+          "n": 25,
+          "mean": 0.00025766428817795996,
+          "median": 1.6851322583528872e-07,
+          "p95": 0.0007681103969591029,
+          "p99": 0.0007684347449750381,
+          "max": 0.00077094492939019,
+          "meanNormBBoxDiag": 1.8650377273491666e-05,
+          "medianNormBBoxDiag": 1.2197403294128941e-08,
+          "p95NormBBoxDiag": 5.559772676407739e-05,
+          "p99NormBBoxDiag": 5.56212038741879e-05,
+          "maxNormBBoxDiag": 5.580289721904246e-05,
+          "meanOverGoal": 0.18103350255327913,
+          "p95OverGoal": 0.5396701129690752,
+          "p99OverGoal": 0.5398979980896177,
+          "maxOverGoal": 0.5416616397643839
+        }
+      },
+      "localWorstBins": [
+        {
+          "originNormalized": [
+            40,
+            0,
+            30
+          ],
+          "boundsNormalized": [
+            40,
+            0,
+            30
+          ],
+          "stats": {
+            "n": 25,
+            "mean": 0.00025766428817795996,
+            "median": 1.6851322583528872e-07,
+            "p95": 0.0007681103969591029,
+            "p99": 0.0007684347449750381,
+            "max": 0.00077094492939019,
+            "meanNormBBoxDiag": 1.8650377273491666e-05,
+            "medianNormBBoxDiag": 1.2197403294128941e-08,
+            "p95NormBBoxDiag": 5.559772676407739e-05,
+            "p99NormBBoxDiag": 5.56212038741879e-05,
+            "maxNormBBoxDiag": 5.580289721904246e-05,
+            "meanOverGoal": 0.18103350255327913,
+            "p95OverGoal": 0.5396701129690752,
+            "p99OverGoal": 0.5398979980896177,
+            "maxOverGoal": 0.5416616397643839
+          }
+        },
+        {
+          "originNormalized": [
+            0,
+            -50,
+            -40
+          ],
+          "boundsNormalized": [
+            0,
+            -50,
+            -40
+          ],
+          "stats": {
+            "n": 97,
+            "mean": 0.00035436620928513626,
+            "median": 0.00035617249190122893,
+            "p95": 0.0007586550650299342,
+            "p99": 0.000784096854789889,
+            "max": 0.0007912676694964137,
+            "meanNormBBoxDiag": 2.564990105101504e-05,
+            "medianNormBBoxDiag": 2.578064424593311e-05,
+            "p95NormBBoxDiag": 5.4913326496690355e-05,
+            "p99NormBBoxDiag": 5.675486604759736e-05,
+            "maxNormBBoxDiag": 5.727390731862759e-05,
+            "meanOverGoal": 0.24897573702223277,
+            "p95OverGoal": 0.533026849096361,
+            "p99OverGoal": 0.5509021097467143,
+            "maxOverGoal": 0.5559402844649202
+          }
+        },
+        {
+          "originNormalized": [
+            40,
+            -30,
+            20
+          ],
+          "boundsNormalized": [
+            40,
+            -30,
+            20
+          ],
+          "stats": {
+            "n": 68,
+            "mean": 0.00040711211750600493,
+            "median": 0.0004549116932699763,
+            "p95": 0.0007487566197837038,
+            "p99": 0.0007535391895269785,
+            "max": 0.0007675642430886857,
+            "meanNormBBoxDiag": 2.9467780101730583e-05,
+            "medianNormBBoxDiag": 3.292763139821758e-05,
+            "p95NormBBoxDiag": 5.4196852593501666e-05,
+            "p99NormBBoxDiag": 5.4543026798237616e-05,
+            "maxNormBBoxDiag": 5.555819479864793e-05,
+            "meanOverGoal": 0.2860347201591688,
+            "p95OverGoal": 0.5260722562599671,
+            "p99OverGoal": 0.5294324632873081,
+            "maxOverGoal": 0.5392863882829969
+          }
+        },
+        {
+          "originNormalized": [
+            30,
+            -50,
+            -10
+          ],
+          "boundsNormalized": [
+            30,
+            -50,
+            -10
+          ],
+          "stats": {
+            "n": 109,
+            "mean": 0.0003012274913559702,
+            "median": 0.0002463341325677281,
+            "p95": 0.0007451331125754047,
+            "p99": 0.0007643048542249666,
+            "max": 0.0007804146335376629,
+            "meanNormBBoxDiag": 2.1803589463884603e-05,
+            "medianNormBBoxDiag": 1.783027263969683e-05,
+            "p95NormBBoxDiag": 5.393457419642197e-05,
+            "p99NormBBoxDiag": 5.5322272186246974e-05,
+            "maxNormBBoxDiag": 5.6488337783071017e-05,
+            "meanOverGoal": 0.2116407679586754,
+            "p95OverGoal": 0.5235264001536201,
+            "p99OverGoal": 0.5369963597099465,
+            "maxOverGoal": 0.5483150014781201
+          }
+        },
+        {
+          "originNormalized": [
+            -10,
+            -40,
+            -50
+          ],
+          "boundsNormalized": [
+            -10,
+            -40,
+            -50
+          ],
+          "stats": {
+            "n": 74,
+            "mean": 0.0002513048787156846,
+            "median": 2.0631126955625855e-07,
+            "p95": 0.0007425719394191555,
+            "p99": 0.000745210341699641,
+            "max": 0.000796454527431691,
+            "meanNormBBoxDiag": 1.8190067517154262e-05,
+            "medianNormBBoxDiag": 1.4933319010586848e-08,
+            "p95NormBBoxDiag": 5.3749190160611016e-05,
+            "p99NormBBoxDiag": 5.394016423108954e-05,
+            "maxNormBBoxDiag": 5.7649344900765916e-05,
+            "meanOverGoal": 0.17656541666808642,
+            "p95OverGoal": 0.5217269340716111,
+            "p99OverGoal": 0.5235806609088007,
+            "maxOverGoal": 0.5595845421379936
+          }
+        },
+        {
+          "originNormalized": [
+            10,
+            20,
+            30
+          ],
+          "boundsNormalized": [
+            10,
+            20,
+            30
+          ],
+          "stats": {
+            "n": 54,
+            "mean": 0.0003675085388281388,
+            "median": 0.00033910525497722285,
+            "p95": 0.0007406264912111197,
+            "p99": 0.0007530284434330086,
+            "max": 0.0007663184494948853,
+            "meanNormBBoxDiag": 2.660117530777298e-05,
+            "medianNormBBoxDiag": 2.4545275503529295e-05,
+            "p95NormBBoxDiag": 5.3608373816590366e-05,
+            "p99NormBBoxDiag": 5.4506057735078494e-05,
+            "maxNormBBoxDiag": 5.546802118284119e-05,
+            "meanOverGoal": 0.25820946500876674,
+            "p95OverGoal": 0.5203600729298239,
+            "p99OverGoal": 0.5290736159089592,
+            "maxOverGoal": 0.5384111006001794
+          }
+        },
+        {
+          "originNormalized": [
+            -30,
+            -30,
+            -50
+          ],
+          "boundsNormalized": [
+            -30,
+            -30,
+            -50
+          ],
+          "stats": {
+            "n": 39,
+            "mean": 0.0004621511883096569,
+            "median": 0.0005293276247681524,
+            "p95": 0.0007394303885677213,
+            "p99": 0.000763318982417135,
+            "max": 0.000766473348988971,
+            "meanNormBBoxDiag": 3.34516439213126e-05,
+            "medianNormBBoxDiag": 3.8314040230475824e-05,
+            "p95NormBBoxDiag": 5.352179695444564e-05,
+            "p99NormBBoxDiag": 5.52509123509769e-05,
+            "maxNormBBoxDiag": 5.54792331906231e-05,
+            "meanOverGoal": 0.32470486663278997,
+            "p95OverGoal": 0.5195196978336907,
+            "p99OverGoal": 0.5363036916351336,
+            "maxOverGoal": 0.5385199321272659
+          }
+        },
+        {
+          "originNormalized": [
+            30,
+            10,
+            30
+          ],
+          "boundsNormalized": [
+            30,
+            10,
+            30
+          ],
+          "stats": {
+            "n": 142,
+            "mean": 0.00018643949377058382,
+            "median": 1.6659528089008673e-07,
+            "p95": 0.0007391154961149018,
+            "p99": 0.0007768380753808059,
+            "max": 0.0007921950349942272,
+            "meanNormBBoxDiag": 1.3494950821817522e-05,
+            "medianNormBBoxDiag": 1.2058577704169427e-08,
+            "p95NormBBoxDiag": 5.349900426133637e-05,
+            "p99NormBBoxDiag": 5.6229457674237714e-05,
+            "maxNormBBoxDiag": 5.734103232274417e-05,
+            "meanOverGoal": 0.1309913562730037,
+            "p95OverGoal": 0.5192984561394511,
+            "p99OverGoal": 0.5458021315154261,
+            "maxOverGoal": 0.5565918463301807
+          }
+        },
+        {
+          "originNormalized": [
+            -30,
+            40,
+            -10
+          ],
+          "boundsNormalized": [
+            -30,
+            40,
+            -10
+          ],
+          "stats": {
+            "n": 142,
+            "mean": 0.00018972978698621014,
+            "median": 1.0046763765283446e-07,
+            "p95": 0.0007389020410698462,
+            "p99": 0.0007724127742499081,
+            "max": 0.0007801129835147396,
+            "meanNormBBoxDiag": 1.3733110367503023e-05,
+            "medianNormBBoxDiag": 7.272095637512939e-09,
+            "p95NormBBoxDiag": 5.348355385821933e-05,
+            "p99NormBBoxDiag": 5.590914345365372e-05,
+            "maxNormBBoxDiag": 5.646650360972919e-05,
+            "meanOverGoal": 0.13330309807263072,
+            "p95OverGoal": 0.519148483806392,
+            "p99OverGoal": 0.5426929394374533,
+            "maxOverGoal": 0.5481030638418212
+          }
+        },
+        {
+          "originNormalized": [
+            40,
+            -40,
+            0
+          ],
+          "boundsNormalized": [
+            40,
+            -40,
+            0
+          ],
+          "stats": {
+            "n": 47,
+            "mean": 0.00019387596723983785,
+            "median": 2.7869563890747217e-07,
+            "p95": 0.0007374952369301261,
+            "p99": 0.0007479593580330069,
+            "max": 0.0007607964043764967,
+            "meanNormBBoxDiag": 1.4033221129925212e-05,
+            "medianNormBBoxDiag": 2.0172678359335654e-08,
+            "p95NormBBoxDiag": 5.338172590161259e-05,
+            "p99NormBBoxDiag": 5.413914481978817e-05,
+            "maxNormBBoxDiag": 5.506832192491353e-05,
+            "meanOverGoal": 0.13621618136732871,
+            "p95OverGoal": 0.5181600710052975,
+            "p99OverGoal": 0.5255121045672315,
+            "maxOverGoal": 0.5345313422677065
+          }
+        }
+      ],
+      "localEligibleBins": 286,
+      "localMinBinSamples": 20,
+      "forwardSamples": 25000,
+      "reverseSamples": 12500,
+      "samplingProtocol": "Deterministic area-weighted Halton samples on triangles: forward ref->output (bases 2/3/5, sqrt barycentric, shift 1777), reverse output->ref (shift 2813); percentiles use sorted[(n-1)*q] lower-rank; high-curvature top 5% by 1-min(area-weighted vertex-normal dot); local bins floor(normalized coordinate/10) in ref frame (scale=Extent/100, bbox center), eligible >=20 samples; distances normalized by ref AABB diagonal and by absolute goal = relative_goal * ref intrinsic extent (goal computed from primary raw source in driver).",
+      "fitPass": true
+    },
+    "volume": {
+      "applicable": true,
+      "passed": true,
+      "equivalentDisplacementWithinGoal": true,
+      "reason": "",
+      "inputVolume": 111.85073512165351,
+      "outputVolume": 111.87546287580633,
+      "delta": 0.02472775415282058,
+      "relativeChangePercent": 0.022107815497078,
+      "inputSurfaceArea": 177.45021802611117,
+      "equivalentDisplacement": 0.0001393503734618234,
+      "volumeDriftPerSourceArea": 0.0001393503734618234,
+      "goal": 0.001423296155373937,
+      "allowedVolumeError": 0.2525642130868309
+    },
+    "fitPass": true,
+    "axisPass": true,
+    "volumePassOrNotApplicable": true,
+    "geometryPassReferenceComparison": true
+  },
+  "outputValid": true
+}

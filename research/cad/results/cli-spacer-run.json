@@ -1,0 +1,105 @@
+{
+  "status": "geometry-verified",
+  "steps": [
+    {
+      "name": "build-features",
+      "seconds": 0.644,
+      "exitCode": 0
+    },
+    {
+      "name": "build-ops",
+      "seconds": 0.226,
+      "exitCode": 0
+    },
+    {
+      "name": "build-probe",
+      "seconds": 0.89,
+      "exitCode": 0
+    },
+    {
+      "name": "regions",
+      "seconds": 0.145,
+      "exitCode": 0
+    },
+    {
+      "name": "discover",
+      "seconds": 0.256,
+      "exitCode": 0
+    },
+    {
+      "name": "primitive-proposals",
+      "seconds": 0.094,
+      "exitCode": 0
+    },
+    {
+      "name": "kernel",
+      "seconds": 0.704,
+      "exitCode": 0
+    },
+    {
+      "name": "kernel-readback",
+      "seconds": 1.428,
+      "exitCode": 0
+    },
+    {
+      "name": "serialize",
+      "seconds": 0.095,
+      "exitCode": 0
+    },
+    {
+      "name": "build-qa",
+      "seconds": 0.288,
+      "exitCode": 0
+    },
+    {
+      "name": "qa",
+      "seconds": 0.376,
+      "exitCode": 0
+    },
+    {
+      "name": "area",
+      "seconds": 0.848,
+      "exitCode": 0
+    }
+  ],
+  "inputSHA256": "06a176d729d6ce2c1d03c3829e85a311f8f14332a6f8dda52006c41e5dde1fd2",
+  "origin": "measured",
+  "scope": "turned",
+  "nodes": 2,
+  "stepReadback": {
+    "valid": true,
+    "solids": 1
+  },
+  "triangles": 12240,
+  "stlSHA256": "b172e1ba9fa9b34baa1a6d426ce5c109f0353d0e2cdc14bb4d2cdf77063ae183",
+  "components": 1,
+  "euler": 0,
+  "topologyValid": true,
+  "area": {
+    "goal": 0.016578600061513123,
+    "forward": {
+      "area": 177.45021802611055,
+      "p95": 0.0005816260236315429,
+      "p99": 0.000648210640065372,
+      "maximum": 0.0016068767290562391,
+      "meanSigned": 0.00013779132529192023,
+      "coverage": 1.0000000000000024,
+      "tight": 1.0000000000000024
+    },
+    "reverse": {
+      "area": 177.4790338935677,
+      "p95": 0.0006484907353296876,
+      "p99": 0.0007148279109969735,
+      "maximum": 0.0007853633724153042,
+      "meanSigned": -0.0001393301827166175,
+      "coverage": 0.9999999999999958,
+      "tight": 0.9999999999999958
+    },
+    "percent": {
+      "solved": 100.00000000000007,
+      "ambiguous": 0.0,
+      "missing": 0.0
+    }
+  },
+  "seconds": 6.004
+}

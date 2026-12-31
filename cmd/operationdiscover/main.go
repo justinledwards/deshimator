@@ -2459,6 +2459,37 @@ func arcMid(s MeridianSegment) P2 {
 	}
 	return a2(s.Center, m2(m, s.Radius))
 }
+func fromAttachment(reg map[int]Region, group []int, center, axis V, diag float64) V {
+	best, owner := 0.0, -1
+	direction := axis
+	for _, id := range group {
+		r := reg[id]
+		if r.Surface != "cone" {
+			continue
+		}
+		for _, j := range r.Neighbors {
+			a := reg[j]
+			if a.Surface != "plane" || a.Model == nil {
+				continue
+			}
+			p := plane(a)
+			d := dot(p.N, axis)
+			if math.Abs(d) < .85 {
+				continue
+			}
+			t := (p.D - dot(p.N, center)) / d
+			if math.Abs(t) < diag*1e-7 || a.Area <= 0 {
+				continue
+			}
+			if a.Area > best || a.Area == best && j < owner {
+				direction = mul(axis, -sign(t))
+				best, owner = a.Area, j
+			}
+		}
+	}
+	return direction
+}
+
 func discoverAxialStacks(reg map[int]Region, pts []V, fs []Tri, labels []int, diag float64) []AxialStack {
 	var ids []int
 	for i, r := range reg {
@@ -2533,14 +2564,10 @@ func discoverAxialStacks(reg map[int]Region, pts []V, fs []Tri, labels []int, di
 			acc = add(acc, mul(a, sign(dot(a, axis))))
 		}
 		axis = unit(acc)
-		// Prefer axial direction from the cone base toward its smaller stack end
-		// based on ordered support connectivity. Here choose positive cone axis.
-		for _, i := range g {
-			if reg[i].Surface == "cone" && dot(reg[i].Model.Axis, axis) < 0 {
-				axis = mul(axis, -1)
-				break
-			}
-		}
+		// A cylinder/torus/cone fit fixes an axis line, not its sign.
+		// Orient the meridian away from the strongest incident support
+		// plane. This also works when the fitted cone axis is reversed.
+		axis = fromAttachment(reg, g, origin, axis, diag)
 		q := AxialStack{Regions: g, Origin: origin, Axis: axis, BoreRegion: -1, Reason: "projected meridian unresolved"}
 		var seg []MeridianSegment
 		for _, i := range g {

@@ -1,0 +1,54 @@
+{
+  "status": "audit-only",
+  "steps": [
+    {
+      "name": "build-qa",
+      "seconds": 0.208,
+      "exitCode": 0
+    },
+    {
+      "name": "qa",
+      "seconds": 5.868,
+      "exitCode": 0
+    },
+    {
+      "name": "area",
+      "seconds": 8.841,
+      "exitCode": 0
+    }
+  ],
+  "inputSHA256": "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e",
+  "triangles": 282076,
+  "stlSHA256": "b561e5e8d9086e9b0cf1652eb99684abca1ff862d56a1ef92fe033ff5a8b1854",
+  "components": 1,
+  "euler": -8,
+  "topologyValid": true,
+  "area": {
+    "goal": 0.1,
+    "forward": {
+      "area": 9431.08910158208,
+      "p95": 0.004523408133536577,
+      "p99": 0.009489476680755615,
+      "maximum": 0.14064285159111023,
+      "meanSigned": -9.052700992325114e-05,
+      "coverage": 0.9999829759985226,
+      "tight": 0.9913769599941993
+    },
+    "reverse": {
+      "area": 9434.263164353808,
+      "p95": 0.0044893971644341946,
+      "p99": 0.009582335129380226,
+      "maximum": 0.3005913496017456,
+      "meanSigned": 8.278178136980042e-05,
+      "coverage": 0.999834173682448,
+      "tight": 0.9910690231918836
+    },
+    "percent": {
+      "solved": 96.4230552584666,
+      "ambiguous": 3.576857427346429,
+      "missing": 8.73141865775727e-05
+    }
+  },
+  "sameTopologyVerified": true,
+  "seconds": 14.936
+}

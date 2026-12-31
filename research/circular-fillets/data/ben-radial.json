@@ -1,0 +1,182 @@
+[
+  {
+    "file": "benchy-stock.stl",
+    "faces": 225706,
+    "lipTriangles": 5334,
+    "capRingVertices": 186,
+    "maxAngularGap": 1.952308723797872,
+    "sections": [
+      {
+        "z": 47.699,
+        "coverage": 720,
+        "radialP95": 0.0,
+        "radialMax": 0.0
+      },
+      {
+        "z": 47.75,
+        "coverage": 720,
+        "radialP95": 0.0,
+        "radialMax": 0.0
+      },
+      {
+        "z": 47.85,
+        "coverage": 720,
+        "radialP95": 0.0,
+        "radialMax": 0.0
+      },
+      {
+        "z": 47.95,
+        "coverage": 720,
+        "radialP95": 0.0,
+        "radialMax": 0.0
+      },
+      {
+        "z": 47.995,
+        "coverage": 720,
+        "radialP95": 0.0,
+        "radialMax": 0.0
+      },
+      {
+        "z": 47.999,
+        "coverage": 720,
+        "radialP95": 0.0,
+        "radialMax": 0.0
+      }
+    ]
+  },
+  {
+    "file": "benchy-30k.stl",
+    "faces": 30000,
+    "lipTriangles": 363,
+    "capRingVertices": 0,
+    "maxAngularGap": 360,
+    "sections": [
+      {
+        "z": 47.699,
+        "coverage": 720,
+        "radialP95": 0.001705144193049346,
+        "radialMax": 0.002605665290514203
+      },
+      {
+        "z": 47.75,
+        "coverage": 720,
+        "radialP95": 0.004726462260887576,
+        "radialMax": 0.0057378917348756
+      },
+      {
+        "z": 47.85,
+        "coverage": 720,
+        "radialP95": 0.007603019243268783,
+        "radialMax": 0.01141572365376664
+      },
+      {
+        "z": 47.95,
+        "coverage": 720,
+        "radialP95": 0.011227877175430834,
+        "radialMax": 0.013831670598718482
+      },
+      {
+        "z": 47.995,
+        "coverage": 720,
+        "radialP95": 0.04077417892517943,
+        "radialMax": 0.051855650312875756
+      },
+      {
+        "z": 47.999,
+        "coverage": 720,
+        "radialP95": 0.07768233480858244,
+        "radialMax": 0.09135085293825895
+      }
+    ]
+  },
+  {
+    "file": "benchy-30k-lock-v2.stl",
+    "faces": 30000,
+    "lipTriangles": 558,
+    "capRingVertices": 186,
+    "maxAngularGap": 1.952308723797872,
+    "sections": [
+      {
+        "z": 47.699,
+        "coverage": 720,
+        "radialP95": 0.0018746705334371505,
+        "radialMax": 0.0025664636034381516
+      },
+      {
+        "z": 47.75,
+        "coverage": 720,
+        "radialP95": 0.005177275008529936,
+        "radialMax": 0.009652575324857526
+      },
+      {
+        "z": 47.85,
+        "coverage": 720,
+        "radialP95": 0.007711673223691928,
+        "radialMax": 0.011475040348710053
+      },
+      {
+        "z": 47.95,
+        "coverage": 720,
+        "radialP95": 0.011382776263729077,
+        "radialMax": 0.014970203282176353
+      },
+      {
+        "z": 47.995,
+        "coverage": 720,
+        "radialP95": 0.02318446743052549,
+        "radialMax": 0.029397844146778596
+      },
+      {
+        "z": 47.999,
+        "coverage": 720,
+        "radialP95": 0.011554415256753714,
+        "radialMax": 0.013706322111906033
+      }
+    ]
+  },
+  {
+    "file": "benchy-30k-bands.stl",
+    "faces": 30000,
+    "lipTriangles": 1498,
+    "capRingVertices": 186,
+    "maxAngularGap": 1.952308723797872,
+    "sections": [
+      {
+        "z": 47.699,
+        "coverage": 720,
+        "radialP95": 0.0008448306984103482,
+        "radialMax": 0.0013638209407891289
+      },
+      {
+        "z": 47.75,
+        "coverage": 720,
+        "radialP95": 0.0037517583059605286,
+        "radialMax": 0.005684934203872061
+      },
+      {
+        "z": 47.85,
+        "coverage": 720,
+        "radialP95": 0.004544468330236473,
+        "radialMax": 0.007196143677984601
+      },
+      {
+        "z": 47.95,
+        "coverage": 720,
+        "radialP95": 0.004158415968410711,
+        "radialMax": 0.006496099555835855
+      },
+      {
+        "z": 47.995,
+        "coverage": 720,
+        "radialP95": 0.005965931375332634,
+        "radialMax": 0.020247861391220034
+      },
+      {
+        "z": 47.999,
+        "coverage": 720,
+        "radialP95": 0.007096409685682481,
+        "radialMax": 0.011529299826979589
+      }
+    ]
+  }
+]

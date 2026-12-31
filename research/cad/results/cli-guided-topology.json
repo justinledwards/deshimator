@@ -1,0 +1,84 @@
+{
+  "role": "source",
+  "qaProtocol": "Independent separate-process QA recomputed from written STL bytes: own binary/ASCII STL parser with exact float32 position welding; own topology/fans/winding/component/shell-volume code; robust orientation predicates with big.Rat exact fallback for seamConflict-based proper-crossing/coplanar/contact audit; own BVH bidirectional area-weighted Halton sampling; no pack report is read by this tool.",
+  "outputSelf": {
+    "mesh": {
+      "path": "model.stl",
+      "sha256": "b561e5e8d9086e9b0cf1652eb99684abca1ff862d56a1ef92fe033ff5a8b1854",
+      "bytes": 14103884,
+      "triangles": 282076,
+      "vertices": 141030
+    },
+    "topology": {
+      "vertices": 141030,
+      "triangles": 282076,
+      "edges": 423114,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "degenerateFaces": 0,
+      "duplicateFaces": 0,
+      "components": 1,
+      "eulerTotal": -8,
+      "pinchedVertices": 0,
+      "windingErrors": 0,
+      "closed": true,
+      "closedManifold": true,
+      "closedManifoldComponents": 1,
+      "negativeVolumeComponents": 0,
+      "totalShellSignedVolume": 15549.63682570458,
+      "globalSignedVolume": 15549.636825704576,
+      "surfaceArea": 9434.263164353437,
+      "degeneratePredicate": "normalized by Extent/100, triangle cross-product norm < 1e-7; exact vertex weld on stored STL float32 positions; no epsilon welding",
+      "componentReports": [
+        {
+          "index": 0,
+          "triangles": 282076,
+          "vertices": 141030,
+          "edges": 423114,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "degenerateFaces": 0,
+          "duplicateFaces": 0,
+          "euler": -8,
+          "classification": "closed_manifold",
+          "closed": true,
+          "closedManifold": true,
+          "pinchedVertices": 0,
+          "windingErrors": 0,
+          "selfCrossings": 0,
+          "surfaceArea": 9434.263164353437,
+          "signedVolume": 15549.63682570458,
+          "inwardNegativeVolume": false,
+          "boundsLo": [
+            -29.176607131958008,
+            -15.502153396606445,
+            -3.719418236869387e-05
+          ],
+          "boundsHi": [
+            30.82854652404785,
+            15.502153396606445,
+            47.99972152709961
+          ]
+        }
+      ]
+    },
+    "crossingsAndContacts": {
+      "predicate": "robust orientation predicates (float64 filter + exact math/big.Rat fallback); seamConflict port of repository predicate: face-bbox overlap candidates; shared-simplex moved first; duplicate n=3; n=2 coplanar same-side overlap; n=1 coplanar overlap/contact and proper segment/triangle crossing; n=0 proper crossings require positive-length common chord; coplanar overlap vs zero-area contact separated; legal shared edge/vertex adjacency and coplanar edge-adjacent opposite-side triangles return no conflict",
+      "pairsBBoxOverlapping": 2633821,
+      "totalConflictPairs": 0,
+      "properCrossings": 0,
+      "coplanarOverlaps": 0,
+      "coplanarContacts": 0,
+      "nonCoplanarContacts": 0,
+      "contactPairsTotal": 0,
+      "illegalContactPairs": 0,
+      "illegalSharedSimplexContacts": 0,
+      "duplicateFacePairs": 0,
+      "selfCrossings": 0,
+      "shellPairCrossings": 0,
+      "crossingsAndIllegalContactsZero": true
+    },
+    "selfValid": true
+  },
+  "outputValid": true
+}

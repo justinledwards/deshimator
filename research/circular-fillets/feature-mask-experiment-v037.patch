@@ -1,0 +1,116 @@
+diff --git a/solver/circular_structured.go b/solver/circular_structured.go
+index 8a24cfa..4d43469 100644
+--- a/solver/circular_structured.go
++++ b/solver/circular_structured.go
+@@ -4,0 +5 @@ import (
++	"os"
+@@ -5,0 +7 @@ import (
++	"strings"
+@@ -535,0 +538,6 @@ func structuredCircularTessellate(base Mesh, rep *CircularFilletReport, lockedIn
++		if mask := os.Getenv("DSH_FEATURE_MASK"); mask != "" && mask != "all" && !strings.Contains(","+mask+",", ","+stable+",") {
++			sr.Reason = "research: feature route is guarded QEM"
++			outReport.Strips = append(outReport.Strips, sr)
++			outReport.Rejected++
++			return
++		}
+diff --git a/solver/source_detail.go b/solver/source_detail.go
+index d799134..03ff4f5 100644
+--- a/solver/source_detail.go
++++ b/solver/source_detail.go
+@@ -6,0 +7 @@ import (
++	"os"
+@@ -449,0 +451,3 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
++		if os.Getenv("DSH_FEATURE_AUDIT") == "1" {
++			researchFinalCircleAudit(q, normBest, filletReport, tr.Scale)
++		}
+@@ -481 +485 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
+-	if (o.SourceCircularStructured || o.SourceFeatureGraph) && (structuredChanged || (o.SourceFeatureGraph && planarStats != nil && planarStats.ReplacedComponents > 0)) {
++	if os.Getenv("DSH_FEATURE_MASK") == "" && (o.SourceCircularStructured || o.SourceFeatureGraph) && (structuredChanged || (o.SourceFeatureGraph && planarStats != nil && planarStats.ReplacedComponents > 0)) {
+--- /dev/null
++++ b/solver/research_feature_audit.go
+@@ -0,0 +1,38 @@
++package solver
++
++import (
++	"encoding/json"
++	"fmt"
++)
++
++func researchFinalCircleAudit(src Scan, out Mesh, r *CircularFilletReport, scale float64) {
++	unpack := func(p []float64, idx []int) ([]Vec, [][3]int) {
++		v := make([]Vec, len(p)/3)
++		for i := range v {
++			copy(v[i][:], p[i*3:i*3+3])
++		}
++		f := make([][3]int, len(idx)/3)
++		for i := range f {
++			copy(f[i][:], idx[i*3:i*3+3])
++		}
++		return v, f
++	}
++	p, f := unpack(src.Position, src.Index)
++	q, g := unpack(out.Position, out.Index)
++	audit := func(kind string, i int, a CircularFillet, b CoaxialFillet) {
++		complete, p95, mx, ok := circularResidualAudit(p, q, f, g, kind, a, b)
++		m := map[string]any{"kind": kind, "id": i, "complete": complete, "ok": ok}
++		if ok {
++			m["p95"] = p95 * scale
++			m["max"] = mx * scale
++		}
++		raw, _ := json.Marshal(m)
++		fmt.Println("FEATURE_AUDIT", string(raw))
++	}
++	for i, a := range r.Rings {
++		audit("cap", i, a, CoaxialFillet{})
++	}
++	for i, b := range r.Coaxial {
++		audit("coaxial", i, CircularFillet{}, b)
++	}
++}
+--- /dev/null
++++ b/solver/research_feature_audit_test.go
+@@ -0,0 +1,44 @@
++package solver
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestAuditExistingStructuredFiles(t *testing.T) {
++	root := os.Getenv("DSH_AUDIT_EXISTING")
++	if root == "" {
++		t.Skip("research only")
++	}
++	source, e := LoadScan(os.Getenv("DSH_AUDIT_SOURCE"), 1)
++	if e != nil {
++		t.Fatal(e)
++	}
++	for _, mode := range []string{"circle", "structured"} {
++		var r BuildReport
++		data, e := os.ReadFile(filepath.Join(root, mode, "model-report.json"))
++		if e != nil {
++			t.Fatal(e)
++		}
++		if e = json.Unmarshal(data, &r); e != nil {
++			t.Fatal(e)
++		}
++		out, e := LoadScan(filepath.Join(root, mode, "model.stl"), 1)
++		if e != nil {
++			t.Fatal(e)
++		}
++		s := source
++		s.Position = append([]float64(nil), source.Position...)
++		for i, p := range s.Position {
++			s.Position[i] = (p - r.Transform.Center[i%3]) / r.Transform.Scale
++		}
++		for i, p := range out.Position {
++			out.Position[i] = (p - r.Transform.Center[i%3]) / r.Transform.Scale
++		}
++		fmt.Println(mode)
++		researchFinalCircleAudit(s, Mesh{Position: out.Position, Index: out.Index}, r.SourceCircularFillets, r.Transform.Scale)
++	}
++}

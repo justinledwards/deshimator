@@ -11,3 +11,5 @@
 *.ply
 *.zip
 *-report.json
+
+/cad-work/

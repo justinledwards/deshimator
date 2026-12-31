@@ -1,0 +1,795 @@
+{
+  "role": "output",
+  "qaProtocol": "Independent separate-process QA recomputed from written STL bytes: own binary/ASCII STL parser with exact float32 position welding; own topology/fans/winding/component/shell-volume code; robust orientation predicates with big.Rat exact fallback for seamConflict-based proper-crossing/coplanar/contact audit; own BVH bidirectional area-weighted Halton sampling; no pack report is read by this tool.",
+  "outputSelf": {
+    "mesh": {
+      "path": "support.stl",
+      "sha256": "a4dcc5b78b822c467051350b4eb3542330530f88476383ac985133f698302f16",
+      "bytes": 6529184,
+      "triangles": 130582,
+      "vertices": 65287
+    },
+    "topology": {
+      "vertices": 65287,
+      "triangles": 130582,
+      "edges": 195873,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 0,
+      "degenerateFaces": 0,
+      "duplicateFaces": 0,
+      "components": 1,
+      "eulerTotal": -4,
+      "pinchedVertices": 0,
+      "windingErrors": 0,
+      "closed": true,
+      "closedManifold": true,
+      "closedManifoldComponents": 1,
+      "negativeVolumeComponents": 0,
+      "totalShellSignedVolume": 33292.95889422954,
+      "globalSignedVolume": 33292.95889422953,
+      "surfaceArea": 11432.002236083224,
+      "degeneratePredicate": "normalized by Extent/100, triangle cross-product norm < 1e-7; exact vertex weld on stored STL float32 positions; no epsilon welding",
+      "componentReports": [
+        {
+          "index": 0,
+          "triangles": 130582,
+          "vertices": 65287,
+          "edges": 195873,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "degenerateFaces": 0,
+          "duplicateFaces": 0,
+          "euler": -4,
+          "classification": "closed_manifold",
+          "closed": true,
+          "closedManifold": true,
+          "pinchedVertices": 0,
+          "windingErrors": 0,
+          "selfCrossings": 0,
+          "surfaceArea": 11432.002236083224,
+          "signedVolume": 33292.95889422954,
+          "inwardNegativeVolume": false,
+          "boundsLo": [
+            -30.505420684814453,
+            -16.779401779174805,
+            -1.7771412134170532
+          ],
+          "boundsHi": [
+            32.21832275390625,
+            16.769559860229492,
+            47.99972152709961
+          ]
+        }
+      ]
+    },
+    "crossingsAndContacts": {
+      "predicate": "robust orientation predicates (float64 filter + exact math/big.Rat fallback); seamConflict port of repository predicate: face-bbox overlap candidates; shared-simplex moved first; duplicate n=3; n=2 coplanar same-side overlap; n=1 coplanar overlap/contact and proper segment/triangle crossing; n=0 proper crossings require positive-length common chord; coplanar overlap vs zero-area contact separated; legal shared edge/vertex adjacency and coplanar edge-adjacent opposite-side triangles return no conflict",
+      "pairsBBoxOverlapping": 1501206,
+      "totalConflictPairs": 0,
+      "properCrossings": 0,
+      "coplanarOverlaps": 0,
+      "coplanarContacts": 0,
+      "nonCoplanarContacts": 0,
+      "contactPairsTotal": 0,
+      "illegalContactPairs": 0,
+      "illegalSharedSimplexContacts": 0,
+      "duplicateFacePairs": 0,
+      "selfCrossings": 0,
+      "shellPairCrossings": 0,
+      "crossingsAndIllegalContactsZero": true
+    },
+    "selfValid": true
+  },
+  "referenceSelf": {
+    "mesh": {
+      "path": "/private/tmp/benchy-test/3DBenchy.stl",
+      "sha256": "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e",
+      "bytes": 11285384,
+      "triangles": 225706,
+      "vertices": 112569
+    },
+    "topology": {
+      "vertices": 112569,
+      "triangles": 225706,
+      "edges": 337998,
+      "boundaryEdges": 0,
+      "nonManifoldEdges": 502,
+      "degenerateFaces": 563,
+      "duplicateFaces": 9,
+      "components": 1,
+      "eulerTotal": 277,
+      "pinchedVertices": 388,
+      "windingErrors": 509,
+      "closed": false,
+      "closedManifold": false,
+      "closedManifoldComponents": 0,
+      "negativeVolumeComponents": 0,
+      "totalShellSignedVolume": 15550.531015103032,
+      "globalSignedVolume": 15550.531015103032,
+      "surfaceArea": 9431.08910158186,
+      "degeneratePredicate": "normalized by Extent/100, triangle cross-product norm < 1e-7; exact vertex weld on stored STL float32 positions; no epsilon welding",
+      "componentReports": [
+        {
+          "index": 0,
+          "triangles": 225706,
+          "vertices": 112569,
+          "edges": 337998,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 502,
+          "degenerateFaces": 563,
+          "duplicateFaces": 9,
+          "euler": 277,
+          "classification": "closed_defective",
+          "closed": false,
+          "closedManifold": false,
+          "pinchedVertices": 0,
+          "windingErrors": 0,
+          "selfCrossings": 2523,
+          "surfaceArea": 9431.08910158186,
+          "signedVolume": 15550.531015103032,
+          "inwardNegativeVolume": false,
+          "boundsLo": [
+            -29.176000595092773,
+            -15.501999855041504,
+            0
+          ],
+          "boundsHi": [
+            30.825000762939453,
+            15.501999855041504,
+            48
+          ]
+        }
+      ]
+    },
+    "crossingsAndContacts": {
+      "predicate": "robust orientation predicates (float64 filter + exact math/big.Rat fallback); seamConflict port of repository predicate: face-bbox overlap candidates; shared-simplex moved first; duplicate n=3; n=2 coplanar same-side overlap; n=1 coplanar overlap/contact and proper segment/triangle crossing; n=0 proper crossings require positive-length common chord; coplanar overlap vs zero-area contact separated; legal shared edge/vertex adjacency and coplanar edge-adjacent opposite-side triangles return no conflict",
+      "pairsBBoxOverlapping": 2086308,
+      "totalConflictPairs": 6932,
+      "properCrossings": 247,
+      "coplanarOverlaps": 16,
+      "coplanarContacts": 1,
+      "nonCoplanarContacts": 2259,
+      "contactPairsTotal": 2260,
+      "illegalContactPairs": 2276,
+      "illegalSharedSimplexContacts": 4872,
+      "duplicateFacePairs": 9,
+      "selfCrossings": 2523,
+      "shellPairCrossings": 0,
+      "crossingsAndIllegalContactsZero": false,
+      "samples": [
+        {
+          "faceA": 2817,
+          "faceB": 3682,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 2817,
+          "faceB": 3685,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 2817,
+          "faceB": 3683,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 3186,
+          "faceB": 3188,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 3186,
+          "faceB": 4313,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 3186,
+          "faceB": 4311,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 5326,
+          "faceB": 140023,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 5326,
+          "faceB": 140025,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 5326,
+          "faceB": 133810,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 5326,
+          "faceB": 140026,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 5591,
+          "faceB": 166076,
+          "kind": "crossing",
+          "sharedVertices": 0
+        },
+        {
+          "faceA": 5591,
+          "faceB": 166069,
+          "kind": "crossing",
+          "sharedVertices": 0
+        },
+        {
+          "faceA": 8292,
+          "faceB": 144045,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 8292,
+          "faceB": 144046,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 8292,
+          "faceB": 144069,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 8292,
+          "faceB": 143765,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 10769,
+          "faceB": 135481,
+          "kind": "contact",
+          "sharedVertices": 0
+        },
+        {
+          "faceA": 10769,
+          "faceB": 134753,
+          "kind": "contact",
+          "sharedVertices": 1
+        },
+        {
+          "faceA": 10769,
+          "faceB": 135482,
+          "kind": "contact",
+          "sharedVertices": 0
+        },
+        {
+          "faceA": 10769,
+          "faceB": 134749,
+          "kind": "contact",
+          "sharedVertices": 0
+        }
+      ]
+    },
+    "selfValid": false,
+    "selfValidityReasons": [
+      "nonmanifold_edges=502",
+      "degenerate_faces=563",
+      "duplicate_faces=9",
+      "pinched_vertices=388",
+      "winding_errors=509",
+      "proper_crossings=247",
+      "illegal_contacts=2276"
+    ]
+  },
+  "comparison": {
+    "reference": {
+      "path": "/private/tmp/benchy-test/3DBenchy.stl",
+      "sha256": "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e",
+      "bytes": 0,
+      "triangles": 225706,
+      "vertices": 112569
+    },
+    "relativeGoal": 0.00015334,
+    "goalSourceUnits": 0.009999807628726137,
+    "axisExtremaAndSpans": {
+      "inputMin": [
+        -29.176000595092773,
+        -15.501999855041504,
+        0
+      ],
+      "inputMax": [
+        30.825000762939453,
+        15.501999855041504,
+        48
+      ],
+      "inputSpan": [
+        60.00100135803223,
+        31.003999710083008,
+        48
+      ],
+      "outputMin": [
+        -30.505420684814453,
+        -16.779401779174805,
+        -1.7771412134170532
+      ],
+      "outputMax": [
+        32.21832275390625,
+        16.769559860229492,
+        47.99972152709961
+      ],
+      "outputSpan": [
+        62.7237434387207,
+        33.5489616394043,
+        49.77686274051666
+      ],
+      "minDeltaAbs": [
+        -1.3294200897216797,
+        -1.2774019241333008,
+        -1.7771412134170532
+      ],
+      "maxDeltaAbs": [
+        1.3933219909667969,
+        1.2675600051879883,
+        -0.000278472900390625
+      ],
+      "spanDeltaAbs": [
+        2.7227420806884766,
+        2.544961929321289,
+        1.7768627405166626
+      ],
+      "minDeltaRel": [
+        0.02215663171667572,
+        0.04120119778345466,
+        0.03702377527952194
+      ],
+      "maxDeltaRel": [
+        0.023221645629757065,
+        0.04088375748422411,
+        5.8015187581380206e-06
+      ],
+      "spanDeltaRel": [
+        0.04537827734643279,
+        0.08208495526767877,
+        0.0370179737607638
+      ],
+      "extremaAbsErrors": [
+        1.3294200897216797,
+        1.2774019241333008,
+        1.7771412134170532,
+        1.3933219909667969,
+        1.2675600051879883,
+        0.000278472900390625
+      ],
+      "extremaRelErrors": [
+        0.02215663171667572,
+        0.04120119778345466,
+        0.03702377527952194,
+        0.023221645629757065,
+        0.04088375748422411,
+        5.8015187581380206e-06
+      ],
+      "maxAbsError": 2.7227420806884766,
+      "maxRelError": 0.08208495526767877,
+      "goal": 0.009999807628726137,
+      "maxErrorOverGoal": 272.27944594323395,
+      "maxErrorOverBBoxDiag": 0.03286053180953301,
+      "passed": false
+    },
+    "errors": {
+      "referencePath": "/private/tmp/benchy-test/3DBenchy.stl",
+      "referenceSha256": "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e",
+      "goalSourceUnits": 0.009999807628726137,
+      "intrinsicExtentReference": 65.21330134815533,
+      "sourceBBoxDiagonal": 82.85751723283417,
+      "sourceToOutput": {
+        "n": 25000,
+        "mean": 1.3193424039287573,
+        "median": 0.00041389465332208886,
+        "p95": 5.573930694671088,
+        "p99": 7.789575777075988,
+        "max": 9.71937311738028,
+        "meanNormBBoxDiag": 0.015923026033007152,
+        "medianNormBBoxDiag": 4.995257728505455e-06,
+        "p95NormBBoxDiag": 0.06727127339584694,
+        "p99NormBBoxDiag": 0.09401169667185238,
+        "maxNormBBoxDiag": 0.11730224899291043,
+        "meanOverGoal": 131.93677847749024,
+        "p95OverGoal": 557.4037923148671,
+        "p99OverGoal": 778.9725629020218,
+        "maxOverGoal": 971.9560093795944
+      },
+      "outputToSource": {
+        "n": 12500,
+        "mean": 3.3154631897892353,
+        "median": 0.6937767964257698,
+        "p95": 12.744753942726204,
+        "p99": 16.267566726830264,
+        "max": 19.481112575719223,
+        "meanNormBBoxDiag": 0.040014030114764385,
+        "medianNormBBoxDiag": 0.00837313040018106,
+        "p95NormBBoxDiag": 0.1538153008726142,
+        "p99NormBBoxDiag": 0.1963318147841373,
+        "maxNormBBoxDiag": 0.2351158135836514,
+        "meanOverGoal": 331.55269710039295,
+        "p95OverGoal": 1274.4999119897811,
+        "p99OverGoal": 1626.787967410386,
+        "maxOverGoal": 1948.1487343572926
+      },
+      "highCurvatureTop5SourceSamples": {
+        "n": 1250,
+        "mean": 0.026936650850544537,
+        "median": 6.426307788132195e-07,
+        "p95": 0.000844874180420226,
+        "p99": 0.2745133542985416,
+        "max": 4.383752151593768,
+        "meanNormBBoxDiag": 0.0003250960413748709,
+        "medianNormBBoxDiag": 7.755853666329294e-09,
+        "p95NormBBoxDiag": 1.0196711277820251e-05,
+        "p99NormBBoxDiag": 0.0033130772374840058,
+        "maxNormBBoxDiag": 0.0529071145020576,
+        "meanOverGoal": 2.693716904429687,
+        "p95OverGoal": 0.08448904336851262,
+        "p99OverGoal": 27.45186352484978,
+        "maxOverGoal": 438.3836484014652
+      },
+      "localWorstP95": 9.445200038178983,
+      "localWorstP95NormBBoxDiag": 0.1139932785052858,
+      "localWorstBin": {
+        "originNormalized": [
+          30,
+          -10,
+          -30
+        ],
+        "boundsNormalized": [
+          30,
+          -10,
+          -30
+        ],
+        "stats": {
+          "n": 132,
+          "mean": 8.27371764198705,
+          "median": 8.401278205268707,
+          "p95": 9.445200038178983,
+          "p99": 9.57535444778842,
+          "max": 9.71937311738028,
+          "meanNormBBoxDiag": 0.09985476174403644,
+          "medianNormBBoxDiag": 0.10139427882760056,
+          "p95NormBBoxDiag": 0.1139932785052858,
+          "p99NormBBoxDiag": 0.11556410048929114,
+          "maxNormBBoxDiag": 0.11730224899291043,
+          "meanOverGoal": 827.3876807609176,
+          "p95OverGoal": 944.5381740190732,
+          "p99OverGoal": 957.5538653645293,
+          "maxOverGoal": 971.9560093795944
+        }
+      },
+      "localWorstBins": [
+        {
+          "originNormalized": [
+            30,
+            -10,
+            -30
+          ],
+          "boundsNormalized": [
+            30,
+            -10,
+            -30
+          ],
+          "stats": {
+            "n": 132,
+            "mean": 8.27371764198705,
+            "median": 8.401278205268707,
+            "p95": 9.445200038178983,
+            "p99": 9.57535444778842,
+            "max": 9.71937311738028,
+            "meanNormBBoxDiag": 0.09985476174403644,
+            "medianNormBBoxDiag": 0.10139427882760056,
+            "p95NormBBoxDiag": 0.1139932785052858,
+            "p99NormBBoxDiag": 0.11556410048929114,
+            "maxNormBBoxDiag": 0.11730224899291043,
+            "meanOverGoal": 827.3876807609176,
+            "p95OverGoal": 944.5381740190732,
+            "p99OverGoal": 957.5538653645293,
+            "maxOverGoal": 971.9560093795944
+          }
+        },
+        {
+          "originNormalized": [
+            30,
+            0,
+            -30
+          ],
+          "boundsNormalized": [
+            30,
+            0,
+            -30
+          ],
+          "stats": {
+            "n": 110,
+            "mean": 8.18715477948124,
+            "median": 8.313338754891435,
+            "p95": 9.416966512139659,
+            "p99": 9.519313250836479,
+            "max": 9.62760015477956,
+            "meanNormBBoxDiag": 0.09881004226176468,
+            "medianNormBBoxDiag": 0.10033294542884379,
+            "p95NormBBoxDiag": 0.11365253059269766,
+            "p99NormBBoxDiag": 0.114887744271732,
+            "maxNormBBoxDiag": 0.1161946492763653,
+            "meanOverGoal": 818.7312279850519,
+            "p95OverGoal": 941.7147671009022,
+            "p99OverGoal": 951.9496378600968,
+            "maxOverGoal": 962.7785365713089
+          }
+        },
+        {
+          "originNormalized": [
+            20,
+            -20,
+            -30
+          ],
+          "boundsNormalized": [
+            20,
+            -20,
+            -30
+          ],
+          "stats": {
+            "n": 117,
+            "mean": 6.616385609879003,
+            "median": 6.6349351605726605,
+            "p95": 8.725467060768628,
+            "p99": 8.882868446272177,
+            "max": 9.004320910283678,
+            "meanNormBBoxDiag": 0.07985256897435868,
+            "medianNormBBoxDiag": 0.08007644185050981,
+            "p95NormBBoxDiag": 0.10530688526726653,
+            "p99NormBBoxDiag": 0.10720654857797428,
+            "maxNormBBoxDiag": 0.10867234755515352,
+            "meanOverGoal": 661.6512892580371,
+            "p95OverGoal": 872.5634916919051,
+            "p99OverGoal": 888.3039330431354,
+            "maxOverGoal": 900.4494130884323
+          }
+        },
+        {
+          "originNormalized": [
+            20,
+            10,
+            -30
+          ],
+          "boundsNormalized": [
+            20,
+            10,
+            -30
+          ],
+          "stats": {
+            "n": 120,
+            "mean": 6.592385517179315,
+            "median": 6.671856271221954,
+            "p95": 8.570206945682648,
+            "p99": 8.710404594749754,
+            "max": 8.899748583655793,
+            "meanNormBBoxDiag": 0.07956291399191155,
+            "medianNormBBoxDiag": 0.0805220394484386,
+            "p95NormBBoxDiag": 0.10343306475862529,
+            "p99NormBBoxDiag": 0.10512509770565583,
+            "maxNormBBoxDiag": 0.10741027345348776,
+            "meanOverGoal": 659.251233817896,
+            "p95OverGoal": 857.0371815017002,
+            "p99OverGoal": 871.0572161136025,
+            "maxOverGoal": 889.991979254657
+          }
+        },
+        {
+          "originNormalized": [
+            20,
+            -20,
+            -40
+          ],
+          "boundsNormalized": [
+            20,
+            -20,
+            -40
+          ],
+          "stats": {
+            "n": 23,
+            "mean": 6.79774009686191,
+            "median": 7.01582025210386,
+            "p95": 7.583287083068857,
+            "p99": 7.629900091776587,
+            "max": 7.688529081625299,
+            "meanNormBBoxDiag": 0.08204132013465823,
+            "medianNormBBoxDiag": 0.08467331011607578,
+            "p95NormBBoxDiag": 0.09152201678647218,
+            "p99NormBBoxDiag": 0.09208458503935316,
+            "maxNormBBoxDiag": 0.0927921730990335,
+            "meanOverGoal": 679.7870868369761,
+            "p95OverGoal": 758.343296653486,
+            "p99OverGoal": 763.0046871960227,
+            "maxOverGoal": 768.8676989683983
+          }
+        },
+        {
+          "originNormalized": [
+            20,
+            10,
+            -40
+          ],
+          "boundsNormalized": [
+            20,
+            10,
+            -40
+          ],
+          "stats": {
+            "n": 24,
+            "mean": 6.7663227073157195,
+            "median": 6.883072002440705,
+            "p95": 7.493476105935135,
+            "p99": 7.709853038410404,
+            "max": 7.736574995446149,
+            "meanNormBBoxDiag": 0.08166214645681431,
+            "medianNormBBoxDiag": 0.08307118330735032,
+            "p95NormBBoxDiag": 0.09043809609788399,
+            "p99NormBBoxDiag": 0.0930495300353412,
+            "maxNormBBoxDiag": 0.09337203495617602,
+            "meanOverGoal": 676.6452874431619,
+            "p95OverGoal": 749.3620261662693,
+            "p99OverGoal": 771.0001356688651,
+            "maxOverGoal": 773.6723827787977
+          }
+        },
+        {
+          "originNormalized": [
+            30,
+            -20,
+            -30
+          ],
+          "boundsNormalized": [
+            30,
+            -20,
+            -30
+          ],
+          "stats": {
+            "n": 29,
+            "mean": 6.40858420702574,
+            "median": 6.352118792588538,
+            "p95": 7.444638725759044,
+            "p99": 7.721855401243897,
+            "max": 7.755711203371095,
+            "meanNormBBoxDiag": 0.07734463234056684,
+            "medianNormBBoxDiag": 0.0766631562799394,
+            "p95NormBBoxDiag": 0.08984868210375169,
+            "p99NormBBoxDiag": 0.09319438548399972,
+            "maxNormBBoxDiag": 0.09360298814623084,
+            "meanOverGoal": 640.8707492148149,
+            "p95OverGoal": 744.4781941977626,
+            "p99OverGoal": 772.2003950417569,
+            "maxOverGoal": 775.5860403845675
+          }
+        },
+        {
+          "originNormalized": [
+            20,
+            0,
+            -40
+          ],
+          "boundsNormalized": [
+            20,
+            0,
+            -40
+          ],
+          "stats": {
+            "n": 126,
+            "mean": 4.837251733043847,
+            "median": 4.831508254360422,
+            "p95": 7.358921664758428,
+            "p99": 7.711098885253324,
+            "max": 7.774547260414026,
+            "meanNormBBoxDiag": 0.05838036058274477,
+            "medianNormBBoxDiag": 0.058311043049764796,
+            "p95NormBBoxDiag": 0.0888141705245579,
+            "p99NormBBoxDiag": 0.09306456604999053,
+            "maxNormBBoxDiag": 0.09383031884200829,
+            "meanOverGoal": 483.73447896617773,
+            "p95OverGoal": 735.9063231995267,
+            "p99OverGoal": 771.1247227498546,
+            "maxOverGoal": 777.4696823247206
+          }
+        },
+        {
+          "originNormalized": [
+            20,
+            -10,
+            -40
+          ],
+          "boundsNormalized": [
+            20,
+            -10,
+            -40
+          ],
+          "stats": {
+            "n": 127,
+            "mean": 4.839863364915386,
+            "median": 4.862510339898406,
+            "p95": 7.319457761274791,
+            "p99": 7.645720202814873,
+            "max": 7.742175839458065,
+            "meanNormBBoxDiag": 0.05841188013533044,
+            "medianNormBBoxDiag": 0.05868520446050157,
+            "p95NormBBoxDiag": 0.0883378841862557,
+            "p99NormBBoxDiag": 0.0922755165512621,
+            "maxNormBBoxDiag": 0.09343963104400203,
+            "meanOverGoal": 483.9956471774578,
+            "p95OverGoal": 731.9598569324886,
+            "p99OverGoal": 764.5867287337859,
+            "maxOverGoal": 774.2324779546116
+          }
+        },
+        {
+          "originNormalized": [
+            30,
+            10,
+            -30
+          ],
+          "boundsNormalized": [
+            30,
+            10,
+            -30
+          ],
+          "stats": {
+            "n": 29,
+            "mean": 6.399116296981714,
+            "median": 6.40859055248799,
+            "p95": 7.315963216887416,
+            "p99": 7.469993138076829,
+            "max": 8.027800485499647,
+            "meanNormBBoxDiag": 0.0772303649770225,
+            "medianNormBBoxDiag": 0.0773447089233859,
+            "p95NormBBoxDiag": 0.08829570884110802,
+            "p99NormBBoxDiag": 0.09015468224911613,
+            "maxNormBBoxDiag": 0.09688680947247172,
+            "meanOverGoal": 639.9239399965227,
+            "p95OverGoal": 731.6103957711222,
+            "p99OverGoal": 747.0136842050853,
+            "maxOverGoal": 802.79549202911
+          }
+        }
+      ],
+      "localEligibleBins": 201,
+      "localMinBinSamples": 20,
+      "forwardSamples": 25000,
+      "reverseSamples": 12500,
+      "samplingProtocol": "Deterministic area-weighted Halton samples on triangles: forward ref->output (bases 2/3/5, sqrt barycentric, shift 1777), reverse output->ref (shift 2813); percentiles use sorted[(n-1)*q] lower-rank; high-curvature top 5% by 1-min(area-weighted vertex-normal dot); local bins floor(normalized coordinate/10) in ref frame (scale=Extent/100, bbox center), eligible >=20 samples; distances normalized by ref AABB diagonal and by absolute goal = relative_goal * ref intrinsic extent (goal computed from primary raw source in driver).",
+      "fitPass": false
+    },
+    "volume": {
+      "applicable": false,
+      "passed": false,
+      "equivalentDisplacementWithinGoal": false,
+      "reason": "applicable only when both meshes are closed, consistently wound (0 pinched/winding) and positive signed volume; raw delta is always reported",
+      "inputVolume": 15550.531015103032,
+      "outputVolume": 33292.95889422953,
+      "delta": 17742.4278791265,
+      "relativeChangePercent": 114.0953184292848,
+      "inputSurfaceArea": 9431.08910158186,
+      "equivalentDisplacement": 1.8812703059024851,
+      "volumeDriftPerSourceArea": 1.8812703059024851,
+      "goal": 0.009999807628726137,
+      "allowedVolumeError": 94.3090767451942
+    },
+    "fitPass": false,
+    "axisPass": false,
+    "volumePassOrNotApplicable": true,
+    "geometryPassReferenceComparison": false
+  },
+  "outputValid": true
+}

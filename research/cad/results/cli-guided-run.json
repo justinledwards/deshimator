@@ -1,0 +1,49 @@
+{
+  "status": "replayed",
+  "steps": [
+    {
+      "name": "kernel",
+      "seconds": 6.749,
+      "exitCode": 0
+    },
+    {
+      "name": "kernel-readback",
+      "seconds": 1.735,
+      "exitCode": 0
+    },
+    {
+      "name": "sweeps-and-trims",
+      "seconds": 41.264,
+      "exitCode": 0
+    },
+    {
+      "name": "serialize",
+      "seconds": 2.386,
+      "exitCode": 0
+    },
+    {
+      "name": "build-qa",
+      "seconds": 0.279,
+      "exitCode": 0
+    },
+    {
+      "name": "qa",
+      "seconds": 1.661,
+      "exitCode": 0
+    }
+  ],
+  "origin": "guided",
+  "guideHash": "8347fb0203b48b34a3ab1d28015071c3718d1455ea3440cccb16536143912e33",
+  "scope": "guided-mixed",
+  "nodes": 64,
+  "stepReadback": {
+    "valid": true,
+    "solids": 1
+  },
+  "triangles": 282076,
+  "stlSHA256": "b561e5e8d9086e9b0cf1652eb99684abca1ff862d56a1ef92fe033ff5a8b1854",
+  "components": 1,
+  "euler": -8,
+  "topologyValid": true,
+  "seconds": 54.098
+}
