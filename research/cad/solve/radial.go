@@ -293,21 +293,28 @@ func meridian(f frame, rays solver.SurfaceProbe, l, h, r float64, ends [2]sector
 	for j := len(profiles[1]) - 2; j >= 0; j-- {
 		all = append(all, profiles[1][j])
 	}
-	// A tiny fitted slope at the axis creates a singular conical pole in
-	// OCCT's STL export. Prefer a flat cap only inside the chord budget.
+	flattenAxisPoles(all, r)
+	for i, x := range all {
+		all[i] = f.at(x[0], 0, x[2])
+	}
+	return all
+}
+
+// A tiny fitted slope at the axis creates a singular conical pole in OCCT's
+// STL export. Prefer a flat cap only inside the chord budget. The slope must
+// also be small relative to the first measured ring; a short ring makes a
+// slope that is flat in absolute terms still steep relative to its radius,
+// so both scales are checked.
+func flattenAxisPoles(all []V, radius float64) {
 	for _, i := range []int{0, len(all) - 1} {
 		j := 1
 		if i > 0 {
 			j = i - 1
 		}
-		if delta := math.Abs(all[i][2] - all[j][2]); delta < min(.00025*r, .003*all[j][0]) {
+		if delta := math.Abs(all[i][2] - all[j][2]); delta < .00025*radius && delta < .02*all[j][0] {
 			all[i][2] = all[j][2]
 		}
 	}
-	for i, x := range all {
-		all[i] = f.at(x[0], 0, x[2])
-	}
-	return all
 }
 func (p *part) radial() (ir.Graph, error) {
 	f, count := coaxial(p.report)

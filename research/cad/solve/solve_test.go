@@ -28,6 +28,36 @@ func TestParentEvidence(t *testing.T) {
 	}
 	r := p.operations()
 	t.Log(r.Summary)
+	surfaces := map[string]int{}
+	for _, q := range p.report.Regions {
+		surfaces[q.Surface]++
+	}
+	t.Log("regions", surfaces)
+	var outer []int
+	for i, c := range r.Cuts {
+		if c.Role == "outer" && c.Accepted {
+			outer = append(outer, i)
+		}
+	}
+	// Most informative local supports first. This is a diagnostic ordering
+	// only; discovery never depends on it.
+	for i := 1; i < len(outer); i++ {
+		for j := i; j > 0 && r.Cuts[outer[j]].Area > r.Cuts[outer[j-1]].Area; j-- {
+			outer[j], outer[j-1] = outer[j-1], outer[j]
+		}
+	}
+	if len(outer) > 8 {
+		outer = outer[:8]
+	}
+	for _, i := range outer {
+		c := r.Cuts[i]
+		t.Logf("outer plane %d area %.6g corners %d walls %d kind %s", c.Plane, c.Area, len(c.Corners), len(c.Walls), c.Kind)
+	}
+	for _, c := range r.Cuts {
+		if c.Role == "aperture" && c.Accepted && c.StopPlane != nil {
+			t.Logf("aperture plane %d area %.6g kind %s depth %.6g corners %d stop corners %d", c.Plane, c.Area, c.Kind, c.Depth, len(c.Corners), len(c.StopCorners))
+		}
+	}
 	for _, c := range r.Cuts {
 		if c.Kind == "blind_cut_to_plane" {
 			for _, j := range p.report.Regions[c.Plane].Neighbors {
@@ -78,6 +108,22 @@ func TestExportQuality(t *testing.T) {
 			a, b, c := m.Triangle(i)
 			t.Errorf("face %d cross %g vertices %v %v %v", i, 2*area, a, b, c)
 		}
+	}
+}
+
+func TestFlattenAxisPoles(t *testing.T) {
+	radius := 3.
+	shallow := []V{{0, 0, 0}, {.1, 0, -.0005}, {radius, 0, -1}, {radius, 0, 1}, {.1, 0, .0005}, {0, 0, 0}}
+	flattenAxisPoles(shallow, radius)
+	if shallow[0][2] != shallow[1][2] || shallow[len(shallow)-1][2] != shallow[len(shallow)-2][2] {
+		t.Fatal("shallow pole inside chord budget was not flattened")
+	}
+	// The same absolute rise is steep relative to a tiny first ring and must
+	// not be erased there.
+	steep := []V{{0, 0, 0}, {.01, 0, -.0006}, {radius, 0, -1}, {radius, 0, 1}, {.01, 0, .0006}, {0, 0, 0}}
+	flattenAxisPoles(steep, radius)
+	if steep[0][2] == steep[1][2] || steep[len(steep)-1][2] == steep[len(steep)-2][2] {
+		t.Fatal("steep first ring was flattened")
 	}
 }
 
