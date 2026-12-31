@@ -741,3 +741,56 @@ Full default test floor passed after the round-9 changes. Next: cherry-pick the
 slicer-section-evidence commit, map `sectionBatchFaces` to frozen local chart
 probes and parent-intersection curves, then continue the coherent body
 reconstruction from the preserved candidates.
+
+## Round 9b: slicer section infrastructure integrated for frozen chart probes
+
+Commit `e02a6ed` from `experiment/slicer-section-evidence-20261231` was
+cherry-picked cleanly as `8ecf670` on top of the round-9 checkpoint. Its
+`TestSectionBatchParity`, `TestSectionBatchOpenGuide` and the gated Trenchy
+`TestSectionBatchRealMesh` (41 planes x 4 directions) pass; measured batch
+section times on this machine were 12.7-25.3 ms versus 429-446 ms for
+independent scans.
+
+`research/cad/solve/subtype_sections.go` now consumes
+`sectionBatchFaces(m, n, levels, selected)` for frozen chart probes:
+
+- slice each chart's measured face set along its own winning normal at five
+  interior held-out levels;
+- keep open and closed traces separately and verify every trace segment's
+  source face belongs to the frozen chart (`foreign == 0`);
+- evaluate the frozen subtype height at section samples (including midpoints)
+  and report section P95/max;
+- append this evidence to the native chart question summary.
+
+`TestSubtypeChartSectionProbe` reports, for the top charts on Trenchy:
+`571` open21/closed2 section P95 0.1103; `600`-sub1 open19/closed2 0.1154;
+`572`-sub1 open16/closed0 0.0684; `573`-sub1 open20/closed0 0.1158;
+`600`-sub3 open16/closed0 0.0679; `653` open10/closed0 0.0346; all with
+`foreign=0`.
+
+`TestSubtypeChartSignPurity` measured coarse-hull sign purity: `571` is 1.000,
+`600`-sub1 0.877, `572`-sub1 0.743, `573`-sub1 0.677, `600`-sub3 0.790, `653`
+0.863, `579`-sub1 0.797, `579`-sub2 0.760, `663`-sub2 0.420, `581`-sub6 0.075,
+`581`-sub7 0.066, `573`-sub2 0.916. Mixed sign is normal, so a purity filter
+cannot deliver broad coverage; the large charts need trimming at actual parent
+surface intersections.
+
+A parent-footprint replacement was also tested and reverted: cut the coarse
+hull by the chart boundary prism, build a flat-bottom fitted column meeting the
+cut floor, then union. `571` remains valid with this route (1,132,444 triangles,
+P95 0.9531/0.9842, max 4.4637, volume +2.3439%), but `600`-sub1 still rejects
+(82 degenerate faces, 20 non-manifold edges, 233 proper crossings, 1034 illegal
+contacts), so the parent-seam problem is not a slab-thickness or pocket-depth
+issue. The union route is retained.
+
+Final one-chart candidate with the section probe in its graph: valid, 1,132,550
+triangles, zero defects, source->output P95 0.9531, output->source P95 0.9840,
+max 4.4637, volume +2.3439%, STL SHA-256
+`567507548cd487200c26acd786abeb965a9049b68587ff1a8035a6ea15fc85df` (exact
+source-free replay). The default remains the coarse fallback; this candidate is
+opt-in and still visually folded.
+
+Next native step: use `sectionBatchFaces` on each chart's neighboring/parent face
+sets at the same local levels to recover shared intersection curves, extend the
+neighboring parent winners to those curves, trim both sides, sew and validate.
+Also continue the plane-pass invariance fix identified in round 9.

@@ -1218,3 +1218,84 @@ func TestSubtypeCoordinateInvariance(t *testing.T) {
 	}
 	t.Logf("pattern-off: regions %d vs %d, subtypeStats present %v/%v", len(rOffBase.Regions), len(rOffRot.Regions), rOffBase.SubtypeStats != nil, rOffRot.SubtypeStats != nil)
 }
+
+// TestSubtypeChartSectionProbe uses the slicer-derived sectionBatchFaces
+// infrastructure on frozen chart face sets along each chart's own winning
+// normal. It reports open/closed traces, provenance and held-out section error.
+func TestSubtypeChartSectionProbe(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to probe frozen chart sections")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	charts := subtypeCharts(&p)
+	for i, c := range charts {
+		if i >= 8 {
+			break
+		}
+		probe, err := subtypeChartSectionProbe(&p, c)
+		if err != nil {
+			t.Logf("chart %d region %d sub %d %s: probe error %v", i, c.region, c.subpatch, c.kind, err)
+			continue
+		}
+		t.Logf("chart %d region %d sub %d %s: %s", i, c.region, c.subpatch, c.kind, probe.info())
+		if probe.Foreign != 0 {
+			t.Errorf("chart %d section provenance leaked %d foreign source faces", i, probe.Foreign)
+		}
+		if probe.Levels != 5 || probe.Samples == 0 {
+			t.Errorf("chart %d produced incomplete section probe: levels=%d samples=%d", i, probe.Levels, probe.Samples)
+		}
+	}
+}
+
+// TestSubtypeChartSignPurity reports how consistently each frozen chart lies
+// outside or inside the audited coarse hull, to inform which charts can be
+// composed by a fill/cut union without a mixed parent-seam intersection.
+func TestSubtypeChartSignPurity(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect subtype chart sign purity")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := p.coarseHullBase()
+	if err != nil {
+		t.Fatal(err)
+	}
+	charts := subtypeCharts(&p)
+	for i, c := range charts {
+		if i >= 12 {
+			break
+		}
+		outside := 0
+		sum := 0.
+		for _, fi := range c.faces {
+			a, b, cc := p.m.Triangle(fi)
+			cent := mul(add(add(V(a), V(b)), V(cc)), 1.0/3)
+			m := base.signedMargin(cent)
+			sum += m
+			if m > 0 {
+				outside++
+			}
+		}
+		frac := float64(outside) / float64(len(c.faces))
+		t.Logf("chart %d region %d sub %d %s: outside %.3f meanMargin %.3f faces %d", i, c.region, c.subpatch, c.kind, frac, sum/float64(len(c.faces)), len(c.faces))
+	}
+}

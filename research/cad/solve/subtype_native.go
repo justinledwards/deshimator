@@ -217,7 +217,11 @@ func (p *part) subtypePatchSolid(b *builder, base coarseBase, c subtypeChart, in
 	if c.subpatch > 0 {
 		idInfo = fmt.Sprintf("region%d/sub%d", c.region, c.subpatch)
 	}
-	info := fmt.Sprintf("%s/%s/area%.1f/cover%.2f/conf%.3f/heldP95%.4g/max%.4g/normal%.3f/%s/outside%.2f/margin%.3f/thick%.2f/loops%d", idInfo, c.kind, c.area, c.coverage, c.confidence, c.heldOutP95, c.maxError, c.normalAgreement, mode, frac, margin, thickness, len(loops))
+	secInfo := "sec-probe-unavailable"
+	if probe, perr := subtypeChartSectionProbe(p, c); perr == nil {
+		secInfo = probe.info()
+	}
+	info := fmt.Sprintf("%s/%s/area%.1f/cover%.2f/conf%.3f/heldP95%.4g/max%.4g/normal%.3f/%s/outside%.2f/margin%.3f/thick%.2f/loops%d/%s", idInfo, c.kind, c.area, c.coverage, c.confidence, c.heldOutP95, c.maxError, c.normalAgreement, mode, frac, margin, thickness, len(loops), secInfo)
 	return trimmed, mode, info, nil
 }
 
