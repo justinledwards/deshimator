@@ -1,7 +1,7 @@
 import {apiFetch,isWasm} from './wasm-client.mjs';
 import * as T from'three';import{OrbitControls}from'./vendor/OrbitControls.js';
 const $=id=>document.getElementById(id),scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,3000);
-scene.background=new T.Color('#222f35');const renderer=new T.WebGPURenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').append(renderer.domElement);await renderer.init();
+scene.background=new T.Color('#181425');const renderer=new T.WebGPURenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').append(renderer.domElement);await renderer.init();
 scene.add(new T.HemisphereLight(0xffffff,0x486160,2.2));for(let [p,c,intensity]of [[[60,70,110],0xffeee0,3],[[-80,20,-90],0xb9e1ff,1.4]]){let light=new T.DirectionalLight(c,intensity);light.position.set(...p);scene.add(light)}
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;new ResizeObserver(()=>{let v=$('view');renderer.setSize(v.clientWidth,v.clientHeight);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix();if(group)fit()}).observe($('view'));renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
 if(isWasm){$('local').textContent='● Browser WASM · no upload';document.querySelector('header small').textContent='Curve-based mesh reconstruction · WASM preview';$('assembly-notice').querySelector('p:last-child').textContent='Separate parts retain their original positions. Boolean merge is unavailable in this browser preview.';}
