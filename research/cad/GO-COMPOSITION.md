@@ -455,3 +455,60 @@ Boolean interaction with the coarse ruled hull, not the radial tool itself.
 This route was reverted to preserve the topology-clean 3-chart freeform
 candidate; the next construction step is analytic local patch/trim geometry
 from the fitted surface subtypes and parent boundaries.
+
+## Neon pattern-aware and freeform subtype integration (2026-12-31)
+
+Neon's two supplied patches were applied on this branch with the DSH solver
+changes preserved:
+
+- `../input/neon-pattern-d07de66.patch` (pattern detector and compact
+  diagnostics)
+- `../input/neon-subtypes-0450406.patch` (44-case freeform subtype detector,
+  per-region frames/coefficients/hypotheses, viewer and diagnostics)
+
+Commit `4f659a5` integrates them. The pattern/subtype synthetic and invariance
+suites pass, the viewer test passes, and the existing solver/CLI suite passes.
+The production `report.json` now carries `Patterns` with
+`freeformClassifiedFraction`, `subpatchCount`, subtype area fractions and
+compact per-region frame/coefficients/hypotheses/held-out residuals. See
+`cmd/cadgraph/SURFACE_SUBTYPES.md` and `cmd/cadgraph/PATTERN_EVIDENCE.md`.
+
+Neon's native end-to-end subtype CLI test is retained in
+`cmd/cadgraph/subtypes_diag_test.go` behind the `neonqual` build tag because
+its qualification-fixture harness (`buildCadgraphBinary`,
+`generateQualificationFixtures`, `seededTransformMesh`) is absent from this
+branch; porting that harness is a prerequisite for running that specific test.
+
+Whole-body `3DTrenchy` with the integrated detector:
+
+- 777 regions; 89.38% of freeform area classified; 70 subpatches.
+- Top regions: `572` freeform `ruled_loft` (confidence 0.7134, 12 subpatches),
+  `581` freeform `ruled_loft` (0.9845, 14 subpatches), `600` freeform `cubic`
+  (0.9973, 4 subpatches), `571` freeform `quadratic_elliptic` (0.5283), with
+  frames and coefficient arrays available from `Region.Subtype`.
+- The coarse fallback remains a valid candidate under the new detector:
+  bidirectional P95 `0.9552`/`0.9752`, combined max `4.5588`, volume change
+  `+2.137%`. This differs slightly from the pre-integration coarse baseline
+  (`0.9544`/`0.9815`, max `4.4360`, `+2.191%`) because the pattern-aware
+  segmentation changed the measured levels.
+- The previous region-chart local route now rejects under the new
+  segmentation (11 degenerate faces, 14 proper crossings; P95
+  `0.9401`/`0.9641`). The old valid 3-chart local candidate remains preserved
+  at commit `cc5c324`; it is not reproduced by the integrated segmentation.
+
+Next construction work, in order:
+
+1. Expose subpatch face membership and parent boundary loops from the subtype
+   decomposition (the current public fields give frame, coefficients, counts
+   and adjacency but not per-face subpatch IDs or boundary loops). This is
+   required to trim fitted local surfaces to their measured parent regions.
+2. Consume the frozen subtype charts instead of the old region-chart splitting:
+   evaluate height/axisymmetric/extruded/ruled/cubic winners in their
+   `LocalFrame`, emit local native patch solids (skin/loft/extrude/revolve),
+   trim them with parent-boundary prisms, and compose by intersection/fill/cut
+   against the audited fallback. Validate against held-out residuals and the
+   independent native audit, with cadqa visual/residual comparison.
+3. Port Neon's qualification fixture harness so the `neonqual` end-to-end test
+   runs; keep the 44-case synthetic suite as the active detector floor.
+4. Keep both the new coarse fallback and the recorded pre-integration best
+   candidate available until the subtype-native composition is validated.
