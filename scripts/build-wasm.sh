@@ -20,5 +20,6 @@ fi
 cp "$license" "$out/GO-LICENSE.txt"
 sed 's/<body>/<body data-wasm="true">/' "$out/index.html" > "$out/index.html.tmp"
 mv "$out/index.html.tmp" "$out/index.html"
+sh scripts/version-wasm-assets.sh "$out"
 touch "$out/.nojekyll"
 echo "Serve this directory over HTTPS or localhost; the mesh runs in a worker."
