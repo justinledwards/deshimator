@@ -41,6 +41,7 @@ type Target struct {
 }
 
 type Graph struct {
+	Assembly   *Assembly   `json:"assembly,omitempty"`
 	Schema     int         `json:"schema"`
 	Name       string      `json:"name"`
 	Units      string      `json:"units"`
@@ -75,18 +76,20 @@ func Param(id ID) Scalar   { return Scalar{Parameter: id} }
 // Each operation variant has its own typed payload. Exactly one must be set.
 // The node ID stays stable across edits; order is presentation, not identity.
 type Node struct {
-	ID        ID         `json:"id"`
-	Name      string     `json:"name"`
-	Layer     ID         `json:"layer"`
-	Order     int        `json:"order"`
-	Kind      Kind       `json:"kind"`
-	Sketch    *Sketch    `json:"sketch,omitempty"`
-	Extrude   *Extrude   `json:"extrude,omitempty"`
-	Revolve   *Revolve   `json:"revolve,omitempty"`
-	Loft      *Loft      `json:"loft,omitempty"`
-	Round     *Round     `json:"round,omitempty"`
-	Boolean   *Boolean   `json:"boolean,omitempty"`
-	Translate *Translate `json:"translate,omitempty"`
+	Skin      *Skin        `json:"skin,omitempty"`
+	Pattern   *CircularCut `json:"pattern,omitempty"`
+	ID        ID           `json:"id"`
+	Name      string       `json:"name"`
+	Layer     ID           `json:"layer"`
+	Order     int          `json:"order"`
+	Kind      Kind         `json:"kind"`
+	Sketch    *Sketch      `json:"sketch,omitempty"`
+	Extrude   *Extrude     `json:"extrude,omitempty"`
+	Revolve   *Revolve     `json:"revolve,omitempty"`
+	Loft      *Loft        `json:"loft,omitempty"`
+	Round     *Round       `json:"round,omitempty"`
+	Boolean   *Boolean     `json:"boolean,omitempty"`
+	Translate *Translate   `json:"translate,omitempty"`
 }
 type Handle struct {
 	ID       ID   `json:"id"`
@@ -103,11 +106,13 @@ const (
 )
 
 type Curve struct {
-	ID      ID        `json:"id"`
-	Kind    CurveKind `json:"kind"`
-	Handles []ID      `json:"handles"`          // line: 2; arc: 3; Bezier: 4; circle: center
-	Radius  *Scalar   `json:"radius,omitempty"` // circle only
-	Normal  *Vec3     `json:"normal,omitempty"` // circle only
+	Tolerance float64   `json:"tolerance,omitempty"`
+	Periodic  bool      `json:"periodic,omitempty"`
+	ID        ID        `json:"id"`
+	Kind      CurveKind `json:"kind"`
+	Handles   []ID      `json:"handles"`          // line: 2; arc: 3; Bezier: 4; circle: center
+	Radius    *Scalar   `json:"radius,omitempty"` // circle only
+	Normal    *Vec3     `json:"normal,omitempty"` // circle only
 }
 type Loop struct {
 	ID     ID      `json:"id"`
@@ -133,14 +138,18 @@ type Revolve struct {
 	Angle   Scalar `json:"angleRadians"`
 }
 type Loft struct {
-	Profiles []ID `json:"profiles"`
-	Ruled    bool `json:"ruled"`
+	Tolerance float64 `json:"tolerance,omitempty"`
+	Profiles  []ID    `json:"profiles"`
+	Ruled     bool    `json:"ruled"`
 }
 
 // EdgeWitness refers to geometry, not an unstable index in an engine edge list.
 // This first adapter resolves straight edges by endpoints; future adapters can
 // implement additional semantic selectors, with ambiguity explicitly rejected.
 type EdgeWitness struct {
+	// Subspan selects a straight edge containing both interior witnesses
+	// after its original sharp endpoints have been trimmed by a fillet.
+	Subspan   bool    `json:"subspan,omitempty"`
 	Start     Vec3    `json:"start"`
 	End       Vec3    `json:"end"`
 	Tolerance float64 `json:"tolerance"`
@@ -233,7 +242,11 @@ func (n Node) Dependencies() []ID {
 		if n.Round != nil {
 			return []ID{n.Round.Body}
 		}
-	case UnionOp, CutOp:
+	case PatternCutOp:
+		if n.Pattern != nil {
+			return []ID{n.Pattern.Body, n.Pattern.Tool}
+		}
+	case UnionOp, CutOp, CommonOp:
 		if n.Boolean != nil {
 			return append([]ID{n.Boolean.Base}, n.Boolean.Tools...)
 		}

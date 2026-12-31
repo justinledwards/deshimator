@@ -13,15 +13,22 @@ import (
 	"deshimator/research/cadir"
 )
 
-type Adapter struct{}
+// The zero value remains the original contract for existing designs.
+type Adapter struct{ Recovery bool }
 
 var _ cadir.AdapterV1 = Adapter{}
 
-func (Adapter) Target() cadir.Target {
-	return cadir.Target{Adapter: "brepjs", AdapterVersion: "1", EngineVersion: "20.33.18", KernelVersion: "occt-wasm@5.31.0"}
+func (a Adapter) Target() cadir.Target {
+	version := "1"
+	if a.Recovery {
+		version = "2"
+	}
+	return cadir.Target{Adapter: "brepjs", AdapterVersion: version, EngineVersion: "20.33.18", KernelVersion: "occt-wasm@5.31.0"}
 }
-func (Adapter) Supports(k cadir.Kind) bool {
+func (a Adapter) Supports(k cadir.Kind) bool {
 	switch k {
+	case cadir.CommonOp, cadir.PatternCutOp, cadir.SkinOp:
+		return a.Recovery
 	case cadir.SketchOp, cadir.ExtrudeOp, cadir.RevolveOp, cadir.LoftOp, cadir.FilletOp, cadir.ChamferOp, cadir.UnionOp, cadir.CutOp, cadir.TranslateOp:
 		return true
 	}
@@ -58,7 +65,7 @@ func (a Adapter) Compile(g cadir.Graph) (cadir.Bundle, error) {
 	if err := g.Validate(); err != nil {
 		return cadir.Bundle{}, err
 	}
-	if g.Target != a.Target() {
+	if g.Target != a.Target() || a.Recovery != (g.Schema == cadir.RecoverySchema) {
 		return cadir.Bundle{}, fmt.Errorf("graph target is not this adapter")
 	}
 	ordered, err := g.Ordered()
@@ -79,8 +86,13 @@ func (a Adapter) Compile(g cadir.Graph) (cadir.Bundle, error) {
   "dependencies": { "brepjs": "20.33.18", "occt-wasm": "5.31.0" }
 }
 `)
-	add("runtime.mjs", runtimeSource)
-	add("run.mjs", runnerSource)
+	if a.Recovery {
+		add("runtime.mjs", "import {curvePointAt} from 'brepjs/quick';\n"+edgeStart+splineWitness+edgeEnd)
+		add("run.mjs", runnerPreamble+recoveryRunner)
+	} else {
+		add("runtime.mjs", runtimeSource)
+		add("run.mjs", runnerSource)
+	}
 	var main strings.Builder
 	main.WriteString("// " + comment(g.Name) + " — generated from the CAD operation graph.\n")
 	main.WriteString("// Edit parameters/handles in graph.json and regenerate, or use the editor.\n")
@@ -114,6 +126,9 @@ func (a Adapter) Compile(g cadir.Graph) (cadir.Bundle, error) {
 			fmt.Fprintf(&main, "\n  // %s\n", comment(layerNames[n.Layer]))
 			last = n.Layer
 		}
+		if a.Recovery {
+			fmt.Fprintf(&main, "  if (globalThis.process?.env?.CADIR_TRACE) console.log(%s);\n", js(n.ID))
+		}
 		fmt.Fprintf(&main, "  // %s\n  %s = %s(features, values);\n", comment(n.Name), ref(n.ID), name(n.ID))
 	}
 	main.WriteString("\n  const outputs = {\n")
@@ -129,8 +144,17 @@ func featureModule(n cadir.Node) (string, error) {
 	fmt.Fprintf(&s, "// %s [%s]\n", comment(n.Name), n.ID)
 	var imports string
 	switch n.Kind {
+	case cadir.SkinOp:
+		imports = "nurbsSurface, sewShells, solidFromShell, unwrap"
 	case cadir.SketchOp:
 		imports = "line, threePointArc, bezier, circle, wireLoop, face, unwrap"
+		for _, l := range append([]cadir.Loop{n.Sketch.Outer}, n.Sketch.Holes...) {
+			for _, c := range l.Curves {
+				if c.Kind == cadir.SplineCurve && !strings.Contains(imports, "interpolateCurve") {
+					imports += ", interpolateCurve"
+				}
+			}
+		}
 	case cadir.ExtrudeOp:
 		imports = "extrude, unwrap"
 	case cadir.RevolveOp:
@@ -145,6 +169,10 @@ func featureModule(n cadir.Node) (string, error) {
 		imports = "fuseAll, unwrap"
 	case cadir.CutOp:
 		imports = "cutAll, unwrap"
+	case cadir.PatternCutOp:
+		imports = "rotate, cut, unwrap"
+	case cadir.CommonOp:
+		imports = "intersect, unwrap"
 	case cadir.TranslateOp:
 		imports = "translate"
 	default:
@@ -156,6 +184,9 @@ func featureModule(n cadir.Node) (string, error) {
 	}
 	fmt.Fprintf(&s, "\nexport function %s(features, parameters) {\n", name(n.ID))
 	switch n.Kind {
+	case cadir.SkinOp:
+		fmt.Fprintf(&s, "  const {travel, section, sides} = %s;\n", js(n.Skin))
+		s.WriteString(skinSource)
 	case cadir.SketchOp:
 		x := n.Sketch
 		s.WriteString("  const handles = {\n")
@@ -173,6 +204,8 @@ func featureModule(n cadir.Node) (string, error) {
 				}
 				var e string
 				switch c.Kind {
+				case cadir.SplineCurve:
+					e = "unwrap(interpolateCurve([" + strings.Join(p, ", ") + "], { periodic: " + js(c.Periodic) + ", tolerance: " + js(c.Tolerance) + " }))"
 				case cadir.LineCurve:
 					e = "line(" + strings.Join(p, ", ") + ")"
 				case cadir.ArcCurve:
@@ -203,7 +236,11 @@ func featureModule(n cadir.Node) (string, error) {
 		for _, p := range x.Profiles {
 			refs = append(refs, ref(p)+".wire")
 		}
-		fmt.Fprintf(&s, "  return unwrap(loft([%s], { ruled: %t }));\n", strings.Join(refs, ", "), x.Ruled)
+		option := ""
+		if x.Tolerance > 0 {
+			option = ", tolerance: " + js(x.Tolerance)
+		}
+		fmt.Fprintf(&s, "  return unwrap(loft([%s], { ruled: %t%s }));\n", strings.Join(refs, ", "), x.Ruled, option)
 	case cadir.FilletOp, cadir.ChamferOp:
 		x := n.Round
 		op := string(n.Kind)
@@ -212,6 +249,12 @@ func featureModule(n cadir.Node) (string, error) {
 		} else {
 			fmt.Fprintf(&s, "  const body = %s;\n  const edges = selectEdges(body, %s);\n  return unwrap(%s(body, edges, %s));\n", ref(x.Body), js(x.Edges), op, scalar(x.Radius))
 		}
+	case cadir.PatternCutOp:
+		x := n.Pattern
+		fmt.Fprintf(&s, "  let body = %s;\n  const tool = %s;\n  const count = %d;\n", ref(x.Body), ref(x.Tool), x.Count)
+		fmt.Fprintf(&s, "  for (let i = 0; i < count; ++i) {\n    const cutter = i ? rotate(tool, i*360/count, {at: %s, axis: %s}) : tool;\n    body = unwrap(cut(body, cutter, {simplify:true, fuzzyValue:%s}));\n  }\n  return body;\n", js(x.Origin), js(norm(x.Axis)), js(x.Tolerance))
+	case cadir.CommonOp:
+		fmt.Fprintf(&s, "  return unwrap(intersect(%s, %s));\n", ref(n.Boolean.Base), ref(n.Boolean.Tools[0]))
 	case cadir.UnionOp, cadir.CutOp:
 		x := n.Boolean
 		refs := []string{}
@@ -231,7 +274,8 @@ func featureModule(n cadir.Node) (string, error) {
 	return s.String(), nil
 }
 
-const runtimeSource = `import { edgeFinder, curveStartPoint, curveEndPoint, getCurveType, isValid, getSolids } from 'brepjs/quick';
+const runtimeSource = edgeStart + "if (getCurveType(e) !== 'LINE') return false;" + edgeEnd
+const edgeStart = `import { edgeFinder, curveStartPoint, curveEndPoint, getCurveType, isValid, getSolids } from 'brepjs/quick';
 
 const dist = (p, q) => Math.hypot(...p.map((v, i) => v - q[i]));
 export function selectEdges(body, witnesses) {
@@ -239,7 +283,8 @@ export function selectEdges(body, witnesses) {
   const selected = new Set();
   for (const w of witnesses) {
     const matches = edges.filter(e => {
-      if (getCurveType(e) !== 'LINE') return false;
+      `
+const edgeEnd = `
       const a = curveStartPoint(e), b = curveEndPoint(e);
       return (dist(a, w.start) <= w.tolerance && dist(b, w.end) <= w.tolerance)
           || (dist(a, w.end) <= w.tolerance && dist(b, w.start) <= w.tolerance);
@@ -256,7 +301,7 @@ export function requireSolid(shape, id) {
   return shape;
 }
 `
-const runnerSource = `// Headless execution and geometry smoke check for the generated modules.
+const runnerPreamble = `// Headless execution and geometry smoke check for the generated modules.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -282,6 +327,8 @@ const out = process.argv[2] ?? 'exports';
 await mkdir(out, { recursive: true });
 const { outputs } = rebuild();
 const results = [];
+`
+const runnerSource = runnerPreamble + `
 for (const [id, shape] of Object.entries(outputs)) {
   const step = unwrap(exportSTEP(shape));
   const stl = unwrap(exportSTL(shape, { binary: true, tolerance: 0.01, angularTolerance: 0.1 }));
@@ -291,4 +338,78 @@ for (const [id, shape] of Object.entries(outputs)) {
 }
 await writeFile(join(out, 'native-report.json'), JSON.stringify({ engine: lock, results }, null, 2) + '\n');
 console.log(JSON.stringify(results));
+`
+
+const recoveryRunner = `
+import { importSTEP } from 'brepjs/quick';
+import { requireSolid } from './runtime.mjs';
+const {assembly} = JSON.parse(await readFile(new URL('./graph.json', import.meta.url)));
+for (const part of assembly.parts) {
+  if (!part.output) continue;
+  const id = part.output, shape = outputs[id];
+  console.log('STEP', id);
+  const step = unwrap(exportSTEP(shape));
+  const path = join(out, id + '.step');
+  await writeFile(path, new Uint8Array(await step.arrayBuffer()));
+  const saved = unwrap(await importSTEP(new Blob([await readFile(path)])));
+  requireSolid(saved, id + ' STEP readback');
+  console.log('STL', id);
+  const stl = unwrap(exportSTL(shape, { binary:true, tolerance:part.chord, angularTolerance:part.angle }));
+  await writeFile(join(out, id + '.stl'), new Uint8Array(await stl.arrayBuffer()));
+  const check = unwrap(exportSTL(saved, { binary:true, tolerance:part.chord, angularTolerance:part.angle }));
+  await writeFile(join(out, id + '.readback.stl'), new Uint8Array(await check.arrayBuffer()));
+  results.push({id, stepReadback:true, bounds:getBounds(shape)});
+}
+await writeFile(join(out,'native-report.json'), JSON.stringify({engine:lock,results},null,2)+'\n');
+`
+
+// Ruled lofts can represent a straight generator as a spline. Check the
+// full witness interval before accepting a unique endpoint match.
+const splineWitness = `if (getCurveType(e) !== 'LINE') {
+        const p = curveStartPoint(e), q = curveEndPoint(e);
+        if (![.25,.5,.75].every(t => dist(curvePointAt(e, t),
+            p.map((v,i) => v*(1-t)+q[i]*t)) <= w.tolerance)) return false;
+      }
+      if (w.subspan) {
+        const x = curveStartPoint(e), y = curveEndPoint(e);
+        const d = y.map((v,i) => v-x[i]), len = dist(x,y);
+        if (len < dist(w.start,w.end)) return false;
+        return [w.start,w.end].every(p => {
+          const t = d.reduce((s,v,i)=>s+v*(p[i]-x[i]),0)/(len*len);
+          return t>0 && t<1 && dist(p,x.map((v,i)=>v+t*d[i]))<=w.tolerance;
+        });
+      }`
+
+// The six native faces share boundary controls by construction. Orient by
+// the parameter frame, then sew once and ask OCCT to validate the solid.
+const skinSource = `
+  const [left,right] = sides.map(net => net.map(row => row.map(h => h.position)));
+  const line = {degree:1,knots:[0,1],multiplicities:[2,2]};
+  const patch = (u,v,poles) => unwrap(nurbsSurface({
+    degreeU:u.degree, degreeV:v.degree, knotsU:u.knots, knotsV:v.knots,
+    multiplicitiesU:u.multiplicities, multiplicitiesV:v.multiplicities, poles
+  }));
+  const strip = (p,a,b) => patch(p,line,a.map((x,i)=>[x,b[i]]));
+  const edge = (net,k) => net.map(row=>row.at(k));
+  const faces = [
+    strip(travel,edge(right,0),edge(left,0)), strip(travel,edge(left,-1),edge(right,-1))
+  ];
+  // Give a C0 knot an actual shared edge. Asking the export mesher to
+  // estimate normals across a derivative jump can produce singular slivers.
+  const {degree,knots,multiplicities} = section;
+  let start = 0, first = 0;
+  for (let end=1; end<knots.length; end++) {
+    if (multiplicities[end] < degree) continue;
+    const span = {degree,knots:knots.slice(start,end+1),
+        multiplicities:[degree+1,...multiplicities.slice(start+1,end),degree+1]};
+    const count = span.multiplicities.reduce((a,b)=>a+b,0)-degree-1;
+    const rev = {degree,knots:span.knots.map(x=>knots[start]+knots[end]-x).reverse(),
+        multiplicities:span.multiplicities.slice().reverse()};
+    const [a,b] = [left,right].map(net=>net.map(r=>r.slice(first,first+count)));
+    faces.push(patch(travel,span,a),patch(travel,rev,b.map(r=>r.slice().reverse())),
+               strip(span,a[0],b[0]),strip(span,b.at(-1),a.at(-1)));
+    first += count-1;
+    start = end;
+  }
+  return unwrap(solidFromShell(unwrap(sewShells(faces))));
 `

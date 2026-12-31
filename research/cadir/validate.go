@@ -7,8 +7,8 @@ import (
 )
 
 func (g Graph) Validate() error {
-	if g.Schema != SchemaVersion {
-		return fmt.Errorf("unsupported graph schema %d", g.Schema)
+	if err := g.validateAssembly(); err != nil {
+		return err
 	}
 	if g.Name == "" || g.Units != "mm" {
 		return errors.New("name and units=mm required")
@@ -85,7 +85,7 @@ func (g Graph) Validate() error {
 	if _, err := g.Ordered(); err != nil {
 		return err
 	}
-	if len(g.Outputs) == 0 {
+	if len(g.Outputs) == 0 && g.Schema == SchemaVersion {
 		return errors.New("at least one solid output required")
 	}
 	seen := map[ID]bool{}
@@ -155,7 +155,7 @@ func (g Graph) positive(s Scalar) error {
 }
 func (g Graph) validateNode(n Node) error {
 	count := 0
-	for _, v := range []bool{n.Sketch != nil, n.Extrude != nil, n.Revolve != nil, n.Loft != nil, n.Round != nil, n.Boolean != nil, n.Translate != nil} {
+	for _, v := range []bool{n.Skin != nil, n.Pattern != nil, n.Sketch != nil, n.Extrude != nil, n.Revolve != nil, n.Loft != nil, n.Round != nil, n.Boolean != nil, n.Translate != nil} {
 		if v {
 			count++
 		}
@@ -164,6 +164,10 @@ func (g Graph) validateNode(n Node) error {
 		return errors.New("exactly one operation payload required")
 	}
 	switch n.Kind {
+	case SkinOp:
+		if n.Skin != nil && g.Schema == RecoverySchema {
+			return n.Skin.validate()
+		}
 	case SketchOp:
 		if n.Sketch != nil {
 			return g.validateSketch(*n.Sketch)
@@ -190,7 +194,7 @@ func (g Graph) validateNode(n Node) error {
 			return nil
 		}
 	case LoftOp:
-		if x := n.Loft; x != nil && len(x.Profiles) >= 2 {
+		if x := n.Loft; x != nil && len(x.Profiles) >= 2 && finite(x.Tolerance) && (x.Tolerance == 0 || g.Schema == RecoverySchema && x.Tolerance > 0) {
 			return nil
 		}
 	case FilletOp, ChamferOp:
@@ -199,13 +203,23 @@ func (g Graph) validateNode(n Node) error {
 				return errors.New("choose allEdges or explicit geometric edge witnesses")
 			}
 			for _, e := range x.Edges {
+				if e.Subspan && g.Schema != RecoverySchema {
+					return errors.New("subspan selection requires recovery schema")
+				}
 				if !validVec(e.Start) || !validVec(e.End) || !distinct(e.Start, e.End) || !finite(e.Tolerance) || e.Tolerance <= 0 {
 					return errors.New("invalid edge witness")
 				}
 			}
 			return g.positive(x.Radius)
 		}
-	case UnionOp, CutOp:
+	case PatternCutOp:
+		if x := n.Pattern; g.Schema == RecoverySchema && x != nil && validVec(x.Origin) && nonzero(x.Axis) && x.Count >= 2 && x.Count <= 128 && finite(x.Tolerance) && x.Tolerance > 0 {
+			return nil
+		}
+	case UnionOp, CutOp, CommonOp:
+		if n.Kind == CommonOp && (g.Schema != RecoverySchema || n.Boolean == nil || len(n.Boolean.Tools) != 1) {
+			return errors.New("intersection requires one tool")
+		}
 		if x := n.Boolean; x != nil && len(x.Tools) > 0 {
 			return nil
 		}
@@ -245,8 +259,16 @@ func (g Graph) validateSketch(s Sketch) error {
 				return fmt.Errorf("duplicate curve %s", c.ID)
 			}
 			ids[c.ID] = true
+			if c.Kind != SplineCurve && (c.Tolerance != 0 || c.Periodic) {
+				return errors.New("spline fields on ordinary curve")
+			}
 			want := 0
 			switch c.Kind {
+			case SplineCurve:
+				if g.Schema != RecoverySchema || !finite(c.Tolerance) || c.Tolerance <= 0 || len(c.Handles) < 3 || len(c.Handles) > 4096 || (c.Periodic && len(l.Curves) != 1) {
+					return errors.New("invalid interpolant")
+				}
+				want = len(c.Handles)
 			case LineCurve:
 				want = 2
 			case ArcCurve:
@@ -278,6 +300,9 @@ func (g Graph) validateSketch(s Sketch) error {
 			}
 			if c.Handles[0] == c.Handles[want-1] || h[c.Handles[0]] == h[c.Handles[want-1]] {
 				return fmt.Errorf("zero-span curve %s", c.ID)
+			}
+			if c.Periodic {
+				continue
 			}
 			next := l.Curves[(i+1)%len(l.Curves)]
 			if len(next.Handles) == 0 || c.Handles[want-1] != next.Handles[0] {

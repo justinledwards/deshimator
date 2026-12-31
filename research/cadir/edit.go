@@ -3,11 +3,29 @@ package cadir
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 )
 
 type EditResult struct {
 	Graph    Graph `json:"graph"`
 	Affected []ID  `json:"affected"`
+}
+
+func (g Graph) edited(affected []ID) EditResult {
+	for i, q := range g.Questions {
+		if !slices.Contains(affected, q.Feature) && !slices.ContainsFunc(q.Related, func(id ID) bool { return slices.Contains(affected, id) }) {
+			continue
+		}
+		if q.Evidence == nil && q.Status != "solved" {
+			continue
+		}
+		q.Status = "ambiguous"
+		q.Confidence = nil
+		q.Evidence = nil
+		q.Summary = "Recheck this edited feature against the original reference."
+		g.Questions[i] = q
+	}
+	return EditResult{g, affected}
 }
 
 func (g Graph) clone() (Graph, error) {
@@ -60,22 +78,33 @@ func (g Graph) MoveHandle(feature, handle ID, position Vec3) (EditResult, error)
 		return EditResult{}, e
 	}
 	for _, n := range c.Nodes {
-		if n.ID != feature || n.Sketch == nil {
+		if n.ID != feature {
 			continue
 		}
-		for i, p := range n.Sketch.Handles {
-			if p.ID != handle {
-				continue
+		var rows [][]Handle
+		if n.Sketch != nil {
+			rows = append(rows, n.Sketch.Handles)
+		}
+		if n.Skin != nil {
+			for _, net := range n.Skin.Sides {
+				rows = append(rows, net...)
 			}
-			if p.Locked {
-				return EditResult{}, fmt.Errorf("handle %s is locked", handle)
+		}
+		for _, row := range rows {
+			for i, p := range row {
+				if p.ID != handle {
+					continue
+				}
+				if p.Locked {
+					return EditResult{}, fmt.Errorf("handle %s is locked", handle)
+				}
+				row[i].Position = position
+				if e := c.Validate(); e != nil {
+					return EditResult{}, e
+				}
+				affected, e := c.Affected(feature)
+				return c.edited(affected), e
 			}
-			n.Sketch.Handles[i].Position = position
-			if e := c.Validate(); e != nil {
-				return EditResult{}, e
-			}
-			affected, e := c.Affected(feature)
-			return EditResult{c, affected}, e
 		}
 	}
 	return EditResult{}, fmt.Errorf("handle %s/%s not found", feature, handle)
@@ -100,7 +129,7 @@ func (g Graph) SetParameter(id ID, value float64) (EditResult, error) {
 			}
 		}
 		affected, e := c.Affected(roots...)
-		return EditResult{c, affected}, e
+		return c.edited(affected), e
 	}
 	return EditResult{}, fmt.Errorf("parameter %s not found", id)
 }
