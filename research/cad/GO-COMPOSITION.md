@@ -582,3 +582,8 @@ Next steps, in order:
    changing defaults.
 4. Port Neon's qualification-fixture harness to activate the `neonqual`
    end-to-end subtype test.
+
+Exact replay of the one-chart frozen-subtype graph succeeded: all four parts
+replayed, the body remained valid, and the replayed body STL matched the
+original byte-for-byte (1,150,102 triangles, SHA-256
+`5eb13db07bc1f15a23c2288f17e55aa40f7b30edc66409cdc65fff2e1edceb04`).
