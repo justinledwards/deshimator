@@ -53,6 +53,22 @@ func wasmRequest(this js.Value, args []js.Value) (ret any) {
 	if e != nil {
 		return fail(e)
 	}
+	// The worker receives only the first candidate for this request, to keep
+	// preview memory bounded during retries. This has no effect on validation.
+	if u.Path == "/api/demo" || (u.Path == "/api/reconstruct" && q.Get("mesh-preview") != "true" && q.Get("assembly-inspect") != "true" && q.Get("assembly-choice") == "") {
+		if cb := js.Global().Get("deshimatorWasmProgress"); cb.Type() == js.TypeFunction {
+			sent := false
+			o.OnCandidate = func(m solver.Mesh) {
+				if sent {
+					return
+				}
+				sent = true
+				if b, err := json.Marshal(m); err == nil {
+					cb.Invoke(string(b))
+				}
+			}
+		}
+	}
 	switch u.Path {
 	case "/api/import":
 		r, c, e := readDSH(bytes.NewReader(raw))
@@ -85,6 +101,9 @@ func wasmRequest(this js.Value, args []js.Value) (ret any) {
 		}
 		if len(s.Index)/3 > wasmMaxTriangles {
 			return fail(fmt.Errorf("WASM preview limited to 250,000 input triangles"))
+		}
+		if q.Get("mesh-preview") == "true" {
+			return ok(map[string]any{"mesh": solver.Mesh{Position: s.Position, Index: s.Index, Vertices: len(s.Position) / 3, Triangles: len(s.Index) / 3}})
 		}
 		if q.Get("assembly-inspect") == "true" {
 			p, e := solver.InspectAssembly(s)

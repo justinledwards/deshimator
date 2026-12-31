@@ -704,6 +704,12 @@ func serve(args []string) {
 		if e != nil {
 			return e
 		}
+		if r.URL.Query().Get("mesh-preview") == "true" {
+			if len(s.Index)/3 > 350000 {
+				return fmt.Errorf("input preview limit is 350,000 triangles; you can still run the native solver")
+			}
+			return send(w, map[string]any{"mesh": solver.Mesh{Position: s.Position, Index: s.Index, Vertices: len(s.Position) / 3, Triangles: len(s.Index) / 3}})
+		}
 		if r.URL.Query().Get("assembly-inspect") == "true" {
 			p, err := solver.InspectAssembly(s)
 			if err != nil {

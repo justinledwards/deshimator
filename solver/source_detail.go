@@ -478,6 +478,9 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 			normMesh, physical := roundTripSourceMesh(m, tr)
 			normMesh.Placement, physical.Placement = m.Placement, m.Placement
 			normMesh.Heap, physical.Heap = m.Heap, m.Heap
+			if o.OnCandidate != nil && physical.Triangles <= 250000 {
+				o.OnCandidate(physical)
+			}
 			v := validateWithCache(s, nil, normMesh, cache)
 			t := TopologyOf(normMesh.Position, normMesh.Index)
 			if t.Triangles == 0 {

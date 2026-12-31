@@ -180,6 +180,10 @@ func RestoreCoordinates(m *Mesh, c Config) {
 }
 
 type BuildOptions struct {
+	// Optional synchronous observer of the first built candidate before full validation.
+	// The receiver must treat the mesh as read-only and never as a verified result.
+	OnCandidate func(Mesh) `json:"-"`
+
 	BoundaryTrim      bool    // experimental source-free measured open-boundary trim
 	AutoStructural    bool    // try verified analytic structure before generic field
 	RelativeTolerance float64 // fraction of rotation-invariant intrinsic extent; absolute argument wins
@@ -550,6 +554,12 @@ func Build(input Scan, o BuildOptions) (BuildResult, error) {
 			continue
 		}
 		tries++
+		if o.OnCandidate != nil && m.Mesh.Triangles <= 250000 {
+			preview := m.Mesh
+			preview.Position = append([]float64(nil), preview.Position...)
+			RestoreCoordinates(&preview, Config{OutputScale: tr.Scale, OutputCenter: tr.Center})
+			o.OnCandidate(preview)
+		}
 		v := Validate(s, held, m.Mesh)
 		t := TopologyOf(m.Mesh.Position, m.Mesh.Index)
 		d := ValidateDetail(s, m.Mesh, o.DetailSamples)

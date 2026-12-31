@@ -5,7 +5,7 @@ function getWorker(){
  worker=new Worker(new URL('./wasm-worker.js',import.meta.url));
  worker.onmessage=({data})=>{
   if(data.fatal){for(const r of requests.values())r.reject(Error(data.fatal));requests.clear();return}
-  const r=requests.get(data.id);if(r){requests.delete(data.id);r.resolve(data.result)}
+  const r=requests.get(data.id);if(r){if(data.progress){try{r.onProgress?.(data.progress)}catch(e){console.warn('Candidate preview unavailable',e)}return;}requests.delete(data.id);r.resolve(data.result)}
  };
  worker.onerror=e=>{for(const r of requests.values())r.reject(Error(e.message||'WASM worker failed'));requests.clear()};
  return worker;
@@ -16,6 +16,6 @@ export async function apiFetch(url,options={}){
  // All mesh bytes stay between the page and dedicated same-origin worker.
  const buffer=body?await body.arrayBuffer():new ArrayBuffer(0);
  const id=++seq,w=getWorker();
- const r=await new Promise((resolve,reject)=>{requests.set(id,{resolve,reject});w.postMessage({id,url,buffer},[buffer])});
+ const r=await new Promise((resolve,reject)=>{requests.set(id,{resolve,reject,onProgress:options.onProgress});w.postMessage({id,url,buffer},[buffer])});
  return r.error ? new Response(r.error,{status:422}) : new Response(JSON.stringify(r.body),{headers:{'Content-Type':'application/json'}});
 }
