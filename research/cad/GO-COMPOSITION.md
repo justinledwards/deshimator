@@ -846,3 +846,56 @@ Preserved candidates: cubic-skin `571` at `5d78323`, linear-skin `571` at
 Next: handle pinched/multi-outer split boundaries (double-vertex or
 multi-prism), compute true parent intersections instead of relying on the
 coarse-hull sign, and make accumulated cuts order/seam safe before budget > 2.
+
+## Round 11: mandatory repair-first CAD discovery (2026-12-31)
+
+The original source is now passed through the already existing source-derived
+no-reduction repair API before any feature discovery. Exact repairs are used
+only with unchanged coordinates/extrema, zero sampled bidirectional, curvature
+and local maxima (the repair API's numeric clamp applies), volume conservation
+where definable, and no increased crossings. Refused repairs retain original
+evidence and a review question. Bounded unfolding is attempted only on
+appropriate closed conflicted shells and must pass the existing seam proof and
+independent topology audit. Raw-reference fit is checked separately after any
+accepted bounded movement. These are sampled/proof-specific checks, not a
+claim of exact Hausdorff equivalence.
+
+The component partition and relationship algorithm was taken from main's
+`solver/component_partition.go`; no new shell-splitting method, Boolean union,
+decimator, or Python dependency. Touching/intersecting/nested possibilities
+remain separate and flagged. Source defects or conflicting validators are
+visible as questions and prevent whole-assembly certification. Unchanged
+clean input keeps its source mesh rather than needlessly rewriting it.
+
+`cadgraph preflight -in model.stl -out new-dir` measures the same phase used
+unconditionally by `cadgraph discover`. There is no repair bypass switch.
+The report retains raw and working counts, repair operations, source pair
+relations, per-part audits and bounded-repair diagnostics. Native output remains
+subject to independent topology, bidirectional geometry and STEP readback.
+
+Real input regression on M3:
+
+| Input | triangles raw -> working | parts | independently valid working parts |
+|---|---:|---:|---:|
+| Benchy | 225706 -> 225154 | 1 | 1 |
+| Trenchy | 315260 -> 315260 | 4 | 4 |
+| Low-poly Trenchy | 79964 -> 79964 | 3 | 3 |
+| Gear | 3072 -> 3072 | 1 | 1 |
+| Spacer | 1280 -> 1280 | 1 | 1 |
+| Ceramic pot | 3592 -> 3592 | 1 | 1 |
+| Teapot | 9438 -> 9438 | 1 | 0 (residual) |
+
+Benchy's 502 nonmanifold edges, 563 degenerate facets, 9 duplicate faces
+become zero, with all sampled repair errors clamped to zero. The repair's
+proper-crossing checker still reports a residual self-intersection, unlike the
+independent audit; this disagreement is flagged and is **not** silently promoted
+to proof of raw input validity. The native reconstruction remains rejected for
+four crossings, both before and after this integration. The exact baseline
+`fc9d4cf` had 2 detected parts (one 1-face degenerate record), P95
+0.089929 / 0.088877; repair-first has 1 part, P95 0.089855 / 0.086716.
+Gear and spacer passed native independent gates through the new path.
+The CAD bottleneck is still parent surface joins, not mesh input repair.
+
+Regression tests exercise duplicate removal, clean input, disjoint, point/edge
+contact, overlap, nested cavity, open source preservation, source immutability,
+and the report produced by the actual CLI preflight entry point.

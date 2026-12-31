@@ -26,6 +26,7 @@ type Component struct {
 	Pattern                     *PatternEvidence        `json:",omitempty"`
 	Shell                       *ShellEvidence          `json:",omitempty"`
 	Source                      *audit.SelfReport       `json:",omitempty"`
+	OriginalComparison          *audit.ComparisonReport `json:",omitempty"`
 	Output                      *audit.SelfReport       `json:",omitempty"`
 	Comparison                  *audit.ComparisonReport `json:",omitempty"`
 	StepMeshVolume              float64                 `json:",omitempty"`
@@ -34,6 +35,7 @@ type Component struct {
 }
 type Report struct {
 	Action                                                                                         string
+	Preflight                                                                                      *InputPreflight `json:",omitempty"`
 	Parts                                                                                          []Component
 	AcceptedComponents                                                                             int
 	DetectedAreaFraction, NativeProximityFraction, CandidatePartAreaFraction, VerifiedAreaFraction float64
@@ -248,6 +250,9 @@ func summarize(r *Report) {
 		r.NativeProximityFraction = close / total
 	}
 	r.WholeAssemblyCertified = len(r.Parts) == 1 && r.AcceptedComponents == 1
+	if p := r.Preflight; p != nil && (p.Selected == "original" || p.PairWarning != "" || (p.ExactRepair != nil && p.ExactRepair.Status == "partial" && p.Selected != "bounded-unfold")) {
+		r.WholeAssemblyCertified = false
+	}
 }
 
 // Options controls generic reconstruction budgets. Zero values select the
@@ -273,19 +278,41 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 	if err := os.Mkdir(out, 0755); err != nil {
 		return r, err
 	}
-	var refs []*mesh
-	if action == "discover" {
+	var refs, originalRefs []*mesh
+	if action == "discover" || action == "preflight" {
 		raw, e := audit.Load(src)
 		if e != nil {
 			return r, e
 		}
-		refs = components(raw)
-		if len(refs) > 1024 {
-			return r, fmt.Errorf("excessive number of disconnected parts (%d)", len(refs))
+		preflight, prepared, originals, e := prepareCADInput(raw)
+		r.Preflight = &preflight
+		refs, originalRefs = prepared, originals
+		if e != nil {
+			_ = write(filepath.Join(out, "report.json"), r)
+			return r, e
+		}
+		fmt.Printf("source preflight: %s, %d -> %d triangles, %d components\n", preflight.Selected, preflight.RawTriangles, preflight.WorkingTriangles, preflight.Parts)
+		if action == "preflight" {
+			r.Seconds = time.Since(start).Seconds()
+			return r, write(filepath.Join(out, "report.json"), r)
 		}
 		g = blank()
+		if preflight.Selected == "original" {
+			g.Questions = append(g.Questions, ir.Question{ID: "source-repair-review", Summary: preflight.Reason, Status: "suspected-source-artifact"})
+		}
+		if preflight.ExactRepair != nil && preflight.ExactRepair.Status == "partial" && preflight.Selected != "bounded-unfold" {
+			g.Questions = append(g.Questions, ir.Question{ID: "source-residual-review", Status: "suspected-source-artifact", Summary: fmt.Sprintf("Initial repair reported remaining ambiguity: %v. See source preflight and independent per-part audit; a clean output does not establish an originally valid source.", preflight.ExactRepair.UnsupportedReasons)})
+		}
+		if preflight.PairWarning != "" {
+			g.Questions = append(g.Questions, ir.Question{ID: "source-pair-review", Summary: preflight.PairWarning, Status: "ambiguous"})
+		}
+		for i, pair := range preflight.SourcePairs {
+			if pair.Relation != "disjoint" {
+				g.Questions = append(g.Questions, ir.Question{ID: ID(fmt.Sprintf("source-pair-%04d", i)), Status: "ambiguous", Summary: fmt.Sprintf("Source components %d and %d: %s; preserved separately, no automatic union or cavity interpretation.", pair.A, pair.B, pair.Relation)})
+			}
+		}
 		for i, m := range refs {
-			report := m.Check("")
+			report := *preflight.PartReports[i].Working
 			id := ID(fmt.Sprintf("part-%04d", i))
 			p := &part{m: m, id: id, area: report.Topology.SurfaceArea, scale: m.ExtentDiameter(), coarseStations: opt.CoarseStations, localPatches: opt.LocalPatches, subtypePatches: opt.SubtypePatches}
 			fmt.Printf("measure %s, %d faces\n", id, m.Triangles)
@@ -310,6 +337,9 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 				cg.Questions = []ir.Question{{ID: id + "-review", Summary: c.Reason, Status: "missing", Evidence: &ir.Evidence{BoundsMin: V(m.Lo), BoundsMax: V(m.Hi), Area: p.area}}}
 			}
 			c.Part = cg.Assembly.Parts[0]
+			if !report.SelfValid {
+				cg.Questions = append(cg.Questions, ir.Question{ID: id + "-source-defects", Status: "suspected-source-artifact", Summary: fmt.Sprintf("Unresolved source defects: %v", report.SelfReasons), Evidence: &ir.Evidence{BoundsMin: V(m.Lo), BoundsMax: V(m.Hi), Area: p.area}})
+			}
 			appendGraph(&g, cg)
 			r.Parts = append(r.Parts, c)
 		}
@@ -343,10 +373,26 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 			return r, e
 		}
 		if ref != nil && c.Output != nil {
+			if originalRefs[i] != nil {
+				original := originalRefs[i]
+				native, err := audit.Load(filepath.Join(out, "exports", string(c.Part.Output)+".stl"))
+				if err != nil {
+					return r, err
+				}
+				cmp := original.Compare(native, c.Comparison.RelativeGoal, r.Preflight.PartReports[i].BeforeLocalRepair.Topology, c.Output.Topology)
+				c.OriginalComparison = &cmp
+				if c.Accepted && (!cmp.FitPass || !cmp.AxisPass || max(cmp.Errors.SourceToOutput.Max, cmp.Errors.OutputToSource.Max) > cmp.GoalSourceUnits) {
+					c.Accepted = false
+					c.Status, c.Reason = "candidate", "Reconstruction passes repaired reference but misses original-surface check."
+				}
+			}
 			cmp := c.Comparison
 			summary := c.Reason
 			if c.Accepted {
 				summary = "Native STEP readback and independent written-surface gates passed."
+				if c.OriginalComparison != nil {
+					summary += " Raw surface and bounds checked separately after bounded repair."
+				}
 			}
 			g.Questions = append(g.Questions, ir.Question{ID: c.Part.ID + "-audit", Feature: c.Part.Output, Summary: summary, Status: map[string]string{"verified": "solved", "candidate": "candidate", "rejected": "rejected"}[c.Status],
 				Evidence: &ir.Evidence{Area: c.Part.SourceArea, BoundsMin: V(ref.Lo), BoundsMax: V(ref.Hi), ForwardP95: cmp.Errors.SourceToOutput.P95, ReverseP95: cmp.Errors.OutputToSource.P95, MaxError: max(cmp.Errors.SourceToOutput.Max, cmp.Errors.OutputToSource.Max)}})

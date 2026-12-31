@@ -28,7 +28,7 @@ func main() {
 var errPartial = errors.New("incomplete assembly, inspect report.json and graph questions")
 
 func usage() error {
-	return fmt.Errorf("usage: cadgraph discover -in source.stl -out new-dir | replay -in graph.json -out new-dir | example -out graph.json | validate -in graph.json | emit -in graph.json -out new-dir | affected -in graph.json feature... | set -in graph.json -out edited.json parameter value | move -in graph.json -out edited.json feature handle x y z")
+	return fmt.Errorf("usage: cadgraph preflight -in source.stl -out new-dir | discover -in source.stl -out new-dir | replay -in graph.json -out new-dir | example -out graph.json | validate -in graph.json | emit -in graph.json -out new-dir | affected -in graph.json feature... | set -in graph.json -out edited.json parameter value | move -in graph.json -out edited.json feature handle x y z")
 }
 func run(args []string) error {
 	if len(args) == 0 {
@@ -45,7 +45,7 @@ func run(args []string) error {
 		return err
 	}
 	a := brepjs.Adapter{}
-	if args[0] == "discover" || args[0] == "replay" {
+	if args[0] == "discover" || args[0] == "replay" || args[0] == "preflight" {
 		report, e := solve.RunWithOptions(context.Background(), args[0], *in, *out, *modules, solve.Options{CoarseStations: *coarseStations, LocalPatches: *localPatches, SubtypePatches: *subtypePatches})
 		if e != nil {
 			return e
