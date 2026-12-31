@@ -66,3 +66,16 @@ Initial implementation can be a deterministic reconstruction plus review report/
 Use a kernel-independent, typed operation graph as the editor's canonical intermediate representation. Stable operation, layer, geometry and parameter IDs make code/geometry highlighting, direct editing, incremental invalidation, versioning and uncertainty review possible. The main generated BRepJS module should read as a narrative construction history with separate named feature modules and parameters. Prefer readable direct BRepJS calls for the first backend. Do not require an arbitrary-JavaScript round-trip to move a spline handle; update typed graph records and regenerate the affected dependency chain.
 
 Version the IR schema independently of each backend adapter interface and target CAD/kernel API. Preserve old exact adapter selections and only migrate a saved design explicitly with replay checks. Different kernels/adapters can implement supported operations without changing the detection or editing model. Borrow FluidCAD's linked code/feature navigation and SolidCraft's shared manual/script command approach, but prioritize a reverse-engineering review workbench before building a full general-purpose CAD application. The [Go IR scaffold](../cadir/README.md) is the initial implementation, not yet the integrated native CAD editor.
+
+### Cumulative integration contract (2026-12-31)
+
+A successful local fit or diagnostic is not a delivered solver capability until
+the normal single-input discovery entry point can select the operation, assemble
+or retain the accepted feature/component, record uncertainty, serialize an
+editable replay recipe, and independently verify the emitted geometry. Every
+integrated family needs a held-out or transformed positive case, negative case
+where practical, and a regression floor for existing accepted geometry. Keep
+partial candidates visible but never silently substitute unresolved source
+triangles or temporary scaffolding for native accepted geometry. Prefer reusable
+detectors and graph operations over one-off per-model scripts; exploratory work
+can remain isolated only until it is qualified or explicitly rejected.

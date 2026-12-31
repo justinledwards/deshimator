@@ -1,0 +1,55 @@
+{
+  "DSHCheckpoint": "6686732",
+  "integrationCheckpoint": "9a2ac1e",
+  "benchy": {
+    "status": "partial-support",
+    "sourceSHA256": "6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e",
+    "candidateCoverage": 0.6713431495971696,
+    "candidateReverseCoverage": 0.5064328940842604,
+    "candidateTopology": {
+      "triangles": 158884,
+      "vertices": 79774,
+      "components": 3,
+      "boundaryEdges": 672,
+      "nonManifoldEdges": 0,
+      "degenerateFaces": 0,
+      "duplicateFaces": 0,
+      "eulerTotal": -4
+    },
+    "crossings": {
+      "properCrossings": 3,
+      "illegalContactPairs": 0
+    },
+    "transitionLoop": [
+      {
+        "parents": [
+          0,
+          3
+        ],
+        "selected": "noBlend",
+        "selectedTestForward": 0.0017638673420426844,
+        "selectedTestReverse": 0.001576158045771472,
+        "noBlendTestForward": 0.0017638673420426844,
+        "noBlendTestReverse": 0.001576158045771472
+      },
+      {
+        "parents": [
+          1,
+          2
+        ],
+        "selected": "noBlend",
+        "selectedTestForward": 0.0011913066679083983,
+        "selectedTestReverse": 0.0010973505281974688,
+        "noBlendTestForward": 0.0011913066679083983,
+        "noBlendTestReverse": 0.0010973505281974688
+      }
+    ],
+    "wholeModelAccepted": false
+  },
+  "trenchy": {
+    "trenchyAccepted": 2,
+    "benchyCandidateCoverage": 0.6713431495971696,
+    "spacerTriangles": 12240
+  },
+  "guidedFrozenSHA256": "b561e5e8d9086e9b0cf1652eb99684abca1ff862d56a1ef92fe033ff5a8b1854"
+}

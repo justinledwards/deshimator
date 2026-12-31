@@ -39,3 +39,58 @@ Subsequent fresh hull discovery found four parents across all three inputs. Aft 
 The paired aft-side triangle patches fit the uninterrupted parent at 0.00143 mm P95 held out, while the tested finite drafted cabin pocket footprint misses by at least 3.41 mm. The exact construction history is unproven; anomalous tessellation seams may be cues for original feature boundaries but should not be forced into physical edges. [Projection overlay](results/triangle-group-projection.png). Next research: measure triangle-seam precision/recall against independently inferred trims and fillet tangency, solve projected parent intersections and variable-radius/tangent transitions, then rerun full geometry and topology checks and test unrelated mechanical models (including separated Trenchy parts).
 
 The independent Go audit source is in `research/holdouts/source-detail-bench/qa`. Results omit machine-specific paths and large generated meshes.
+
+## Unified family routing and cumulative regression gate
+
+The default `discover` command now partitions exact shared-edge components
+without altering their original coordinates. Each nonempty component goes
+through the same family recognition entry point: measured turned profile,
+radial pocket pattern, or previously implemented shell/deck/parent geometry.
+A failure in one component never discards accepted independent solid recipes.
+The mixed preview includes unresolved stock mesh for inspection only; it is
+not certified CAD or an independent replay.
+
+The DSH closed-loop parent transitions are integrated as well. On the original
+Benchy, the two tested nearly tangent side-parent seams select no-blend;
+candidate source coverage 67.134%, still incomplete (not a certified hull).
+Trenchy now emits two verified native BRepJS radial axle solids through the
+normal full-input command, recovering five blind pockets per end. Each passes
+a relative-derived 0.05 mm accuracy goal and independent topology checks.
+The unrecovered body and tailgate are explicitly reported. Together the axle
+recipes represent 24.246% of the source area and replay byte-identically without
+source triangles. The separate turned spacer still passes.
+
+- Run `python research/cad/cad.py discover SOURCE OUT`.
+- Inspect `OUT/assembly.json` for per-part status; accepted STL and STEP are
+  individually validated, unresolved parts are not counted as solved.
+- Replay with `python research/cad/cad.py replay OUT/recipe.json REPLAY_OUT`.
+  The assembly recipe embeds accepted source-free component recipes only.
+- `preview-mixed.stl` is a non-certified inspection composite in original
+  positions, not an accepted export. Cross-part clearance and intentional
+  overlap are not yet certified.
+
+Install scientific Python dependencies with
+`python -m pip install -r research/cad/requirements.txt` in a Python 3.12
+virtual environment, and pinned npm dependencies as above. Run the regression
+gate with supplied original public fixtures (exact files used are identified
+by the run's input SHA-256):
+
+```sh
+go test ./research/cad/components
+python research/cad/regression.py --benchy BENCHY.stl --trenchy TRENCHY.stl \
+  --spacer SPACER.stl --out NEW_REGRESSION_DIR
+```
+
+Add `--guided` to also test the frozen guided reconstruction hash. The regression uses the ordinary discover/replay entry points, checks the
+previously accepted radial components and bidirectional accuracy, verifies
+source-free replay bytes, and refuses to misrepresent the partial Benchy as a
+complete native model. The synthetic spacer can be generated with
+`research/cad/fixtures.py` via Blender. See
+[measured results](results/integrated-regression-summary.json) and
+[radial family details](radial-pattern/README.md).
+
+Future additions should extend this dispatcher, record a new fixture and
+minimum acceptance evidence, and avoid standalone scripts that cannot run
+through the regular entry point. This remains the experimental research CAD
+pipeline; it has not been ported into the production Go/WASM remesher or the
+versioned CAD editor IR yet.

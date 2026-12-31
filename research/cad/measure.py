@@ -89,8 +89,12 @@ def clusters(a,e,w,sd):
             if k in adj:v.append(k);stack.extend(sorted(adj.pop(k)))
         ix=np.array(v)
         p=a[ix].reshape(-1,3)
+        signed=sense[ix]
         result.append(dict(area=float(weight[ix].sum()),excess=float(weight[ix]@(err[ix]-fine)),
-                           meanSigned=float(np.average(sense[ix],weights=weight[ix])),peak=float(err[ix].max()),
+                           meanSigned=float(np.average(signed,weights=weight[ix])),peak=float(err[ix].max()),
+                           signedP95=float(np.quantile(signed,.95)),
+                           signedMin=float(signed.min()),signedMax=float(signed.max()),
+                           signedMaxAbs=float(np.max(np.abs(signed))),
                            lo=p.min(0).tolist(),hi=p.max(0).tolist()))
     return sorted(result,key=lambda r:-r['excess'])[:40]
 
