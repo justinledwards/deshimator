@@ -145,7 +145,7 @@ func featureModule(n cadir.Node) (string, error) {
 	var imports string
 	switch n.Kind {
 	case cadir.SkinOp:
-		imports = "nurbsSurface, sewShells, solidFromShell, unwrap"
+		imports = "nurbsSurface, sewShells, solidFromShell, edgesOfFace, wireLoop, wire, extrude, getFaces, subFace, line, curveStartPoint, curveEndPoint, unwrap"
 	case cadir.SketchOp:
 		imports = "line, threePointArc, bezier, circle, wireLoop, face, unwrap"
 		for _, l := range append([]cadir.Loop{n.Sketch.Outer}, n.Sketch.Holes...) {
@@ -380,24 +380,68 @@ const splineWitness = `if (getCurveType(e) !== 'LINE') {
         });
       }`
 
-// The six native faces share boundary controls by construction. Orient by
-// the parameter frame, then sew once and ask OCCT to validate the solid.
+// Closure edges share the side control curves. Parallel ruled closure strips
+// use an extruded constant-width carrier trimmed by those exact side edges.
+// This avoids concave variable-width UV seams in the native mesher.
+// The research branch retains independent tessellation and fit checks.
 const skinSource = `
+  const add = (a,b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const sub = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const mul = (a,k) => [a[0]*k, a[1]*k, a[2]*k];
+  const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const norm = a => Math.hypot(a[0], a[1], a[2]);
+  const dist = (a,b) => norm(sub(a,b));
   const [left,right] = sides.map(net => net.map(row => row.map(h => h.position)));
-  const line = {degree:1,knots:[0,1],multiplicities:[2,2]};
+  const lineB = {degree:1,knots:[0,1],multiplicities:[2,2]};
   const patch = (u,v,poles) => unwrap(nurbsSurface({
     degreeU:u.degree, degreeV:v.degree, knotsU:u.knots, knotsV:v.knots,
     multiplicitiesU:u.multiplicities, multiplicitiesV:v.multiplicities, poles
   }));
-  const strip = (p,a,b) => patch(p,line,a.map((x,i)=>[x,b[i]]));
-  const edge = (net,k) => net.map(row=>row.at(k));
-  const faces = [
-    strip(travel,edge(right,0),edge(left,0)), strip(travel,edge(left,-1),edge(right,-1))
-  ];
-  // Give a C0 knot an actual shared edge. Asking the export mesher to
-  // estimate normals across a derivative jump can produce singular slivers.
+  const strip = (p,a,b) => patch(p,lineB,a.map((x,i)=>[x,b[i]]));
+  const edgeOf = (f,p,q) => {
+    let best=null, bestErr=Infinity;
+    for (const e of edgesOfFace(f)) {
+      const a=curveStartPoint(e), b=curveEndPoint(e);
+      const err=Math.min(dist(a,p)+dist(b,q), dist(a,q)+dist(b,p));
+      if (err<bestErr) { bestErr=err; best=e; }
+    }
+    return best;
+  };
+  const trimmedStrip = (p,A,B,faceA,faceB) => {
+    let sum=[0,0,0], maxW=0;
+    for (let i=0;i<A.length;i++) { const d=sub(B[i],A[i]); sum=add(sum,d); maxW=Math.max(maxW,norm(d)); }
+    const len = norm(sum);
+    if (len <= 0) return strip(p, A, B);
+    const e=mul(sum, 1/len);
+    let maxRes = 0, sMin = Infinity, sMax = -Infinity;
+    for (let i=0;i<A.length;i++) {
+      const d = sub(B[i], A[i]);
+      const res = norm(sub(d, mul(e, dot(d, e)))) * 0.5;
+      maxRes = Math.max(maxRes, res);
+      sMin = Math.min(sMin, dot(A[i], e), dot(B[i], e));
+      sMax = Math.max(sMax, dot(A[i], e), dot(B[i], e));
+    }
+    if (maxRes > maxW * 0.005) return strip(p, A, B);
+    const pad = (sMax - sMin) * 0.15;
+    const lo = sMin - pad, hi = sMax + pad;
+    const extA=[], extB=[];
+    for (let i=0;i<A.length;i++) {
+      const m = mul(add(A[i],B[i]),0.5);
+      const mp = sub(m, mul(e, dot(m, e)));
+      extA.push(add(mp, mul(e, lo)));
+      extB.push(add(mp, mul(e, hi)));
+    }
+    const tmp = strip(p, extA, extB);
+    const eCurve = edgeOf(tmp, extA[0], extA.at(-1));
+    const extruded = unwrap(extrude(unwrap(wire([eCurve])), mul(e, hi - lo)));
+    const carrier = getFaces(extruded)[0];
+    const w = unwrap(wireLoop([edgeOf(faceA, A[0], A.at(-1)), line(A.at(-1), B.at(-1)), edgeOf(faceB, B[0], B.at(-1)), line(B[0], A[0])]));
+    return subFace(carrier, w);
+  };
   const {degree,knots,multiplicities} = section;
   let start = 0, first = 0;
+  const faces = [];
+  let botL, botR, topL, topR;
   for (let end=1; end<knots.length; end++) {
     if (multiplicities[end] < degree) continue;
     const span = {degree,knots:knots.slice(start,end+1),
@@ -406,10 +450,16 @@ const skinSource = `
     const rev = {degree,knots:span.knots.map(x=>knots[start]+knots[end]-x).reverse(),
         multiplicities:span.multiplicities.slice().reverse()};
     const [a,b] = [left,right].map(net=>net.map(r=>r.slice(first,first+count)));
-    faces.push(patch(travel,span,a),patch(travel,rev,b.map(r=>r.slice().reverse())),
-               strip(span,a[0],b[0]),strip(span,b.at(-1),a.at(-1)));
+    const lf = patch(travel,span,a), rf = patch(travel,rev,b.map(r=>r.slice().reverse()));
+    if (start===0) { botL=lf; botR=rf; }
+    topL=lf; topR=rf;
+    faces.push(lf, rf, strip(span,a[0],b[0]), strip(span,b.at(-1),a.at(-1)));
     first += count-1;
     start = end;
   }
+  faces.push(
+    trimmedStrip(travel, right.map(r=>r[0]), left.map(r=>r[0]), botR, botL),
+    trimmedStrip(travel, left.map(r=>r.at(-1)), right.map(r=>r.at(-1)), topL, topR)
+  );
   return unwrap(solidFromShell(unwrap(sewShells(faces))));
 `

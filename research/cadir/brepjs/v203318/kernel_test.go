@@ -3,6 +3,7 @@ package v203318_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"math"
 	"os"
 	"os/exec"
@@ -11,6 +12,7 @@ import (
 
 	"deshimator/research/cadir"
 	v "deshimator/research/cadir/brepjs/v203318"
+	"deshimator/research/holdouts/source-detail-bench/qa/audit"
 )
 
 // Run this integration test with CADIR_BREPJS_NODE_MODULES pointing at the
@@ -97,5 +99,71 @@ func TestNativeFixtureAndEdits(t *testing.T) {
 	}
 	if changed["placed-ring"] != volumes["placed-ring"] || !bytes.Equal(ring, otherRing) {
 		t.Fatal("independent component changed")
+	}
+}
+
+// A variable-width closure must remain closed at both mesh deflections,
+// even after rotating the entire guide frame. The exact volume of this
+// cubic width function with linear travel and height is 48 mm^3.
+func TestNativeTrimmedClosure(t *testing.T) {
+	modules := os.Getenv("CADIR_BREPJS_NODE_MODULES")
+	if modules == "" {
+		t.Skip("set CADIR_BREPJS_NODE_MODULES for actual OCCT kernel execution")
+	}
+	modules, err := filepath.Abs(modules)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := v.Adapter{Recovery: true}
+	for _, rot := range []float64{0, 0.67} {
+		for _, chord := range []float64{.02, .005} {
+			skin := &cadir.Skin{Travel: cadir.Basis{Degree: 3, Knots: []float64{0, 1}, Multiplicities: []int{4, 4}}, Section: cadir.Basis{Degree: 1, Knots: []float64{0, 1}, Multiplicities: []int{2, 2}}}
+			for side := range 2 {
+				for j, w := range []float64{2, 1, 3, 2} {
+					var row []cadir.Handle
+					for k := range 2 {
+						x, y, z := float64(j)*2, w*(2*float64(side)-1), float64(k)*2
+						c, s := math.Cos(rot), math.Sin(rot)
+						row = append(row, cadir.Handle{ID: cadir.ID(fmt.Sprintf("s%d-r%d-p%d", side, j, k)), Position: cadir.Vec3{x*c - z*s, y, x*s + z*c}})
+					}
+					skin.Sides[side] = append(skin.Sides[side], row)
+				}
+			}
+			g := cadir.Graph{Name: "Variable width closure", Units: "mm", Target: a.Target(), Schema: cadir.RecoverySchema, Layers: []cadir.Layer{{ID: "part", Name: "Part"}}, Nodes: []cadir.Node{{ID: "shell", Layer: "part", Name: "Shell", Kind: cadir.SkinOp, Skin: skin}}, Outputs: []cadir.ID{"shell"}, Assembly: &cadir.Assembly{Parts: []cadir.Part{{ID: "part", Output: "shell", SourceArea: 100, Family: "skin", Chord: chord, Angle: .1}}}}
+			bundle, err := a.Compile(g)
+			if err != nil {
+				t.Fatal(err)
+			}
+			root := t.TempDir()
+			for _, f := range bundle.Files {
+				p := filepath.Join(root, f.Path)
+				if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(p, f.Data, 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := os.Symlink(modules, filepath.Join(root, "node_modules")); err != nil {
+				t.Fatal(err)
+			}
+			out := filepath.Join(root, "exports")
+			cmd := exec.Command("node", filepath.Join(root, "run.mjs"), out)
+			cmd.Dir = root
+			if log, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("rot %g chord %g: %v\n%s", rot, chord, err, log)
+			}
+			for _, name := range []string{"shell.stl", "shell.readback.stl"} {
+				p := filepath.Join(out, name)
+				m, err := audit.Load(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				r := m.Check(p)
+				if !r.SelfValid || r.Topology.GlobalSignedVolume <= 0 || math.Abs(r.Topology.GlobalSignedVolume-48) > .25 {
+					t.Fatalf("rot %g chord %g %s: valid=%v volume=%g reasons=%v", rot, chord, name, r.SelfValid, r.Topology.GlobalSignedVolume, r.SelfReasons)
+				}
+			}
+		}
 	}
 }

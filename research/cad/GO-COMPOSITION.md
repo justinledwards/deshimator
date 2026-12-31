@@ -939,3 +939,41 @@ their native intersection and edge pcurves/seam tessellation together;
 retain stable source geometry, and require a multi-deflection independent
 topology gate rather than hiding slivers through coarsening. This removes
 the need for another full detection or model-specific feature search.
+
+### Round 13 — constant-width native closure carrier (local experiment)
+
+Neon High was assigned the native guided-skin seam, starting from 77aa49f.
+The 25-minute paid run timed out, and left generated prototype modules, not
+a repository commit. Recovered the generic implementation into the versioned
+BRepJS adapter on the local research branch. The longitudinal closure originally
+used a variable-width ruled NURBS whose straight UV boundary could cause the
+native tessellator to bridge a concave 3-D seam. For sufficiently parallel
+boundary generators, the alternative constructs a constant-width carrier by
+extruding a shared-direction curve, then trims using the actual side face
+edges and two end lines. The oriented side faces must precede the closure
+faces during sewing to avoid a negative-volume solid. Nonparallel cases retain
+the ruled closure path. The criterion is relative to closure width, not model
+dimensions or names.
+
+Frozen prototype exports from the same repair-first recovery graph, before
+port: coarse 44,230 / nominal 87,746 / fine 236,000 triangles; independent
+self topology audit passes all three, zero proper crossings, illegal contacts,
+or degenerate faces. All have one positive-volume component and Euler -8.
+Nominal native original export 87,684 triangles, valid; STEP import accepted.
+Original source comparison at nominal: P95 forward 0.090546 mm / reverse
+0.089418 mm, max 0.601121 / 0.726821 mm; fine P95 0.089291 / 0.090266 mm,
+max 0.594917 / 0.663663 mm. The 0.010 mm fit gate still fails. The original
+raw STL has invalid topology (Euler 277 before repair), so do not interpret
+its raw Euler as target solid topology. The key win is the native closure
+topology, not a complete accurate automatic Benchy reconstruction.
+
+Post-timeout recovery: the adapter's emitted closure source was ported from
+the generic prototype (no fixture coordinates). `cadgraph replay` on the
+frozen measured graph generated a byte-identical 87,684-triangle STL
+(SHA-256 284a1eb07b1030532ebc45dda92b1759c490e77d393ecfa52a3ea56b25e1bb1c);
+native STEP readback true and independent audit zero crossings/contacts.
+The new `TestNativeTrimmedClosure` exercises an analytic variable-width
+cubic guide, two orientations and two deflections, both original native STL
+and STEP readback, with independent topology and signed volume (48 mm³)
+checks. All four cases pass. This branch is research-only: the approximate
+parallel-generator threshold and edge selection need broader held-out tests.
