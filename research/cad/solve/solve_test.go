@@ -749,3 +749,37 @@ func TestLocalPatchChartEvidence(t *testing.T) {
 		}
 	}
 }
+
+// TestLocalPatchSignedEvidence shows how measured charts are classified
+// against the coarse ruled hull before any native Boolean is attempted.
+func TestLocalPatchSignedEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect signed patch selection")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := p.coarseHullBase()
+	if err != nil {
+		t.Fatal(err)
+	}
+	charts, used, err := p.selectPatchCharts(base, 9, 9, 6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("selected %d charts from %d regions", len(charts), used)
+	for i, c := range charts {
+		if i >= 12 {
+			break
+		}
+		t.Logf("chart %d region %d %s %s outside %.2f area %.1f cover %.2f holdout %.4g %s", i, c.region, p.report.Regions[c.region].Surface, c.mode, c.outside, c.area, c.grid.coverage, c.grid.holdoutP95, c.grid.frame.label)
+	}
+}

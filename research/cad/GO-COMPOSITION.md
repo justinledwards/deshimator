@@ -335,18 +335,48 @@ source→output P95 improves slightly, but reverse P95/P99, peak, volume drift
 and normal deviation are equal or slightly worse. The default therefore stays
 coarse17 with coarse9 as the compact alternative.
 
-Unresolved blockers, all measured:
+Round 3 update - signed fill/cut selection:
 
-- Trimming material proud of a chart breaks the native Boolean (`CUT_FAILED`
-  or invalid final union) when the cut/fill seam is near-coincident; fill-only
-  is the only stable operation so far.
-- Planar charts coincident with the coarse hull end supports (region 532 at
-  z=98) produce degenerate seams under fill union. Concave cylindrical
-  wheel-well bands (554/557) need a cut, not a fill, so the current route uses
-  freeform charts only.
-- Three freeform charts (687 plus two region-695 charts) produced one
-  non-manifold edge and 39 degenerate faces and worsened P95/volume; the
-  multi-chart interfaces have no blend yet.
-- Chart splitting does not cover the large shells completely; curvature/flow
-  guides, signed fill/cut selection and interface blending remain the next
-  work.
+The coarse hull's ruled station data now classifies each measured chart. A
+point is tested against the outer polygon interpolated between the two
+adjacent station profiles at its axis level: points outside the coarse hull
+mean the fallback is recessed and the chart fills; points inside mean the
+fallback is proud and the chart cuts. Charts whose local normal is within
+about 25 degrees of the coarse sweep axis (end-cap-like) and charts with a
+mixed inside/outside fraction are skipped. Quadric charts (cylinders/cones)
+are excluded from this constant-normal slab route; they need axis-aware
+analytic patches. The cut face is offset inward by 0.001 times the part scale
+to avoid a degenerate Boolean sliver. `TestLocalPatchSignedEvidence` reports
+mode, outside fraction, area, coverage and held-out P95 for the selected
+charts without running a kernel.
+
+Signed budget comparison (all are valid candidates with clean topology on
+`3DTrenchy`):
+
+| chart budget | charts | source->output P95 / output->source P95 | P99 | combined max | volume change |
+|---|---|---:|---:|---:|---:|
+| 1 | fill 687 | 0.9493 / 0.9947 | 2.2008 / 2.1600 | 4.4421 | +2.358% |
+| 2 | + cut 695 | 0.9481 / 0.9745 | 2.1966 / 2.0776 | 4.4627 | +2.257% |
+| **3** | **+ cut 695** | **0.9454 / 0.9745** | **2.1922 / 2.0079** | **4.2266** | **+2.168%** |
+| 4 | + plane 131 fill | 0.9454 / 0.9873 | 2.1922 / 2.0853 | 4.5512 | +2.204% |
+| coarse17 default | - | 0.9544 / 0.9815 | 2.2008 / 2.0934 | 4.4360 | +2.191% |
+
+The 3-chart signed budget is the best measured Trenchy candidate so far: both
+bidirectional P95/P99, the combined max and volume improve over coarse17,
+while local worst P95 is unchanged at 3.7296. Visual/numeric QA on it
+(`qa-patch15`) gives centroid P95 0.921 versus 0.9354 for coarse17, the same
+P99 1.929 and max 2.197, and normal P95 77.7 versus 77.5 degrees. Its views
+are still visibly folded, so this is an improved candidate for review, not a
+solved body. Adding the fourth (plane 131) chart worsens reverse P95 and the
+combined max.
+
+Default selection: local patches remain opt-in (`-local-patches`, default 0).
+The same generic 3-chart budget on `LowPoly_Trenchy` produced 70 proper
+crossings and a rejected body, so making it the default would regress a prior
+valid candidate. The coarse17 baseline and coarse9 compact alternative remain
+the defaults.
+
+Remaining blockers: quadric wheel wells need analytic axis-based patches;
+chart coverage is partial; the fourth/plane patch regresses; multi-chart
+interfaces are not blended; region 688 still dominates error; and the measured
+P95 improvement has not removed the visual folds.

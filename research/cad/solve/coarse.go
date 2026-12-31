@@ -250,18 +250,60 @@ func (p *part) coarseHullBase() (coarseBase, error) {
 	for _, k := range keys {
 		evidence = append(evidence, fmt.Sprintf("%s=%d", k, p.ops[k]))
 	}
+	stationLevels := make([]float64, len(stations))
+	for i, idx := range stations {
+		stationLevels[i] = levels[idx].level
+	}
 	return coarseBase{
-		b: b, solid: hull, summary: summary,
+		b: b, solid: hull, summary: summary, axis: ax.direction,
+		stationLevels: stationLevels, profiles: profiles,
 		evidence: fmt.Sprintf("Coarse hull uses measured section sketches and lofts; detected evidence counts %s remain unconsumed.", strings.Join(evidence, ", ")),
 	}, nil
 }
 
 // coarseBase is the reusable measured hull before any local refinement.
+// stationLevels and profiles are the exact ruled-loft station data, so the
+// coarse solid's interior can be tested analytically without running a kernel.
 type coarseBase struct {
-	b        *builder
-	solid    ID
-	summary  string
-	evidence string
+	b             *builder
+	solid         ID
+	summary       string
+	evidence      string
+	axis          V
+	stationLevels []float64
+	profiles      [][]V
+}
+
+// contains tests a point against the measured ruled hull: interpolate the
+// adjacent station profiles at the point's axis level and test the outer
+// polygon. Holes and secondary islands were already omitted from the fallback.
+func (b coarseBase) contains(q V) bool {
+	n := len(b.profiles)
+	if n < 2 || len(b.stationLevels) != n {
+		return false
+	}
+	t := dot(q, b.axis)
+	if t < b.stationLevels[0]-1e-9 || t > b.stationLevels[n-1]+1e-9 {
+		return false
+	}
+	i := sort.SearchFloat64s(b.stationLevels, t) - 1
+	if i < 0 {
+		i = 0
+	}
+	if i >= n-1 {
+		i = n - 2
+	}
+	lo, hi := b.stationLevels[i], b.stationLevels[i+1]
+	f := 0.
+	if hi > lo {
+		f = min(1, max(0, (t-lo)/(hi-lo)))
+	}
+	poly := make([]V, len(b.profiles[i]))
+	for k := range poly {
+		poly[k] = add(b.profiles[i][k], mul(sub(b.profiles[i+1][k], b.profiles[i][k]), f))
+	}
+	u, v := basis(b.axis)
+	return polygonContains2D(q, poly, u, v)
 }
 
 func (p *part) coarseHullLoft() (ir.Graph, error) {

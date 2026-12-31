@@ -579,6 +579,50 @@ type patchChart struct {
 	coherence float64
 	depth     int
 	grid      patchGrid
+	samples   []V
+	mode      string
+	outside   float64
+}
+
+func samplePatchPoints(p *part, faces []int, limit int) []V {
+	if len(faces) == 0 || limit <= 0 {
+		return nil
+	}
+	step := max(1, len(faces)/limit)
+	out := make([]V, 0, min(limit, len(faces)))
+	for i := 0; i < len(faces); i += step {
+		a, b, c := p.m.Triangle(faces[i])
+		out = append(out, mul(add(add(V(a), V(b)), V(c)), 1.0/3))
+	}
+	return out
+}
+
+// classifyPatchChart uses the coarse ruled hull itself to decide whether the
+// measured local surface is outside (fill) or inside (cut) it. Charts whose
+// local normal follows the coarse sweep axis are end-cap-like and skipped.
+func classifyPatchChart(base coarseBase, c *patchChart) bool {
+	if len(c.samples) == 0 {
+		return false
+	}
+	if math.Abs(dot(c.grid.frame.normal, base.axis)) > .9 {
+		return false
+	}
+	out := 0
+	for _, q := range c.samples {
+		if !base.contains(q) {
+			out++
+		}
+	}
+	c.outside = float64(out) / float64(len(c.samples))
+	switch {
+	case c.outside >= .65:
+		c.mode = "fill"
+	case c.outside <= .35:
+		c.mode = "cut"
+	default:
+		return false
+	}
+	return true
 }
 
 // buildPatchCharts recursively cuts a measured region along the failing local
@@ -607,7 +651,7 @@ func buildPatchCharts(p *part, region, stations, cols, maxDepth int) ([]patchCha
 		if r.coherent {
 			g, h, err := choosePatchGridWithSplit(p, r, stations, cols)
 			if err == nil {
-				charts = append(charts, patchChart{region: region, faces: len(faces), area: r.area, coherence: r.coherence, depth: depth, grid: g})
+				charts = append(charts, patchChart{region: region, faces: len(faces), area: r.area, coherence: r.coherence, depth: depth, grid: g, samples: samplePatchPoints(p, faces, 256)})
 				return
 			}
 			hint = h
@@ -710,7 +754,7 @@ func (b *builder) gridSkin(key string, side0, side1 [][]V) ID {
 // selectPatchCharts builds measured charts from the largest coherent regions
 // and keeps the largest validated pieces. Smaller or unvalidated noise is not
 // silently promoted to a native patch.
-func (p *part) selectPatchCharts(stations, cols, maxDepth int) ([]patchChart, int, error) {
+func (p *part) selectPatchCharts(base coarseBase, stations, cols, maxDepth int) ([]patchChart, int, error) {
 	if p.report == nil {
 		return nil, 0, fmt.Errorf("no measured regions")
 	}
@@ -731,21 +775,26 @@ func (p *part) selectPatchCharts(stations, cols, maxDepth int) ([]patchChart, in
 		if p.report.Regions[id].Area < p.area*.005 || used >= 16 {
 			break
 		}
-		// Fill-only conformance is currently safe only for measured freeform
-		// charts. Planar and quadric charts need a signed cut/fill decision at
-		// the coarse hull seam, which is not yet robust; they remain flagged.
-		if p.report.Regions[id].Surface != "freeform" {
+		// Quadric bands need an axis-aware analytic patch; a constant-normal
+		// slab cut of a cylindrical wheel well is not a valid substitute.
+		switch p.report.Regions[id].Surface {
+		case "freeform", "plane":
+		default:
 			continue
 		}
 		cs, err := buildPatchCharts(p, id, stations, cols, maxDepth)
 		if err == nil {
-			charts = append(charts, cs...)
+			for k := range cs {
+				if classifyPatchChart(base, &cs[k]) {
+					charts = append(charts, cs[k])
+				}
+			}
 		}
 		used++
 	}
 	sort.SliceStable(charts, func(i, j int) bool {
-		a := charts[i].area * charts[i].grid.coverage
-		b := charts[j].area * charts[j].grid.coverage
+		a := charts[i].area * charts[i].grid.coverage * math.Abs(2*charts[i].outside-1)
+		b := charts[j].area * charts[j].grid.coverage * math.Abs(2*charts[j].outside-1)
 		if a != b {
 			return a > b
 		}
@@ -758,10 +807,9 @@ func (p *part) selectPatchCharts(stations, cols, maxDepth int) ([]patchChart, in
 }
 
 // patchHullLoft starts from the audited measured coarse hull and conforms
-// selected measured freeform charts using local normal slabs. This first
-// integration is fill-only: an inner slab adds material up to the measured
-// patch. Trimming proud material and planar/quadric charts remain explicit
-// unresolved work; uncovered regions keep the coarse hull.
+// selected measured charts using signed local normal slabs. Charts outside the
+// coarse hull fill; charts inside it cut. Uncovered, mixed-sign and axis-aligned
+// end-cap charts keep the coarse hull and remain flagged.
 func (p *part) patchHullLoft() (ir.Graph, error) {
 	if p.localPatches <= 0 {
 		return ir.Graph{}, fmt.Errorf("local patch budget is zero")
@@ -770,7 +818,7 @@ func (p *part) patchHullLoft() (ir.Graph, error) {
 	if err != nil {
 		return ir.Graph{}, err
 	}
-	charts, usedRegions, err := p.selectPatchCharts(9, 9, 6)
+	charts, usedRegions, err := p.selectPatchCharts(base, 9, 9, 6)
 	if err != nil {
 		return ir.Graph{}, err
 	}
@@ -786,21 +834,29 @@ func (p *part) patchHullLoft() (ir.Graph, error) {
 	var detail []string
 	for i, c := range charts {
 		grid := c.grid.rows
-		// This iteration fills recesses up to the measured local surface. A
-		// trim of material proud of the patch remains unresolved because the
-		// near-coincident cut/fill seam can break the native Boolean.
-		inner := offsetGrid(grid, c.grid.frame.normal, -thickness)
-		fill := base.b.gridSkin(fmt.Sprintf("patch-%d-fill-shape", i), inner, grid)
-		body = base.b.boolean(fmt.Sprintf("patch-%d-fill", i), ir.UnionOp, body, fill)
+		switch c.mode {
+		case "fill":
+			inner := offsetGrid(grid, c.grid.frame.normal, -thickness)
+			fill := base.b.gridSkin(fmt.Sprintf("patch-%d-fill-shape", i), inner, grid)
+			body = base.b.boolean(fmt.Sprintf("patch-%d-fill", i), ir.UnionOp, body, fill)
+		case "cut":
+			lay := p.scale * .001
+			inner := offsetGrid(grid, c.grid.frame.normal, -lay)
+			outer := offsetGrid(grid, c.grid.frame.normal, thickness)
+			trim := base.b.gridSkin(fmt.Sprintf("patch-%d-trim-shape", i), inner, outer)
+			body = base.b.boolean(fmt.Sprintf("patch-%d-trim", i), ir.CutOp, body, trim)
+		default:
+			continue
+		}
 		area += c.area
-		detail = append(detail, fmt.Sprintf("region%d/%s/area%.1f/cover%.2f/holdoutP95%.3g", c.region, c.grid.frame.label, c.area, c.grid.coverage, c.grid.holdoutP95))
+		detail = append(detail, fmt.Sprintf("region%d/%s/%s/outside%.2f/area%.1f/cover%.2f/holdoutP95%.3g", c.region, c.grid.frame.label, c.mode, c.outside, c.area, c.grid.coverage, c.grid.holdoutP95))
 	}
 	base.b.g.Assembly.Parts[0].Family = "patch-hull-loft"
 	if len(base.b.g.Layers) > 0 {
 		base.b.g.Layers[0].Name = "patch-hull-loft"
 	}
 	g := base.b.finish(body, p.scale*1e-5, .05)
-	summary := fmt.Sprintf("coarse measured hull refined by %d validated local patch slabs from %d largest measured regions; patch area %.1f, slab thickness %.4g. This iteration is fill-only: it adds material up to the measured local surface and leaves proud coarse material unresolved. Only measured freeform charts are used; planar and quadric charts remain skipped while their signed cut/fill seam is unresolved. Charts: %s.", len(charts), usedRegions, area, thickness, strings.Join(detail, ", "))
+	summary := fmt.Sprintf("coarse measured hull refined by %d signed local patch slabs from %d largest measured regions; patch area %.1f, slab thickness %.4g. Each chart is classified against the coarse ruled hull: outside charts fill, inside charts cut, axis-aligned and mixed-sign charts are skipped; quadric charts need axis-aware analytic patches and are excluded from this slab route. Charts: %s.", len(charts), usedRegions, area, thickness, strings.Join(detail, ", "))
 	g.Questions = append(g.Questions, ir.Question{
 		ID: p.id + "-coarse", Feature: base.solid, Status: "ambiguous", Summary: base.summary,
 	}, ir.Question{
