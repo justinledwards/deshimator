@@ -84,36 +84,76 @@ func loopCentroid(points []V, u, v V) (float64, float64) {
 	return x / (3 * area), y / (3 * area)
 }
 
-// sectionLoops classifies the closed source sections at one station. Loop
-// depth uses containment, so nested islands are not silently treated as holes.
-func (p *part) sectionLoops(n V, h float64, eps float64) (slabSection, error) {
-	clean := func(hh float64) [][]V {
-		if s := section(p.m, n, hh); s != nil {
-			return s
+// cleanLoop removes repeated section samples and only then simplifies
+// collinear runs. Removing corners first can erase a dense smooth loop whose
+// local chords are all below the tolerance; keeping the deduplicated loop is
+// always the safer fallback.
+func cleanLoop(points []V, tol float64) []V {
+	var out []V
+	for _, q := range points {
+		if len(out) > 0 && norm(sub(q, out[len(out)-1])) <= tol {
+			continue
 		}
-		for _, d := range []float64{1, -1} {
-			if s := section(p.m, n, hh+d*p.scale*1e-6); s != nil {
-				return s
-			}
-		}
+		out = append(out, q)
+	}
+	for len(out) > 1 && norm(sub(out[0], out[len(out)-1])) <= tol {
+		out = out[:len(out)-1]
+	}
+	if len(out) < 3 {
 		return nil
 	}
-	raw := clean(h)
-	if raw == nil {
-		return slabSection{}, fmt.Errorf("section %g is not closed", h)
+	reduced := corners(out, tol)
+	if len(reduced) >= 3 {
+		return reduced
 	}
+	return out
+}
+func validLoop(points []V, tol float64) bool {
+	if len(points) < 3 {
+		return false
+	}
+	for i, a := range points {
+		if norm(sub(points[(i+1)%len(points)], a)) <= tol {
+			return false
+		}
+	}
+	return true
+}
+
+// sectionLoops classifies the closed source sections at one station. Loop
+// depth uses containment, so nested islands are not silently treated as holes.
+func (p *part) sectionLoops(n V, h, eps, flat float64) (slabSection, error) {
 	u, v := basis(n)
-	var loops []slabLoop
-	for _, q := range raw {
-		q = corners(q, eps*.06)
-		if len(q) < 3 {
-			continue
+	collect := func(hh float64) []slabLoop {
+		raw := section(p.m, n, hh)
+		if raw == nil {
+			return nil
 		}
-		area := math.Abs(loopArea(q, u, v))
-		if area <= eps*eps {
-			continue
+		var loops []slabLoop
+		for _, q := range raw {
+			q = cleanLoop(q, flat)
+			if len(q) < 3 {
+				continue
+			}
+			area := math.Abs(loopArea(q, u, v))
+			if area <= eps*eps {
+				continue
+			}
+			loops = append(loops, slabLoop{points: q, area: area})
 		}
-		loops = append(loops, slabLoop{points: q, area: area})
+		return loops
+	}
+	loops := collect(h)
+	if len(loops) == 0 {
+		// A station can land exactly on a horizontal tessellation ring or
+		// seam. The exact slice then contains only degenerate rings even
+		// though the solid is healthy. Retry just off the seam.
+		for _, f := range []float64{1e-6, -1e-6, 1e-5, -1e-5, 1e-4, -1e-4} {
+			if q := collect(h + f*p.scale); len(q) > 0 {
+				loops = q
+				break
+			}
+		}
 	}
 	if len(loops) == 0 {
 		return slabSection{}, fmt.Errorf("empty section")
@@ -419,13 +459,13 @@ func atLevel(points []V, axis V, level float64) []V {
 	}
 	return out
 }
-func (p *part) buildSlab(axis V, a, b float64, eps float64) (slabBuild, error) {
+func (p *part) buildSlab(axis V, a, b, eps, flat float64) (slabBuild, error) {
 	h := b - a
 	stations := []float64{h * .25, h * .5, h * .75}
 	held := []float64{h * .125, h * .875}
 	var secs []slabSection
 	for _, t := range stations {
-		s, err := p.sectionLoops(axis, a+t, eps)
+		s, err := p.sectionLoops(axis, a+t, eps, flat)
 		if err != nil {
 			return slabBuild{}, fmt.Errorf("station %g: %w", a+t, err)
 		}
@@ -433,14 +473,14 @@ func (p *part) buildSlab(axis V, a, b float64, eps float64) (slabBuild, error) {
 	}
 	var holdSecs []slabSection
 	for _, t := range held {
-		s, err := p.sectionLoops(axis, a+t, eps)
+		s, err := p.sectionLoops(axis, a+t, eps, flat)
 		if err != nil {
 			return slabBuild{}, fmt.Errorf("held-out station %g: %w", a+t, err)
 		}
 		holdSecs = append(holdSecs, s)
 	}
 	u, v := basis(axis)
-	geomTol := eps
+	geomTol := 2 * eps
 	bld := slabBuild{}
 	// Linear sweep: construction stations must share point topology and a
 	// point correspondence, then the held-out profiles are compared
@@ -510,7 +550,17 @@ func (p *part) buildSlab(axis V, a, b float64, eps float64) (slabBuild, error) {
 						stop:  extrapolate(rh.points, far.holes[j].points, true),
 					})
 				}
-				return bld, nil
+				valid := true
+				for _, pair := range bld.pairs {
+					if !validLoop(pair.start, flat) || !validLoop(pair.stop, flat) {
+						valid = false
+						break
+					}
+				}
+				if valid {
+					return bld, nil
+				}
+				bld = slabBuild{}
 			}
 		}
 	}
@@ -544,6 +594,11 @@ func (p *part) buildSlab(axis V, a, b float64, eps float64) (slabBuild, error) {
 			stop:  atLevel(q, axis, b),
 		})
 	}
+	for _, pair := range bld.pairs {
+		if !validLoop(pair.start, flat) || !validLoop(pair.stop, flat) {
+			return slabBuild{}, fmt.Errorf("degenerate constant profile")
+		}
+	}
 	return bld, nil
 }
 
@@ -558,6 +613,7 @@ func (p *part) localComposition(d ops.Result) (ir.Graph, error) {
 		ulp = max(ulp, float64(math.Nextafter32(v, 0)-v)*-1)
 	}
 	eps := max(p.scale*1e-4, 64*ulp)
+	flat := max(p.scale*2e-8, 2*ulp)
 	var best ir.Graph
 	bestCost := math.MaxInt
 	var bestErr error
@@ -575,7 +631,7 @@ func (p *part) localComposition(d ops.Result) (ir.Graph, error) {
 				ok, fail = false, fmt.Errorf("support levels too close")
 				break
 			}
-			slab, err := p.buildSlab(ax.direction, a, c, eps)
+			slab, err := p.buildSlab(ax.direction, a, c, eps, flat)
 			if err != nil {
 				ok, fail = false, err
 				break

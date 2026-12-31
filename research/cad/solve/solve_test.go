@@ -1,6 +1,7 @@
 package solve
 
 import (
+	"fmt"
 	"math"
 	"os"
 	"testing"
@@ -124,6 +125,108 @@ func TestFlattenAxisPoles(t *testing.T) {
 	flattenAxisPoles(steep, radius)
 	if steep[0][2] == steep[1][2] || steep[len(steep)-1][2] == steep[len(steep)-2][2] {
 		t.Fatal("steep first ring was flattened")
+	}
+}
+
+func TestLocalCompositionEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect support-slab directions")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ulp := 0.
+	for _, x := range p.m.Pos {
+		v := float32(math.Abs(x))
+		ulp = max(ulp, float64(math.Nextafter32(v, 0)-v)*-1)
+	}
+	eps := max(p.scale*1e-4, 64*ulp)
+	flat := max(p.scale*2e-8, 2*ulp)
+	for i, ax := range p.localAxes() {
+		t.Logf("axis %d %v support %.6g levels %v", i, ax.direction, ax.supportArea, ax.levels)
+		if i >= 3 {
+			continue
+		}
+		for j := 0; j+1 < len(ax.levels); j++ {
+			a, b := ax.levels[j], ax.levels[j+1]
+			if b-a < eps*2 {
+				t.Logf("  interval %d %.6g..%.6g too close", j, a, b)
+				break
+			}
+			if _, err := p.buildSlab(ax.direction, a, b, eps, flat); err != nil {
+				t.Logf("  interval %d %.6g..%.6g failed: %v", j, a, b, err)
+				break
+			}
+			t.Logf("  interval %d %.6g..%.6g ok", j, a, b)
+		}
+	}
+}
+
+func TestSectionSeam(t *testing.T) {
+	const n = 256
+	const radius, half = 3., 1.
+	var pos []float64
+	for ring := 0; ring < 3; ring++ {
+		z := float64(ring-1) * half
+		for i := 0; i < n; i++ {
+			a := 2 * math.Pi * float64(i) / n
+			pos = append(pos, radius*math.Cos(a), radius*math.Sin(a), z)
+		}
+	}
+	bottom := len(pos) / 3
+	pos = append(pos, 0, 0, -half)
+	top := len(pos) / 3
+	pos = append(pos, 0, 0, half)
+	var faces []int
+	for band := 0; band < 2; band++ {
+		lo, hi := band*n, (band+1)*n
+		for i := 0; i < n; i++ {
+			j := (i + 1) % n
+			faces = append(faces, lo+i, lo+j, hi+j, lo+i, hi+j, hi+i)
+		}
+	}
+	for i := 0; i < n; i++ {
+		j := (i + 1) % n
+		faces = append(faces, bottom, j, i, top, 2*n+i, 2*n+j)
+	}
+	p := part{m: audit.Indexed(pos, faces), scale: 10}
+	eps, flat := 1e-3, 2e-7
+	out, err := p.sectionLoops(V{0, 0, 1}, 0, eps, flat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(out.outer) < 3 || len(out.holes) != 0 {
+		detail := ""
+		u, v := basis(V{0, 0, 1})
+		for _, h := range out.holes {
+			detail += fmt.Sprintf(" hole[%d area %.6g]", len(h.points), math.Abs(loopArea(h.points, u, v)))
+		}
+		t.Fatalf("seam section outer %d holes %d%s", len(out.outer), len(out.holes), detail)
+	}
+	u, v := basis(V{0, 0, 1})
+	area := math.Abs(loopArea(out.outer, u, v))
+	if math.Abs(area-math.Pi*radius*radius) > .01 {
+		t.Fatalf("seam section area %.6f, want %.6f", area, math.Pi*radius*radius)
+	}
+	// A dense smooth loop with duplicate consecutive samples must preserve
+	// its area; removing corners before deduplicating would erase it.
+	var duplicated []V
+	for i := 0; i < n; i++ {
+		a := 2 * math.Pi * float64(i) / n
+		q := V{radius * math.Cos(a), radius * math.Sin(a), 0}
+		duplicated = append(duplicated, q, q)
+	}
+	clean := cleanLoop(duplicated, flat)
+	if len(clean) < 3 || math.Abs(math.Abs(loopArea(clean, u, v))-math.Pi*radius*radius) > .01 {
+		t.Fatalf("clean loop lost the smooth outline: points %d", len(clean))
 	}
 }
 
