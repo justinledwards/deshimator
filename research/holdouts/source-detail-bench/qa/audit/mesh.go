@@ -1,4 +1,4 @@
-package main
+package audit
 
 // Independent geometry / topology implementation for the source-detail
 // holdout QA. This file intentionally does not import the solver package:
