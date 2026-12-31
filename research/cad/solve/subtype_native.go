@@ -101,10 +101,11 @@ func (p *part) subtypePatchSolid(b *builder, base coarseBase, c subtypeChart, in
 	}
 	mu, mv := .01*(umax-umin), .01*(vmax-vmin)
 	umin, umax, vmin, vmax = umin-mu, umax+mu, vmin-mv, vmax+mv
-	// Fitted-surface control sampling is seam-sensitive: adjacent resolutions
-	// changed the native union from crossings to a degenerate sliver to valid.
-	// A robust fuse/blend or exact control-net fitting is still required.
-	const nu, nv = 13, 13
+	// Interpolate the fitted height field with degree-one skins at a finer
+	// grid. The previous cubic B-spline control net only approximated the
+	// samples and produced dense, sampling-sensitive booleans; degree-one
+	// skins pass through every fitted sample.
+	const nu, nv = 21, 21
 	type sample struct {
 		p, n V
 		f    float64
@@ -166,7 +167,7 @@ func (p *part) subtypePatchSolid(b *builder, base coarseBase, c subtypeChart, in
 		}
 	}
 	key := fmt.Sprintf("subtype-%d", index)
-	slab := b.gridSkin(key+"-slab", inner, outer)
+	slab := b.gridSkinLinear(key+"-slab", inner, outer)
 
 	loops, err := faceSetBoundaryLoops(p, faces)
 	if err != nil {

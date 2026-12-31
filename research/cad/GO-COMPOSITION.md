@@ -673,3 +673,71 @@ Full default test floor passed after these changes: `research/meshfeatures`
 `research/cad/operations`, `research/cadir`, and `research/cadir/brepjs/v203318`.
 The gated Trenchy chart-sequence, loop-geometry, subpatch-evidence and
 coordinate-invariance tests pass in diagnostic mode.
+
+## Round 9: invariance localized, linear slab skin, and the parent-union seam (2026-12-31)
+
+### Whole-body invariance is lost in the first plane pass
+
+A temporary stage trace of the segmenter (removed before commit) compared the
+original Trenchy body with a rigid rotation. Cumulative region counts diverged in
+the first `components` pass: 832 planar regions / 56,178 assigned faces versus
+809 / 56,383. Later passes magnified the difference (729 vs 708, then 777 vs 757
+after consolidation). The first differing smooth component produced 22 new plane
+regions (376 newly assigned faces) in the base and 21 new plane regions (367
+faces) after rotation. The pattern splitter is not the origin: with
+`DisablePatternEvidence` the final region count is still 886 vs 864.
+
+Quantizing the `planes` area sort key relative to the mesh median area did not
+change any stage count, so equal-area seed ordering is not the cause. The
+remaining suspect is the greedy plane-growth decision sequence itself (a single
+threshold/seed decision can cascade into a different partition), not a
+global-axis expression. The next detector work is to make that growth
+order-independent/stabilized before claiming coordinate-invariant native
+reconstruction.
+
+### Native slab representation
+
+The `gridSkin` cubic B-spline control net only approximates the fitted height
+samples and trims to very dense NURBS results. A degree-one skin
+(`gridSkinLinear`, using the existing `linearBasis`) interpolates the samples
+exactly and produces polyhedral slabs. With a 21x21 grid:
+
+- `571` (`quadratic_elliptic`) one-chart candidate: valid, 1,132,550 triangles,
+  zero boundary/non-manifold/degenerate/crossing defects; source->output P95
+  0.9531, output->source P95 0.9840, max 4.4637, local worst 3.7277, volume
+  +2.3439%. Source-free replay is exact (SHA-256
+  `567507548cd487200c26acd786abeb965a9049b68587ff1a8035a6ea15fc85df`).
+- QA (`cadqa`): centroid P95 0.9337, P99 1.929, max 2.197, normal P95 77.4 deg;
+  the matched views remain visibly folded. QA artifacts:
+  `.dsh-scratch/body/qa-linear571`.
+- The previous cubic-skin one-chart candidate is preserved at commit `5d78323`
+  (slightly better reverse/max error but a much denser and sampling-sensitive
+  trim).
+
+The trimmed `600`-sub1 cubic patch alone is now valid with the linear skin:
+6,536 triangles, one component, signed volume 686.52, zero defects/crossings.
+The earlier smooth-skin trim was invalid (5,137 degenerate faces at 772,658
+triangles), so the B-spline skin was the trim problem.
+
+Deriving a fixed thickness from the full measured hull-margin excursion was
+also tested and rejected: the maximum excursion drove the slab to 15.18 units
+(20% of body scale), and the `600`-sub1 union worsened (104 degenerate faces,
+169 proper crossings, 856 illegal contacts). Mean margin is ~1.81 while the
+maximum is much larger, so the excursion is not a safe thickness proxy.
+
+### Remaining native blocker
+
+`600`-sub1 alone is only 88% outside the coarse hull. Its valid trimmed patch
+union with the coarse hull still rejects with 207 degenerate faces, 79 proper
+crossings and 902 illegal contacts (smooth-skin union: 106 degenerate, 90
+crossings, 790 illegal contacts). Since the trimmed patch alone is valid and the
+coarse hull alone is valid, the remaining failure is the shared parent/hull
+intersection seam, not the local trim. The next native step is to trim/extend
+against the actual parent surfaces and their intersection curves (with the
+section/feature-curve provenance from the incoming slicer work) instead of
+unioning a partially overlapping slab into the coarse loft.
+
+Full default test floor passed after the round-9 changes. Next: cherry-pick the
+slicer-section-evidence commit, map `sectionBatchFaces` to frozen local chart
+probes and parent-intersection curves, then continue the coherent body
+reconstruction from the preserved candidates.

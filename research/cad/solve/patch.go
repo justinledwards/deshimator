@@ -800,6 +800,28 @@ func (b *builder) gridSkin(key string, side0, side1 [][]V) ID {
 	return b.push(key, ir.Node{Kind: ir.SkinOp, Skin: s})
 }
 
+// gridSkinLinear is gridSkin with degree-one travel and section bases. The
+// measured grid points become interpolated control vertices, so the native
+// patch passes through the fitted samples instead of only approximating them
+// as a smooth cubic control net. The resulting polyhedral slab also trims
+// cleanly and does not produce dense NURBS boolean tessellation.
+func (b *builder) gridSkinLinear(key string, side0, side1 [][]V) ID {
+	n, m := len(side0), len(side0[0])
+	s := &ir.Skin{Travel: linearBasis(n), Section: linearBasis(m)}
+	sides := [2][][]V{side1, side0}
+	for k, net := range sides {
+		rows := make([][]ir.Handle, n)
+		for i := 0; i < n; i++ {
+			rows[i] = make([]ir.Handle, m)
+			for j := 0; j < m; j++ {
+				rows[i][j] = ir.Handle{ID: ID(fmt.Sprintf("%s-s%d-%d-%d", key, k, i, j)), Position: net[i][j]}
+			}
+		}
+		s.Sides[k] = rows
+	}
+	return b.push(key, ir.Node{Kind: ir.SkinOp, Skin: s})
+}
+
 // selectPatchCharts builds measured charts from the largest coherent regions
 // and keeps the largest validated pieces. Smaller or unvalidated noise is not
 // silently promoted to a native patch.
