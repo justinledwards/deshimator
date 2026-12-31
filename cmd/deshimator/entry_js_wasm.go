@@ -102,6 +102,21 @@ func wasmRequest(this js.Value, args []js.Value) (ret any) {
 		if len(s.Index)/3 > wasmMaxTriangles {
 			return fail(fmt.Errorf("WASM preview limited to 250,000 input triangles"))
 		}
+		if q.Get("lod") == "true" {
+			var progress func(solver.LODLevel)
+			if cb := js.Global().Get("deshimatorWasmProgress"); cb.Type() == js.TypeFunction {
+				progress = func(l solver.LODLevel) {
+					if b, err := json.Marshal(map[string]any{"lodLevel": l, "mesh": l.Mesh}); err == nil {
+						cb.Invoke(string(b))
+					}
+				}
+			}
+			result, err := buildWebLOD(s, q, progress)
+			if err != nil {
+				return fail(err)
+			}
+			return ok(result)
+		}
 		if q.Get("mesh-preview") == "true" {
 			return ok(map[string]any{"mesh": solver.Mesh{Position: s.Position, Index: s.Index, Vertices: len(s.Position) / 3, Triangles: len(s.Index) / 3}})
 		}

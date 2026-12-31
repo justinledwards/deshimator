@@ -365,3 +365,28 @@ Advanced source-only options include collapse error, maximum untangle movement (
 ## 0.3.7 experimental feature-aware candidates
 
 In source-detail mode, `-source-circular-structured` independently retessellates verified circular/toric strips using shared measured rim boundaries and angular/profile stations. Set the desired chord cap with the existing flat controls; optional `-source-circular-profile-tol` sets the meridional tolerance in source units (0 auto). `-source-feature-graph` also tries exact planar regions and reports a deterministic feature budget estimate and sampled local witnesses. These controls are available under Advanced settings. For an actual feature candidate, compare against the established guarded reducer: keep a verified result without materially increasing measured whole-mesh/source/reverse/high-curvature/worst-local error or losing geometry, triangle-goal or verified flat constraints. Reports disclose actual selection/fallback. Optional only; not full CAD recovery or guaranteed global/per-feature accuracy. Per-feature user overrides and adaptive candidate combinations remain research.
+
+### LOD sets (game assets)
+
+Use the browser’s **☰ Tools → LOD Generator**, or the native CLI:
+
+```sh
+./deshimator lod -in model.stl -out model-lods.zip -targets 10000,5000,2000,1000,600,300
+```
+
+The ZIP contains each successful STL and `manifest.json` with actual triangle
+counts, source-unit bidirectional P95 distances, dimension drift, volume change
+(relative to the verified/repaired reference), and selected geometry method.
+Budgets are hard upper bounds, not guarantees of an exact count. Failed levels
+are listed without an STL; the CLI returns nonzero for a partial set. Source
+scale and position are retained. Accuracy limits are deliberately disabled in
+this mode; this is not a fabrication-accuracy claim.
+
+Automatic selection compares QEM candidates with uniformly spaced coaxial ring
+profiles when independent sections support a closed rotational shell. The
+coarsest budgets give a measured, bounded preference to evenly spaced primitive
+silhouettes. Complete analytic capped cylinders and cones also compete with generic reduction. `-strategy qem` uses only generic reduction; `-strategy revolve`
+requires a detected rotational profile. Closed manifold inputs (including
+bounded verified fold repair) are supported; ambiguous and open inputs are
+refused. The browser runs locally in WASM with a bound on the combined output
+size and emits validated level previews while subsequent levels are generated.

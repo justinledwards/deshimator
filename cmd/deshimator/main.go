@@ -704,6 +704,13 @@ func serve(args []string) {
 		if e != nil {
 			return e
 		}
+		if r.URL.Query().Get("lod") == "true" {
+			result, err := buildWebLOD(s, r.URL.Query(), nil)
+			if err != nil {
+				return err
+			}
+			return send(w, result)
+		}
 		if r.URL.Query().Get("mesh-preview") == "true" {
 			if len(s.Index)/3 > 350000 {
 				return fmt.Errorf("input preview limit is 350,000 triangles; you can still run the native solver")
@@ -789,12 +796,16 @@ func nativeMain() {
 		if code := componentsCommand(args); code != 0 {
 			os.Exit(code)
 		}
+	case "lod":
+		if code := lodCommand(args); code != 0 {
+			os.Exit(code)
+		}
 	case "source":
 		if code := sourceCommand(args); code != 0 {
 			os.Exit(code)
 		}
 	case "help", "-h", "--help":
-		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source | components | merge]")
+		fmt.Println("deshimator [serve | pack | batch | demo | unpack | source | components | merge | lod]")
 	default:
 		log.Fatal("unknown command; use 'help'")
 	}
