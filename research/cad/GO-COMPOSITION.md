@@ -425,3 +425,17 @@ Both variants were reverted. The incumbent mean-normal, fixed-thickness signed
 route remains the best measured candidate; the local normal field destabilized
 the Boolean seams more than it improved curved offsets. The experiment is
 recorded here but not retained in the solver.
+
+Additional round-5 calibrations, all reverted:
+
+- Reducing the cut-face inward offset from `0.001 * scale` to `0.0005 *
+  scale` was rejected with 3 degenerate faces and worse metrics; the `0.001`
+  bias is required for a valid Boolean cut.
+- Raising the near-coincidence margin filter to `0.01 * scale` skipped the
+  low-margin plane `131` chart. The 4-chart budget then included the large
+  region-688 fill after both 695 cuts. That result was rejected with 2
+  degenerate faces, 87 proper crossings and 54 illegal contacts. The same
+  region-688 fill was also the failing chart in the earlier margin-ranked
+  budget, so its slab fill is inherently unstable here regardless of operation
+  order. The original `0.0005 * scale` filter is restored, and the proven
+  3-chart signed candidate remains the best.
