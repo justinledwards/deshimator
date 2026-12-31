@@ -14,16 +14,67 @@ type sectionEdge = connectivity.Edge
 // section cuts the original indexed mesh by an interior plane. Crossings
 // connect by original edge identity, including oblique and asymmetric parts.
 func section(m *mesh, n V, h float64) [][]V {
+	return sectionFaces(m, n, h, nil, nil)
+}
+
+// sectionFaces retains the strict legacy contract for solid reconstruction.
+// Local patch discovery uses sectionTraces instead, preserving open guides.
+func sectionFaces(m *mesh, n V, h float64, faces []int, projection []float64) [][]V {
+	traces, err := sectionTraces(m, n, h, faces, projection)
+	if err != nil {
+		return nil
+	}
+	return closedSectionLoops(traces)
+}
+
+func closedSectionLoops(traces []sectionTrace) [][]V {
+	var paths [][]V
+	for _, tr := range traces {
+		if !tr.Closed || len(tr.Points) < 3 {
+			return nil
+		}
+		paths = append(paths, tr.Points)
+	}
+	return paths
+}
+
+// A trace carries exactly one source face per segment. Open traces are
+// expected on selected surface patches; never silently join their endpoints.
+type sectionTrace struct {
+	Points []V
+	Faces  []int
+	Closed bool
+}
+type sectionArc struct {
+	to   sectionEdge
+	face int
+}
+
+func sectionTraces(m *mesh, n V, h float64, faces []int, projection []float64) ([]sectionTrace, error) {
 	points := map[sectionEdge]V{}
-	next := map[sectionEdge]sectionEdge{}
-	for i := range m.Triangles {
+	next := map[sectionEdge]sectionArc{}
+	incoming := map[sectionEdge]bool{}
+	countFaces := m.Triangles
+	if faces != nil {
+		countFaces = len(faces)
+	}
+	for j := 0; j < countFaces; j++ {
+		i := j
+		if faces != nil {
+			i = faces[j]
+		}
 		tri := m.Idx[3*i : 3*i+3]
 		var e [2]sectionEdge
 		count := 0
 		for k, a := range tri {
 			b := tri[(k+1)%3]
 			v, w := point(m, a), point(m, b)
-			x, y := dot(v, n)-h, dot(w, n)-h
+			var x, y float64
+			if projection != nil {
+				x, y = projection[a]-h, projection[b]-h
+			} else {
+				x, y = dot(v, n)-h, dot(w, n)-h
+			}
 			if (x > 0) == (y > 0) {
 				continue
 			}
@@ -38,41 +89,70 @@ func section(m *mesh, n V, h float64) [][]V {
 		}
 		if count == 2 {
 			if _, dup := next[e[0]]; dup {
-				return nil
+				return nil, fmt.Errorf("branched section outgoing edge")
 			}
-			next[e[0]] = e[1]
+			if incoming[e[1]] {
+				return nil, fmt.Errorf("branched section incoming edge")
+			}
+			incoming[e[1]] = true
+			next[e[0]] = sectionArc{to: e[1], face: i}
 		}
 	}
-	var paths [][]V
+	var paths []sectionTrace
+	less := func(a, b sectionEdge) bool {
+		v, w := points[a], points[b]
+		c := slices.Compare(v[:], w[:])
+		if c != 0 {
+			return c < 0
+		}
+		return slices.Compare(a[:], b[:]) < 0
+	}
+	walk := func(start sectionEdge) sectionTrace {
+		var tr sectionTrace
+		for k := start; ; {
+			tr.Points = append(tr.Points, points[k])
+			arc, ok := next[k]
+			if !ok {
+				break
+			}
+			tr.Faces = append(tr.Faces, arc.face)
+			delete(next, k)
+			if arc.to == start {
+				tr.Closed = true
+				break
+			}
+			k = arc.to
+		}
+		return tr
+	}
+	// First walk every open chain from its actual source endpoint.
+	var starts []sectionEdge
+	for k := range next {
+		if !incoming[k] {
+			starts = append(starts, k)
+		}
+	}
+	sort.Slice(starts, func(i, j int) bool { return less(starts[i], starts[j]) })
+	for _, k := range starts {
+		paths = append(paths, walk(k))
+	}
+	// Remaining degree-two components are loops.
 	for len(next) > 0 {
 		var start sectionEdge
 		found := false
 		for k := range next {
-			v, w := points[k], points[start]
-			if !found || slices.Compare(v[:], w[:]) < 0 {
+			if !found || less(k, start) {
 				start = k
 				found = true
 			}
 		}
-		var path []V
-		for k := start; ; {
-			v, ok := next[k]
-			if !ok {
-				return nil
-			}
-			path = append(path, points[k])
-			delete(next, k)
-			if v == start {
-				break
-			}
-			k = v
+		tr := walk(start)
+		if !tr.Closed {
+			return nil, fmt.Errorf("section graph lost a loop")
 		}
-		if len(path) < 3 {
-			return nil
-		}
-		paths = append(paths, path)
+		paths = append(paths, tr)
 	}
-	return paths
+	return paths, nil
 }
 func corners(points []V, eps float64) []V {
 	var q []V
