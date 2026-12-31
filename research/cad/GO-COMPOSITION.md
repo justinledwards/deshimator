@@ -439,3 +439,19 @@ Additional round-5 calibrations, all reverted:
   budget, so its slab fill is inherently unstable here regardless of operation
   order. The original `0.0005 * scale` filter is restored, and the proven
   3-chart signed candidate remains the best.
+
+### Round 6: radius-capped quadric tools (reverted)
+
+The wheel-well cylinder cuts had been failing because the 6.07-unit radial
+slab exceeded the fitted 4.656 radius and folded through the axis. Capping
+quadric slab thickness at 0.8 times the fitted radius produced a valid tool in
+isolation (117,682 triangles, zero boundary/non-manifold/degenerate/crossing
+defects). The 3-chart budget (fill 687 plus cylinder 557 cut plus cylinder 554
+cut) improved local metrics substantially (source-to-output P95 `0.819`, P99
+`1.221`, local worst P95 `1.472`, volume `+0.738%`) but was rejected with 91
+degenerate faces and 92 proper crossings. A single capped cylinder cut was also
+rejected (3 degenerate faces, 92 crossings). The failure is therefore in the
+Boolean interaction with the coarse ruled hull, not the radial tool itself.
+This route was reverted to preserve the topology-clean 3-chart freeform
+candidate; the next construction step is analytic local patch/trim geometry
+from the fitted surface subtypes and parent boundaries.
