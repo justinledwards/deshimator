@@ -899,3 +899,43 @@ The CAD bottleneck is still parent surface joins, not mesh input repair.
 Regression tests exercise duplicate removal, clean input, disjoint, point/edge
 contact, overlap, nested cavity, open source preservation, source immutability,
 and the report produced by the actual CLI preflight entry point.
+
+## Round 12: localization of Benchy native mesh crossings (2026-12-31)
+
+No model rediscovery or paid agent run. Independently measured the four
+rejected output triangle pairs in the saved fc9d4cf and 9839630 outputs:
+they intersect in the same small patch, approximately
+(14.973–14.987, 0.060–0.067, 0.947–0.958) mm; corresponding endpoints
+shift less than 0.0004 mm between versions. This is the output mesh and is
+distinct from the source repair checker disagreement.
+
+Fresh imports of the exact 9839630 STEP were tessellated independently:
+
+| linear/angular deflection | triangles | direct indexed triangle crossings | STL export crossings |
+|---|---:|---:|---:|
+| 0.019564 mm / 0.35 rad | 45,618 | 0 | 0 |
+| 0.009782 mm / 0.20 rad | 93,228 | 4 | 4 |
+| 0.004891 mm / 0.10 rad | 250,870 | 8 | 8 |
+
+All six have no illegal contact pairs, with the coarse meshes passing the
+independent self-topology gate. This is **not** a reason to reduce accuracy
+or certify the CAD shape; crossing counts depend on tessellation. Both
+direct indexed kernel meshes and separate fresh STL exports agree, so this
+is not merely the binary STL writer. Face provenance was read from the
+kernel's per-face index ranges and verified against face bounds. Nominal
+pairs are B-spline surface groups 92 and 1042; fine pairs are 91/92 vs 1042,
+the two long outer sides versus a longitudinal connecting strip.
+
+A native graph-stage audit finds a related but spatially different problem:
+`outer` (50,500 triangles) already has four crossings between two of its
+B-spline faces, groups 0 and 1, near x=-28.35 mm, y=-7.49 mm, z=7.82 mm;
+`shell` has four there too. Inner tool, covered cabin and hollow cabin all
+have zero crossings. The final native boolean output has the four near
+x=+14.98 listed above, so it is not sound to assert that identical counts
+at intermediate stages mean identical hits.
+
+Actionable scope: adjacent outer skin and ruled closure strips. Check
+their native intersection and edge pcurves/seam tessellation together;
+retain stable source geometry, and require a multi-deflection independent
+topology gate rather than hiding slivers through coarsening. This removes
+the need for another full detection or model-specific feature search.
