@@ -1060,6 +1060,9 @@ func discoverRaised(cuts []Cut, fillets []Fillet, reg map[int]Region, pts []V, f
 				hole = c
 			}
 		}
+		if outer==nil && hole!=nil {
+			outer=projectCap(reg,pts,regionsVertices,*hole)
+		}
 		if outer == nil || hole == nil {
 			continue
 		}
@@ -1173,7 +1176,7 @@ func discoverRaised(cuts []Cut, fillets []Fillet, reg map[int]Region, pts []V, f
 			if h >= th-eps {
 				continue
 			}
-			if th-h < best {
+			if th-h < best || th-h==best&&i<base {
 				best = th - h
 				base = i
 			}

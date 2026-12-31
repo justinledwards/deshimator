@@ -37,7 +37,10 @@ func discoverReliefs(reg map[int]Region, pts []V, fs []Tri, labels []int, diag f
 	var out []Relief
 	// Relative depth ceiling keeps broad bores and shell walls out of this
 	// hypothesis. Local feature depth/width and floor-planarity are checked too.
-	maxDepth := diag * .0015
+	// Let the local floor / outline and nested-loop gates distinguish
+	// narrow engraving from bores. A diagonal-only threshold excluded
+	// supported planar recesses on the opposite side of a part.
+	maxDepth := diag * .006
 	for id, r := range reg {
 		if r.Surface != "plane" || r.Model == nil || r.Area < diag*diag*.0015 {
 			continue

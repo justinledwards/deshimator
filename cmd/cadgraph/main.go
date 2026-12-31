@@ -2,13 +2,15 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strconv"
 
+	"deshimator/research/cad/solve"
 	"deshimator/research/cadir"
 	brepjs "deshimator/research/cadir/brepjs/v203318"
 )
@@ -16,23 +18,42 @@ import (
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "cadgraph:", err)
+		if errors.Is(err, errPartial) {
+			os.Exit(2)
+		}
 		os.Exit(1)
 	}
 }
+
+var errPartial = errors.New("incomplete assembly, inspect report.json and graph questions")
+
 func usage() error {
-	return fmt.Errorf("usage: cadgraph example -out graph.json | validate -in graph.json | emit -in graph.json -out new-dir | affected -in graph.json feature... | set -in graph.json -out edited.json parameter value | move -in graph.json -out edited.json feature handle x y z")
+	return fmt.Errorf("usage: cadgraph discover -in source.stl -out new-dir | replay -in graph.json -out new-dir | example -out graph.json | validate -in graph.json | emit -in graph.json -out new-dir | affected -in graph.json feature... | set -in graph.json -out edited.json parameter value | move -in graph.json -out edited.json feature handle x y z")
 }
 func run(args []string) error {
 	if len(args) == 0 {
 		return usage()
 	}
 	f := flag.NewFlagSet(args[0], flag.ContinueOnError)
-	in := f.String("in", "", "input graph")
+	in := f.String("in", "", "input graph or original STL for discover")
+	modules := f.String("modules", os.Getenv("CADIR_BREPJS_NODE_MODULES"), "directory containing pinned brepjs and occt-wasm")
 	out := f.String("out", "", "output path (must not exist)")
 	if err := f.Parse(args[1:]); err != nil {
 		return err
 	}
 	a := brepjs.Adapter{}
+	if args[0] == "discover" || args[0] == "replay" {
+		report, e := solve.Run(context.Background(), args[0], *in, *out, *modules)
+		if e != nil {
+			return e
+		}
+		for _, p := range report.Parts {
+			if p.Status == "rejected" || p.Status == "missing" || p.Status == "candidate" {
+				return errPartial
+			}
+		}
+		return nil
+	}
 	if args[0] == "example" {
 		if *out == "" {
 			return usage()
@@ -63,28 +84,10 @@ func run(args []string) error {
 		if *out == "" {
 			return usage()
 		}
-		r := cadir.NewRegistry()
-		if e := r.Register(a); e != nil {
-			return e
-		}
-		b, e := r.Compile(g)
-		if e != nil {
-			return e
-		}
 		if e := os.Mkdir(*out, 0755); e != nil {
 			return e
 		}
-		for _, file := range b.Files {
-			p := filepath.Join(*out, file.Path)
-			if e := os.MkdirAll(filepath.Dir(p), 0755); e != nil {
-				return e
-			}
-			if e := os.WriteFile(p, file.Data, 0644); e != nil {
-				return e
-			}
-		}
-		fmt.Printf("emitted %d files -> %s/%s (%s %s)\n", len(b.Files), *out, b.Entry, b.Target.Adapter, b.Target.EngineVersion)
-		return nil
+		return solve.Emit(g, *out)
 	case "affected":
 		if f.NArg() == 0 {
 			return usage()
