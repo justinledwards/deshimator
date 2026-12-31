@@ -65,18 +65,34 @@ func (p *part) operations() ops.Result {
 func (p *part) other() (ir.Graph, error) {
 	d := p.operations()
 	p.ops = d.Summary
+	var prior error
 	for _, e := range d.Enclosures {
 		if !e.Valid {
 			continue
 		}
 		h, err := p.parents(d, e)
 		if err != nil {
-			return ir.Graph{}, err
+			prior = err
+			continue
 		}
 		p.shell = h.ShellEvidence
-		return p.construct(h)
+		g, err := p.construct(h)
+		if err == nil {
+			return g, nil
+		}
+		prior = err
+		p.shell = nil
 	}
-	return ir.Graph{}, fmt.Errorf("no consistent axis, repeated section or closed enclosure chain")
+	// A whole-part hull must win when it succeeds. Otherwise compose local
+	// support slabs and keep the prior whole-part diagnostic if that also
+	// cannot produce a measured solid.
+	if g, err := p.localComposition(d); err == nil {
+		return g, nil
+	} else if prior != nil {
+		return ir.Graph{}, prior
+	} else {
+		return ir.Graph{}, err
+	}
 }
 
 // Recover the travel direction from the measured dihedral across the first

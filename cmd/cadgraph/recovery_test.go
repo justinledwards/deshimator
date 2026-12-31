@@ -2,13 +2,16 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"math"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"deshimator/research/cad/solve"
 	"deshimator/research/cadir"
@@ -142,5 +145,125 @@ func TestSectionSolids(t *testing.T) {
 		if !r.WholeAssemblyCertified {
 			t.Errorf("failed tilted section (taper %v)", taper)
 		}
+	}
+}
+
+// Generated sources are authored by the pinned native kernel, not by the
+// discovery code under test. The source shapes have known analytic volume and
+// mixed features: prism, cylindrical cut, round join, blind pocket and loft.
+// Existing whole-part family routes may own some of these cases; the point is
+// that every complete generated case must pass all independent gates.
+func TestGeneratedMixedFeatureExamples(t *testing.T) {
+	modules := os.Getenv("CADIR_BREPJS_NODE_MODULES")
+	if modules == "" {
+		t.Skip("set CADIR_BREPJS_NODE_MODULES to exercise generated native sources")
+	}
+	root := t.TempDir()
+	example := filepath.Join(root, "example.json")
+	if err := run([]string{"example", "-out", example}); err != nil {
+		t.Fatal(err)
+	}
+	g, err := cadir.Decode(load(t, example))
+	if err != nil {
+		t.Fatal(err)
+	}
+	normal := cadir.Vec3{0, 0, 1}
+	points := []cadir.Vec3{{4, 8, 6}, {8, 8, 6}, {8, 12, 6}, {4, 12, 6}}
+	var handles []cadir.Handle
+	var curves []cadir.Curve
+	for i, p := range points {
+		a := cadir.ID(string(rune('a' + i)))
+		b := cadir.ID(string(rune('a' + (i+1)%len(points))))
+		handles = append(handles, cadir.Handle{ID: a, Position: p})
+		curves = append(curves, cadir.Curve{ID: "edge-" + a, Kind: cadir.LineCurve, Handles: []cadir.ID{a, b}})
+	}
+	g.Nodes = append(g.Nodes,
+		cadir.Node{ID: "pocket-profile", Name: "Blind rectangular pocket profile", Layer: "block", Order: 6, Kind: cadir.SketchOp,
+			Sketch: &cadir.Sketch{Handles: handles, Outer: cadir.Loop{ID: "outline", Curves: curves}}},
+		cadir.Node{ID: "pocket-tool", Name: "Extrude the blind pocket tool", Layer: "block", Order: 7, Kind: cadir.ExtrudeOp,
+			Extrude: &cadir.Extrude{Profile: "pocket-profile", Direction: normal, Distance: cadir.Lit(4)}},
+		cadir.Node{ID: "pocketed-box", Name: "Base block with blind rectangular pocket", Layer: "block", Order: 8, Kind: cadir.CutOp,
+			Boolean: &cadir.Boolean{Base: "base-solid", Tools: []cadir.ID{"pocket-tool"}}},
+	)
+	g.Outputs = append(g.Outputs, "pocketed-box")
+	if err := g.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	generated := filepath.Join(root, "generated.json")
+	if err := writeGraph(generated, g); err != nil {
+		t.Fatal(err)
+	}
+	emitted := filepath.Join(root, "emitted")
+	if err := run([]string{"emit", "-in", generated, "-out", emitted}); err != nil {
+		t.Fatal(err)
+	}
+	absolute, err := filepath.Abs(modules)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(absolute, filepath.Join(emitted, "node_modules")); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 180*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "node", "run.mjs", "exports")
+	cmd.Dir = emitted
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("native example export: %v\n%s", err, out)
+	}
+	exports := filepath.Join(emitted, "exports")
+	finished := 30*20*8 - math.Pi*9*8 - (1-math.Pi/4)*8
+	cases := []struct {
+		id                string
+		volume            float64
+		transformComplete bool
+	}{
+		{"finished-block", finished, true},
+		{"pocketed-box", 30*20*8 - 4*4*2, false},
+		{"tapered-solid", 10.0 / 3 * (12*12 + 8*8 + 12*8), true},
+	}
+	for _, c := range cases {
+		t.Run(c.id, func(t *testing.T) {
+			src := filepath.Join(exports, c.id+".stl")
+			checkGeneratedCertified(t, src, c.volume, 1)
+			if !c.transformComplete {
+				return
+			}
+			m, err := audit.Load(src)
+			if err != nil {
+				t.Fatal(err)
+			}
+			variant := filepath.Join(t.TempDir(), "oblique.stl")
+			save(t, variant, transformed(m))
+			checkGeneratedCertified(t, variant, c.volume, 1.7*1.7*1.7)
+		})
+	}
+}
+
+func checkGeneratedCertified(t *testing.T, src string, expectedVolume, scale float64) {
+	t.Helper()
+	report := roundtrip(t, src, t.TempDir())
+	if len(report.Parts) != 1 || report.AcceptedComponents != 1 || !report.WholeAssemblyCertified {
+		t.Fatalf("%s not certified: accepted=%d parts=%d whole=%v", src,
+			report.AcceptedComponents, len(report.Parts), report.WholeAssemblyCertified)
+	}
+	c := report.Parts[0]
+	if c.Status != "verified" || c.Output == nil || !c.Output.SelfValid {
+		t.Fatalf("%s status=%s output invalid", src, c.Status)
+	}
+	top, conflicts := c.Output.Topology, c.Output.Conflicts
+	if top.Components != 1 || top.Boundary != 0 || top.NonManifold != 0 || top.Degenerate != 0 ||
+		top.DuplicateFaces != 0 || conflicts.ProperCrossings != 0 || conflicts.IllegalContactPairs != 0 ||
+		!conflicts.CrossingsAndIllegalContactsOK {
+		t.Errorf("%s topology comps=%d boundary=%d nonmanifold=%d degenerate=%d duplicate=%d crossings=%d illegal=%d",
+			src, top.Components, top.Boundary, top.NonManifold, top.Degenerate, top.DuplicateFaces,
+			conflicts.ProperCrossings, conflicts.IllegalContactPairs)
+	}
+	if c.Comparison == nil || !c.Comparison.GeometryPass || !c.Comparison.Volume.Applicable || !c.Comparison.Volume.Passed {
+		t.Errorf("%s geometry/volume comparison gate not met", src)
+	}
+	want := expectedVolume * scale
+	if math.Abs(c.StepMeshVolume-want) > .001*math.Abs(want) {
+		t.Errorf("%s volume %.6f, known volume %.6f", src, c.StepMeshVolume, want)
 	}
 }
