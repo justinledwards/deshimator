@@ -2,7 +2,7 @@ export const isWasm=document.body.dataset.wasm==='true'||new URLSearchParams(loc
 let worker=null,seq=0;const requests=new Map();
 function getWorker(){
  if(worker)return worker;
- worker=new Worker(new URL('./wasm-worker.js',import.meta.url));
+ worker=new Worker(new URL('./wasm-worker.js?v=5d17e3e26b67834b',import.meta.url));
  worker.onmessage=({data})=>{
   if(data.fatal){for(const r of requests.values())r.reject(Error(data.fatal));requests.clear();return}
   const r=requests.get(data.id);if(r){requests.delete(data.id);r.resolve(data.result)}
