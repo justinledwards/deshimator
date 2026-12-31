@@ -159,6 +159,12 @@ func TestGeneratedMixedFeatureExamples(t *testing.T) {
 		t.Skip("set CADIR_BREPJS_NODE_MODULES to exercise generated native sources")
 	}
 	root := t.TempDir()
+	evidence := os.Getenv("CADIR_EVIDENCE_DIR")
+	if evidence != "" {
+		if err := os.MkdirAll(evidence, 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
 	example := filepath.Join(root, "example.json")
 	if err := run([]string{"example", "-out", example}); err != nil {
 		t.Fatal(err)
@@ -186,6 +192,31 @@ func TestGeneratedMixedFeatureExamples(t *testing.T) {
 			Boolean: &cadir.Boolean{Base: "base-solid", Tools: []cadir.ID{"pocket-tool"}}},
 	)
 	g.Outputs = append(g.Outputs, "pocketed-box")
+	g.Layers = append(g.Layers, cadir.Layer{ID: "frame", Name: "Multi-island frame"})
+	box := func(sketchID, solidID string, order int, x0, x1, y0, y1, z0, z1 float64) cadir.ID {
+		pts := []cadir.Vec3{{x0, y0, z0}, {x1, y0, z0}, {x1, y1, z0}, {x0, y1, z0}}
+		var hs []cadir.Handle
+		var cs []cadir.Curve
+		for i, p := range pts {
+			a := cadir.ID(string(rune('a' + i)))
+			b := cadir.ID(string(rune('a' + (i+1)%len(pts))))
+			hs = append(hs, cadir.Handle{ID: a, Position: p})
+			cs = append(cs, cadir.Curve{ID: "edge-" + a, Kind: cadir.LineCurve, Handles: []cadir.ID{a, b}})
+		}
+		g.Nodes = append(g.Nodes,
+			cadir.Node{ID: cadir.ID(sketchID), Name: sketchID, Layer: "frame", Order: order, Kind: cadir.SketchOp,
+				Sketch: &cadir.Sketch{Handles: hs, Outer: cadir.Loop{ID: "outline", Curves: cs}}},
+			cadir.Node{ID: cadir.ID(solidID), Name: solidID, Layer: "frame", Order: order + 1, Kind: cadir.ExtrudeOp,
+				Extrude: &cadir.Extrude{Profile: cadir.ID(sketchID), Direction: normal, Distance: cadir.Lit(z1 - z0)}},
+		)
+		return cadir.ID(solidID)
+	}
+	left := box("frame-left-profile", "frame-left-pillar", 0, 2, 6, 4, 16, 8, 18)
+	right := box("frame-right-profile", "frame-right-pillar", 2, 24, 28, 4, 16, 8, 18)
+	bridge := box("frame-bridge-profile", "frame-bridge", 4, 1, 29, 4, 16, 18, 22)
+	g.Nodes = append(g.Nodes, cadir.Node{ID: "multi-island-frame", Name: "Frame with two-island middle", Layer: "frame", Order: 6, Kind: cadir.UnionOp,
+		Boolean: &cadir.Boolean{Base: "base-solid", Tools: []cadir.ID{left, right, bridge}}})
+	g.Outputs = append(g.Outputs, "multi-island-frame")
 	if err := g.Validate(); err != nil {
 		t.Fatal(err)
 	}
@@ -221,10 +252,16 @@ func TestGeneratedMixedFeatureExamples(t *testing.T) {
 		{"finished-block", finished, true},
 		{"pocketed-box", 30*20*8 - 4*4*2, false},
 		{"tapered-solid", 10.0 / 3 * (12*12 + 8*8 + 12*8), true},
+		{"multi-island-frame", 30*20*8 + 2*(4*12*10) + 28*12*4, true},
 	}
 	for _, c := range cases {
 		t.Run(c.id, func(t *testing.T) {
 			src := filepath.Join(exports, c.id+".stl")
+			if evidence != "" {
+				if b, err := os.ReadFile(src); err == nil {
+					_ = os.WriteFile(filepath.Join(evidence, c.id+"-source.stl"), b, 0644)
+				}
+			}
 			checkGeneratedCertified(t, src, c.volume, 1)
 			if !c.transformComplete {
 				return
@@ -235,6 +272,11 @@ func TestGeneratedMixedFeatureExamples(t *testing.T) {
 			}
 			variant := filepath.Join(t.TempDir(), "oblique.stl")
 			save(t, variant, transformed(m))
+			if evidence != "" {
+				if b, err := os.ReadFile(variant); err == nil {
+					_ = os.WriteFile(filepath.Join(evidence, c.id+"-oblique.stl"), b, 0644)
+				}
+			}
 			checkGeneratedCertified(t, variant, c.volume, 1.7*1.7*1.7)
 		})
 	}

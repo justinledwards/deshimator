@@ -86,13 +86,22 @@ func (p *part) other() (ir.Graph, error) {
 	// A whole-part hull must win when it succeeds. Otherwise compose local
 	// support slabs and keep the prior whole-part diagnostic if that also
 	// cannot produce a measured solid.
+	var localErr error
 	if g, err := p.localComposition(d); err == nil {
 		return g, nil
-	} else if prior != nil {
-		return ir.Graph{}, prior
 	} else {
-		return ir.Graph{}, err
+		localErr = err
 	}
+	// The coarse hull route is the last-resort whole-body representation.
+	// It flags omitted holes, secondary islands and unresolved stations in
+	// graph questions rather than turning an incomplete body into "missing".
+	if g, err := p.coarseHullLoft(); err == nil {
+		return g, nil
+	}
+	if prior != nil {
+		return ir.Graph{}, prior
+	}
+	return ir.Graph{}, localErr
 }
 
 // Recover the travel direction from the measured dihedral across the first

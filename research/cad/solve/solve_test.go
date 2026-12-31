@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"sort"
+	"strconv"
 	"testing"
 
 	"deshimator/research/holdouts/source-detail-bench/qa/audit"
@@ -227,6 +229,234 @@ func TestSectionSeam(t *testing.T) {
 	clean := cleanLoop(duplicated, flat)
 	if len(clean) < 3 || math.Abs(math.Abs(loopArea(clean, u, v))-math.Pi*radius*radius) > .01 {
 		t.Fatalf("clean loop lost the smooth outline: points %d", len(clean))
+	}
+}
+
+func TestSectionIslandEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect material-island topology")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	axes := p.localAxes()
+	if len(axes) == 0 {
+		t.Skip("no support axis")
+	}
+	ax := axes[0]
+	minArea := p.area * .0004
+	var supports []float64
+	for _, r := range p.report.Regions {
+		if r.Model == nil || r.Surface != "plane" || r.Area < minArea {
+			continue
+		}
+		n := unit(V(r.Model.Axis))
+		if math.Abs(dot(n, ax.direction)) < .9995 {
+			continue
+		}
+		supports = append(supports, dot(V(r.Model.Origin), ax.direction))
+	}
+	sort.Float64s(supports)
+	var grouped []float64
+	for _, x := range supports {
+		if len(grouped) == 0 || x-grouped[len(grouped)-1] > p.scale*2e-6 {
+			grouped = append(grouped, x)
+		}
+	}
+	t.Logf("support planes %d grouped %d levels %v", len(supports), len(grouped), grouped)
+	lo, hi := math.Inf(1), math.Inf(-1)
+	for i := range len(p.m.Pos) / 3 {
+		z := dot(point(p.m, i), ax.direction)
+		lo, hi = min(lo, z), max(hi, z)
+	}
+	ulp := 0.
+	for _, x := range p.m.Pos {
+		v := float32(math.Abs(x))
+		ulp = max(ulp, float64(math.Nextafter32(v, 0)-v)*-1)
+	}
+	eps := max(p.scale*1e-4, 64*ulp)
+	flat := max(p.scale*2e-8, 2*ulp)
+	for k := 1; k < 17; k++ {
+		h := lo + (hi-lo)*float64(k)/17
+		islands, err := p.sectionIslands(ax.direction, h, eps, flat)
+		if err != nil {
+			t.Logf("station %.6g err %v", h, err)
+			continue
+		}
+		var sizes []string
+		for _, q := range islands {
+			u, v := basis(ax.direction)
+			area := math.Abs(loopArea(q.outer, u, v))
+			cx, cy := loopCentroid(q.outer, u, v)
+			sizes = append(sizes, fmt.Sprintf("%d/%d/%.3g/%.2f,%.2f", len(q.outer), len(q.holes), area, cx, cy))
+		}
+		t.Logf("station %.6g islands %d outer/holes %v", h, len(islands), sizes)
+	}
+}
+
+func TestAxisTopologyEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect axis topology transitions")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	axes := p.localAxes()
+	if len(axes) == 0 {
+		t.Skip("no support axis")
+	}
+	ax := axes[0]
+	ulp := 0.
+	for _, x := range p.m.Pos {
+		v := float32(math.Abs(x))
+		ulp = max(ulp, float64(math.Nextafter32(v, 0)-v)*-1)
+	}
+	eps := max(p.scale*1e-4, 64*ulp)
+	flat := max(p.scale*2e-8, 2*ulp)
+	last := ""
+	multi, failures := 0, 0
+	for i := 0; i+1 < len(ax.levels); i++ {
+		a, b := ax.levels[i], ax.levels[i+1]
+		if b-a < eps*2 {
+			continue
+		}
+		h := (a + b) / 2
+		islands, err := p.sectionIslands(ax.direction, h, eps, flat)
+		if err != nil {
+			failures++
+			t.Logf("interval %d %.6g..%.6g err %v", i, a, b, err)
+			continue
+		}
+		if len(islands) > 1 {
+			multi++
+		}
+		var holes []int
+		for _, q := range islands {
+			holes = append(holes, len(q.holes))
+		}
+		sig := fmt.Sprintf("islands=%d holes=%v", len(islands), holes)
+		if sig != last {
+			t.Logf("transition interval %d %.6g..%.6g mid %.6g %s", i, a, b, h, sig)
+			last = sig
+		}
+	}
+	t.Logf("multi-island intervals %d, section failures %d", multi, failures)
+}
+
+func TestCompositionIntervalEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect one support interval")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	axes := p.localAxes()
+	if len(axes) == 0 {
+		t.Skip("no support axis")
+	}
+	ax := axes[0]
+	idx := 0
+	if v := os.Getenv("CADIR_INTERVAL"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil {
+			idx = n
+		}
+	}
+	if idx < 0 || idx+1 >= len(ax.levels) {
+		t.Skip("interval out of range")
+	}
+	a, b := ax.levels[idx], ax.levels[idx+1]
+	h := b - a
+	ulp := 0.
+	for _, x := range p.m.Pos {
+		v := float32(math.Abs(x))
+		ulp = max(ulp, float64(math.Nextafter32(v, 0)-v)*-1)
+	}
+	eps := max(p.scale*1e-4, 64*ulp)
+	flat := max(p.scale*2e-8, 2*ulp)
+	sta := []float64{h * .25, h * .5, h * .75}
+	held := []float64{h * .125, h * .875}
+	u, v := basis(ax.direction)
+	var secs, holdSecs [][]sectionIsland
+	for _, off := range sta {
+		q, err := p.sectionIslands(ax.direction, a+off, eps, flat)
+		if err != nil {
+			t.Fatalf("station %g: %v", a+off, err)
+		}
+		secs = append(secs, q)
+		var sizes []string
+		for _, isl := range q {
+			area := math.Abs(loopArea(isl.outer, u, v))
+			sizes = append(sizes, fmt.Sprintf("%d/%d/%.3g", len(isl.outer), len(isl.holes), area))
+		}
+		t.Logf("construction %.6g islands %d points %v", a+off, len(q), sizes)
+	}
+	for _, off := range held {
+		q, err := p.sectionIslands(ax.direction, a+off, eps, flat)
+		if err != nil {
+			t.Fatalf("held %g: %v", a+off, err)
+		}
+		holdSecs = append(holdSecs, q)
+		var sizes []string
+		for _, isl := range q {
+			area := math.Abs(loopArea(isl.outer, u, v))
+			sizes = append(sizes, fmt.Sprintf("%d/%d/%.3g", len(isl.outer), len(isl.holes), area))
+		}
+		t.Logf("held %.6g islands %d points %v", a+off, len(q), sizes)
+	}
+	midMatch, midErr := matchIslandSets(secs[0], secs[1], u, v)
+	farMatch, farErr := matchIslandSets(secs[0], secs[2], u, v)
+	t.Logf("island match mid %v err %v; far %v err %v", midMatch, midErr, farMatch, farErr)
+	if midErr == nil && farErr == nil {
+		for i := range secs[0] {
+			ref := asSection(secs[0][i])
+			mid, e1 := p.matchSection(ref, asSection(secs[1][midMatch[i]]), u, v)
+			far, e2 := p.matchSection(ref, asSection(secs[2][farMatch[i]]), u, v)
+			if e1 != nil || e2 != nil {
+				t.Logf("island %d match err mid=%v far=%v", i, e1, e2)
+				continue
+			}
+			t.Logf("island %d midpoint linearity %.6g", i, midLinearityError(ref, mid, far))
+		}
+	}
+	ref := secs[1]
+	refSections := make([]slabSection, len(ref))
+	for i := range ref {
+		refSections[i] = asSection(ref[i])
+	}
+	for _, set := range append([][]sectionIsland{secs[0], secs[2]}, holdSecs...) {
+		match, err := matchIslandSets(ref, set, u, v)
+		if err != nil {
+			t.Logf("constant match err %v", err)
+			continue
+		}
+		for i := range ref {
+			e, err := sectionGeometryError(refSections[i], asSection(set[match[i]]), u, v)
+			t.Logf("constant island %d geometry err %v err %v", i, e, err)
+		}
 	}
 }
 
