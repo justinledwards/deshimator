@@ -2,8 +2,8 @@
 # Keep the complete module/worker/runtime/solver chain on the same build.
 set -eu
 d=$1
-if command -v sha256sum >/dev/null 2>&1; then key=$(sha256sum "$d/deshimator.wasm" | cut -c1-16)
-else key=$(shasum -a 256 "$d/deshimator.wasm" | cut -c1-16)
+if command -v sha256sum >/dev/null 2>&1; then key=$(cat "$d/deshimator.wasm" "$d/index.html" "$d/app.mjs" "$d/wasm-client.mjs" "$d/wasm-worker.js" | sha256sum | cut -c1-16)
+else key=$(cat "$d/deshimator.wasm" "$d/index.html" "$d/app.mjs" "$d/wasm-client.mjs" "$d/wasm-worker.js" | shasum -a 256 | cut -c1-16)
 fi
 replace() {
   sed "$2" "$1" > "$1.versioned"
