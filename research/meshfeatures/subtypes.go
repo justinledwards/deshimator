@@ -90,6 +90,7 @@ type FreeformSubpatch struct {
 	ID                 int                 `json:"id"`
 	Kind               string              `json:"kind"`
 	Faces              int                 `json:"faces"`
+	FaceIDs            []int               `json:"-"`
 	Area               float64             `json:"area"`
 	AreaFraction       float64             `json:"areaFraction"`
 	Confidence         float64             `json:"confidence"`
@@ -1995,10 +1996,13 @@ func (m *mesh) decomposeFreeformRegion(rid int, faces []int, goal float64) *Surf
 		slices.Sort(sa)
 		slices.Sort(ra)
 		w := ac.res.winner
+		faceIDs := append([]int(nil), ac.faces...)
+		slices.Sort(faceIDs)
 		subpatches = append(subpatches, FreeformSubpatch{
 			ID:                 nid,
 			Kind:               w.Kind,
 			Faces:              len(ac.faces),
+			FaceIDs:            faceIDs,
 			Area:               ac.area,
 			AreaFraction:       ac.area / max(1e-12, totalArea),
 			Confidence:         w.Confidence,

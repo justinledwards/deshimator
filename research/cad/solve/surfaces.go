@@ -92,6 +92,13 @@ func (p *part) other() (ir.Graph, error) {
 	} else {
 		localErr = err
 	}
+	// Frozen surface-subtype charts are the preferred local route: use the
+	// accepted measured frames/coefficients and trim to parent boundaries.
+	if p.subtypePatches > 0 {
+		if g, err := p.subtypePatchHullLoft(); err == nil {
+			return g, nil
+		}
+	}
 	// The optional local patch route conforms measured local charts on top of
 	// the coarse measured hull. It is gated by an explicit budget so the
 	// audited coarse candidate remains the default fallback.

@@ -119,6 +119,9 @@ type part struct {
 	// localPatches is the maximum number of measured local chart slabs applied
 	// to the coarse fallback. Zero keeps the plain audited coarse candidate.
 	localPatches int
+	// subtypePatches is the maximum number of frozen whole-region subtype
+	// charts trimmed to their parent boundary and composed onto the coarse hull.
+	subtypePatches int
 }
 type builder struct {
 	*part

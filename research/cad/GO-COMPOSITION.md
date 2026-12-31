@@ -520,3 +520,65 @@ top residual regions are now `572` (16.5% of error), `581` (9.3%), cylinders
 top views are still visibly folded, so the current integrated candidate remains
 a valid fallback, not a quality solve. QA artifacts:
 `.dsh-scratch/body/qa-neon-coarse2`.
+
+## First native frozen-subtype patch (2026-12-31)
+
+`FreeformSubpatch` now exposes its measured face membership (`FaceIDs`,
+in-memory only) and the solver can evaluate the frozen whole-region height
+winners in their `LocalFrame`. `TestSubtypeChartEvidence` verifies the
+evaluation against Neon's reported residuals and traces parent boundary loops.
+For the largest single-chart region (`571`, `quadratic_elliptic`, area 253.1),
+the measured maximum residual matches Neon's reported maximum exactly
+(`0.251347`), normal agreement is `0.989`, and the parent boundary is one
+266-vertex loop.
+
+A new opt-in route, `-subtype-patches N` (default `0`; `solve.Options.
+SubtypePatches`), builds native local patches from these frozen charts: it
+evaluates the fitted winner in its frame, samples the fitted surface, offsets
+it along the fitted normal, trims the slab with the measured parent-boundary
+prism by native intersection, and composes by signed fill/cut against the coarse
+hull. The trimmed patch alone is a valid solid (42,630 triangles, zero
+boundary/non-manifold/degenerate/crossing defects).
+
+The one-chart union is valid only at 13x13 fitted sampling: 9x9 produced 74
+proper crossings, 11x11 produced one degenerate face, and 13x13 is clean. The
+union seam is therefore sampling-sensitive and needs a robust fuse/blend or
+exact control-net fitting before this route is general.
+
+| Metric | integrated coarse fallback | one frozen-subtype patch |
+|---|---:|---:|
+| triangles | 1,134,582 | 1,150,102 |
+| topology | valid candidate | **valid candidate** |
+| source→output P95 | 0.9552 | **0.9531** |
+| output→source P95 | **0.9752** | 0.9790 |
+| combined max | 4.5588 | **4.3079** |
+| local worst P95 | 3.7296 | **3.7277** |
+| volume delta / relative | **+2.137%** | +2.337% |
+| QA centroid P95 / max / normal | 0.9385 / 2.197 / **77.3°** | **0.9337** / 2.197 / 77.6° |
+
+The frozen-subtype patch improves source-to-output P95, peak and local worst
+error and QA P95, but worsens reverse P95, volume drift and QA normal/mean-signed
+deviation. It remains opt-in; the coarse fallback stays default and both
+alternatives are preserved. Multi-patch composition failed: adding region `653`
+as a second fill produced 82 degenerate faces, 26 proper crossings and 33
+illegal contacts at the union seams.
+
+The large freeform regions `572`/`581`/`600` are not yet covered because they
+decompose into subpatches and include non-height winners; `FaceIDs` is exposed
+for that next step. The pre-integration best local candidate remains preserved
+at commit `cc5c324`.
+
+Next steps, in order:
+
+1. Make the native seam robust (fuzzy fuse tolerance, an explicit seam blend, or
+   exact B-spline control-net fitting for the frozen winner) so the union no
+   longer depends on control-grid sampling resolution.
+2. Consume `Region.Subtype.Subpatches` and `FaceIDs` for `572`/`581`/`600`;
+   evaluate `ruled_loft`, `extruded_profile` and `axisymmetric` winners (the
+   coefficient semantics are in `meshfeatures.polyModel`/`axisymModel`), trim to
+   subpatch and parent boundaries, and compose multiple patches.
+3. Keep the integrated coarse fallback and recorded pre-integration candidate as
+   comparison baselines; audit and cadqa each new subtype candidate before
+   changing defaults.
+4. Port Neon's qualification-fixture harness to activate the `neonqual`
+   end-to-end subtype test.

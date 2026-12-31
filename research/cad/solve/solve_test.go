@@ -783,3 +783,44 @@ func TestLocalPatchSignedEvidence(t *testing.T) {
 		t.Logf("chart %d region %d %s %s outside %.2f margin %.3f area %.1f cover %.2f holdout %.4g %s", i, c.region, p.report.Regions[c.region].Surface, c.mode, c.outside, c.margin, c.area, c.grid.coverage, c.grid.holdoutP95, c.grid.frame.label)
 	}
 }
+
+// TestSubtypeChartEvidence checks that the frozen subtype height winners can
+// be evaluated in DSH against their reported held-out residuals, and reports
+// the measured parent boundary loops. It makes no native claim.
+func TestSubtypeChartEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect frozen subtype charts")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	charts := singleChartSubtypes(&p)
+	t.Logf("single-chart subtype regions: %d", len(charts))
+	for i, c := range charts {
+		if i >= 8 {
+			break
+		}
+		p95, mx, n := subtypeChartResidual(&p, c)
+		loops, lerr := regionBoundaryLoops(&p, c.region)
+		loopSizes := []int{}
+		lo, hi := V{math.Inf(1), math.Inf(1), math.Inf(1)}, V{math.Inf(-1), math.Inf(-1), math.Inf(-1)}
+		for _, l := range loops {
+			loopSizes = append(loopSizes, len(l))
+			for _, q := range l {
+				for k := 0; k < 3; k++ {
+					lo[k] = min(lo[k], q[k])
+					hi[k] = max(hi[k], q[k])
+				}
+			}
+		}
+		t.Logf("region %d area %.1f %s cov %.2f conf %.3f heldP95 %.6g max %.6g normalAgree %.3f frameScale %.3g coefs %d residualP95 %.6g residualMax %.6g samples %d loops %v bbox %.2f,%.2f,%.2f..%.2f,%.2f,%.2f loopErr %v", c.region, c.area, c.kind, c.coverage, c.confidence, c.heldOutP95, c.maxError, c.normalAgreement, c.frame.Scale, len(c.winner.Coefficients), p95, mx, n, loopSizes, lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], lerr)
+	}
+}
