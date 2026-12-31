@@ -1299,3 +1299,82 @@ func TestSubtypeChartSignPurity(t *testing.T) {
 		t.Logf("chart %d region %d sub %d %s: outside %.3f meanMargin %.3f faces %d", i, c.region, c.subpatch, c.kind, frac, sum/float64(len(c.faces)), len(c.faces))
 	}
 }
+
+// TestSubtypeSignComponents reports the connected same-sign components of the
+// largest mixed chart and why any component cannot use the single-outer-loop
+// trim prism.
+func TestSubtypeSignComponents(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect sign components")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := p.coarseHullBase()
+	if err != nil {
+		t.Fatal(err)
+	}
+	charts := subtypeCharts(&p)
+	if len(charts) < 2 {
+		t.Skip("no second chart")
+	}
+	c := charts[1]
+	type ek [2]int
+	key := func(a, b int) ek {
+		if a > b {
+			a, b = b, a
+		}
+		return ek{a, b}
+	}
+	inChart := map[int]bool{}
+	outside := map[int]bool{}
+	edgeFaces := map[ek][]int{}
+	for _, fi := range c.faces {
+		inChart[fi] = true
+		a, b, cc := p.m.Triangle(fi)
+		cent := mul(add(add(V(a), V(b)), V(cc)), 1.0/3)
+		outside[fi] = base.signedMargin(cent) > 0
+		for k := 0; k < 3; k++ {
+			x, y := p.m.Idx[3*fi+k], p.m.Idx[3*fi+(k+1)%3]
+			if x != y {
+				edgeFaces[key(x, y)] = append(edgeFaces[key(x, y)], fi)
+			}
+		}
+	}
+	seen := map[int]bool{}
+	for _, start := range c.faces {
+		if seen[start] {
+			continue
+		}
+		sgn := outside[start]
+		comp := []int{start}
+		seen[start] = true
+		for head := 0; head < len(comp); head++ {
+			fi := comp[head]
+			for k := 0; k < 3; k++ {
+				x, y := p.m.Idx[3*fi+k], p.m.Idx[3*fi+(k+1)%3]
+				for _, nb := range edgeFaces[key(x, y)] {
+					if !inChart[nb] || seen[nb] || outside[nb] != sgn {
+						continue
+					}
+					seen[nb] = true
+					comp = append(comp, nb)
+				}
+			}
+		}
+		area := 0.
+		for _, fi := range comp {
+			area += p.m.Areas[fi]
+		}
+		loops, lerr := faceSetBoundaryLoops(&p, comp)
+		t.Logf("chart1 comp: signOutside=%v faces=%d area=%.2f loops=%d loopErr=%v", sgn, len(comp), area, len(loops), lerr)
+	}
+}

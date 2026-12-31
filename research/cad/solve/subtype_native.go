@@ -217,6 +217,9 @@ func (p *part) subtypePatchSolid(b *builder, base coarseBase, c subtypeChart, in
 	if c.subpatch > 0 {
 		idInfo = fmt.Sprintf("region%d/sub%d", c.region, c.subpatch)
 	}
+	if c.split != "" {
+		idInfo += "/" + c.split
+	}
 	secInfo := "sec-probe-unavailable"
 	if probe, perr := subtypeChartSectionProbe(p, c); perr == nil {
 		secInfo = probe.info()
@@ -245,6 +248,14 @@ func (p *part) subtypePatchHullLoft() (ir.Graph, error) {
 	if len(charts) > p.subtypePatches {
 		charts = charts[:p.subtypePatches]
 	}
+	sourceCharts := len(charts)
+	// Mixed charts are split at the measured coarse-hull sign boundary; each
+	// pure-sign component keeps the frozen winner and is composed as fill/cut.
+	var parts []subtypeChart
+	for _, c := range charts {
+		parts = append(parts, p.splitChartAtParentSign(base, c)...)
+	}
+	charts = parts
 	body := base.solid
 	detail := make([]string, 0, len(charts))
 	for i, c := range charts {
@@ -265,7 +276,7 @@ func (p *part) subtypePatchHullLoft() (ir.Graph, error) {
 		base.b.g.Layers[0].Name = "subtype-patch-hull"
 	}
 	g := base.b.finish(body, p.scale*1e-5, .05)
-	summary := fmt.Sprintf("coarse measured hull refined by %d frozen surface-subtype charts (whole-region and subpatch). Each chart evaluates Neon's accepted measured winner in its frame, trims the fitted-surface slab to the measured face-set boundary by native intersection, and composes by signed fill/cut. Charts: %s.", len(charts), strings.Join(detail, "; "))
+	summary := fmt.Sprintf("coarse measured hull refined by %d frozen surface-subtype charts (whole-region and subpatch) selected from %d source charts, split into %d measured-sign components at the parent sign boundary. Each component evaluates Neon's accepted measured winner in its frame, trims the fitted-surface slab to its measured face-set boundary by native intersection, and composes by signed fill/cut. Charts: %s.", len(charts), sourceCharts, len(charts), strings.Join(detail, "; "))
 	g.Questions = append(g.Questions,
 		ir.Question{ID: p.id + "-coarse", Feature: base.solid, Status: "ambiguous", Summary: base.summary},
 		ir.Question{ID: p.id + "-subtype-hull", Feature: body, Status: "ambiguous", Summary: summary},

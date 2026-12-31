@@ -794,3 +794,55 @@ Next native step: use `sectionBatchFaces` on each chart's neighboring/parent fac
 sets at the same local levels to recover shared intersection curves, extend the
 neighboring parent winners to those curves, trim both sides, sew and validate.
 Also continue the plane-pass invariance fix identified in round 9.
+
+## Round 10: first valid multi-chart composition by parent-sign splitting (2026-12-31)
+
+`splitChartAtParentSign` now computes each frozen chart face's sign against the
+audited coarse hull (face-centroid `signedMargin`), finds connected same-sign
+components using the chart-local mesh edge adjacency, and composes one patch per
+component using the same frozen winner/frame and the component's own measured
+face set. Pure charts pass through unchanged. This is the first route that trims
+at a measured parent sign boundary instead of unioning a whole mixed chart.
+
+For `600`-sub1 (outside fraction 0.877):
+
+- The large outside component (2,744 faces, area 133.07) is rejected because its
+  face-set boundary has vertex 21318 at degree 4 (a pinched split boundary);
+  the single-outer-loop trim prism cannot represent it.
+- The seven kept inside components (areas 2.5, 5.2, 3.6, 1.7, 2.6, 2.3, 3.6)
+  compose as cuts. Smaller inside fragments below the 1% / 8-face thresholds
+  are dropped.
+
+`-subtype-patches 2` (selected `571` + `600`-sub1, split into 8 components) is a
+**valid candidate**:
+
+| metric | value |
+|---|---:|
+| triangles | 1,134,362 |
+| topology | valid, 0 degenerate/non-manifold/boundary/crossings |
+| source->output P95 | 0.95306 |
+| output->source P95 | 0.98216 |
+| max | 4.51368 |
+| local worst P95 | 3.72769 |
+| volume change | +2.3370% |
+| QA centroid P95 / P99 / max | 0.9337 / 1.929 / 2.197 |
+| QA normal P95 | 77.46 deg |
+
+Source-free replay is exact: all parts replay and the body STL matches SHA-256
+`46f962f1f6ec694dce5496d1d7f61322c5db860eca60503e46fe1fb96272489f`.
+QA artifacts: `.dsh-scratch/body/qa-split2` (still visibly folded).
+
+`-subtype-patches 3` adds the six `572`-sub1 inside components (13 components
+total). The metrics improve further (output->source P95 0.97938, max 4.36817,
+volume +2.3159%) but the topology rejects with 87 degenerate faces, 6
+non-manifold edges and 893 proper crossings. Sequential accumulated cuts are
+therefore not robust yet, and the valid two-chart candidate is the current
+ceiling.
+
+The default remains the audited coarse fallback; the subtype route is opt-in.
+Preserved candidates: cubic-skin `571` at `5d78323`, linear-skin `571` at
+`1968990`, and this valid two-chart sign-split candidate at this checkpoint.
+
+Next: handle pinched/multi-outer split boundaries (double-vertex or
+multi-prism), compute true parent intersections instead of relying on the
+coarse-hull sign, and make accumulated cuts order/seam safe before budget > 2.

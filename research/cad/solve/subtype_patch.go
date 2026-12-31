@@ -14,6 +14,7 @@ import (
 type subtypeChart struct {
 	region          int
 	subpatch        int
+	split           string
 	faces           []int
 	area            float64
 	kind            string
@@ -135,6 +136,106 @@ func subtypeCharts(p *part) []subtypeChart {
 }
 
 func frameVec(v mf.Vec) V { return V{v[0], v[1], v[2]} }
+
+// splitChartAtParentSign divides a mixed frozen chart into connected
+// same-sign face components relative to the audited coarse hull. Each component
+// keeps the frozen winner/frame but uses its own measured footprint, so the
+// parent surface is replaced/trimmed at the measured sign boundary instead of
+// being tangentially fused across a whole mixed chart. Pure-sign charts pass
+// through unchanged.
+func (p *part) splitChartAtParentSign(base coarseBase, c subtypeChart) []subtypeChart {
+	if len(c.faces) == 0 {
+		return []subtypeChart{c}
+	}
+	type edgeKey [2]int
+	key := func(a, b int) edgeKey {
+		if a > b {
+			a, b = b, a
+		}
+		return edgeKey{a, b}
+	}
+	inChart := make(map[int]bool, len(c.faces))
+	outside := make(map[int]bool, len(c.faces))
+	edgeFaces := make(map[edgeKey][]int, len(c.faces)*2)
+	outCount := 0
+	area := 0.
+	for _, fi := range c.faces {
+		if fi < 0 || fi >= p.m.Triangles {
+			continue
+		}
+		inChart[fi] = true
+		area += p.m.Areas[fi]
+		a, b, cc := p.m.Triangle(fi)
+		cent := mul(add(add(V(a), V(b)), V(cc)), 1.0/3)
+		sgn := base.signedMargin(cent) > 0
+		outside[fi] = sgn
+		if sgn {
+			outCount++
+		}
+		for k := 0; k < 3; k++ {
+			x, y := p.m.Idx[3*fi+k], p.m.Idx[3*fi+(k+1)%3]
+			if x == y {
+				continue
+			}
+			ek := key(x, y)
+			edgeFaces[ek] = append(edgeFaces[ek], fi)
+		}
+	}
+	if len(inChart) == 0 {
+		return nil
+	}
+	frac := float64(outCount) / float64(len(inChart))
+	if frac >= .98 || frac <= .02 {
+		return []subtypeChart{c}
+	}
+	seen := make(map[int]bool, len(inChart))
+	var parts []subtypeChart
+	for _, start := range c.faces {
+		if !inChart[start] || seen[start] {
+			continue
+		}
+		sgn := outside[start]
+		comp := []int{start}
+		seen[start] = true
+		for head := 0; head < len(comp); head++ {
+			fi := comp[head]
+			for k := 0; k < 3; k++ {
+				x, y := p.m.Idx[3*fi+k], p.m.Idx[3*fi+(k+1)%3]
+				if x == y {
+					continue
+				}
+				for _, nb := range edgeFaces[key(x, y)] {
+					if !inChart[nb] || seen[nb] || outside[nb] != sgn {
+						continue
+					}
+					seen[nb] = true
+					comp = append(comp, nb)
+				}
+			}
+		}
+		partArea := 0.
+		for _, fi := range comp {
+			partArea += p.m.Areas[fi]
+		}
+		if len(comp) < 8 || partArea < max(c.area*.01, 1e-9) {
+			continue
+		}
+		part := c
+		part.faces = append([]int(nil), comp...)
+		sort.Ints(part.faces)
+		part.area = partArea
+		if sgn {
+			part.split = "outside"
+		} else {
+			part.split = "inside"
+		}
+		if !subtypeChartBoundaryOK(p, part) {
+			continue
+		}
+		parts = append(parts, part)
+	}
+	return parts
+}
 
 // subtypeChartBoundaryOK verifies that a chart's measured face set has a
 // single valid outer boundary loop. Multiple outer loops or a non-manifold
