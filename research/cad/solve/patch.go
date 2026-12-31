@@ -1,9 +1,13 @@
 package solve
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"sort"
+	"strings"
+
+	ir "deshimator/research/cadir"
 )
 
 // Local patch evidence. A measured region is not assumed to be a height field
@@ -39,6 +43,7 @@ type patchRegion struct {
 	origin    V
 	normal    V
 	coherence float64
+	coherent  bool
 	extent    [2]V
 	boundary  V
 	frameAnis float64
@@ -64,12 +69,19 @@ func eig2(xx, xy, yy float64) (float64, V, float64, V) {
 }
 
 func patchRegionEvidence(p *part, region int) (patchRegion, error) {
-	out := patchRegion{id: region}
-	var nsum V
+	var faces []int
 	for i := 0; i < p.m.Triangles; i++ {
-		if i >= len(p.report.FaceRegion) || p.report.FaceRegion[i] != region {
-			continue
+		if i < len(p.report.FaceRegion) && p.report.FaceRegion[i] == region {
+			faces = append(faces, i)
 		}
+	}
+	return patchRegionFromFaces(p, region, faces)
+}
+
+func patchRegionFromFaces(p *part, region int, faces []int) (patchRegion, error) {
+	out := patchRegion{id: region, faces: faces}
+	var nsum V
+	for _, i := range faces {
 		w := p.m.Areas[i]
 		if !(w > 0) {
 			continue
@@ -77,7 +89,6 @@ func patchRegionEvidence(p *part, region int) (patchRegion, error) {
 		a, b, c := p.m.Triangle(i)
 		av, bv, cv := V(a), V(b), V(c)
 		cent := mul(add(add(av, bv), cv), 1.0/3)
-		out.faces = append(out.faces, i)
 		out.area += w
 		out.origin = add(out.origin, mul(cent, w))
 		n := V(p.m.Normals[i])
@@ -89,9 +100,7 @@ func patchRegionEvidence(p *part, region int) (patchRegion, error) {
 	out.origin = mul(out.origin, 1/out.area)
 	out.normal = unit(nsum)
 	out.coherence = norm(nsum) / out.area
-	if norm(out.normal) < .5 || out.coherence < .25 {
-		return out, fmt.Errorf("region %d normal frame is incoherent (%.3f)", region, out.coherence)
-	}
+	out.coherent = norm(out.normal) >= .5 && out.coherence >= .25
 	n := out.normal
 	u, v := basis(n)
 	var cuu, cuv, cvv float64
@@ -335,7 +344,7 @@ func regionSectionChain(p *part, r patchRegion, fr patchFrame, c, eps float64) (
 		}
 	}
 	if endpoints != 2 {
-		return nil, fmt.Errorf("section is not one open chain (%d endpoints)", endpoints)
+		return nil, &sectionChainError{endpoints: endpoints, closed: endpoints == 0, reason: fmt.Sprintf("section is not one open chain (%d endpoints)", endpoints)}
 	}
 	chain := []V{}
 	prev := ek{-1, -1}
@@ -372,6 +381,14 @@ func regionSectionChain(p *part, r patchRegion, fr patchFrame, c, eps float64) (
 	}
 	return chain, nil
 }
+
+type sectionChainError struct {
+	endpoints int
+	closed    bool
+	reason    string
+}
+
+func (e *sectionChainError) Error() string { return e.reason }
 
 func reverseV(v []V) {
 	for i, j := 0, len(v)-1; i < j; i, j = i+1, j-1 {
@@ -497,19 +514,30 @@ func validatePatchGrid(p *part, r patchRegion, g patchGrid) (coverage, p95, maxE
 	return coverage, p95, maxErr, nil
 }
 
-// choosePatchGrid tries the measured candidate frames and returns the best
-// validated single-chart grid. The held-out error is the selection metric.
-func choosePatchGrid(p *part, region, stations, cols int) (patchGrid, patchRegion, error) {
-	r, err := patchRegionEvidence(p, region)
-	if err != nil {
-		return patchGrid{}, r, err
-	}
+type patchGridSplit struct {
+	travel         V
+	section        V
+	splitBySection bool
+	valid          bool
+}
+
+// choosePatchGridWithSplit tries the measured candidate frames and returns the
+// best validated single-chart grid, or a split hint from the failing frames.
+func choosePatchGridWithSplit(p *part, r patchRegion, stations, cols int) (patchGrid, patchGridSplit, error) {
 	var best patchGrid
 	bestScore := math.Inf(1)
 	var frameErrs []string
+	var split patchGridSplit
 	for _, fr := range r.candidates() {
 		g, err := extractPatchGrid(p, r, fr, stations, cols)
 		if err != nil {
+			var sc *sectionChainError
+			closed := errors.As(err, &sc) && sc.closed
+			if !split.valid {
+				split = patchGridSplit{travel: fr.travel, section: fr.section, splitBySection: closed, valid: true}
+			} else if closed && !split.splitBySection {
+				split = patchGridSplit{travel: fr.travel, section: fr.section, splitBySection: true, valid: true}
+			}
 			frameErrs = append(frameErrs, fmt.Sprintf("%s: %v", fr.label, err))
 			continue
 		}
@@ -525,7 +553,260 @@ func choosePatchGrid(p *part, region, stations, cols int) (patchGrid, patchRegio
 		}
 	}
 	if bestScore == math.Inf(1) {
-		return patchGrid{}, r, fmt.Errorf("no valid local frame: %v", frameErrs)
+		return patchGrid{}, split, fmt.Errorf("no valid local frame: %v", frameErrs)
 	}
-	return best, r, nil
+	return best, split, nil
+}
+
+// choosePatchGrid tries the measured candidate frames and returns the best
+// validated single-chart grid. The held-out error is the selection metric.
+func choosePatchGrid(p *part, region, stations, cols int) (patchGrid, patchRegion, error) {
+	r, err := patchRegionEvidence(p, region)
+	if err != nil {
+		return patchGrid{}, r, err
+	}
+	if !r.coherent {
+		return patchGrid{}, r, fmt.Errorf("region %d normal frame is incoherent (%.3f)", region, r.coherence)
+	}
+	g, _, err := choosePatchGridWithSplit(p, r, stations, cols)
+	return g, r, err
+}
+
+type patchChart struct {
+	region    int
+	faces     int
+	area      float64
+	coherence float64
+	depth     int
+	grid      patchGrid
+}
+
+// buildPatchCharts recursively cuts a measured region along the failing local
+// frame until each piece validates as one open local chart. Cuts follow the
+// measured travel (or section, for closed rings) direction and never invent
+// geometry; unvalidated pieces are simply absent and can be reported.
+func buildPatchCharts(p *part, region, stations, cols, maxDepth int) ([]patchChart, error) {
+	var faces []int
+	for i := 0; i < p.m.Triangles; i++ {
+		if i < len(p.report.FaceRegion) && p.report.FaceRegion[i] == region {
+			faces = append(faces, i)
+		}
+	}
+	if len(faces) == 0 {
+		return nil, fmt.Errorf("region %d is empty", region)
+	}
+	minArea := p.area * .002
+	var charts []patchChart
+	var walk func(faces []int, depth int, parent patchGridSplit)
+	walk = func(faces []int, depth int, parent patchGridSplit) {
+		r, err := patchRegionFromFaces(p, region, faces)
+		if err != nil || r.area < minArea || len(faces) < 4 {
+			return
+		}
+		var hint patchGridSplit
+		if r.coherent {
+			g, h, err := choosePatchGridWithSplit(p, r, stations, cols)
+			if err == nil {
+				charts = append(charts, patchChart{region: region, faces: len(faces), area: r.area, coherence: r.coherence, depth: depth, grid: g})
+				return
+			}
+			hint = h
+		}
+		if !hint.valid {
+			hint = parent
+		}
+		if !hint.valid || depth >= maxDepth {
+			return
+		}
+		split := func(dir V) ([]int, []int) {
+			var pos, neg []int
+			for _, i := range faces {
+				a, b, c := p.m.Triangle(i)
+				cent := mul(add(add(V(a), V(b)), V(c)), 1.0/3)
+				if dot(sub(cent, r.origin), dir) >= 0 {
+					pos = append(pos, i)
+				} else {
+					neg = append(neg, i)
+				}
+			}
+			return pos, neg
+		}
+		dir := hint.travel
+		if hint.splitBySection {
+			dir = hint.section
+		}
+		pos, neg := split(dir)
+		if len(pos) == 0 || len(neg) == 0 {
+			dir = hint.section
+			if hint.splitBySection {
+				dir = hint.travel
+			}
+			pos, neg = split(dir)
+		}
+		if len(pos) == 0 || len(neg) == 0 {
+			return
+		}
+		walk(pos, depth+1, hint)
+		walk(neg, depth+1, hint)
+	}
+	walk(faces, 0, patchGridSplit{})
+	sort.SliceStable(charts, func(i, j int) bool {
+		if charts[i].area != charts[j].area {
+			return charts[i].area > charts[j].area
+		}
+		return charts[i].grid.frame.label < charts[j].grid.frame.label
+	})
+	return charts, nil
+}
+
+// gridSkin emits a closed native solid between two same-shaped spline nets.
+// The nets are the measured local surface and a normal-offset copy. Degree-one
+// bases preserve the measured grid points as editable control vertices; they
+// deliberately avoid claiming a smooth fit that the data does not support.
+func linearBasis(n int) ir.Basis {
+	b := ir.Basis{Degree: 1}
+	for i := 0; i < n; i++ {
+		b.Knots = append(b.Knots, float64(i))
+		m := 1
+		if i == 0 || i == n-1 {
+			m = 2
+		}
+		b.Multiplicities = append(b.Multiplicities, m)
+	}
+	return b
+}
+
+func offsetGrid(grid [][]V, n V, d float64) [][]V {
+	out := make([][]V, len(grid))
+	for i := range grid {
+		out[i] = make([]V, len(grid[i]))
+		for j := range grid[i] {
+			out[i][j] = add(grid[i][j], mul(n, d))
+		}
+	}
+	return out
+}
+
+func (b *builder) gridSkin(key string, side0, side1 [][]V) ID {
+	n, m := len(side0), len(side0[0])
+	s := &ir.Skin{Travel: smoothBasis(n), Section: smoothBasis(m)}
+	// The native skin outer/inner orientation follows side order; using
+	// [outer, inner] here produced a negative-volume solid, so the measured
+	// pair is passed as [second, first] to keep a positive tool volume.
+	sides := [2][][]V{side1, side0}
+	for k, net := range sides {
+		rows := make([][]ir.Handle, n)
+		for i := 0; i < n; i++ {
+			rows[i] = make([]ir.Handle, m)
+			for j := 0; j < m; j++ {
+				rows[i][j] = ir.Handle{ID: ID(fmt.Sprintf("%s-s%d-%d-%d", key, k, i, j)), Position: net[i][j]}
+			}
+		}
+		s.Sides[k] = rows
+	}
+	return b.push(key, ir.Node{Kind: ir.SkinOp, Skin: s})
+}
+
+// selectPatchCharts builds measured charts from the largest coherent regions
+// and keeps the largest validated pieces. Smaller or unvalidated noise is not
+// silently promoted to a native patch.
+func (p *part) selectPatchCharts(stations, cols, maxDepth int) ([]patchChart, int, error) {
+	if p.report == nil {
+		return nil, 0, fmt.Errorf("no measured regions")
+	}
+	ids := make([]int, len(p.report.Regions))
+	for i := range ids {
+		ids[i] = i
+	}
+	sort.SliceStable(ids, func(i, j int) bool {
+		a, b := p.report.Regions[ids[i]], p.report.Regions[ids[j]]
+		if a.Area != b.Area {
+			return a.Area > b.Area
+		}
+		return ids[i] < ids[j]
+	})
+	var charts []patchChart
+	used := 0
+	for _, id := range ids {
+		if p.report.Regions[id].Area < p.area*.005 || used >= 16 {
+			break
+		}
+		// Fill-only conformance is currently safe only for measured freeform
+		// charts. Planar and quadric charts need a signed cut/fill decision at
+		// the coarse hull seam, which is not yet robust; they remain flagged.
+		if p.report.Regions[id].Surface != "freeform" {
+			continue
+		}
+		cs, err := buildPatchCharts(p, id, stations, cols, maxDepth)
+		if err == nil {
+			charts = append(charts, cs...)
+		}
+		used++
+	}
+	sort.SliceStable(charts, func(i, j int) bool {
+		a := charts[i].area * charts[i].grid.coverage
+		b := charts[j].area * charts[j].grid.coverage
+		if a != b {
+			return a > b
+		}
+		if charts[i].region != charts[j].region {
+			return charts[i].region < charts[j].region
+		}
+		return charts[i].grid.frame.label < charts[j].grid.frame.label
+	})
+	return charts, used, nil
+}
+
+// patchHullLoft starts from the audited measured coarse hull and conforms
+// selected measured freeform charts using local normal slabs. This first
+// integration is fill-only: an inner slab adds material up to the measured
+// patch. Trimming proud material and planar/quadric charts remain explicit
+// unresolved work; uncovered regions keep the coarse hull.
+func (p *part) patchHullLoft() (ir.Graph, error) {
+	if p.localPatches <= 0 {
+		return ir.Graph{}, fmt.Errorf("local patch budget is zero")
+	}
+	base, err := p.coarseHullBase()
+	if err != nil {
+		return ir.Graph{}, err
+	}
+	charts, usedRegions, err := p.selectPatchCharts(9, 9, 6)
+	if err != nil {
+		return ir.Graph{}, err
+	}
+	if len(charts) == 0 {
+		return ir.Graph{}, fmt.Errorf("no validated local patch charts")
+	}
+	if len(charts) > p.localPatches {
+		charts = charts[:p.localPatches]
+	}
+	thickness := p.scale * .08
+	body := base.solid
+	area := 0.
+	var detail []string
+	for i, c := range charts {
+		grid := c.grid.rows
+		// This iteration fills recesses up to the measured local surface. A
+		// trim of material proud of the patch remains unresolved because the
+		// near-coincident cut/fill seam can break the native Boolean.
+		inner := offsetGrid(grid, c.grid.frame.normal, -thickness)
+		fill := base.b.gridSkin(fmt.Sprintf("patch-%d-fill-shape", i), inner, grid)
+		body = base.b.boolean(fmt.Sprintf("patch-%d-fill", i), ir.UnionOp, body, fill)
+		area += c.area
+		detail = append(detail, fmt.Sprintf("region%d/%s/area%.1f/cover%.2f/holdoutP95%.3g", c.region, c.grid.frame.label, c.area, c.grid.coverage, c.grid.holdoutP95))
+	}
+	base.b.g.Assembly.Parts[0].Family = "patch-hull-loft"
+	if len(base.b.g.Layers) > 0 {
+		base.b.g.Layers[0].Name = "patch-hull-loft"
+	}
+	g := base.b.finish(body, p.scale*1e-5, .05)
+	summary := fmt.Sprintf("coarse measured hull refined by %d validated local patch slabs from %d largest measured regions; patch area %.1f, slab thickness %.4g. This iteration is fill-only: it adds material up to the measured local surface and leaves proud coarse material unresolved. Only measured freeform charts are used; planar and quadric charts remain skipped while their signed cut/fill seam is unresolved. Charts: %s.", len(charts), usedRegions, area, thickness, strings.Join(detail, ", "))
+	g.Questions = append(g.Questions, ir.Question{
+		ID: p.id + "-coarse", Feature: base.solid, Status: "ambiguous", Summary: base.summary,
+	}, ir.Question{
+		ID: p.id + "-patch-hull", Feature: body, Status: "ambiguous", Summary: summary,
+	}, ir.Question{
+		ID: p.id + "-patch-evidence", Status: "ambiguous", Summary: base.evidence,
+	})
+	return g, nil
 }

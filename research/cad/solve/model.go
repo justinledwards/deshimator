@@ -116,6 +116,9 @@ type part struct {
 	// coarseStations is the measured-station budget for the coarse
 	// whole-body fallback. Zero uses the default fidelity baseline.
 	coarseStations int
+	// localPatches is the maximum number of measured local chart slabs applied
+	// to the coarse fallback. Zero keeps the plain audited coarse candidate.
+	localPatches int
 }
 type builder struct {
 	*part

@@ -92,6 +92,14 @@ func (p *part) other() (ir.Graph, error) {
 	} else {
 		localErr = err
 	}
+	// The optional local patch route conforms measured local charts on top of
+	// the coarse measured hull. It is gated by an explicit budget so the
+	// audited coarse candidate remains the default fallback.
+	if p.localPatches > 0 {
+		if g, err := p.patchHullLoft(); err == nil {
+			return g, nil
+		}
+	}
 	// The coarse hull route is the last-resort whole-body representation.
 	// It flags omitted holes, secondary islands and unresolved stations in
 	// graph questions rather than turning an incomplete body into "missing".

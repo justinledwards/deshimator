@@ -254,6 +254,7 @@ func summarize(r *Report) {
 // CoarseStations: 9.
 type Options struct {
 	CoarseStations int
+	LocalPatches   int
 }
 
 func Run(ctx context.Context, action, src, out, modules string) (Report, error) {
@@ -284,7 +285,7 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 		for i, m := range refs {
 			report := m.Check("")
 			id := ID(fmt.Sprintf("part-%04d", i))
-			p := &part{m: m, id: id, area: report.Topology.SurfaceArea, scale: m.ExtentDiameter(), coarseStations: opt.CoarseStations}
+			p := &part{m: m, id: id, area: report.Topology.SurfaceArea, scale: m.ExtentDiameter(), coarseStations: opt.CoarseStations, localPatches: opt.LocalPatches}
 			fmt.Printf("measure %s, %d faces\n", id, m.Triangles)
 			var cg ir.Graph
 			var err error

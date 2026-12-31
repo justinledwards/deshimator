@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strconv"
 	"testing"
+	"time"
 
 	"deshimator/research/holdouts/source-detail-bench/qa/audit"
 	mf "meshfeatures"
@@ -684,5 +685,67 @@ func TestLocalPatchFrameEvidence(t *testing.T) {
 		}
 		t.Logf("region %d %s area %.2f coherence %.3f %s grid %dx%d cover %.2f holdoutP95 %.4g max %.4g", id, p.report.Regions[id].Surface, rr.area, rr.coherence, g.frame.label, len(g.rows), g.cols, g.coverage, g.holdoutP95, g.holdoutMax)
 		n++
+	}
+}
+
+// TestLocalPatchChartEvidence recursively charts measured regions. It records
+// validated chart area/error rather than claiming native geometry.
+func TestLocalPatchChartEvidence(t *testing.T) {
+	src := os.Getenv("CADIR_CASE")
+	if src == "" {
+		t.Skip("set CADIR_CASE to inspect local patch charts")
+	}
+	m, err := audit.Load(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := components(m)[0]
+	p := part{m: s, id: "part-0000", area: s.Topology().SurfaceArea, scale: s.ExtentDiameter()}
+	p.report, err = mf.Analyze(s.Pos, s.Idx, mf.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	order := make([]int, len(p.report.Regions))
+	for i := range order {
+		order[i] = i
+	}
+	sort.SliceStable(order, func(i, j int) bool {
+		a, b := p.report.Regions[order[i]], p.report.Regions[order[j]]
+		if a.Area != b.Area {
+			return a.Area > b.Area
+		}
+		return a.ID < b.ID
+	})
+	top := 3
+	if v := os.Getenv("CADIR_PATCH_TOP"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n > 0 {
+			top = n
+		}
+	}
+	var selected []int
+	if v := os.Getenv("CADIR_PATCH_REGION"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 || n >= len(p.report.Regions) {
+			t.Fatalf("bad CADIR_PATCH_REGION %q", v)
+		}
+		selected = []int{n}
+	} else {
+		selected = order[:min(top, len(order))]
+	}
+	for _, id := range selected {
+		start := time.Now()
+		charts, err := buildPatchCharts(&p, id, 9, 9, 6)
+		area := 0.
+		for _, c := range charts {
+			area += c.area
+		}
+		r, _ := patchRegionEvidence(&p, id)
+		t.Logf("region %d %s area %.1f: %d charts, validated area %.1f (%.1f%%), %v, err %v", id, p.report.Regions[id].Surface, r.area, len(charts), area, 100*area/max(1, r.area), time.Since(start).Round(time.Millisecond), err)
+		for i, c := range charts {
+			if i >= 4 {
+				break
+			}
+			t.Logf("  chart %d area %.1f faces %d coh %.2f depth %d %s %dx%d cover %.2f holdoutP95 %.4g max %.4g", i, c.area, c.faces, c.coherence, c.depth, c.grid.frame.label, len(c.grid.rows), c.grid.cols, c.grid.coverage, c.grid.holdoutP95, c.grid.holdoutMax)
+		}
 	}
 }

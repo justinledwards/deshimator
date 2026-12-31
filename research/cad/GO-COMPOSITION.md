@@ -295,3 +295,58 @@ station grid with held-out sample error. `TestLocalPatchFrameEvidence`
 No reconstruction default changes from this work yet; the two coarse presets
 remain the valid candidates while local chart splitting and guide curves are
 built.
+
+### Chart splitting and native local patch integration
+
+`buildPatchCharts` recursively splits a measured region along the failing
+local travel/section direction and re-selects a frame for each piece.
+`TestLocalPatchChartEvidence` (gated by `CADIR_CASE`) reports validated chart
+coverage. At depth 6 and a minimum chart area of 0.2% of the part, region 688
+yields 10 charts covering 33.0% of its area, region 695 seven charts covering
+46.8%, and region 714 seven charts covering 60.9%; chart held-out P95 ranges
+from about 0.02 to 0.24. Coverage is incomplete and every unvalidated piece is
+absent, so this is a partial chart decomposition, not a solved surface.
+
+An experimental native route is now wired behind a generic budget:
+`solve.Options{LocalPatches: N}` or `cadgraph ... -local-patches N` (default
+0). It starts from the audited coarse hull, selects the largest validated
+freeform charts, and emits degree-3 Skin solids offset along each chart's
+measured local normal; a fill union adds material up to the measured chart.
+Two native findings were required to get here: degree-one Skin bases produce
+non-manifold/degenerate STL, and the Skin side order had to be swapped to make
+positive-volume solids.
+
+One-chart result (region 687, principal-smooth, area 253.1, coverage 0.88,
+held-out P95 0.0645):
+
+| Metric | coarse 17-station | local patch (1 chart) |
+|---|---:|---:|
+| triangles | 1,132,946 | 1,158,374 |
+| topology | valid candidate | **valid candidate** (0 boundary/non-manifold/degenerate) |
+| source→output P95 / P99 / max | 0.9544 / 2.2008 / 4.2088 | 0.9493 / 2.2008 / 4.2088 |
+| output→source P95 / P99 / max | 0.9815 / 2.0934 / 4.4360 | 0.9947 / 2.1599 / 4.4421 |
+| local worst P95 | 3.7296 | 3.7296 |
+| volume delta / relative | +722.01 / +2.191% | +777.05 / +2.358% |
+| QA centroid P95 / max | 0.9354 / 2.197 | 0.931 / 2.197 |
+| QA normal P95 | 77.5° | 77.6° |
+
+The local patch is a measured lateral step, not an overall fidelity win:
+source→output P95 improves slightly, but reverse P95/P99, peak, volume drift
+and normal deviation are equal or slightly worse. The default therefore stays
+coarse17 with coarse9 as the compact alternative.
+
+Unresolved blockers, all measured:
+
+- Trimming material proud of a chart breaks the native Boolean (`CUT_FAILED`
+  or invalid final union) when the cut/fill seam is near-coincident; fill-only
+  is the only stable operation so far.
+- Planar charts coincident with the coarse hull end supports (region 532 at
+  z=98) produce degenerate seams under fill union. Concave cylindrical
+  wheel-well bands (554/557) need a cut, not a fill, so the current route uses
+  freeform charts only.
+- Three freeform charts (687 plus two region-695 charts) produced one
+  non-manifold edge and 39 degenerate faces and worsened P95/volume; the
+  multi-chart interfaces have no blend yet.
+- Chart splitting does not cover the large shells completely; curvature/flow
+  guides, signed fill/cut selection and interface blending remain the next
+  work.

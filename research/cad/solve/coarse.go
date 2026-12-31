@@ -36,14 +36,14 @@ func interpolateLoops(a, b []V, f float64) []V {
 // (all flagged in graph questions), and builds one editable multi-profile
 // native loft from simplified section sketches. It is deliberately a candidate
 // generator: the independent audit still decides candidate versus verified.
-func (p *part) coarseHullLoft() (ir.Graph, error) {
+func (p *part) coarseHullBase() (coarseBase, error) {
 	axes := p.localAxes()
 	if len(axes) == 0 {
-		return ir.Graph{}, fmt.Errorf("coarse hull needs a measured support axis")
+		return coarseBase{}, fmt.Errorf("coarse hull needs a measured support axis")
 	}
 	ax := axes[0]
 	if len(ax.levels) < 2 {
-		return ir.Graph{}, fmt.Errorf("coarse hull needs at least two measured levels")
+		return coarseBase{}, fmt.Errorf("coarse hull needs at least two measured levels")
 	}
 	ulp := 0.
 	for _, x := range p.m.Pos {
@@ -97,7 +97,7 @@ func (p *part) coarseHullLoft() (ir.Graph, error) {
 		})
 	}
 	if len(levels) < 2 {
-		return ir.Graph{}, fmt.Errorf("coarse hull has fewer than two valid section levels")
+		return coarseBase{}, fmt.Errorf("coarse hull has fewer than two valid section levels")
 	}
 	// Fragmented end levels borrow the nearest single-island hull in the same
 	// plane direction. If no single-island level exists, keep the largest
@@ -160,7 +160,7 @@ func (p *part) coarseHullLoft() (ir.Graph, error) {
 		sort.Ints(stations)
 	}
 	if len(stations) < 2 {
-		return ir.Graph{}, fmt.Errorf("coarse hull selected fewer than two stations")
+		return coarseBase{}, fmt.Errorf("coarse hull selected fewer than two stations")
 	}
 	// Simplify and resample all station hulls to one common point count;
 	// align each profile to the previous one so the native loft has a local
@@ -170,7 +170,7 @@ func (p *part) coarseHullLoft() (ir.Graph, error) {
 	for i, idx := range stations {
 		q := normalizeLoopOrientation(simplifyClosedLoop(levels[idx].hull, simplifyTol, u, v), u, v)
 		if len(q) < 3 {
-			return ir.Graph{}, fmt.Errorf("coarse station %.6g simplified to a degenerate hull", levels[idx].level)
+			return coarseBase{}, fmt.Errorf("coarse station %.6g simplified to a degenerate hull", levels[idx].level)
 		}
 		simplified[i] = q
 		pointCount = max(pointCount, len(q))
@@ -179,7 +179,7 @@ func (p *part) coarseHullLoft() (ir.Graph, error) {
 	for i, q := range simplified {
 		resampled := resampleClosedLoop(q, pointCount, u, v)
 		if resampled == nil {
-			return ir.Graph{}, fmt.Errorf("coarse station resampling failed")
+			return coarseBase{}, fmt.Errorf("coarse station resampling failed")
 		}
 		// Each resampled loop is already anchored at the measured in-plane
 		// extreme, which keeps the same landmark coincident across stations.
@@ -222,7 +222,6 @@ func (p *part) coarseHullLoft() (ir.Graph, error) {
 		profileIDs = append(profileIDs, b.polygon(fmt.Sprintf("coarse-%d", i), q))
 	}
 	hull := b.loft("hull", profileIDs, true, 0)
-	g := b.finish(hull, p.scale*1e-5, .05)
 	summary := fmt.Sprintf(
 		"coarse outer-hull loft from %d measured stations of %d valid levels along axis %v (range %.6g..%.6g); %d-point simplified sections, simplification budget %.4g, geometric midpoint deviation up to %.4g over %.6g..%.6g (%d intervals exceed the coarse target). The independent audit must decide candidate versus verified.",
 		len(stations), len(levels), ax.direction, levels[0].level, levels[len(levels)-1].level,
@@ -251,11 +250,30 @@ func (p *part) coarseHullLoft() (ir.Graph, error) {
 	for _, k := range keys {
 		evidence = append(evidence, fmt.Sprintf("%s=%d", k, p.ops[k]))
 	}
+	return coarseBase{
+		b: b, solid: hull, summary: summary,
+		evidence: fmt.Sprintf("Coarse hull uses measured section sketches and lofts; detected evidence counts %s remain unconsumed.", strings.Join(evidence, ", ")),
+	}, nil
+}
+
+// coarseBase is the reusable measured hull before any local refinement.
+type coarseBase struct {
+	b        *builder
+	solid    ID
+	summary  string
+	evidence string
+}
+
+func (p *part) coarseHullLoft() (ir.Graph, error) {
+	base, err := p.coarseHullBase()
+	if err != nil {
+		return ir.Graph{}, err
+	}
+	g := base.b.finish(base.solid, p.scale*1e-5, .05)
 	g.Questions = append(g.Questions, ir.Question{
-		ID: p.id + "-coarse", Feature: hull, Status: "ambiguous", Summary: summary,
+		ID: p.id + "-coarse", Feature: base.solid, Status: "ambiguous", Summary: base.summary,
 	}, ir.Question{
-		ID: p.id + "-coarse-evidence", Status: "ambiguous",
-		Summary: fmt.Sprintf("Coarse hull uses measured section sketches and lofts; detected evidence counts %s remain unconsumed.", strings.Join(evidence, ", ")),
+		ID: p.id + "-coarse-evidence", Status: "ambiguous", Summary: base.evidence,
 	})
 	return g, nil
 }
