@@ -11,6 +11,7 @@ type seamState struct {
 	star      [][]int
 	orig      []float64
 	near      float64
+	areaFloor float64
 	limit     float64
 	changed   map[int]bool
 	attempts  int
@@ -22,7 +23,7 @@ func newSeam(s Scan, limit float64) *seamState {
 	t := makeTree(s.Position, s.Index)
 	m := &seamState{
 		t: t, pos: slices.Clone(s.Position), orig: s.Position, star: make([][]int, len(s.Position)/3),
-		near: 1e-9 * norm(sub(t.root.box.Hi, t.root.box.Lo)), limit: limit, changed: map[int]bool{},
+		areaFloor: sourceAreaFloor(s.Position, s.Index), near: 1e-9 * norm(sub(t.root.box.Hi, t.root.box.Lo)), limit: limit, changed: map[int]bool{},
 	}
 	for i, f := range t.t {
 		for _, v := range f.ids {

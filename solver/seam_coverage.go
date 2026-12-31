@@ -109,12 +109,13 @@ func seamCoverage(input Scan, base Mesh) bool {
 	return true
 }
 
-// Some legacy T markers are nonzero, very thin triangles. Do not call
-// their deletion exact. Recognize only disjoint two-face diagonal swaps.
-// Splitting the OLD diagonal at the projection of the marker apex and
-// the NEW one at the apex itself gives corresponding four-triangle fans
-// (two new triangles have zero area). Their entire boundary is identical.
-// Barycentric interpolation bounds both directional errors by the height.
+// Prove a sequence of thin diagonal swaps on the symmetric difference.
+// Splitting the old diagonal at the projected apex and the new one at
+// the apex itself gives two four-triangle fans with identical boundaries.
+// Corresponding barycentric points differ by at most the apex height, in
+// BOTH directions. A later swap may split a child again: accumulate along
+// each ancestry path and take the largest bound over independent patches.
+// Refuse unmatched changes, ambiguous diagonals or excessive work.
 func seamSwapCoverage(input Scan, base Mesh) (int, float64) {
 	if len(input.Index) != len(base.Index) {
 		return 0, 0
@@ -148,65 +149,101 @@ func seamSwapCoverage(input Scan, base Mesh) (int, float64) {
 	if len(removed) != len(added) || len(removed) > seamPairLimit {
 		return 0, 0
 	}
-	used := make([]bool, len(removed))
+
+	type piece struct {
+		f       [3]int
+		bound   float64
+		retired bool
+	}
+	pieces := make([]piece, 0, 3*len(removed))
+	inc := make(map[edgeKey][]int)
+	push := func(f [3]int, h float64) {
+		if added[f] {
+			delete(added, f)
+			return
+		}
+		id := len(pieces)
+		pieces = append(pieces, piece{f, h, false})
+		for j, a := range f {
+			k := edge(a, f[(j+1)%3])
+			inc[k] = append(inc[k], id)
+		}
+	}
+	for _, f := range removed {
+		push(key(f[0], f[1], f[2]), 0)
+	}
 	worst := 0.
-	for i, f := range removed {
-		if used[i] {
+	swaps := 0
+	for i := 0; i < len(pieces); i++ {
+		if pieces[i].retired {
 			continue
 		}
-		paired := false
+		f := pieces[i].f
 		for k, a := range f {
 			b, c := f[(k+1)%3], f[(k+2)%3]
-			for j, g := range removed {
-				if j <= i || used[j] || !slices.Contains(g[:], a) || !slices.Contains(g[:], b) {
-					continue
-				}
-				d := -1
-				for _, v := range g {
-					if v != a && v != b {
-						d = v
-					}
-				}
-				if d < 0 || d == c {
-					continue
-				}
-				x, y := key(a, c, d), key(b, c, d)
-				if !added[x] || !added[y] {
-					continue
-				}
-				p, q := seamPoint(base.Position, a), seamPoint(base.Position, b)
-				u := sub(q, p)
-				for _, v := range []int{c, d} {
-					w := sub(seamPoint(base.Position, v), p)
-					t := dot(w, u) / dot(u, u)
-					if t <= 0 || t >= 1 || norm(cross(u, w)) >= sourceDegenerateCrossEpsilon {
-						continue
-					}
-					h := norm(sub(w, mul(u, t)))
-					if h > .01*min(norm(w), norm(sub(w, u))) {
-						continue
-					}
-					worst = max(worst, h)
-					delete(added, x)
-					delete(added, y)
-					used[i], used[j] = true, true
-					paired = true
-					break
-				}
-				if paired {
-					break
+			adj := inc[edge(a, b)]
+			if len(adj) != 2 {
+				continue
+			}
+			j := adj[0] + adj[1] - i
+			if pieces[j].retired {
+				continue
+			}
+			d := -1
+			for _, v := range pieces[j].f {
+				if v != a && v != b {
+					d = v
 				}
 			}
-			if paired {
+			if d < 0 || d == c {
+				continue
+			}
+			x, y := key(a, c, d), key(b, c, d)
+			// Each step must explain at least one as-yet unmatched output facet.
+			if !added[x] && !added[y] {
+				continue
+			}
+			p := seamPoint(base.Position, a)
+			u := sub(seamPoint(base.Position, b), p)
+			for _, v := range [2]int{c, d} {
+				w := sub(seamPoint(base.Position, v), p)
+				t := dot(w, u) / dot(u, u)
+				if !(t > 0 && t < 1) {
+					continue
+				}
+				h := norm(sub(w, mul(u, t)))
+				if h > .01*min(norm(w), norm(sub(w, u))) {
+					continue
+				}
+				bound := max(pieces[i].bound, pieces[j].bound) + h
+				worst = max(worst, bound)
+				pieces[i].retired, pieces[j].retired = true, true
+				for _, id := range [2]int{i, j} {
+					old := pieces[id].f
+					for l, u := range old {
+						e := edge(u, old[(l+1)%3])
+						list := inc[e]
+						h := slices.Index(list, id)
+						inc[e] = slices.Delete(list, h, h+1)
+					}
+				}
+				swaps++
+				push(x, bound)
+				push(y, bound)
+				break
+			}
+			if pieces[i].retired {
 				break
 			}
 		}
-		if !paired {
+	}
+	if len(added) != 0 {
+		return 0, 0
+	}
+	for _, p := range pieces {
+		if !p.retired {
 			return 0, 0
 		}
 	}
-	if len(added) > 0 {
-		return 0, 0
-	}
-	return len(removed) / 2, worst
+	return swaps, worst
 }

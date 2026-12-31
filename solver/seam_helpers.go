@@ -94,7 +94,7 @@ func validateUnfoldShellNesting(d SourceDiagnosis) error {
 		case "nested_cavity":
 			a, b := p.A, p.B
 			va, vb := math.Abs(d.Shells[a].SignedVolume), math.Abs(d.Shells[b].SignedVolume)
-			if math.Abs(va-vb) <= 1e-12*max(1, va, vb) {
+			if math.Abs(va-vb) <= 1e-12*max(va, vb) {
 				return fmt.Errorf("ambiguous nested shell containment")
 			}
 			outer, inner := a, b

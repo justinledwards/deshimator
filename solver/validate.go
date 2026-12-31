@@ -143,14 +143,12 @@ func segDistance(p, a, b Vec) float64 {
 }
 func triDistance(p Vec, t tri) float64 {
 	u, v, w := sub(t.b, t.a), sub(t.c, t.a), sub(p, t.a)
-	aa, bb, cc, d, e := dot(u, u), dot(u, v), dot(v, v), dot(u, w), dot(v, w)
-	det := aa*cc - bb*bb
-	if det > 1e-15 {
-		s, r := (cc*d-bb*e)/det, (aa*e-bb*d)/det
-		if s >= 0 && r >= 0 && s+r <= 1 {
-			q := sub(sub(w, mul(u, s)), mul(v, r))
-			return dot(q, q)
-		}
+	// The Gram determinant loses the altitude of skinny triangles to
+	// cancellation. Use oriented projected areas, with no world-unit cutoff.
+	n := cross(u, v)
+	if nn := dot(n, n); nn > 0 && dot(n, cross(u, w)) >= 0 && dot(n, cross(w, v)) >= 0 && dot(n, cross(sub(t.c, t.b), sub(p, t.b))) >= 0 {
+		d := dot(n, w)
+		return (d / nn) * d
 	}
 	return min(segDistance(p, t.a, t.b), segDistance(p, t.b, t.c), segDistance(p, t.c, t.a))
 }
@@ -195,7 +193,7 @@ func segmentTriangle(a, b Vec, t tri) bool {
 	e1, e2 := sub(t.b, t.a), sub(t.c, t.a)
 	h := cross(v, e2)
 	det := dot(e1, h)
-	if math.Abs(det) < 1e-10 {
+	if math.Abs(det) <= 1e-14*norm(e1)*norm(e2)*norm(v) {
 		return false
 	}
 	f := 1 / det

@@ -276,7 +276,7 @@ func (s *heapState) pushEdge(k edgeKey) {
 		return
 	}
 	pa, pb := s.P[a], s.P[b]
-	edgeLen := norm(sub(pa, pb))
+	edgeLen := math.Sqrt(qemDot(sub(pa, pb), sub(pa, pb)))
 	if edgeLen > s.c.MaxEdge {
 		return
 	}
@@ -548,12 +548,10 @@ func SimplifyHeap(mesh Mesh, c SimplifyConfig) Mesh {
 	Q := make([]quadric, len(P))
 	for _, f := range F {
 		a, b, cc := P[f[0]], P[f[1]], P[f[2]]
-		v := cross(sub(b, a), sub(cc, a))
-		area, n := norm(v)/2, unit(v)
-		plane := [4]float64{n[0], n[1], n[2], -dot(n, a)}
+		area, plane := qemPlane(a, b, cc)
 		for _, i := range f {
 			for j, ix := range qi {
-				Q[i][j] += area * plane[ix[0]] * plane[ix[1]]
+				Q[i][j] += float64(area * plane[ix[0]] * plane[ix[1]])
 			}
 		}
 	}
@@ -566,7 +564,7 @@ func SimplifyHeap(mesh Mesh, c SimplifyConfig) Mesh {
 		addPlane := func(i int, n Vec, p Vec, w float64) {
 			pl := [4]float64{n[0], n[1], n[2], -dot(n, p)}
 			for j, ij := range qi {
-				Q[i][j] += w * pl[ij[0]] * pl[ij[1]]
+				Q[i][j] += float64(w * pl[ij[0]] * pl[ij[1]])
 			}
 		}
 		for _, f := range F {

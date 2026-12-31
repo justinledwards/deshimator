@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"runtime/debug"
 	"syscall/js"
 )
 
@@ -116,6 +117,10 @@ func wasmRequest(this js.Value, args []js.Value) (ret any) {
 	}
 }
 func main() {
+	// Linear memory cannot shrink. Collect temporary adjacency and BVH
+	// allocations promptly across repeated requests in a mobile worker.
+	debug.SetMemoryLimit(256 << 20)
+	debug.SetGCPercent(40)
 	js.Global().Set("deshimatorWebRequest", js.FuncOf(wasmRequest))
 	js.Global().Set("deshimatorWasmReady", true)
 	select {}

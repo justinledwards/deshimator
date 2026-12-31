@@ -260,7 +260,7 @@ func sourceFallbackOne(s solver.Scan, prefix string, detail int, reason string) 
 		return false, e
 	}
 	r.Report.FallbackReason = reason
-	r.Report.Warnings = append(r.Report.Warnings, "Reconstruction failed geometry validation; source fallback is not reduced and no recipe was emitted. "+reason)
+	r.Report.Warnings = append(r.Report.Warnings, "Source-only fallback without reduction or a DSH recipe. "+reason)
 	if e = writeSourceRepairOutput(prefix, r); e != nil {
 		return false, e
 	}
@@ -286,9 +286,8 @@ func trySourceDetailFallback(s solver.Scan, o solver.BuildOptions, reason string
 	if t.Components > 256 || (rawDefective && (t.Boundary != 0 || o.SkipSourceUnfold)) {
 		return solver.BuildResult{}, false, reason + "; original source topology is defective or ambiguous"
 	}
-	o.SourceDetail = true
 	o.DetailSamples = max(25000, o.DetailSamples)
-	r, e := solver.Build(s, o)
+	r, e := solver.BuildSourceFallback(s, o)
 	if e != nil {
 		return solver.BuildResult{}, false, reason + "; source-detail: " + e.Error()
 	}
@@ -311,27 +310,67 @@ func trySourceDetailFallback(s solver.Scan, o solver.BuildOptions, reason string
 		}
 	}
 	r.Report.FallbackReason = reason
-	r.Report.Warnings = append(r.Report.Warnings, "Reconstruction failed geometry validation; using independently validated source-detail STL fallback. No DSH recipe was emitted.")
+	r.Report.Warnings = append(r.Report.Warnings, "Selected independently validated source-detail STL. No DSH recipe was emitted.")
 	return r, true, reason
 }
-func safeFallbackOutput(s solver.Scan, o solver.BuildOptions, prefix string, detail int, reason string) (bool, error) {
-	if r, ok, why := trySourceDetailFallback(s, o, reason); ok {
-		fmt.Println("Safe source-detail fallback:", why)
-		return false, output(prefix, r)
-	} else {
-		return sourceFallbackOne(s, prefix, detail, why)
+
+const repairFirstReason = "Closed input has topology defects. Skipped curve reconstruction to verify a bounded source repair before reduction"
+
+// Both native pack and the browser use this dispatcher. A nonempty
+// reason requests the existing diagnostic, unreduced source fallback.
+// Explicit source mode, user opt-outs and valid curve inputs are preserved.
+func buildForExport(s solver.Scan, o solver.BuildOptions, repairFirst, fallback bool) (solver.BuildResult, string, error) {
+	reason := repairFirstReason
+	if !repairFirst || o.SourceDetail || o.SkipSourceUnfold || !solver.ClosedSourceNeedsRepair(s) {
+		r, err := solver.Build(s, o)
+		if !fallback || (err == nil && r.Report.GeometryPassed) {
+			return r, "", err
+		}
+		reason = "geometry gate failed"
+		if err != nil {
+			reason = err.Error()
+		}
 	}
+	r, ok, why := trySourceDetailFallback(s, o, reason)
+	if ok {
+		return r, "", nil
+	}
+	return solver.BuildResult{}, why, nil
 }
+
+func packOne(s solver.Scan, o solver.BuildOptions, prefix string, detail int, repairFirst, fallback bool) (bool, error) {
+	r, reason, err := buildForExport(s, o, repairFirst, fallback)
+	if err != nil {
+		return false, err
+	}
+	if reason != "" {
+		return sourceFallbackOne(s, prefix, detail, reason)
+	}
+	if r.Report.FallbackReason != "" {
+		fmt.Println("Source-detail route:", r.Report.FallbackReason)
+	}
+	return false, output(prefix, r)
+}
+
 func pack(args []string, batch bool) {
 	f := flag.NewFlagSet("pack", flag.ExitOnError)
 	in := f.String("in", "", "input mesh file or folder")
 	out := f.String("out", "result", "output prefix or batch folder")
 	o := opts(f)
-	safeFallback := f.Bool("safe-fallback", false, "if reconstruction errors or fails geometry, try source-detail, then explicitly labeled source-only repair instead")
+	safeFallback := f.Bool("safe-fallback", false, "also try validated source fallback on curve failure. Closed defective inputs route to repair first by default. Set false explicitly to disable both")
 	sourceRepair := f.Bool("source-repair", false, "source-derived topology repair only: no triangle reduction, no DSH curve recipe, labeled report")
 	noReduce := f.Bool("no-reduce", true, "with -source-repair: topology repair without triangle reduction (only supported mode)")
 	sourceDetail := f.Int("source-detail-samples", 4096, "with -source-repair: verification surface samples")
 	f.Parse(args)
+	// Preserve the curve-only default for clean inputs. Explicit false
+	// disables even preflight routing, including in batch mode.
+	repairFirst := true
+	f.Visit(func(f *flag.Flag) {
+		if f.Name == "safe-fallback" {
+			repairFirst = *safeFallback
+		}
+	})
+
 	if *in == "" {
 		log.Fatal("-in is required")
 	}
@@ -399,19 +438,9 @@ func pack(args []string, batch bool) {
 			p := filepath.Join(*in, v.Name())
 			s, e := solver.LoadScan(p, 1)
 			if e == nil {
-				var r solver.BuildResult
-				r, e = solver.Build(s, o.build())
-				if *safeFallback && (e != nil || !r.Report.GeometryPassed) {
-					reason := "geometry gate failed"
-					if e != nil {
-						reason = e.Error()
-					}
-					var p bool
-					p, e = safeFallbackOutput(s, o.build(), filepath.Join(*out, v.Name()), *sourceDetail, reason)
-					partialFallback = partialFallback || p
-				} else if e == nil {
-					e = output(filepath.Join(*out, v.Name()), r)
-				}
+				var partial bool
+				partial, e = packOne(s, o.build(), filepath.Join(*out, v.Name()), *sourceDetail, repairFirst, *safeFallback)
+				partialFallback = partialFallback || partial
 			}
 			if e != nil {
 				log.Printf("%s: %v", p, e)
@@ -430,26 +459,12 @@ func pack(args []string, batch bool) {
 	if e != nil {
 		log.Fatal(e)
 	}
-	r, e := solver.Build(s, o.build())
-	if *safeFallback && (e != nil || !r.Report.GeometryPassed) {
-		reason := "geometry gate failed"
-		if e != nil {
-			reason = e.Error()
-		}
-		p, e := safeFallbackOutput(s, o.build(), *out, *sourceDetail, reason)
-		if e != nil {
-			log.Fatal(e)
-		}
-		if p {
-			os.Exit(2)
-		}
-		return
-	}
+	partial, e := packOne(s, o.build(), *out, *sourceDetail, repairFirst, *safeFallback)
 	if e != nil {
 		log.Fatal(e)
 	}
-	if e = output(*out, r); e != nil {
-		log.Fatal(e)
+	if partial {
+		os.Exit(2)
 	}
 }
 func demo(args []string) {
@@ -581,32 +596,28 @@ func webBuild(scan solver.Scan, o solver.BuildOptions, q url.Values) (any, error
 			return buildWebSourceRepair(scan, o.DetailSamples)
 		}
 	}
-	r, e := solver.Build(scan, o)
+	fallback := false
 	if raw := q.Get("safe-fallback"); raw != "" {
-		fallback, parseErr := strconv.ParseBool(raw)
-		if parseErr != nil {
-			return nil, parseErr
-		}
-		if fallback && (e != nil || !r.Report.GeometryPassed) {
-			reason := "geometry gate failed"
-			if e != nil {
-				reason = e.Error()
-			}
-			if d, ok, why := trySourceDetailFallback(scan, o, reason); ok {
-				return d, nil
-			} else {
-				reason = why
-			}
-			f, err := buildWebSourceRepair(scan, o.DetailSamples)
-			if err != nil {
-				return nil, err
-			}
-			f.SourceRepair.FallbackReason = reason
-			f.SourceRepair.Warnings = append(f.SourceRepair.Warnings, "Reconstruction failed geometry validation; source fallback is not reduced and no recipe was emitted. "+reason)
-			return f, nil
+		var err error
+		fallback, err = strconv.ParseBool(raw)
+		if err != nil {
+			return nil, err
 		}
 	}
-	return r, e
+	r, reason, err := buildForExport(scan, o, fallback, fallback)
+	if err != nil {
+		return nil, err
+	}
+	if reason == "" {
+		return r, nil
+	}
+	f, err := buildWebSourceRepair(scan, o.DetailSamples)
+	if err != nil {
+		return nil, err
+	}
+	f.SourceRepair.FallbackReason = reason
+	f.SourceRepair.Warnings = append(f.SourceRepair.Warnings, "Source-only fallback without reduction or a DSH recipe. "+reason)
+	return f, nil
 }
 func serve(args []string) {
 	f := flag.NewFlagSet("serve", flag.ExitOnError)

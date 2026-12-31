@@ -2,6 +2,26 @@ package solver
 
 import "math"
 
+// Explicit rounding prevents a fused multiply-add on arm64 changing
+// the order of near-tied collapses relative to WASM and amd64.
+func qemDot(a, b Vec) float64 { return float64(a[0]*b[0]) + float64(a[1]*b[1]) + float64(a[2]*b[2]) }
+
+func qemPlane(p, q, r Vec) (float64, [4]float64) {
+	a, b := sub(q, p), sub(r, p)
+	var n Vec
+	for i := range 3 {
+		j, k := (i+1)%3, (i+2)%3
+		n[i] = float64(a[j]*b[k]) - float64(a[k]*b[j])
+	}
+	l := math.Sqrt(qemDot(n, n))
+	if l > 0 {
+		for i := range n {
+			n[i] /= l
+		}
+	}
+	return l / 2, [4]float64{n[0], n[1], n[2], -qemDot(n, p)}
+}
+
 // SimplifyPlacementStats measures opt-in analytic optimal QEM placement.
 // MaxMoveAbsolute is in normalized source coordinates; MaxMoveRelative is the
 // same displacement divided by the collapsed edge length.
@@ -42,8 +62,7 @@ func eigSym3Jacobi(a [3][3]float64) [3]qemEigenPair {
 		if best <= 1e-15*scale {
 			break
 		}
-		theta := .5 * math.Atan2(2*m[p][q], m[p][p]-m[q][q])
-		c, s := math.Cos(theta), math.Sin(theta)
+		c, s := qemRotation(2*m[p][q], m[p][p]-m[q][q])
 		// A <- J^T A J with J[p][p]=J[q][q]=c, J[p][q]=-s, J[q][p]=s.
 		var t [3][3]float64
 		for i := 0; i < 3; i++ {
@@ -51,15 +70,14 @@ func eigSym3Jacobi(a [3][3]float64) [3]qemEigenPair {
 				t[i][j] = m[i][j]
 			}
 		}
-		colP := [3]float64{c*t[0][p] + s*t[0][q], c*t[1][p] + s*t[1][q], c*t[2][p] + s*t[2][q]}
-		colQ := [3]float64{-s*t[0][p] + c*t[0][q], -s*t[1][p] + c*t[1][q], -s*t[2][p] + c*t[2][q]}
-		for i := 0; i < 3; i++ {
-			t[i][p], t[i][q] = colP[i], colQ[i]
+		rotate := func(a, b float64) (float64, float64) {
+			return float64(c*a) + float64(s*b), float64(-s*a) + float64(c*b)
 		}
-		for j := 0; j < 3; j++ {
-			rp := c*t[p][j] + s*t[q][j]
-			rq := -s*t[p][j] + c*t[q][j]
-			t[p][j], t[q][j] = rp, rq
+		for i := range 3 {
+			t[i][p], t[i][q] = rotate(t[i][p], t[i][q])
+		}
+		for j := range 3 {
+			t[p][j], t[q][j] = rotate(t[p][j], t[q][j])
 		}
 		// Preserve exact symmetry against round-off.
 		for i := 0; i < 3; i++ {
@@ -70,8 +88,7 @@ func eigSym3Jacobi(a [3][3]float64) [3]qemEigenPair {
 		}
 		m = t
 		for i := 0; i < 3; i++ {
-			viP, viQ := v[i][p], v[i][q]
-			v[i][p], v[i][q] = c*viP+s*viQ, -s*viP+c*viQ
+			v[i][p], v[i][q] = rotate(v[i][p], v[i][q])
 		}
 	}
 	var out [3]qemEigenPair
@@ -130,7 +147,7 @@ func optimalQuadricPoint(q quadric, anchor Vec, edgeLen, trustRel float64) (Vec,
 	p := Vec{}
 	for _, e := range eig {
 		if e.val > tol {
-			coef := -dot(e.vec, b) / e.val
+			coef := -qemDot(e.vec, b) / e.val
 			p = add(p, mul(e.vec, coef))
 		}
 	}
@@ -138,7 +155,7 @@ func optimalQuadricPoint(q quadric, anchor Vec, edgeLen, trustRel float64) (Vec,
 	// Gram-Schmidt against the range vectors keeps numerical orthogonality.
 	for _, e := range eig {
 		if e.val <= tol {
-			p = add(p, mul(e.vec, dot(e.vec, sub(anchor, p))))
+			p = add(p, mul(e.vec, qemDot(e.vec, sub(anchor, p))))
 		}
 	}
 	if trustRel <= 0 {
@@ -146,7 +163,7 @@ func optimalQuadricPoint(q quadric, anchor Vec, edgeLen, trustRel float64) (Vec,
 	}
 	radius := trustRel * edgeLen
 	d := sub(p, anchor)
-	if l := norm(d); l > radius && l > 0 {
+	if l := math.Sqrt(qemDot(d, d)); l > radius && l > 0 {
 		p = add(anchor, mul(d, radius/l))
 	}
 	if !finite(p[0]) || !finite(p[1]) || !finite(p[2]) {

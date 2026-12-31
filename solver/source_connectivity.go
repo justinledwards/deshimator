@@ -191,7 +191,7 @@ func rayBoxOverlap(o, inv Vec, b Box) bool {
 			return false
 		}
 	}
-	return tmax > 1e-12
+	return tmax > 0
 }
 
 // rayTriangle reports a ray/triangle intersection strictly ahead of the
@@ -201,7 +201,7 @@ func rayTriangle(o, dir Vec, t tri) bool {
 	e1, e2 := sub(t.b, t.a), sub(t.c, t.a)
 	h := cross(dir, e2)
 	det := dot(e1, h)
-	if math.Abs(det) < 1e-14 {
+	if math.Abs(det) <= 1e-14*norm(e1)*norm(e2)*norm(dir) {
 		return false
 	}
 	f := 1 / det
@@ -216,7 +216,7 @@ func rayTriangle(o, dir Vec, t tri) bool {
 		return false
 	}
 	r := f * dot(e2, q)
-	return r > 1e-10
+	return r > 0
 }
 
 func minSurfaceSeparation(a, b Scan) float64 {

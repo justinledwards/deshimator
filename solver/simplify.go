@@ -37,7 +37,7 @@ func qerr(q quadric, p Vec) float64 {
 		if ij[0] != ij[1] {
 			mul = 2
 		}
-		v += q[k] * a[ij[0]] * a[ij[1]] * mul
+		v += float64(q[k] * a[ij[0]] * a[ij[1]] * mul)
 	}
 	return math.Max(0, v)
 }
@@ -113,12 +113,10 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 	}
 	for _, f := range F {
 		a, b, c := P[f[0]], P[f[1]], P[f[2]]
-		v := cross(sub(b, a), sub(c, a))
-		area, n := norm(v)/2, unit(v)
-		plane := [4]float64{n[0], n[1], n[2], -dot(n, a)}
+		area, plane := qemPlane(a, b, c)
 		for _, i := range f {
 			for j, ix := range qi {
-				Q[i][j] += area * plane[ix[0]] * plane[ix[1]]
+				Q[i][j] += float64(area * plane[ix[0]] * plane[ix[1]])
 			}
 		}
 	}
@@ -134,7 +132,7 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 		addPlane := func(i int, n Vec, p Vec, w float64) {
 			pl := [4]float64{n[0], n[1], n[2], -dot(n, p)}
 			for j, ij := range qi {
-				Q[i][j] += w * pl[ij[0]] * pl[ij[1]]
+				Q[i][j] += float64(w * pl[ij[0]] * pl[ij[1]])
 			}
 		}
 		for _, f := range F {
@@ -353,7 +351,7 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 			hasAlt, optimal := false, false
 			if !boundary && c.Optimal {
 				placement.OptimalComputed++
-				edgeLen := norm(sub(P[a], P[b]))
+				edgeLen := math.Sqrt(qemDot(sub(P[a], P[b]), sub(P[a], P[b])))
 				if pOpt, ok := optimalQuadricPoint(q, mid, edgeLen, c.OptimalTrustRel); ok {
 					if eOpt, okE := quadricScore(q, pOpt); okE && eOpt <= e && eOpt <= errLimit {
 						alt, altE, hasAlt = p, e, e <= errLimit
@@ -440,7 +438,7 @@ func Simplify(mesh Mesh, c SimplifyConfig) Mesh {
 				}
 			} else if v.optimal {
 				placement.OptimalUsed++
-				edgeLen := norm(sub(P[a], P[b]))
+				edgeLen := math.Sqrt(qemDot(sub(P[a], P[b]), sub(P[a], P[b])))
 				moveAbs := max(norm(sub(p, P[a])), norm(sub(p, P[b])))
 				placement.MaxMoveAbsolute = max(placement.MaxMoveAbsolute, moveAbs)
 				if edgeLen > 0 {

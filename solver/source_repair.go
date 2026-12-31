@@ -119,10 +119,10 @@ func RepairSourceSurface(input Scan) (SourceRepairResult, error) {
 }
 
 func RepairSourceTopologyWithOptions(input Scan, opts SourceRepairOptions) (SourceRepairResult, error) {
-	return repairSourceTopologyWithOptionsCached(input, opts, nil)
+	return repairSourceTopologyWithOptionsCached(input, opts, nil, false)
 }
 
-func repairSourceTopologyWithOptionsCached(input Scan, opts SourceRepairOptions, cache *treeCache) (SourceRepairResult, error) {
+func repairSourceTopologyWithOptionsCached(input Scan, opts SourceRepairOptions, cache *treeCache, bounded bool) (SourceRepairResult, error) {
 	start := time.Now()
 	if err := sourceValidateScan(input); err != nil {
 		return SourceRepairResult{}, err
@@ -179,22 +179,24 @@ func repairSourceTopologyWithOptionsCached(input Scan, opts SourceRepairOptions,
 		_ = ambiguousGroups
 	}
 
-	// 2) Exact T-junction edge splitting (existing CleanSourceSurface seam
-	// semantics) and safe remaining degenerate-face removal. Re-run marker
-	// detection when a first split exposes another exact seam.
-	tjMarkers, cutEdges, degRemoved := 0, 0, 0
+	// 2) Remove zero-length edge markers first, so they cannot disguise
+	// a two-face seam as a high-valence edge. Repeat when splitting a
+	// marker exposes a child. Only unfolding can propose nonzero markers.
+	areaFloor := sourceAreaFloor(welded.Position, welded.Index)
+	faces, degRemoved := sourceRemoveNullFaces(pos, faces, true)
+	tjMarkers := 0
 	for pass := 0; pass < 16; pass++ {
-		var tm, ce, dr int
-		faces, tm, ce, dr = sourceRepairTJunctions(pos, faces)
+		var tm, dr int
+		faces, tm, dr = sourceRepairTJunctions(pos, faces, areaFloor, bounded && before.Topology.Degenerate > 0)
 		tjMarkers += tm
-		cutEdges += ce
+
 		degRemoved += dr
 		if tm == 0 && dr == 0 {
 			break
 		}
 	}
 	if tjMarkers > 0 {
-		addOp("split_t_junction_edges", tjMarkers, fmt.Sprintf("exact collinear T-junction seam markers resolved; %d long edges split", cutEdges))
+		addOp("split_t_junction_edges", tjMarkers, "shared long edges split at existing seam vertices")
 	}
 	if degRemoved > 0 {
 		addOp("remove_degenerate_faces", degRemoved, "degenerate faces removed only when removal does not create new boundary edges")
@@ -202,6 +204,7 @@ func repairSourceTopologyWithOptionsCached(input Scan, opts SourceRepairOptions,
 
 	// 3) Deterministic winding propagation and unambiguous closed-shell
 	// orientation normalization.
+	sourceWorkingSetBoundary()
 	var consistencyFlips, invertedFlips, conflicts int
 	faces, consistencyFlips, invertedFlips, conflicts = sourceRepairOrientation(pos, faces)
 	if consistencyFlips > 0 {
@@ -251,7 +254,7 @@ func repairSourceTopologyWithOptionsCached(input Scan, opts SourceRepairOptions,
 	if ver.SignedVolume.Applicable && !ver.SignedVolume.Preserved {
 		// A verified standalone inward shell may be reoriented; its
 		// signed volume changes sign, not its geometric volume.
-		sameMagnitude := math.Abs(math.Abs(ver.SignedVolume.OutputVolume)-math.Abs(ver.SignedVolume.InputVolume)) <= 1e-9*max(1, math.Abs(ver.SignedVolume.InputVolume))
+		sameMagnitude := math.Abs(math.Abs(ver.SignedVolume.OutputVolume)-math.Abs(ver.SignedVolume.InputVolume)) <= 1e-9*math.Abs(ver.SignedVolume.InputVolume)
 		if invertedFlips == 0 || !sameMagnitude {
 			unsupported = append(unsupported, "source_volume_verification_failed")
 			residual = append(residual, SourceFinding{Code: "source_volume_verification_failed", Count: 1, Supported: false, Detail: "applicable material volume changed"})
@@ -327,7 +330,7 @@ func SourceNestedOrientationAmbiguous(d SourceDiagnosis) bool {
 		nested = true
 		a, b := p.A, p.B
 		va, vb := math.Abs(d.Shells[a].SignedVolume), math.Abs(d.Shells[b].SignedVolume)
-		if math.Abs(va-vb) <= 1e-12*max(1, va, vb) {
+		if math.Abs(va-vb) <= 1e-12*max(va, vb) {
 			return true
 		}
 		outer, inner := a, b
@@ -558,7 +561,7 @@ func sourceSubsetFormsClosedShell(pos []Vec, faces [][3]int, subset []int) bool 
 	counts := map[edgeKey]int{}
 	for _, fi := range subset {
 		f := faces[fi]
-		if sourceFaceDegenerate(pos, f) {
+		if sourceFaceDegenerate(pos, f, 0) && sourceCollinear(pos[f[0]], pos[f[1]], pos[f[2]]) {
 			return false
 		}
 		for j := 0; j < 3; j++ {
@@ -573,188 +576,99 @@ func sourceSubsetFormsClosedShell(pos []Vec, faces [][3]int, subset []int) bool 
 	return len(counts) > 0
 }
 
-// sourceRepairTJunctions resolves exact collinear T-junction seam markers by
-// splitting their shared long edges, then removes remaining degenerate faces
-// only when removal cannot create new boundary edges.
-func sourceRepairTJunctions(pos []Vec, faces [][3]int) (out [][3]int, tjMarkers, cutEdges, degRemoved int) {
-	nf := len(faces)
-	if nf == 0 {
-		return faces, 0, 0, 0
+// A near seam must be thin locally as well as small at model scale.
+// Up to twice the diagnostic area threshold, also consider
+// long edges whose relative altitude is within two float32 ulps. Such
+// proposals are only made on already defective references. They still
+// need an independent whole-prepass correspondence proof.
+func sourceRepairTJunctions(pos []Vec, faces [][3]int, floor float64, bounded bool) (out [][3]int, tjMarkers, degRemoved int) {
+	type request struct {
+		marker sourceTJunction
+		id     int
 	}
-	edgeInc := sourceBuildEdgeInc(faces)
-	degFlags := make([]bool, nf)
-	for fi, f := range faces {
-		degFlags[fi] = sourceFaceDegenerate(pos, f)
-	}
-	marker := make([]bool, nf)
-	cuts := map[edgeKey][]int{}
-	tjMarkers = 0
-	for fi, f := range faces {
-		if !degFlags[fi] {
+	var requests []request
+	flagged := make([]bool, len(faces))
+	for i, f := range faces {
+		n := sourceFaceCross(pos, f)
+		if !smallArea(n, 2*floor) {
 			continue
 		}
-		m, ok := sourceTJunctionCandidate(pos, f, fi, edgeInc, degFlags)
+		m, ok := sourceMarker(pos, f, bounded)
 		if !ok {
 			continue
 		}
-		marker[fi] = true
-		tjMarkers++
-		found := false
-		for _, v := range cuts[m.edgeKey] {
-			if v == m.w {
-				found = true
-				break
-			}
-		}
-		if !found {
-			cuts[m.edgeKey] = append(cuts[m.edgeKey], m.w)
-		}
-	}
-	cutEdges = len(cuts)
-	work := make([][3]int, 0, nf)
-	for fi, f := range faces {
-		if marker[fi] {
-			continue
-		}
-		work = append(work, f)
-	}
-	if len(cuts) > 0 {
-		for pass := 0; pass < 32; pass++ {
-			changed := false
-			next := make([][3]int, 0, len(work)+len(cuts))
-			for _, f := range work {
-				split := false
-				for j := 0; j < 3; j++ {
-					a, b, c := f[j], f[(j+1)%3], f[(j+2)%3]
-					ms := cuts[edge(a, b)]
-					if len(ms) == 0 {
-						continue
-					}
-					e := sub(pos[b], pos[a])
-					l2 := dot(e, e)
-					if l2 <= 0 {
-						continue
-					}
-					type cutPoint struct {
-						v int
-						t float64
-					}
-					var mids []cutPoint
-					for _, v := range ms {
-						if v == a || v == b || v == c {
-							continue
-						}
-						t := dot(sub(pos[v], pos[a]), e) / l2
-						if t > 0 && t < 1 {
-							mids = append(mids, cutPoint{v: v, t: t})
-						}
-					}
-					if len(mids) == 0 {
-						continue
-					}
-					sort.Slice(mids, func(i, j int) bool {
-						if mids[i].t != mids[j].t {
-							return mids[i].t < mids[j].t
-						}
-						return mids[i].v < mids[j].v
-					})
-					prev := a
-					for _, m := range mids {
-						if m.v == prev {
-							continue
-						}
-						next = append(next, [3]int{prev, m.v, c})
-						prev = m.v
-					}
-					if prev == a {
-						continue
-					}
-					next = append(next, [3]int{prev, b, c})
-					changed = true
-					split = true
-					break
-				}
-				if !split {
-					next = append(next, f)
-				}
-			}
-			work = next
-			if !changed {
-				break
-			}
-		}
-	}
-
-	// Safe remaining degenerate removal: do not create boundary edges.
-	edgeInc2 := sourceBuildEdgeInc(work)
-	preBoundary := 0
-	for _, inc := range edgeInc2 {
-		if len(inc) == 1 {
-			preBoundary++
-		}
-	}
-	remove := make([]bool, len(work))
-	candCount := 0
-	for fi, f := range work {
-		if sourceFaceDegenerate(pos, f) {
-			remove[fi] = true
-			candCount++
-		}
-	}
-	if candCount > 0 {
-		for iter := 0; iter <= candCount+2; iter++ {
-			post := map[edgeKey]int{}
-			for fi, f := range work {
-				if remove[fi] {
-					continue
-				}
-				for j := 0; j < 3; j++ {
-					post[edge(f[j], f[(j+1)%3])]++
-				}
-			}
-			postBoundary := 0
-			for _, n := range post {
-				if n == 1 {
-					postBoundary++
-				}
-			}
-			if postBoundary <= preBoundary {
-				break
-			}
-			fixed := false
-			// Deterministically retain the highest-index candidate that
-			// contributes to a newly created boundary edge.
-			for fi := len(work) - 1; fi >= 0; fi-- {
-				if !remove[fi] {
-					continue
-				}
-				for j := 0; j < 3; j++ {
-					k := edge(work[fi][j], work[fi][(j+1)%3])
-					if post[k] == 1 {
-						remove[fi] = false
-						fixed = true
-						break
-					}
-				}
-				if fixed {
-					break
-				}
-			}
-			if !fixed {
-				break
-			}
-		}
-		out = make([][3]int, 0, len(work))
-		for fi, f := range work {
-			if remove[fi] {
-				degRemoved++
+		if !smallArea(n, floor) {
+			e := sub(pos[m.u], pos[m.v])
+			if !bounded || norm(n) > 0x1p-22*dot(e, e) {
 				continue
 			}
-			out = append(out, f)
 		}
-		return out, tjMarkers, cutEdges, degRemoved
+		flagged[i] = true
+		requests = append(requests, request{m, i})
 	}
-	return work, tjMarkers, cutEdges, 0
+	work := faces
+	if len(requests) > 0 {
+		// One split per partner per pass. With exactly two incident faces
+		// the oriented replacement has the same four outer edges and two
+		// opposite uses of a previously absent diagonal. No hole can open.
+		inc := sourceBuildEdgeInc(faces)
+		type split struct{ side, w int }
+		cuts := make(map[int]split)
+		used := make(map[edgeKey]bool)
+		remove := make([]bool, len(faces))
+		for _, r := range requests {
+			m := r.marker
+			adj := inc[m.edgeKey]
+			if len(adj) != 2 {
+				continue
+			}
+			j := adj[0].face + adj[1].face - r.id
+			if flagged[j] {
+				continue
+			}
+			if _, busy := cuts[j]; busy {
+				continue
+			}
+			f := faces[j]
+			for k, u := range f {
+				v, d := f[(k+1)%3], f[(k+2)%3]
+				if edge(u, v) != m.edgeKey || m.w == d {
+					continue
+				}
+				diagonal := edge(m.w, d)
+				if used[diagonal] || len(inc[diagonal]) != 0 {
+					continue
+				}
+				if bounded && !sourceCollinear(pos[m.u], pos[m.v], pos[m.w]) {
+					if u != m.v || v != m.u || len(inc[edge(u, m.w)]) != 2 || len(inc[edge(v, m.w)]) != 2 {
+						continue
+					}
+				}
+				cuts[j] = split{k, m.w}
+				used[diagonal] = true
+				remove[r.id] = true
+				break
+			}
+		}
+		tjMarkers = len(cuts)
+		if tjMarkers > 0 {
+			work = make([][3]int, 0, len(faces))
+			for i, f := range faces {
+				if remove[i] {
+					continue
+				}
+				if s, ok := cuts[i]; ok {
+					k := s.side
+					a, b, c := f[k], f[(k+1)%3], f[(k+2)%3]
+					work = append(work, [3]int{a, s.w, c}, [3]int{s.w, b, c})
+				} else {
+					work = append(work, f)
+				}
+			}
+		}
+	}
+	out, degRemoved = sourceRemoveCollapsed(pos, work)
+	return out, tjMarkers, degRemoved
 }
 
 func sourceSignedVolumeFaces(pos []Vec, faces [][3]int, comp []int, parity []int, center Vec) float64 {
@@ -1063,7 +977,7 @@ func sourceCompStandaloneShell(pos []Vec, faces [][3]int, comp []int, edgeInc ma
 	for k := 0; k < 3; k++ {
 		extent = max(extent, hi[k]-lo[k])
 	}
-	eps := max(1e-12, extent*1e-9)
+	eps := extent * 1e-9
 	for _, r := range otherRoots {
 		var subset []int
 		for fi := 0; fi < nf; fi++ {
@@ -1097,6 +1011,7 @@ func sourceCompStandaloneShell(pos []Vec, faces [][3]int, comp []int, edgeInc ma
 
 func sourceVerify(input Scan, out Mesh, before, after SourceDiagnosis, detailSamples int, cache *treeCache) SourceVerification {
 	stageInc(scSourceVerify)
+	sourceWorkingSetBoundary()
 	v := SourceVerification{}
 	v.InputTopology = TopologyOf(input.Position, input.Index)
 	v.OutputTopology = TopologyOf(out.Position, out.Index)
@@ -1154,16 +1069,29 @@ func sourceVerify(input Scan, out Mesh, before, after SourceDiagnosis, detailSam
 		if vi != 0 {
 			sv.RelativeChangePercent = 100 * (vo - vi) / vi
 		}
-		tol := 1e-9 * max(1.0, math.Abs(vi))
+		tol := 1e-9 * math.Abs(vi)
 		sv.Preserved = math.Abs(vo-vi) <= tol
 	}
 	// Degenerate zero/near-zero-area seam markers do not change signed volume,
 	// so a closed input with only degenerate marker faces can still use the
 	// volume check; non-manifold/duplicate/boundary/winding defects cannot.
+	// A zero-area T marker can cause illegal contacts between the
+	// long edge and its subedges. Require an exact partition proof and
+	// a clear post-audit before treating these as a volume-neutral seam.
+	cleanBefore := before.TotalCrossings == 0
+	if !cleanBefore && before.ShellPairCrossings == 0 && after.TotalCrossings == 0 && v.InputTopology.Degenerate > 0 && v.CoordinatesUnchanged {
+		onlyContacts := true
+		for _, sh := range before.Shells {
+			if sh.ProperCrossings > 0 || sh.ConflictLimitReached {
+				onlyContacts = false
+			}
+		}
+		cleanBefore = onlyContacts && seamCoverage(input, out)
+	}
 	sv.Applicable = v.InputTopology.Boundary == 0 && v.InputTopology.NonManifold == 0 &&
 		v.InputTopology.DuplicateFaces == 0 && closedForVolume(v.OutputTopology) &&
 		v.InputFans == 0 && v.InputWinding == 0 && v.OutputFans == 0 && v.OutputWinding == 0 &&
-		before.TotalCrossings == 0 && after.TotalCrossings == 0
+		cleanBefore && after.TotalCrossings == 0
 	if !sv.Applicable {
 		sv.Reason = "requires closed, consistently wound, non-intersecting inputs and outputs"
 	}
@@ -1192,20 +1120,21 @@ func sourceVerify(input Scan, out Mesh, before, after SourceDiagnosis, detailSam
 		if 3*f[2]+2 < len(input.Position) {
 			pc = Vec{input.Position[3*f[2]], input.Position[3*f[2]+1], input.Position[3*f[2]+2]}
 		}
-		if norm(cross(sub(pb, pa), sub(pc, pa))) < sourceDegenerateCrossEpsilon {
+		if cross(sub(pb, pa), sub(pc, pa)) == (Vec{}) && sourceCollinear(pa, pb, pc) {
 			continue
 		}
 		ref.Index = append(ref.Index, f[:]...)
 	}
 	if len(ref.Index) > 0 && out.Triangles > 0 {
-		detail := validateDetailWithCache(ref, out, detailSamples, cache)
+
 		extent := 0.0
 		if iok {
 			for k := 0; k < 3; k++ {
 				extent = max(extent, ihi[k]-ilo[k])
 			}
 		}
-		zeroTol := 1e-8 * max(1.0, extent)
+		detail := validateDetailGrid(ref, out, detailSamples, cache, mul(add(ilo, ihi), .5), extent/10)
+		zeroTol := 1e-12 * extent
 		clamp := func(s DistStats) DistStats {
 			if math.Abs(s.P95) <= zeroTol {
 				s.P95 = 0
@@ -1244,4 +1173,98 @@ func sourceVerify(input Scan, out Mesh, before, after SourceDiagnosis, detailSam
 		}
 	}
 	return v
+}
+
+// Start with all collapsed faces absent. Restore one incident face for
+// each newly exposed edge, including edges exposed by a restoration.
+// Counts only increase. Each edge is revisited at most once and each face
+// restored at most once. Original face order breaks ties deterministically.
+func sourceRemoveCollapsed(pos []Vec, work [][3]int) ([][3]int, int) {
+	return sourceRemoveNullFaces(pos, work, false)
+}
+
+func sourceRemoveNullFaces(pos []Vec, work [][3]int, repeatedOnly bool) ([][3]int, int) {
+	remove := make([]bool, len(work))
+	n := 0
+	for i, f := range work {
+		if repeatedOnly && f[0] != f[1] && f[1] != f[2] && f[2] != f[0] {
+			continue
+		}
+		if sourceFaceDegenerate(pos, f, 0) && sourceCollinear(pos[f[0]], pos[f[1]], pos[f[2]]) {
+			remove[i] = true
+			n++
+		}
+	}
+	if n == 0 {
+		return work, 0
+	}
+	type record struct{ full, live, last, prev int }
+	counts := make(map[edgeKey]record, 3*n)
+	var keys []edgeKey
+	for i, f := range work {
+		if !remove[i] {
+			continue
+		}
+		for j, a := range f {
+			k := edge(a, f[(j+1)%3])
+			r := counts[k]
+			if r.full == 0 {
+				keys = append(keys, k)
+			}
+			r.full++
+			if r.last != i {
+				r.prev, r.last = r.last, i
+			}
+			counts[k] = r
+		}
+	}
+	for i, f := range work {
+		if remove[i] {
+			continue
+		}
+		for j, a := range f {
+			k := edge(a, f[(j+1)%3])
+			if r, ok := counts[k]; ok {
+				r.full++
+				r.live++
+				counts[k] = r
+			}
+		}
+	}
+	for len(keys) > 0 {
+		k := keys[0]
+		keys = keys[1:]
+		r := counts[k]
+		if r.live != 1 || r.full == 1 {
+			continue
+		}
+		i := r.last
+		if !remove[i] {
+			// If the previous restoration contributed the only live use,
+			// the previous distinct candidate must still be available.
+			i = r.prev
+			if !remove[i] {
+				return work, 0
+			}
+		}
+		n--
+		remove[i] = false
+		f := work[i]
+		for j, a := range f {
+			other := edge(a, f[(j+1)%3])
+			q := counts[other]
+			q.live++
+			counts[other] = q
+			if q.live == 1 {
+				keys = append(keys, other)
+			}
+		}
+	}
+	out := make([][3]int, 0, len(work)-n)
+	for i, f := range work {
+		if !remove[i] {
+			out = append(out, f)
+		}
+	}
+	return out, n
 }

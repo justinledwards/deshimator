@@ -15,6 +15,7 @@ type Topology struct{ Vertices, Triangles, Edges, Boundary, NonManifold, Degener
 
 func TopologyOf(p []float64, idx []int) Topology {
 	stageInc(scTopology)
+	areaFloor := sourceAreaFloor(p, idx)
 	v := Topology{Triangles: len(idx) / 3}
 	n := len(p) / 3
 	par := make([]int, n)
@@ -35,7 +36,7 @@ func TopologyOf(p []float64, idx []int) Topology {
 	for i := 0; i < len(idx); i += 3 {
 		f := [3]int{idx[i], idx[i+1], idx[i+2]}
 		a, b, c := point(f[0]), point(f[1]), point(f[2])
-		if norm(cross(sub(b, a), sub(c, a))) < 1e-7 {
+		if smallArea(cross(sub(b, a), sub(c, a)), areaFloor) {
 			v.Degenerate++
 		}
 		k := f
@@ -223,6 +224,7 @@ type BuildOptions struct {
 	// can be made without recursively re-entering selection/comparison.
 	sourceCircularMask          map[string]bool
 	sourceSkipFeatureComparison bool
+	sourceFallback              bool // automatic repair-first dispatch, never a user-supplied validation override
 }
 type BuildReport struct {
 	SourceFeatureComparison                                             *SourceFeatureComparison `json:",omitempty"`

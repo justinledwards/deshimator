@@ -126,10 +126,18 @@ func CompareVolume(s Scan, m Mesh, in, out Topology, sourceFans, sourceWinding, 
 func IntrinsicExtent(s Scan) float64 {
 	var center Vec
 	total := 0.
-	for _, t := range triangleList(s.Position, s.Index) {
-		area := norm(cross(sub(t.b, t.a), sub(t.c, t.a))) * .5
+	// Accumulate about a referenced vertex to avoid losing the centroid
+	// on translated models. No triangle/BVH allocation for this scale query.
+	if len(s.Index) == 0 {
+		return 0
+	}
+	point := func(i int) Vec { return Vec(s.Position[3*i : 3*i+3]) }
+	origin := point(s.Index[0])
+	for i := 0; i < len(s.Index); i += 3 {
+		a, b, c := point(s.Index[i]), point(s.Index[i+1]), point(s.Index[i+2])
+		area := norm(cross(sub(b, a), sub(c, a))) * .5
 		if area > 0 {
-			center = add(center, mul(t.center, area))
+			center = add(center, mul(add(add(sub(a, origin), sub(b, origin)), sub(c, origin)), area/3))
 			total += area
 		}
 	}
@@ -140,7 +148,7 @@ func IntrinsicExtent(s Scan) float64 {
 	r := 0.
 	for _, j := range s.Index {
 		p := Vec(s.Position[j*3 : j*3+3])
-		r = max(r, norm(sub(p, center)))
+		r = max(r, norm(sub(sub(p, origin), center)))
 	}
 	return 2 * r
 }

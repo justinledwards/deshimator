@@ -12,7 +12,12 @@ if [ -f "$root/lib/wasm/wasm_exec.js" ]; then
 else
  cp "$root/misc/wasm/wasm_exec.js" "$out/"
 fi
-cp "$root/LICENSE" "$out/GO-LICENSE.txt"
+license="$root/LICENSE"
+# Homebrew puts the toolchain under libexec with LICENSE one level up.
+if [ ! -f "$license" ] && [ -f "$root/../LICENSE" ]; then
+ license="$root/../LICENSE"
+fi
+cp "$license" "$out/GO-LICENSE.txt"
 sed 's/<body>/<body data-wasm="true">/' "$out/index.html" > "$out/index.html.tmp"
 mv "$out/index.html.tmp" "$out/index.html"
 touch "$out/.nojekyll"

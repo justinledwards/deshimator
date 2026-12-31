@@ -290,9 +290,19 @@ func seamCheck(a, b tri, near float64) string {
 }
 
 func seamPairs(t *tree, limit int, near float64) []FoldPair {
+	return seamPairsExcept(t, limit, near, nil)
+}
+
+// Truly collapsed facets have no supporting plane. During source
+// diagnosis they are already counted separately. Never omit nonzero
+// slivers or exclude a pair merely because it shares a vertex.
+func seamPairsExcept(t *tree, limit int, near float64, collapsed []bool) []FoldPair {
 	stageInc(scSeamPairs)
 	var out []FoldPair
 	for i, a := range t.t {
+		if collapsed != nil && collapsed[i] {
+			continue
+		}
 		var walk func(n *node)
 		walk = func(n *node) {
 			if n == nil || sourceBoxDistanceSq(a.box, n.box) > near*near || len(out) >= limit {
@@ -304,7 +314,7 @@ func seamPairs(t *tree, limit int, near float64) []FoldPair {
 				return
 			}
 			for _, j := range n.triangles {
-				if j > i {
+				if j > i && (collapsed == nil || !collapsed[j]) {
 					stageInc(scSeamPairsTriTests)
 					if kind := seamCheck(a, t.t[j], near); kind != "" {
 						out = append(out, FoldPair{i, j, kind})

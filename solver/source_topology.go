@@ -27,7 +27,6 @@ const (
 )
 
 const sourceFindingSampleLimit = 16
-const sourceDegenerateCrossEpsilon = 1e-7
 
 // sourceFindingOrder fixes the JSON and report ordering independently of map
 // iteration order.
@@ -54,7 +53,7 @@ var sourceFindingDetails = map[string]string{
 	SourceCodeDuplicateVertexPositions: "exact duplicate vertex positions welded; no epsilon weld",
 	SourceCodeDuplicateFace:            "duplicate triangle with the same three vertices and orientation",
 	SourceCodeReversedDuplicateFace:    "duplicate triangle with opposite orientation",
-	SourceCodeDegenerateFace:           "zero/near-zero-area triangle (cross norm below 1e-7)",
+	SourceCodeDegenerateFace:           "zero/near-zero-area triangle relative to the referenced surface",
 	SourceCodeExactTJunction:           "collinear seam triangle marking an exact T-junction edge split",
 	SourceCodeNonManifoldEdge:          "undirected edge with more than two incident face edges",
 	SourceCodePinchedFan:               "vertex with multiple disconnected incident face fans",
@@ -64,7 +63,7 @@ var sourceFindingDetails = map[string]string{
 	SourceCodeShellIntersecting:        "separate shells intersect (proper triangle crossings); ambiguous topology",
 	SourceCodeShellTouching:            "separate shells touch with zero surface separation; ambiguous topology",
 	SourceCodeNestedCavity:             "shell nested inside another shell (cavity relation preserved)",
-	SourceCodeSelfIntersection:         "proper self-intersection crossings within a face island/shell",
+	SourceCodeSelfIntersection:         "proper crossings or illegal contacts within a face island/shell",
 	SourceCodeInvertedShell:            "closed shell has negative signed volume and is not a nested cavity",
 	SourceCodeTinyComponentPreserved:   "small genuine closed component preserved; never dropped",
 }
@@ -106,19 +105,22 @@ type SourceConnectivity struct {
 }
 
 type SourceShell struct {
-	Index           int      `json:"index"`
-	Triangles       int      `json:"triangles"`
-	Vertices        int      `json:"vertices"`
-	Bounds          Box      `json:"bounds"`
-	SurfaceArea     float64  `json:"surfaceArea"`
-	SignedVolume    float64  `json:"signedVolume"`
-	Topology        Topology `json:"topology"`
-	PinchedVertices int      `json:"pinchedVertices"`
-	WindingErrors   int      `json:"windingErrors"`
-	SelfCrossings   int      `json:"selfCrossings"`
-	BoundaryLoops   int      `json:"boundaryLoops"`
-	Classification  string   `json:"classification"`
-	ClosedManifold  bool     `json:"closedManifold"`
+	ProperCrossings      int      `json:"properCrossings"`
+	IllegalContacts      int      `json:"illegalContacts"`
+	ConflictLimitReached bool     `json:"conflictLimitReached,omitempty"`
+	Index                int      `json:"index"`
+	Triangles            int      `json:"triangles"`
+	Vertices             int      `json:"vertices"`
+	Bounds               Box      `json:"bounds"`
+	SurfaceArea          float64  `json:"surfaceArea"`
+	SignedVolume         float64  `json:"signedVolume"`
+	Topology             Topology `json:"topology"`
+	PinchedVertices      int      `json:"pinchedVertices"`
+	WindingErrors        int      `json:"windingErrors"`
+	SelfCrossings        int      `json:"selfCrossings"`
+	BoundaryLoops        int      `json:"boundaryLoops"`
+	Classification       string   `json:"classification"`
+	ClosedManifold       bool     `json:"closedManifold"`
 }
 
 type SourceShellPair struct {
@@ -213,8 +215,25 @@ func sourceFaceCross(pos []Vec, f [3]int) Vec {
 	return cross(sub(pos[f[1]], pos[f[0]]), sub(pos[f[2]], pos[f[0]]))
 }
 
-func sourceFaceDegenerate(pos []Vec, f [3]int) bool {
-	return norm(sourceFaceCross(pos, f)) < sourceDegenerateCrossEpsilon
+// sourceAreaFloor is the legacy cross-product threshold for a mesh
+// normalized to size 100, expressed in the input's squared units.
+// Match the independent STL audit and Normalize's longest referenced span.
+// This is a quality flag, never sufficient evidence to delete a facet.
+func sourceAreaFloor(p []float64, idx []int) float64 {
+	lo, hi, ok := referencedBounds(p, idx)
+	if !ok {
+		return 0
+	}
+	d := max(hi[0]-lo[0], hi[1]-lo[1], hi[2]-lo[2])
+	return 1e-11 * d * d
+}
+
+func smallArea(n Vec, floor float64) bool {
+	return n == (Vec{}) || norm(n) < floor
+}
+
+func sourceFaceDegenerate(pos []Vec, f [3]int, floor float64) bool {
+	return smallArea(sourceFaceCross(pos, f), floor)
 }
 
 func sourceFaceCentroid(pos []Vec, f [3]int) Vec {
@@ -354,6 +373,7 @@ func DiagnoseSourceTopology(input Scan) (SourceDiagnosis, error) {
 
 func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosis {
 	stageInc(scSourceDiagnose)
+	sourceWorkingSetBoundary()
 	pos := make([]Vec, len(s.Position)/3)
 	for i := range pos {
 		pos[i] = Vec{s.Position[3*i], s.Position[3*i+1], s.Position[3*i+2]}
@@ -439,9 +459,10 @@ func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosi
 	}
 
 	// Degenerate faces and exact T-junction seam markers.
+	areaFloor := sourceAreaFloor(s.Position, s.Index)
 	degFlags := make([]bool, nf)
 	for fi, f := range faces {
-		if !sourceFaceDegenerate(pos, f) {
+		if !sourceFaceDegenerate(pos, f, areaFloor) {
 			continue
 		}
 		degFlags[fi] = true
@@ -504,6 +525,7 @@ func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosi
 	d.Connectivity = conn
 
 	// Shell analysis in deterministic first-triangle order.
+	sourceWorkingSetBoundary()
 	comps := splitConnectedScansCanonical(s)
 	d.Shells = make([]SourceShell, 0, len(comps))
 	type shellLocal struct {
@@ -529,12 +551,24 @@ func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosi
 		}
 		ctree := makeTree(c.Position, c.Index)
 		shellTrees[i] = ctree
-		var crossingLocs []Vec
-		self := ctree.crossingAudit(func(a, b Vec) {
-			if len(crossingLocs) < sourceFindingSampleLimit*4 {
-				crossingLocs = append(crossingLocs, mul(add(a, b), .5))
+		// Classify proper intersections and illegal contact on the original
+		// coordinates, with exact predicate fallback. Bound the diagnostic
+		// list even for densely overlapping or repeated surfaces.
+		var collapsed []bool
+		if t.Degenerate > 0 {
+			collapsed = make([]bool, len(ctree.t))
+			for fi, f := range ctree.t {
+				collapsed[fi] = seamCross(f) == (Vec{}) && sourceCollinear(f.a, f.b, f.c)
 			}
-		})
+		}
+		conflicts := seamPairsExcept(ctree, seamPairLimit+1, 0, collapsed)
+		self := len(conflicts)
+		proper := 0
+		for _, hit := range conflicts {
+			if hit.Kind == "crossing" {
+				proper++
+			}
+		}
 		loops := 0
 		class := "defective"
 		closed := false
@@ -563,31 +597,23 @@ func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosi
 			Topology:        t,
 			PinchedVertices: cf,
 			WindingErrors:   cw,
-			SelfCrossings:   self,
-			BoundaryLoops:   loops,
-			Classification:  class,
-			ClosedManifold:  closed,
+			SelfCrossings:   self, ProperCrossings: proper, IllegalContacts: self - proper, ConflictLimitReached: self > seamPairLimit,
+			BoundaryLoops:  loops,
+			Classification: class,
+			ClosedManifold: closed,
 		})
 		locals[i] = shellLocal{scan: c, bounds: box}
 		d.SelfCrossings += self
 		if self > 0 {
-			locs := crossingLocs
-			samples := make([]SourceFindingSample, 0, len(locs))
-			for k, loc := range locs {
-				if k >= sourceFindingSampleLimit*4 {
-					break
-				}
+			var samples []SourceFindingSample
+			for _, hit := range conflicts[:min(len(conflicts), sourceFindingSampleLimit)] {
+				a, b := ctree.t[hit.A], ctree.t[hit.B]
 				samples = append(samples, SourceFindingSample{
-					ID:       fmt.Sprintf("self-intersection:%d:%d", i, k),
-					Location: loc,
-					Shell:    i,
+					ID:       fmt.Sprintf("self-intersection:%d:%d:%d", i, hit.A, hit.B),
+					Location: mul(add(a.center, b.center), .5), Shell: i, Relation: hit.Kind, Face: hit.A, FaceB: hit.B,
 				})
 			}
-			if len(samples) > 0 {
-				fb.addSamples(SourceCodeSelfIntersection, self, samples)
-			} else {
-				fb.addSamples(SourceCodeSelfIntersection, self, []SourceFindingSample{{ID: fmt.Sprintf("self-intersection:%d", i), Location: mul(add(box.Lo, box.Hi), .5), Shell: i}})
-			}
+			fb.addSamples(SourceCodeSelfIntersection, self, samples)
 		}
 		if class == "open_sheet" {
 			edges := sourceBoundaryEdgeSamples(c, i, "open-sheet-boundary")
@@ -611,7 +637,7 @@ func diagnoseCanonicalSource(s Scan, merged []sourceMergedVertex) SourceDiagnosi
 			extent = max(extent, sh.Bounds.Hi[k]-sh.Bounds.Lo[k])
 		}
 	}
-	eps := max(1e-12, extent*1e-9)
+	eps := extent * 1e-9
 
 	// Shell pair relations.
 	d.ShellPairs = make([]SourceShellPair, 0)
@@ -739,59 +765,63 @@ type sourceEdgeInc struct {
 	a, b int // directed edge endpoints
 }
 
-// sourceTJunctionCandidate identifies a degenerate triangle whose third
-// vertex lies exactly (within float32 coordinate rounding) on its longest edge
-// and whose longest edge is shared with a non-degenerate face. This is the
-// existing CleanSourceSurface seam encoding, made scale-aware without widening
-// to arbitrary epsilon welding.
-func sourceTJunctionCandidate(pos []Vec, f [3]int, fi int, edgeInc map[edgeKey][]sourceEdgeInc, degFlags []bool) (sourceTJunction, bool) {
+// Exact collinearity is needed before discarding a triangle. The
+// float64 cross alone can lose a small offset on widely spaced floats.
+func sourceCollinear(a, b, c Vec) bool {
+	if a == b || b == c || c == a {
+		return true
+	}
+	for i := range 3 {
+		if seamOrient(a, b, c, i, (i+1)%3) != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// A marker proposes one diagonal swap. An approximate marker must
+// project well inside the edge with altitude below one percent of
+// its shorter side. Only unfolding may consider such a proposal.
+func sourceMarker(pos []Vec, f [3]int, bounded bool) (sourceTJunction, bool) {
 	if f[0] == f[1] || f[1] == f[2] || f[2] == f[0] {
 		return sourceTJunction{}, false
 	}
-	bestL2 := -1.0
-	bestU, bestV, bestW := 0, 0, 0
-	bestKey := edgeKey{}
-	for j := 0; j < 3; j++ {
-		u, v, w := f[j], f[(j+1)%3], f[(j+2)%3]
+	m := sourceTJunction{}
+	best := 0.
+	for j, u := range f {
+		v, w := f[(j+1)%3], f[(j+2)%3]
 		e := sub(pos[v], pos[u])
-		l2 := dot(e, e)
-		if l2 > bestL2 {
-			bestL2 = l2
-			bestU, bestV, bestW = u, v, w
-			bestKey = edge(u, v)
+		if l := dot(e, e); l > best {
+			m = sourceTJunction{u, v, w, edge(u, v)}
+			best = l
 		}
 	}
-	if bestL2 <= 0 {
+	if best == 0 {
 		return sourceTJunction{}, false
 	}
-	e := sub(pos[bestV], pos[bestU])
-	t := dot(sub(pos[bestW], pos[bestU]), e) / bestL2
-	if !(t > 1e-9 && t < 1-1e-9) {
+	u, v, w := pos[m.u], pos[m.v], pos[m.w]
+	if !bounded && !sourceCollinear(u, v, w) {
 		return sourceTJunction{}, false
 	}
-	proj := add(pos[bestU], mul(e, t))
-	perp := norm(sub(pos[bestW], proj))
-	maxCoord := 0.0
-	for _, id := range [3]int{bestU, bestV, bestW} {
-		for k := 0; k < 3; k++ {
-			maxCoord = max(maxCoord, math.Abs(pos[id][k]))
-		}
-	}
-	tol := 4*maxCoord*1.1920928955078125e-7 + 1e-12
-	if perp > tol {
+	e, x := sub(v, u), sub(w, u)
+	t := dot(x, e) / best
+	if !(t > 0 && t < 1) || norm(sub(x, mul(e, t))) > .01*min(norm(x), norm(sub(w, v))) {
 		return sourceTJunction{}, false
 	}
-	sharedNonDegenerate := false
-	for _, inc := range edgeInc[bestKey] {
-		if inc.face != fi && !degFlags[inc.face] {
-			sharedNonDegenerate = true
-			break
-		}
-	}
-	if !sharedNonDegenerate {
+	return m, true
+}
+
+func sourceTJunctionCandidate(pos []Vec, f [3]int, fi int, edgeInc map[edgeKey][]sourceEdgeInc, degFlags []bool) (sourceTJunction, bool) {
+	m, ok := sourceMarker(pos, f, false)
+	if !ok {
 		return sourceTJunction{}, false
 	}
-	return sourceTJunction{u: bestU, v: bestV, w: bestW, edgeKey: bestKey}, true
+	inc := edgeInc[m.edgeKey]
+	if len(inc) != 2 {
+		return sourceTJunction{}, false
+	}
+	other := inc[0].face + inc[1].face - fi
+	return m, other != fi && !degFlags[other]
 }
 
 func sourceBoundaryLoopCount(s Scan) int {
@@ -1186,14 +1216,14 @@ func sourceSegSegDistanceSq(p1, q1, p2, q2 Vec) float64 {
 	e := dot(d2, d2)
 	f := dot(d2, r)
 	s, t := 0.0, 0.0
-	if a <= 1e-18 && e <= 1e-18 {
+	if a == 0 && e == 0 {
 		return dot(r, r)
 	}
-	if a <= 1e-18 {
+	if a == 0 {
 		t = sourceClamp01(f / e)
 	} else {
 		c := dot(d1, r)
-		if e <= 1e-18 {
+		if e == 0 {
 			s = sourceClamp01(-c / a)
 		} else {
 			b := dot(d1, d2)
@@ -1293,4 +1323,23 @@ func sourceMinSurfaceSeparationTrees(ta, tb *tree, stopAt float64) float64 {
 		return -1
 	}
 	return math.Sqrt(best)
+}
+
+// ClosedSourceNeedsRepair is a routing hint, never an acceptance test.
+// It inspects exact welded topology only and leaves intentional sheets
+// and multi-part assembly choices to their respective paths.
+func ClosedSourceNeedsRepair(input Scan) bool {
+	if len(input.Index) > 3_000_000 || len(input.Position) > 9_000_000 || sourceValidateScan(input) != nil {
+		return false
+	}
+	s, _ := canonicalizeSourceScan(input)
+	t := TopologyOf(s.Position, s.Index)
+	if t.Components != 1 || t.Boundary != 0 {
+		return false
+	}
+	if t.NonManifold != 0 || t.DuplicateFaces != 0 || t.Degenerate != 0 {
+		return true
+	}
+	fans, winding := ManifoldFans(s.Index, len(s.Position)/3)
+	return fans != 0 || winding != 0
 }

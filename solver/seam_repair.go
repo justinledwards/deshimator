@@ -31,7 +31,7 @@ type FoldAudit struct {
 	Prepass                                              Topology
 	IntrinsicExtent, Limit, NearThreshold                float64
 	Initial, Remaining                                   []FoldPair
-	Attempts, Steps, ChangedFaces                        int
+	Attempts, Steps, StripSteps, ChangedFaces            int
 	Edits                                                []FoldEdit
 	MaxMove, MaxEdgeFraction, PrepassVolume, TrialVolume float64
 	ElapsedMS                                            float64
@@ -55,7 +55,7 @@ func repairSourceFoldsWithCache(input Scan, detail int, cache *treeCache) (Sourc
 		detail = 4096
 	}
 	detail = min(20000, max(32, detail))
-	r, err := repairSourceTopologyWithOptionsCached(input, SourceRepairOptions{NoReduce: true, DetailSamples: detail}, nil)
+	r, err := repairSourceTopologyWithOptionsCached(input, SourceRepairOptions{NoReduce: true, DetailSamples: detail}, nil, true)
 	if err != nil {
 		return r, err
 	}
@@ -91,7 +91,14 @@ func tryUnfold(input Scan, r *SourceRepairResult, detail int) string {
 	if err := validateUnfoldShellNesting(d); err != nil {
 		return err.Error()
 	}
+	geometryChanged := false
 	for _, code := range p.UnsupportedReasons {
+		if code == "source_geometry_verification_failed" && p.Verification.BoundsExact && p.Verification.CoordinatesUnchanged && p.Verification.Errors.Applicable {
+			geometryChanged = true
+			// A thin marker can change the surface. Defer this particular
+			// failure to the continuous proof and sampled error checks below.
+			continue
+		}
 		if code != SourceCodeSelfIntersection {
 			return "unresolved topology: " + code
 		}
@@ -110,12 +117,27 @@ func tryUnfold(input Scan, r *SourceRepairResult, detail int) string {
 	if !p.Verification.BoundsExact {
 		return "topology prepass changed bounds"
 	}
+	sourceWorkingSetBoundary()
 	a.PrepassExact = seamCoverage(input, base)
+	if a.PrepassExact && geometryChanged {
+		return "exact prepass disagrees with independent surface samples"
+	}
 	if !a.PrepassExact {
 		old := p.Before.Topology
 		old.Degenerate = 0
 		if old != d.Topology || p.Before.FanErrors != 0 || p.Before.WindingErrors != 0 || !p.Verification.SignedVolume.Preserved {
 			return "cannot establish topology and volume invariants for a bounded prepass"
+		}
+		if len(p.Before.Shells) != len(d.Shells) {
+			return "bounded prepass changed shell count"
+		}
+		for i, sh := range d.Shells {
+			prev := p.Before.Shells[i]
+			topo := prev.Topology
+			topo.Degenerate = 0
+			if topo != sh.Topology || prev.Bounds != sh.Bounds || math.Abs(sh.SignedVolume-prev.SignedVolume) > 1e-9*math.Abs(prev.SignedVolume) {
+				return "bounded prepass changed shell topology, bounds or volume"
+			}
 		}
 		a.PrepassSwaps, a.PrepassBound = seamSwapCoverage(input, base)
 		if a.PrepassSwaps == 0 || a.PrepassBound > a.IntrinsicExtent*1e-6 {
@@ -126,6 +148,9 @@ func tryUnfold(input Scan, r *SourceRepairResult, detail int) string {
 				p.AppliedOperations[i].Detail = "thin T markers with a measured two-way diagonal-swap bound"
 			}
 		}
+	}
+	if !p.Verification.Errors.Applicable || max(p.Verification.Errors.ForwardMax, p.Verification.Errors.ReverseMax, p.Verification.Errors.HighCurvatureMax, p.Verification.Errors.WorstLocalMax) > a.Limit {
+		return "prepass exceeds sampled distance bound"
 	}
 	a.PrepassCoverage = true
 	a.SurfaceBound = a.PrepassBound
@@ -143,6 +168,11 @@ func tryUnfold(input Scan, r *SourceRepairResult, detail int) string {
 	if len(a.Initial) == 0 {
 		if d.TotalCrossings != 0 {
 			return "conflicting intersection diagnoses"
+		}
+		if !a.PrepassExact {
+			p.Status = "repaired"
+			p.UnsupportedReasons = []string{}
+			p.Residual = d.Findings
 		}
 		return ""
 	}
@@ -178,7 +208,11 @@ func tryUnfold(input Scan, r *SourceRepairResult, detail int) string {
 	pairs := append([]FoldPair(nil), a.Initial...)
 	for pass := 0; pass < 8 && len(pairs) > 0; pass++ {
 		var n int
-		pairs, n = m.movePass(pairs)
+		pairs, n = m.movePass(pairs, m.best)
+		if n == 0 && m.attempts < seamTrials {
+			pairs, n = m.movePass(pairs, m.stripMove)
+			a.StripSteps += n
+		}
 		a.Steps += n
 		if n == 0 {
 			break

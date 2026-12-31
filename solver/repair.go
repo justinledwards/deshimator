@@ -18,7 +18,7 @@ func CleanMeasurement(s Scan) Scan {
 	for i := 0; i < len(s.Index); i += 3 {
 		a, b, c := s.Index[i], s.Index[i+1], s.Index[i+2]
 		p, v, w := Vec(s.Position[3*a:3*a+3]), Vec(s.Position[3*b:3*b+3]), Vec(s.Position[3*c:3*c+3])
-		if norm(cross(sub(v, p), sub(w, p))) < 1e-7 {
+		if cross(sub(v, p), sub(w, p)) == (Vec{}) && sourceCollinear(p, v, w) {
 			continue
 		}
 		k := [3]int{a, b, c}
@@ -45,6 +45,7 @@ func BoundedRepair(m Mesh, c RepairConfig) Mesh {
 	if orig.Boundary == 0 && orig.NonManifold == 0 && orig.Degenerate == 0 && orig.DuplicateFaces == 0 && (orig.Components <= 1 || c.TinyComponent <= 0) {
 		return m
 	}
+	areaFloor := sourceAreaFloor(m.Position, m.Index)
 	s := CleanMeasurement(Scan{Position: m.Position, Index: m.Index})
 	P := make([]Vec, len(s.Position)/3)
 	for i := range P {
@@ -250,7 +251,7 @@ func BoundedRepair(m Mesh, c RepairConfig) Mesh {
 		valid := true
 		for j, i := range path {
 			v := path[(j+1)%len(path)]
-			if norm(cross(sub(P[i], center), sub(P[v], center))) < 1e-7 {
+			if smallArea(cross(sub(P[i], center), sub(P[v], center)), areaFloor) {
 				valid = false
 				break
 			}

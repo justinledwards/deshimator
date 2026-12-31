@@ -20,7 +20,7 @@ func roundTripSourceMesh(m Mesh, t CoordinateTransform) (Mesh, Mesh) {
 			v := m.Index[i+j]
 			var q Vec
 			for k := range q {
-				q[k] = float64(float32(m.Position[3*v+k]*t.Scale + t.Center[k]))
+				q[k] = float64(float32(float64(m.Position[3*v+k]*t.Scale) + t.Center[k]))
 			}
 			id, ok := lookup[q]
 			if !ok {
@@ -100,6 +100,7 @@ func prepareSourceDetailCached(input Scan, o BuildOptions, cache *treeCache) (so
 			return prep, fmt.Errorf("source-mixed-trim is an independent fixed-trim mode and cannot be combined with: %s", strings.Join(conflicts, ", "))
 		}
 	}
+	sourceWorkingSetBoundary()
 	s, tr, e := Normalize(input)
 	if e != nil {
 		return prep, e
@@ -160,6 +161,15 @@ func sourcePreview(s Scan, tr CoordinateTransform, original Topology) *Mesh {
 	return &Mesh{Position: p, Index: s.Index, Vertices: len(p) / 3, Triangles: len(s.Index) / 3}
 }
 
+// BuildSourceFallback uses the public build options and validation
+// gates. Only the automatic route may retry a failed reduction of a
+// verified repair or retain that repair with an unmet budget.
+func BuildSourceFallback(input Scan, o BuildOptions) (BuildResult, error) {
+	o.SourceDetail = true
+	o.sourceFallback = true
+	return Build(input, o)
+}
+
 // BuildSourceDetail is intentionally separate from the DSHM2 curve-only
 // reconstruction. It simplifies the input surface, not a sampled field.
 func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
@@ -174,6 +184,16 @@ func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	// verified repair-first path. Intentional open surfaces, clean inputs,
 	// opt-out callers, and ordinary spline packs use the direct path once.
 	suspect := prep.original.NonManifold > 0 || prep.original.Degenerate > 0 || prep.original.DuplicateFaces > 0 || prep.sourceCrossings > 0 || prep.refFans > 0 || prep.refWinding > 0
+	// The fast normalized crossing scan excludes shared vertices and
+	// coplanar contacts. Audit apparently clean closed inputs in the
+	// original coordinates before deciding to bypass repair.
+	if !suspect && prep.original.Boundary == 0 {
+		hits := seamPairs(makeTree(input.Position, input.Index), seamPairLimit+1, 0)
+		if len(hits) != 0 {
+			prep.sourceCrossings = len(hits)
+			suspect = true
+		}
+	}
 	if o.SkipSourceUnfold || prep.original.Boundary != 0 || !suspect {
 		return buildSourceDetailPrepared(prep.o, prep, prepCache)
 	}
@@ -217,49 +237,86 @@ func BuildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
 	if !fixed.Report.Folds.Verified {
 		return refuse(fixed.Report.Folds.Rejection, &fixed.Report)
 	}
-	// Read the repaired mesh as a new measured reference. Preserve the user's
-	// original tolerance and all independent gates; never claim raw validity.
-	candidate, e := buildSourceDetail(Scan{Position: fixed.Mesh.Position, Index: fixed.Mesh.Index}, o)
-	if e != nil {
-		return refuse(e.Error(), &fixed.Report)
+	// Reuse the same verified reference across attempts. The candidate
+	// must pass the repaired AND original checks, including after a retry.
+	ref := Scan{Position: fixed.Mesh.Position, Index: fixed.Mesh.Index}
+	prepared, err := prepareSourceDetail(ref, o)
+	if err != nil {
+		return refuse(err.Error(), &fixed.Report)
 	}
-	if !candidate.Report.GeometryPassed {
-		return refuse("Reduction of the verified repair did not meet its geometry gates.", &fixed.Report)
+	configs := []BuildOptions{prepared.o}
+	if o.sourceFallback && prepared.o.Target < fixed.Mesh.Triangles {
+		if !o.SourceHeapSimplify || !o.SourceOptimalQEM {
+			retry := prepared.o
+			retry.SourceHeapSimplify = true
+			retry.SourceOptimalQEM = true
+			configs = append(configs, retry)
+		}
+		// No optional remodeling on the final, unreduced attempt.
+		keep := BuildOptions{SourceDetail: true, Target: fixed.Mesh.Triangles, Tolerance: prepared.o.Tolerance,
+			DetailSamples: prepared.o.DetailSamples, SourceFeatureAngle: prepared.o.SourceFeatureAngle, SourceCollapseError: prepared.o.SourceCollapseError}
+		configs = append(configs, keep)
 	}
-	// Validate the final written-coordinate mesh with the stronger intersection
-	// predicate too, including illegal contacts at shared vertices/edges.
-	if len(seamPairs(makeTree(candidate.Mesh.Position, candidate.Mesh.Index), 1, 0)) != 0 {
-		return refuse("Reduced candidate has an illegal exact intersection or contact.", &fixed.Report)
+	var failures []string
+	for i, cfg := range configs {
+		if i > 0 {
+			sourceWorkingSetBoundary()
+		}
+		candidate, err := buildSourceDetailPrepared(cfg, prepared, &treeCache{})
+		if err != nil {
+			return refuse(err.Error(), &fixed.Report)
+		}
+		p := &candidate.Report
+		if !p.GeometryPassed {
+			failures = append(failures, fmt.Sprintf("Rejected reduction attempt %d at %d triangles. Geometry checks failed (intersection or contact evidence %d).", i+1, p.Output.Triangles, p.Validation.Crossings))
+			continue
+		}
+		d, dim, ok := checkOriginalFit(prep, candidate.Mesh)
+		if !ok {
+			failures = append(failures, fmt.Sprintf("Rejected reduction attempt %d at %d triangles. Original surface or axis error exceeded tolerance.", i+1, p.Output.Triangles))
+			continue
+		}
+		p.SourceUnfold = &fixed.Report
+		p.OriginalDetail = &d
+		p.OriginalDimensions = &dim
+		p.Input = prep.original
+		p.SourceInputCrossings = prep.sourceCrossings
+		p.ReferenceDefective = true
+		p.SourceUnitsP95 = d.Area.P95 * prep.tr.Scale
+		p.ElapsedMS = float64(time.Since(start)) / 1e6
+		p.Warnings = append(p.Warnings, failures...)
+		if i > 0 {
+			p.Attempts += i
+			if cfg.Target == fixed.Mesh.Triangles {
+				p.TriangleGoal = prepared.o.Target
+				p.Warnings = append(p.Warnings, "Retained the verified repair without simplification. The requested reduction failed validation.")
+			} else {
+				p.Warnings = append(p.Warnings, "Automatic retry used incremental priority and optimal QEM placement with the same tolerance and triangle target.")
+			}
+		}
+		p.Warnings = append(p.Warnings, "Bounded source repair verified. Geometry and volume assessed against the repaired surface. Independent original-surface and axis checks passed. Defective original, strict acceptance withheld. No DSH.")
+		candidate.Source = sourcePreview(prep.s, prep.tr, prep.original)
+		finalizeBuildFlags(&candidate)
+		return candidate, nil
 	}
+	return refuse(strings.Join(failures, " "), &fixed.Report)
+}
+
+func checkOriginalFit(prep sourceDetailPrep, mesh Mesh) (DetailReport, DimensionReport, bool) {
 	raw, tr := prep.s, prep.tr
-	normalized := candidate.Mesh
-	normalized.Position = append([]float64(nil), candidate.Mesh.Position...)
+	normalized := mesh
+	normalized.Position = append([]float64(nil), mesh.Position...)
 	for i, v := range normalized.Position {
 		normalized.Position[i] = (v - tr.Center[i%3]) / tr.Scale
 	}
-	tol := (prep.o.Tolerance * tr.Scale) / tr.Scale
+	tol := prep.o.Tolerance
 	d := ValidateDetail(raw, normalized, prep.o.DetailSamples)
 	dim := CompareDimensions(raw, normalized, tr, tol)
 	local := 0.
 	if len(d.WorstBins) > 0 {
 		local = d.WorstBins[0].Stats.P95
 	}
-	if !dim.Applicable || !dim.Passed || max(d.Area.P95, d.ReverseArea.P95, d.HighCurvature.P95, local) > tol {
-		return refuse("Reduction did not meet the original surface/axis error gates.", &fixed.Report)
-	}
-	p := &candidate.Report
-	p.SourceUnfold = &fixed.Report
-	p.OriginalDetail = &d
-	p.OriginalDimensions = &dim
-	p.Input = prep.original
-	p.SourceInputCrossings = prep.sourceCrossings
-	p.ReferenceDefective = true
-	p.SourceUnitsP95 = d.Area.P95 * tr.Scale
-	p.ElapsedMS = float64(time.Since(start)) / 1e6
-	p.Warnings = append(p.Warnings, "Automatic bounded unfolding verified before source-detail reduction. Geometry and volume assessed against repaired reference; independent original-surface and axis errors also pass. Original reference was defective, no strict raw-reference acceptance or DSH.")
-	candidate.Source = sourcePreview(prep.s, prep.tr, prep.original)
-	finalizeBuildFlags(&candidate)
-	return candidate, nil
+	return d, dim, dim.Applicable && dim.Passed && max(d.Area.P95, d.ReverseArea.P95, d.HighCurvature.P95, local) <= tol
 }
 
 func buildSourceDetail(input Scan, o BuildOptions) (BuildResult, error) {
@@ -409,6 +466,7 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 			if m.Triangles == 0 {
 				continue
 			}
+			sourceWorkingSetBoundary()
 			old := makeTree(m.Position, m.Index).crossings()
 			move := 0.
 			if old > 0 && old <= 128 && o.SourceRepairLimit > 0 {
@@ -447,6 +505,12 @@ func buildSourceDetailPrepared(o BuildOptions, prep sourceDetailPrep, cache *tre
 			}
 			topologyOK := fans == 0 && winding == 0 && refFans == 0 && refWinding == 0 && ref.NonManifold == 0 && ref.Degenerate == 0 && ref.DuplicateFaces == 0 && t.NonManifold == 0 && t.Degenerate == 0 && t.DuplicateFaces == 0 && v.Crossings == 0 && t.Components == ref.Components && t.Euler == ref.Euler && boundaryOK
 			if original.Boundary == 0 && ref.Boundary != 0 {
+				topologyOK = false
+			}
+			// Check the actual float32 output (including illegal contacts at
+			// shared vertices and edges) on direct and repaired paths alike.
+			if topologyOK && len(seamPairs(makeTree(physical.Position, physical.Index), 1, 0)) > 0 {
+				v.Crossings++
 				topologyOK = false
 			}
 			dim := CompareDimensions(s, normMesh, tr, o.Tolerance)

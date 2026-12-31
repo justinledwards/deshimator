@@ -164,3 +164,45 @@ func TestWebSourceDetailUnfold(t *testing.T) {
 		t.Fatal("verified fallback not selected")
 	}
 }
+
+// Preserve curve routing for clean inputs. A closed defective upload
+// must use exactly the same verified route through browser and pack.
+func TestRepairFirstDispatch(t *testing.T) {
+	s := cliTestBox()
+	if solver.ClosedSourceNeedsRepair(s) {
+		t.Fatal("clean input sent to repair")
+	}
+	s.Index = append(s.Index, s.Index[:3]...)
+	if !solver.ClosedSourceNeedsRepair(s) {
+		t.Fatal("closed defect missed")
+	}
+	o := solver.BuildOptions{DetailSamples: 20000}
+	v, e := webBuild(s, o, url.Values{"safe-fallback": {"true"}})
+	if e != nil {
+		t.Fatal(e)
+	}
+	r, ok := v.(solver.BuildResult)
+	if !ok || r.Report.FallbackReason != repairFirstReason || !r.Report.GeometryPassed || r.Report.SourceUnfold == nil || !r.Report.SourceUnfold.Folds.Verified || r.Report.OriginalDetail == nil || r.Report.Accepted || r.Report.SourceFree || len(r.DSH) != 0 {
+		t.Fatalf("automatic route failed or mislabeled: %T", v)
+	}
+	dir := t.TempDir()
+	path := writeCLIJSON(t, dir, "dirty.json", s)
+	prefix := filepath.Join(dir, "auto")
+	pack([]string{"-in", path, "-out", prefix}, false)
+	b, e := os.ReadFile(prefix + ".stl")
+	if e != nil || string(b) != string(r.STL) {
+		t.Fatal("browser/native repair route mismatch", e)
+	}
+	j := readCLIReport(t, prefix)
+	if j["Accepted"] != false || j["ReferenceDefective"] != true || j["FallbackReason"] != repairFirstReason {
+		t.Fatal("incorrect raw provenance")
+	}
+	// An existing explicit opt-out continues to use the ordinary solver.
+	o.Attempts = 1
+	v, e = webBuild(s, o, url.Values{"safe-fallback": {"false"}})
+	if e == nil {
+		if r, ok = v.(solver.BuildResult); !ok || r.Report.FallbackReason == repairFirstReason || r.Report.SourceUnfold != nil {
+			t.Fatal("ignored opt-out")
+		}
+	}
+}

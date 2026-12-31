@@ -62,6 +62,12 @@ func ValidateDetail(scan Scan, mesh Mesh, n int) DetailReport {
 }
 
 func validateDetailWithCache(scan Scan, mesh Mesh, n int, cache *treeCache) DetailReport {
+	return validateDetailGrid(scan, mesh, n, cache, Vec{}, 10)
+}
+
+// Normalized callers use the original ten-unit cells. Repair verifies
+// physical coordinates directly, with a translated, scale-relative grid.
+func validateDetailGrid(scan Scan, mesh Mesh, n int, cache *treeCache, origin Vec, width float64) DetailReport {
 	stageInc(scValidateDetail)
 	stageAdd(scDetailSamples, int64(n))
 	src, dst := cache.get(scan.Position, scan.Index), cache.get(mesh.Position, mesh.Index)
@@ -79,7 +85,10 @@ func validateDetailWithCache(scan Scan, mesh Mesh, n int, cache *treeCache) Deta
 		v := dst.distance(p)
 		all[i] = v
 		rank[i] = i
-		k := [3]int{int(math.Floor(p[0] / 10)), int(math.Floor(p[1] / 10)), int(math.Floor(p[2] / 10))}
+		var k [3]int
+		for axis := range p {
+			k[axis] = int(math.Floor((p[axis] - origin[axis]) / width))
+		}
 		bins[k] = append(bins[k], v)
 	}
 	sort.Slice(rank, func(i, j int) bool { return curvature[points[rank[i]].triangle] > curvature[points[rank[j]].triangle] })
@@ -97,9 +106,20 @@ func validateDetailWithCache(scan Scan, mesh Mesh, n int, cache *treeCache) Deta
 		if len(v) < 20 {
 			continue
 		}
-		r.WorstBins = append(r.WorstBins, LocalDetail{Vec{float64(k[0]) * 10, float64(k[1]) * 10, float64(k[2]) * 10}, stats(v)})
+		r.WorstBins = append(r.WorstBins, LocalDetail{add(origin, mul(Vec{float64(k[0]), float64(k[1]), float64(k[2])}, width)), stats(v)})
 	}
-	sort.Slice(r.WorstBins, func(i, j int) bool { return r.WorstBins[i].Stats.P95 > r.WorstBins[j].Stats.P95 })
+	sort.Slice(r.WorstBins, func(i, j int) bool {
+		a, b := r.WorstBins[i], r.WorstBins[j]
+		if a.Stats.P95 != b.Stats.P95 {
+			return a.Stats.P95 > b.Stats.P95
+		}
+		for axis := range 3 {
+			if a.Bounds[axis] != b.Bounds[axis] {
+				return a.Bounds[axis] < b.Bounds[axis]
+			}
+		}
+		return false
+	})
 	if len(r.WorstBins) > 20 {
 		r.WorstBins = r.WorstBins[:20]
 	}

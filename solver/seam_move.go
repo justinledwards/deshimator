@@ -125,7 +125,7 @@ func (m *seamState) attempt(v, w int, p, q Vec, pairs []FoldPair) seamMove {
 	for k, i := range star {
 		old := m.t.t[i]
 		f := m.face(old.ids)
-		if norm(seamCross(f)) < sourceDegenerateCrossEpsilon {
+		if smallArea(seamCross(f), m.areaFloor) {
 			return seamMove{}
 		}
 		folded := false
@@ -277,13 +277,13 @@ func (m *seamState) round(v int, q Vec) Vec {
 	return q
 }
 
-func (m *seamState) movePass(pairs []FoldPair) ([]FoldPair, int) {
+func (m *seamState) movePass(pairs []FoldPair, propose func(int, []FoldPair) seamMove) ([]FoldPair, int) {
 	stageInc(scSeamMovePasses)
 	count := 0
 	halo := m.halo(pairs)
 	stageAdd(scSeamHaloFaces, int64(len(halo)))
 	for _, i := range halo {
-		g := m.best(i, pairs)
+		g := propose(i, pairs)
 		if m.attempts >= seamTrials {
 			break
 		}
@@ -310,4 +310,62 @@ func (m *seamState) movePass(pairs []FoldPair) ([]FoldPair, int) {
 		count++
 	}
 	return pairs, count
+}
+
+// A row of nearly collinear folds may have contradictory adjacent
+// normals. Once projection stalls, probe the normal plane of the long
+// edge. Moving both supports together can clear a strip where moving
+// only its apex would introduce a different crossing. This is proposal
+// generation only: attempt still enforces the full one-ring checks,
+// strict conflict reduction and cumulative bounds after STL rounding.
+func (m *seamState) stripMove(i int, pairs []FoldPair) seamMove {
+	f := m.t.t[i]
+	longest := 0.
+	var a, b, v int
+	folded := false
+	for k, u := range f.ids {
+		w := f.ids[(k+1)%3]
+		j, _ := m.across(u, w)
+		if j < 0 || len(m.star[u]) > 96 {
+			return seamMove{}
+		}
+		if seamBend(f, m.t.t[j]) > 0 {
+			folded = true
+		}
+		if l := norm(sub(m.point(u), m.point(w))); l > longest {
+			a, b, v = u, w, f.ids[(k+2)%3]
+			longest = l
+		}
+	}
+	limit := m.domain(v).limit
+	if !folded || longest == 0 || norm(seamCross(f)) > 1.5*limit*longest {
+		return seamMove{}
+	}
+	n := unit(seamCross(f))
+	tangent := unit(cross(n, sub(m.point(b), m.point(a))))
+	best := seamMove{}
+	for _, frac := range []float64{.02, .08, .25, .5} {
+		for _, d := range [8]Vec{tangent, n, add(tangent, n), sub(tangent, n), mul(tangent, -1), mul(n, -1), sub(n, tangent), mul(add(n, tangent), -1)} {
+			shift := mul(unit(d), frac*limit)
+			for _, ids := range [4][2]int{{v, -1}, {a, -1}, {b, -1}, {a, b}} {
+				if m.attempts >= seamTrials {
+					return best
+				}
+				x, y := ids[0], ids[1]
+				p := m.round(x, add(m.point(x), shift))
+				q := Vec{}
+				if y >= 0 {
+					q = m.round(y, add(m.point(y), shift))
+				}
+				g := m.attempt(x, y, p, q, pairs)
+				if g.delta > best.delta || g.delta > 0 && g.delta == best.delta && g.dist < best.dist {
+					best = g
+				}
+			}
+		}
+		if best.delta == len(pairs) {
+			break
+		}
+	}
+	return best
 }
