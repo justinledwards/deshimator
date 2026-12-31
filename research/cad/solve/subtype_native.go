@@ -57,7 +57,10 @@ func (p *part) subtypePatchSolid(b *builder, base coarseBase, c subtypeChart, in
 	if c.frame == nil || c.winner == nil {
 		return "", "", "", fmt.Errorf("missing frozen frame or winner")
 	}
-	faces := regionFaces(p, c.region)
+	faces := c.faces
+	if len(faces) == 0 {
+		faces = regionFaces(p, c.region)
+	}
 	if len(faces) == 0 {
 		return "", "", "", fmt.Errorf("region has no measured faces")
 	}
@@ -165,7 +168,7 @@ func (p *part) subtypePatchSolid(b *builder, base coarseBase, c subtypeChart, in
 	key := fmt.Sprintf("subtype-%d", index)
 	slab := b.gridSkin(key+"-slab", inner, outer)
 
-	loops, err := regionBoundaryLoops(p, c.region)
+	loops, err := faceSetBoundaryLoops(p, faces)
 	if err != nil {
 		return "", "", "", err
 	}
@@ -209,7 +212,11 @@ func (p *part) subtypePatchSolid(b *builder, base coarseBase, c subtypeChart, in
 	face := b.loopSketch(key+"-boundary", outerLoop, holes)
 	prism := b.extrude(key+"-prism", face, mul(N, (z1-z0)*c.frame.Scale))
 	trimmed := b.boolean(key+"-trim", ir.CommonOp, slab, prism)
-	info := fmt.Sprintf("region%d/%s/area%.1f/cover%.2f/conf%.3f/heldP95%.4g/max%.4g/normal%.3f/%s/outside%.2f/margin%.3f/thick%.2f/loops%d", c.region, c.kind, c.area, c.coverage, c.confidence, c.heldOutP95, c.maxError, c.normalAgreement, mode, frac, margin, thickness, len(loops))
+	idInfo := fmt.Sprintf("region%d", c.region)
+	if c.subpatch > 0 {
+		idInfo = fmt.Sprintf("region%d/sub%d", c.region, c.subpatch)
+	}
+	info := fmt.Sprintf("%s/%s/area%.1f/cover%.2f/conf%.3f/heldP95%.4g/max%.4g/normal%.3f/%s/outside%.2f/margin%.3f/thick%.2f/loops%d", idInfo, c.kind, c.area, c.coverage, c.confidence, c.heldOutP95, c.maxError, c.normalAgreement, mode, frac, margin, thickness, len(loops))
 	return trimmed, mode, info, nil
 }
 
@@ -226,7 +233,7 @@ func (p *part) subtypePatchHullLoft() (ir.Graph, error) {
 	if err != nil {
 		return ir.Graph{}, err
 	}
-	charts := singleChartSubtypes(p)
+	charts := subtypeCharts(p)
 	if len(charts) == 0 {
 		return ir.Graph{}, fmt.Errorf("no single-chart frozen subtype winners")
 	}
@@ -253,7 +260,7 @@ func (p *part) subtypePatchHullLoft() (ir.Graph, error) {
 		base.b.g.Layers[0].Name = "subtype-patch-hull"
 	}
 	g := base.b.finish(body, p.scale*1e-5, .05)
-	summary := fmt.Sprintf("coarse measured hull refined by %d frozen whole-region surface-subtype charts. Each chart evaluates Neon's accepted measured winner in its frame, trims the fitted-surface slab to the measured parent boundary by native intersection, and composes by signed fill/cut. Charts: %s.", len(charts), strings.Join(detail, "; "))
+	summary := fmt.Sprintf("coarse measured hull refined by %d frozen surface-subtype charts (whole-region and subpatch). Each chart evaluates Neon's accepted measured winner in its frame, trims the fitted-surface slab to the measured face-set boundary by native intersection, and composes by signed fill/cut. Charts: %s.", len(charts), strings.Join(detail, "; "))
 	g.Questions = append(g.Questions,
 		ir.Question{ID: p.id + "-coarse", Feature: base.solid, Status: "ambiguous", Summary: base.summary},
 		ir.Question{ID: p.id + "-subtype-hull", Feature: body, Status: "ambiguous", Summary: summary},

@@ -13,6 +13,8 @@ import (
 // face membership is exposed separately for the larger multi-chart regions.
 type subtypeChart struct {
 	region          int
+	subpatch        int
+	faces           []int
 	area            float64
 	kind            string
 	coverage        float64
@@ -61,7 +63,7 @@ func singleChartSubtypes(p *part) []subtypeChart {
 			continue
 		}
 		out = append(out, subtypeChart{
-			region: i, area: reg.Area, kind: w.Kind, coverage: st.CoveredFrac,
+			region: i, faces: regionFaces(p, i), area: reg.Area, kind: w.Kind, coverage: st.CoveredFrac,
 			confidence: w.Confidence, heldOutP95: w.HeldOutP95, maxError: w.MaxError,
 			normalAgreement: w.NormalAgreement, frame: fr, winner: w,
 		})
@@ -75,7 +77,93 @@ func singleChartSubtypes(p *part) []subtypeChart {
 	return out
 }
 
+// subtypeCharts returns supported whole-region charts plus supported
+// subpatches of the large multi-chart regions, ranked by measured area.
+func subtypeCharts(p *part) []subtypeChart {
+	out := singleChartSubtypes(p)
+	if p.report == nil {
+		return out
+	}
+	for ri, reg := range p.report.Regions {
+		st := reg.Subtype
+		if st == nil {
+			continue
+		}
+		for _, sp := range st.Subpatches {
+			w := sp.Winner
+			fr := sp.Frame
+			if fr == nil && w != nil {
+				fr = w.Frame
+			}
+			if w == nil || fr == nil || !w.Accepted || len(w.Coefficients) == 0 || len(sp.FaceIDs) == 0 {
+				continue
+			}
+			switch w.Kind {
+			case "near_planar", "quadratic_elliptic", "quadratic_hyperbolic", "quadratic_parabolic", "cubic":
+			default:
+				continue
+			}
+			out = append(out, subtypeChart{
+				region: ri, subpatch: sp.ID, faces: append([]int(nil), sp.FaceIDs...), area: sp.Area,
+				kind: w.Kind, coverage: 1, confidence: w.Confidence, heldOutP95: w.HeldOutP95,
+				maxError: w.MaxError, normalAgreement: w.NormalAgreement, frame: fr, winner: w,
+			})
+		}
+	}
+	// Boundary-incapable charts are dropped before sorting so budgeted native
+	// builds always select trimmable charts.
+	valid := make([]subtypeChart, 0, len(out))
+	for _, c := range out {
+		if subtypeChartBoundaryOK(p, c) {
+			valid = append(valid, c)
+		}
+	}
+	out = valid
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].area != out[j].area {
+			return out[i].area > out[j].area
+		}
+		if out[i].region != out[j].region {
+			return out[i].region < out[j].region
+		}
+		if out[i].subpatch != out[j].subpatch {
+			return out[i].subpatch < out[j].subpatch
+		}
+		return out[i].faces[0] < out[j].faces[0]
+	})
+	return out
+}
+
 func frameVec(v mf.Vec) V { return V{v[0], v[1], v[2]} }
+
+// subtypeChartBoundaryOK verifies that a chart's measured face set has a
+// single valid outer boundary loop. Multiple outer loops or a non-manifold
+// face-set boundary cannot be trimmed by the native prism route, so such
+// charts are excluded from selection instead of failing budgeted builds.
+func subtypeChartBoundaryOK(p *part, c subtypeChart) bool {
+	if c.frame == nil {
+		return false
+	}
+	loops, err := faceSetBoundaryLoops(p, c.faces)
+	if err != nil || len(loops) == 0 {
+		return false
+	}
+	U, Vv := frameVec(c.frame.U), frameVec(c.frame.V)
+	outer := 0
+	for i := range loops {
+		nested := false
+		for j := range loops {
+			if i != j && polygonContains2D(loops[i][0], loops[j], U, Vv) {
+				nested = true
+				break
+			}
+		}
+		if !nested {
+			outer++
+		}
+	}
+	return outer == 1
+}
 
 func subtypeFrameCoordinates(fr *mf.LocalFrame, q V) (u, v, z float64) {
 	q0 := sub(q, frameVec(fr.Origin))
@@ -148,7 +236,10 @@ func subtypeChartResidual(p *part, c subtypeChart) (p95, maxErr float64, samples
 	if c.frame == nil || c.winner == nil {
 		return 0, 0, 0
 	}
-	faces := regionFaces(p, c.region)
+	faces := c.faces
+	if len(faces) == 0 {
+		faces = regionFaces(p, c.region)
+	}
 	seen := map[int]bool{}
 	var ds []float64
 	for _, fi := range faces {
@@ -211,8 +302,12 @@ func canonicalizeLoop(pts []V) []V {
 // its mesh faces. It returns deterministic closed loops; non-manifold or
 // pinched boundary vertices reject rather than guessing.
 func regionBoundaryLoops(p *part, region int) ([][]V, error) {
-	if p.report == nil {
-		return nil, fmt.Errorf("no measured regions")
+	return faceSetBoundaryLoops(p, regionFaces(p, region))
+}
+
+func faceSetBoundaryLoops(p *part, faces []int) ([][]V, error) {
+	if len(faces) == 0 {
+		return nil, fmt.Errorf("empty face set")
 	}
 	type ek [2]int
 	key := func(a, b int) ek {
@@ -222,8 +317,8 @@ func regionBoundaryLoops(p *part, region int) ([][]V, error) {
 		return ek{a, b}
 	}
 	count := map[ek]int{}
-	for i := 0; i < p.m.Triangles; i++ {
-		if i >= len(p.report.FaceRegion) || p.report.FaceRegion[i] != region {
+	for _, i := range faces {
+		if i < 0 || i >= p.m.Triangles {
 			continue
 		}
 		for k := 0; k < 3; k++ {
@@ -244,7 +339,7 @@ func regionBoundaryLoops(p *part, region int) ([][]V, error) {
 	}
 	for v, ns := range adj {
 		if len(ns) != 2 {
-			return nil, fmt.Errorf("region %d boundary vertex %d has degree %d", region, v, len(ns))
+			return nil, fmt.Errorf("face set boundary vertex %d has degree %d", v, len(ns))
 		}
 	}
 	used := map[ek]bool{}
@@ -289,11 +384,11 @@ func regionBoundaryLoops(p *part, region int) ([][]V, error) {
 	}
 	for e, c := range count {
 		if c == 1 && !used[e] {
-			return nil, fmt.Errorf("region %d has an untraced boundary edge", region)
+			return nil, fmt.Errorf("face set has an untraced boundary edge")
 		}
 	}
 	if len(loops) == 0 {
-		return nil, fmt.Errorf("region %d has no boundary loops", region)
+		return nil, fmt.Errorf("face set has no boundary loops")
 	}
 	sort.SliceStable(loops, func(i, j int) bool { return lessPoint(loops[i][0], loops[j][0]) })
 	return loops, nil

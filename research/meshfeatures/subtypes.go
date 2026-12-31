@@ -793,6 +793,103 @@ type fittedPatchResult struct {
 	axisym     *axisymModel
 }
 
+// patchAxisProbeAngles returns candidate ruling/section directions for the
+// extruded-profile and ruled-loft fits, expressed in the fitted PCA tangent
+// frame. The set combines a dense angular section probe with directions
+// measured from the patch itself: its triangle-pattern principal axis, the
+// dominant direction of face-normal variation (a principal-curvature proxy),
+// and the principal direction of the measured boundary/guide edges. Because
+// every candidate is derived in an intrinsic frame, the probe is invariant to
+// rigid transforms, translation, scale and vertex/triangle order.
+func (m *mesh) patchAxisProbeAngles(ids []int, fr LocalFrame, regionPattern *TrianglePattern) []float64 {
+	angles := make([]float64, 0, 28)
+	const probes = 18
+	for k := 0; k < probes; k++ {
+		angles = append(angles, math.Pi*float64(k)/float64(probes))
+	}
+	if regionPattern != nil && regionPattern.OrientationCoherence >= 0.35 {
+		t := regionPattern.PrincipalAxis.reject(fr.N).unit()
+		if t.length() > 0.5 {
+			th := math.Atan2(t.dot(fr.V), t.dot(fr.U))
+			angles = append(angles, th, th+math.Pi/2)
+		}
+	}
+	// Principal-curvature proxy: dominant direction of face-normal variation in
+	// the tangent plane, weighted by face area.
+	var cuu, cuv, cvv float64
+	for _, i := range ids {
+		f := m.f[i]
+		nu, nv := f.normal.dot(fr.U), f.normal.dot(fr.V)
+		cuu += f.area * nu * nu
+		cuv += f.area * nu * nv
+		cvv += f.area * nv * nv
+	}
+	if hi, lo := covEigen2(cuu, cuv, cvv); hi > 0 && lo < .9*hi {
+		th := .5 * math.Atan2(2*cuv, cuu-cvv)
+		angles = append(angles, th, th+math.Pi/2)
+	}
+	// Measured boundary/guide tangents: unsigned edge directions averaged with
+	// the doubled-angle method, weighted by squared edge length.
+	in := make(map[int]bool, len(ids))
+	for _, i := range ids {
+		in[i] = true
+	}
+	var c2, s2, sumW float64
+	for _, i := range ids {
+		for k := 0; k < 3; k++ {
+			if in[m.f[i].adj[k]] {
+				continue
+			}
+			a, b := m.edge(i, k)
+			d := b.sub(a)
+			l2 := d.dot(d)
+			if l2 <= 0 {
+				continue
+			}
+			d = d.reject(fr.N)
+			if d.length() < 1e-12 {
+				continue
+			}
+			phi := math.Atan2(d.dot(fr.V), d.dot(fr.U))
+			c2 += l2 * math.Cos(2*phi)
+			s2 += l2 * math.Sin(2*phi)
+			sumW += l2
+		}
+	}
+	if sumW > 0 && math.Hypot(c2, s2) >= .2*sumW {
+		th := .5 * math.Atan2(s2, c2)
+		angles = append(angles, th, th+math.Pi/2)
+	}
+	// Deduplicate modulo pi; the extrude and ruled bases are invariant to a
+	// half-turn of the section direction.
+	out := angles[:0]
+	for _, a := range angles {
+		a = math.Mod(a, math.Pi)
+		if a < 0 {
+			a += math.Pi
+		}
+		dup := false
+		for _, b := range out {
+			if math.Abs(a-b) < 1e-3 || math.Abs(math.Abs(a-b)-math.Pi) < 1e-3 {
+				dup = true
+				break
+			}
+		}
+		if !dup {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// covEigen2 returns the larger and smaller eigenvalues of a symmetric 2x2
+// covariance matrix [[a,b],[b,c]].
+func covEigen2(a, b, c float64) (hi, lo float64) {
+	tr := a + c
+	d := math.Hypot(a-c, 2*b)
+	return .5 * (tr + d), .5 * (tr - d)
+}
+
 func (m *mesh) fitPatchSubtypes(ids []int, regionPattern *TrianglePattern, goal float64) fittedPatchResult {
 	// Patch-local scale check prevents microscopic local Taylor fits from passing loosely.
 	p := m.patch(ids)
@@ -866,16 +963,9 @@ func (m *mesh) fitPatchSubtypes(ids []int, regionPattern *TrianglePattern, goal 
 		}
 
 		// 3. Multi-direction extruded profile (4 params) & ruled/loft (8 params).
-		// Coarse search + fine refinement evaluates vertices only (fast), then
-		// computes all-face normal agreement once on the winning angle.
-		angles := []float64{0, math.Pi / 6, math.Pi / 3, math.Pi / 2, 2 * math.Pi / 3, 5 * math.Pi / 6}
-		if regionPattern != nil && regionPattern.OrientationCoherence >= 0.35 {
-			t := regionPattern.PrincipalAxis.reject(fr.N).unit()
-			if t.length() > 0.5 {
-				th := math.Atan2(t.dot(fr.V), t.dot(fr.U))
-				angles = append(angles, th, th+math.Pi/2)
-			}
-		}
+		// A dense local section probe plus measured curvature/guide directions
+		// is scored by held-out fit; the winner is refined by local search.
+		angles := m.patchAxisProbeAngles(ids, fr, regionPattern)
 
 		sweepDir := func(basis, kind string, params int) (candidate, bool) {
 			bestP95 := math.Inf(1)
