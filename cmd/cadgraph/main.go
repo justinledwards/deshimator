@@ -1,0 +1,155 @@
+// cadgraph is the research CLI for validation and versioned CAD adapter output.
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
+
+	"deshimator/research/cadir"
+	brepjs "deshimator/research/cadir/brepjs/v203318"
+)
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "cadgraph:", err)
+		os.Exit(1)
+	}
+}
+func usage() error {
+	return fmt.Errorf("usage: cadgraph example -out graph.json | validate -in graph.json | emit -in graph.json -out new-dir | affected -in graph.json feature... | set -in graph.json -out edited.json parameter value | move -in graph.json -out edited.json feature handle x y z")
+}
+func run(args []string) error {
+	if len(args) == 0 {
+		return usage()
+	}
+	f := flag.NewFlagSet(args[0], flag.ContinueOnError)
+	in := f.String("in", "", "input graph")
+	out := f.String("out", "", "output path (must not exist)")
+	if err := f.Parse(args[1:]); err != nil {
+		return err
+	}
+	a := brepjs.Adapter{}
+	if args[0] == "example" {
+		if *out == "" {
+			return usage()
+		}
+		g := cadir.Example(a.Target())
+		return writeGraph(*out, g)
+	}
+	if *in == "" {
+		return usage()
+	}
+	data, e := os.ReadFile(*in)
+	if e != nil {
+		return e
+	}
+	g, e := cadir.Decode(data)
+	if e != nil {
+		return e
+	}
+	switch args[0] {
+	case "validate":
+		order, e := g.Ordered()
+		if e != nil {
+			return e
+		}
+		fmt.Printf("schema %d: %d valid operation nodes, %d outputs, %d review questions\n", g.Schema, len(order), len(g.Outputs), len(g.Questions))
+		return nil
+	case "emit":
+		if *out == "" {
+			return usage()
+		}
+		r := cadir.NewRegistry()
+		if e := r.Register(a); e != nil {
+			return e
+		}
+		b, e := r.Compile(g)
+		if e != nil {
+			return e
+		}
+		if e := os.Mkdir(*out, 0755); e != nil {
+			return e
+		}
+		for _, file := range b.Files {
+			p := filepath.Join(*out, file.Path)
+			if e := os.MkdirAll(filepath.Dir(p), 0755); e != nil {
+				return e
+			}
+			if e := os.WriteFile(p, file.Data, 0644); e != nil {
+				return e
+			}
+		}
+		fmt.Printf("emitted %d files -> %s/%s (%s %s)\n", len(b.Files), *out, b.Entry, b.Target.Adapter, b.Target.EngineVersion)
+		return nil
+	case "affected":
+		if f.NArg() == 0 {
+			return usage()
+		}
+		var ids []cadir.ID
+		for _, x := range f.Args() {
+			ids = append(ids, cadir.ID(x))
+		}
+		a, e := g.Affected(ids...)
+		if e != nil {
+			return e
+		}
+		return json.NewEncoder(os.Stdout).Encode(a)
+	case "set":
+		if *out == "" || f.NArg() != 2 {
+			return usage()
+		}
+		v, e := strconv.ParseFloat(f.Arg(1), 64)
+		if e != nil {
+			return e
+		}
+		edit, e := g.SetParameter(cadir.ID(f.Arg(0)), v)
+		if e != nil {
+			return e
+		}
+		return saveEdit(*out, edit)
+	case "move":
+		if *out == "" || f.NArg() != 5 {
+			return usage()
+		}
+		var v cadir.Vec3
+		for i := range v {
+			v[i], e = strconv.ParseFloat(f.Arg(i+2), 64)
+			if e != nil {
+				return e
+			}
+		}
+		edit, e := g.MoveHandle(cadir.ID(f.Arg(0)), cadir.ID(f.Arg(1)), v)
+		if e != nil {
+			return e
+		}
+		return saveEdit(*out, edit)
+	default:
+		return usage()
+	}
+}
+func saveEdit(path string, edit cadir.EditResult) error {
+	if e := writeGraph(path, edit.Graph); e != nil {
+		return e
+	}
+	return json.NewEncoder(os.Stdout).Encode(edit.Affected)
+}
+func writeGraph(path string, g cadir.Graph) error {
+	b, e := g.Marshal()
+	if e != nil {
+		return e
+	}
+	f, e := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if e != nil {
+		return e
+	}
+	_, we := f.Write(append(b, '\n'))
+	ce := f.Close()
+	if we != nil {
+		return we
+	}
+	return ce
+}

@@ -1,0 +1,844 @@
+{
+  "schema": 1,
+  "name": "Editable fixture",
+  "units": "mm",
+  "target": {
+    "adapter": "brepjs",
+    "adapterVersion": "1",
+    "engineVersion": "20.33.18",
+    "kernelVersion": "occt-wasm@5.31.0"
+  },
+  "layers": [
+    {
+      "id": "block",
+      "name": "01 / Block and bore"
+    },
+    {
+      "id": "turned",
+      "name": "02 / Independent turned ring"
+    },
+    {
+      "id": "loft",
+      "name": "03 / Tapered loft"
+    },
+    {
+      "id": "curve-test",
+      "name": "Curved profile and join"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "edge-radius",
+      "name": "Visible edge fillet radius (mm)",
+      "value": 1,
+      "min": 0.1,
+      "max": 1.5
+    }
+  ],
+  "nodes": [
+    {
+      "id": "base-profile",
+      "name": "Sketch rectangular base",
+      "layer": "block",
+      "order": 0,
+      "kind": "sketch",
+      "sketch": {
+        "handles": [
+          {
+            "id": "a",
+            "position": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "b",
+            "position": [
+              30,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "c",
+            "position": [
+              30,
+              20,
+              0
+            ]
+          },
+          {
+            "id": "d",
+            "position": [
+              0,
+              20,
+              0
+            ]
+          }
+        ],
+        "outer": {
+          "id": "outline",
+          "curves": [
+            {
+              "id": "edge-a",
+              "kind": "line",
+              "handles": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "edge-b",
+              "kind": "line",
+              "handles": [
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "edge-c",
+              "kind": "line",
+              "handles": [
+                "c",
+                "d"
+              ]
+            },
+            {
+              "id": "edge-d",
+              "kind": "line",
+              "handles": [
+                "d",
+                "a"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "base-solid",
+      "name": "Extrude the base",
+      "layer": "block",
+      "order": 1,
+      "kind": "extrude",
+      "extrude": {
+        "profile": "base-profile",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "distance": {
+          "literal": 8
+        }
+      }
+    },
+    {
+      "id": "bore-profile",
+      "name": "Locate the bore",
+      "layer": "block",
+      "order": 2,
+      "kind": "sketch",
+      "sketch": {
+        "handles": [
+          {
+            "id": "center",
+            "position": [
+              15,
+              10,
+              -1
+            ]
+          }
+        ],
+        "outer": {
+          "id": "outline",
+          "curves": [
+            {
+              "id": "circle",
+              "kind": "circle",
+              "handles": [
+                "center"
+              ],
+              "radius": {
+                "literal": 3
+              },
+              "normal": [
+                0,
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "bore-tool",
+      "name": "Extrude bore cutter through the base",
+      "layer": "block",
+      "order": 3,
+      "kind": "extrude",
+      "extrude": {
+        "profile": "bore-profile",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "distance": {
+          "literal": 10
+        }
+      }
+    },
+    {
+      "id": "drilled-block",
+      "name": "Subtract the bore",
+      "layer": "block",
+      "order": 4,
+      "kind": "cut",
+      "boolean": {
+        "base": "base-solid",
+        "tools": [
+          "bore-tool"
+        ]
+      }
+    },
+    {
+      "id": "finished-block",
+      "name": "Round the measured vertical edge",
+      "layer": "block",
+      "order": 5,
+      "kind": "fillet",
+      "round": {
+        "body": "drilled-block",
+        "edges": [
+          {
+            "start": [
+              0,
+              0,
+              0
+            ],
+            "end": [
+              0,
+              0,
+              8
+            ],
+            "tolerance": 0.0001
+          }
+        ],
+        "radius": {
+          "parameter": "edge-radius"
+        }
+      }
+    },
+    {
+      "id": "ring-profile",
+      "name": "Sketch an annular cross-section",
+      "layer": "turned",
+      "order": 0,
+      "kind": "sketch",
+      "sketch": {
+        "handles": [
+          {
+            "id": "a",
+            "position": [
+              4,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "b",
+            "position": [
+              6,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "c",
+            "position": [
+              6,
+              0,
+              4
+            ]
+          },
+          {
+            "id": "d",
+            "position": [
+              4,
+              0,
+              4
+            ]
+          }
+        ],
+        "outer": {
+          "id": "outline",
+          "curves": [
+            {
+              "id": "edge-a",
+              "kind": "line",
+              "handles": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "edge-b",
+              "kind": "line",
+              "handles": [
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "edge-c",
+              "kind": "line",
+              "handles": [
+                "c",
+                "d"
+              ]
+            },
+            {
+              "id": "edge-d",
+              "kind": "line",
+              "handles": [
+                "d",
+                "a"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ring",
+      "name": "Revolve profile around Z",
+      "layer": "turned",
+      "order": 1,
+      "kind": "revolve",
+      "revolve": {
+        "profile": "ring-profile",
+        "axis": [
+          0,
+          0,
+          1
+        ],
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "angleRadians": {
+          "literal": 6.283185307179586
+        }
+      }
+    },
+    {
+      "id": "placed-ring",
+      "name": "Position the independent ring",
+      "layer": "turned",
+      "order": 2,
+      "kind": "translate",
+      "translate": {
+        "body": "ring",
+        "vector": [
+          45,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "loft-low",
+      "name": "Sketch lower section",
+      "layer": "loft",
+      "order": 0,
+      "kind": "sketch",
+      "sketch": {
+        "handles": [
+          {
+            "id": "a",
+            "position": [
+              0,
+              35,
+              0
+            ]
+          },
+          {
+            "id": "b",
+            "position": [
+              12,
+              35,
+              0
+            ]
+          },
+          {
+            "id": "c",
+            "position": [
+              12,
+              47,
+              0
+            ]
+          },
+          {
+            "id": "d",
+            "position": [
+              0,
+              47,
+              0
+            ]
+          }
+        ],
+        "outer": {
+          "id": "outline",
+          "curves": [
+            {
+              "id": "edge-a",
+              "kind": "line",
+              "handles": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "edge-b",
+              "kind": "line",
+              "handles": [
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "edge-c",
+              "kind": "line",
+              "handles": [
+                "c",
+                "d"
+              ]
+            },
+            {
+              "id": "edge-d",
+              "kind": "line",
+              "handles": [
+                "d",
+                "a"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "loft-high",
+      "name": "Sketch upper section",
+      "layer": "loft",
+      "order": 1,
+      "kind": "sketch",
+      "sketch": {
+        "handles": [
+          {
+            "id": "a",
+            "position": [
+              2,
+              37,
+              10
+            ]
+          },
+          {
+            "id": "b",
+            "position": [
+              10,
+              37,
+              10
+            ]
+          },
+          {
+            "id": "c",
+            "position": [
+              10,
+              45,
+              10
+            ]
+          },
+          {
+            "id": "d",
+            "position": [
+              2,
+              45,
+              10
+            ]
+          }
+        ],
+        "outer": {
+          "id": "outline",
+          "curves": [
+            {
+              "id": "edge-a",
+              "kind": "line",
+              "handles": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "edge-b",
+              "kind": "line",
+              "handles": [
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "edge-c",
+              "kind": "line",
+              "handles": [
+                "c",
+                "d"
+              ]
+            },
+            {
+              "id": "edge-d",
+              "kind": "line",
+              "handles": [
+                "d",
+                "a"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tapered-solid",
+      "name": "Loft between sections",
+      "layer": "loft",
+      "order": 2,
+      "kind": "loft",
+      "loft": {
+        "profiles": [
+          "loft-low",
+          "loft-high"
+        ],
+        "ruled": true
+      }
+    },
+    {
+      "id": "curved-profile",
+      "name": "curved-profile",
+      "layer": "curve-test",
+      "order": 0,
+      "kind": "sketch",
+      "sketch": {
+        "handles": [
+          {
+            "id": "a",
+            "position": [
+              0,
+              60,
+              0
+            ]
+          },
+          {
+            "id": "b",
+            "position": [
+              12,
+              60,
+              0
+            ]
+          },
+          {
+            "id": "mid",
+            "position": [
+              14,
+              64,
+              0
+            ]
+          },
+          {
+            "id": "c",
+            "position": [
+              12,
+              68,
+              0
+            ]
+          },
+          {
+            "id": "ctrl-a",
+            "position": [
+              8,
+              70,
+              0
+            ]
+          },
+          {
+            "id": "ctrl-b",
+            "position": [
+              4,
+              70,
+              0
+            ]
+          },
+          {
+            "id": "d",
+            "position": [
+              0,
+              68,
+              0
+            ]
+          },
+          {
+            "id": "center",
+            "position": [
+              6,
+              64,
+              0
+            ]
+          }
+        ],
+        "outer": {
+          "id": "outline",
+          "curves": [
+            {
+              "id": "bottom",
+              "kind": "line",
+              "handles": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "right",
+              "kind": "three-point-arc",
+              "handles": [
+                "b",
+                "mid",
+                "c"
+              ]
+            },
+            {
+              "id": "top",
+              "kind": "bezier",
+              "handles": [
+                "c",
+                "ctrl-a",
+                "ctrl-b",
+                "d"
+              ]
+            },
+            {
+              "id": "left",
+              "kind": "line",
+              "handles": [
+                "d",
+                "a"
+              ]
+            }
+          ]
+        },
+        "holes": [
+          {
+            "id": "hole",
+            "curves": [
+              {
+                "id": "hole-circle",
+                "kind": "circle",
+                "handles": [
+                  "center"
+                ],
+                "normal": [
+                  0,
+                  0,
+                  -1
+                ],
+                "radius": {
+                  "literal": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "curved-solid",
+      "name": "curved-solid",
+      "layer": "curve-test",
+      "order": 1,
+      "kind": "extrude",
+      "extrude": {
+        "profile": "curved-profile",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "distance": {
+          "literal": 5
+        }
+      }
+    },
+    {
+      "id": "cap-profile",
+      "name": "cap-profile",
+      "layer": "curve-test",
+      "order": 2,
+      "kind": "sketch",
+      "sketch": {
+        "handles": [
+          {
+            "id": "a",
+            "position": [
+              2,
+              62,
+              4
+            ]
+          },
+          {
+            "id": "b",
+            "position": [
+              4,
+              62,
+              4
+            ]
+          },
+          {
+            "id": "c",
+            "position": [
+              4,
+              66,
+              4
+            ]
+          },
+          {
+            "id": "d",
+            "position": [
+              2,
+              66,
+              4
+            ]
+          }
+        ],
+        "outer": {
+          "id": "outline",
+          "curves": [
+            {
+              "id": "e-a",
+              "kind": "line",
+              "handles": [
+                "a",
+                "b"
+              ]
+            },
+            {
+              "id": "e-b",
+              "kind": "line",
+              "handles": [
+                "b",
+                "c"
+              ]
+            },
+            {
+              "id": "e-c",
+              "kind": "line",
+              "handles": [
+                "c",
+                "d"
+              ]
+            },
+            {
+              "id": "e-d",
+              "kind": "line",
+              "handles": [
+                "d",
+                "a"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cap-solid",
+      "name": "cap-solid",
+      "layer": "curve-test",
+      "order": 3,
+      "kind": "extrude",
+      "extrude": {
+        "profile": "cap-profile",
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "distance": {
+          "literal": 2
+        }
+      }
+    },
+    {
+      "id": "joined-curved",
+      "name": "joined-curved",
+      "layer": "curve-test",
+      "order": 4,
+      "kind": "union",
+      "boolean": {
+        "base": "curved-solid",
+        "tools": [
+          "cap-solid"
+        ]
+      }
+    },
+    {
+      "id": "chamfered-curved",
+      "name": "chamfered-curved",
+      "layer": "curve-test",
+      "order": 5,
+      "kind": "chamfer",
+      "round": {
+        "body": "joined-curved",
+        "edges": [
+          {
+            "start": [
+              0,
+              60,
+              0
+            ],
+            "end": [
+              0,
+              60,
+              5
+            ],
+            "tolerance": 0.0001
+          }
+        ],
+        "radius": {
+          "literal": 0.3
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "finished-block",
+    "placed-ring",
+    "tapered-solid",
+    "chamfered-curved"
+  ],
+  "questions": [
+    {
+      "id": "review-radius",
+      "feature": "finished-block",
+      "status": "candidate",
+      "summary": "Example review item: choose the intended edge radius",
+      "alternatives": [
+        {
+          "label": "1 mm nominal"
+        },
+        {
+          "label": "Adjust radius in editor"
+        }
+      ]
+    }
+  ]
+}
