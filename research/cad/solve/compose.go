@@ -537,41 +537,21 @@ func geometricSectionPair(ref, far slabSection, u, v V, simplifyTol float64) (sl
 	return outR, outF, residual, nil
 }
 
-func (p *part) rawSectionLoops(n V, h, eps, flat float64) ([]slabLoop, error) {
+// measuredLoops converts exact source sections to the same ordered, cleaned
+// contours used by the existing native composition path.
+func measuredLoops(raw [][]V, n V, eps, flat float64) []slabLoop {
 	u, v := basis(n)
-	collect := func(hh float64) []slabLoop {
-		raw := section(p.m, n, hh)
-		if raw == nil {
-			return nil
+	var loops []slabLoop
+	for _, q := range raw {
+		q = cleanLoop(q, flat)
+		if len(q) < 3 {
+			continue
 		}
-		var loops []slabLoop
-		for _, q := range raw {
-			q = cleanLoop(q, flat)
-			if len(q) < 3 {
-				continue
-			}
-			area := math.Abs(loopArea(q, u, v))
-			if area <= eps*eps {
-				continue
-			}
-			loops = append(loops, slabLoop{points: q, area: area})
+		area := math.Abs(loopArea(q, u, v))
+		if area <= eps*eps {
+			continue
 		}
-		return loops
-	}
-	loops := collect(h)
-	if len(loops) == 0 {
-		// A station can land exactly on a horizontal tessellation ring or
-		// seam. The exact slice then contains only degenerate rings even
-		// though the solid is healthy. Retry just off the seam.
-		for _, f := range []float64{1e-6, -1e-6, 1e-5, -1e-5, 1e-4, -1e-4} {
-			if q := collect(h + f*p.scale); len(q) > 0 {
-				loops = q
-				break
-			}
-		}
-	}
-	if len(loops) == 0 {
-		return nil, fmt.Errorf("empty section")
+		loops = append(loops, slabLoop{points: q, area: area})
 	}
 	sort.SliceStable(loops, func(i, j int) bool {
 		if loops[i].area != loops[j].area {
@@ -584,6 +564,23 @@ func (p *part) rawSectionLoops(n V, h, eps, flat float64) ([]slabLoop, error) {
 		}
 		return ay < by
 	})
+	return loops
+}
+
+func (p *part) rawSectionLoops(n V, h, eps, flat float64) ([]slabLoop, error) {
+	loops := measuredLoops(section(p.m, n, h), n, eps, flat)
+	if len(loops) == 0 {
+		// Retry only the degeneracy at an exact tessellation seam.
+		for _, f := range []float64{1e-6, -1e-6, 1e-5, -1e-5, 1e-4, -1e-4} {
+			if q := measuredLoops(section(p.m, n, h+f*p.scale), n, eps, flat); len(q) > 0 {
+				loops = q
+				break
+			}
+		}
+	}
+	if len(loops) == 0 {
+		return nil, fmt.Errorf("empty section")
+	}
 	return loops, nil
 }
 

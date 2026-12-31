@@ -65,8 +65,12 @@ func (p *part) coarseHullBase() (coarseBase, error) {
 	multiLevels, holeLevels, extraIslands, totalHoles := 0, 0, 0, 0
 	multiLo, multiHi := math.Inf(1), math.Inf(-1)
 	holeLo, holeHi := math.Inf(1), math.Inf(-1)
-	for _, lev := range ax.levels {
-		islands, err := p.sectionIslands(ax.direction, lev, eps, flat)
+	measured, err := p.measureSections(ax.direction, ax.levels, eps, flat)
+	if err != nil {
+		return coarseBase{}, err
+	}
+	for _, sample := range measured {
+		lev, islands, err := sample.Level, sample.Islands, sample.Err
 		if err != nil || len(islands) == 0 {
 			failed++
 			continue
