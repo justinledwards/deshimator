@@ -1,9 +1,9 @@
 /* Dedicated worker: solver stays off the browser UI thread.
  * Raw mesh bytes are transferred locally, never sent via fetch. */
-importScripts('./wasm_exec.js?v=11d8f74cd99fd4b1');
+importScripts('./wasm_exec.js?v=25a2ea28d86288e9');
 const initialized=(async()=>{
   const go=new Go();
-  const res=await fetch('./deshimator.wasm?v=11d8f74cd99fd4b1');
+  const res=await fetch('./deshimator.wasm?v=25a2ea28d86288e9');
   if(!res.ok)throw Error('Unable to load Go WASM solver');
   const wasm=await WebAssembly.instantiate(await res.arrayBuffer(),go.importObject);
   go.run(wasm.instance).catch(e=>postMessage({fatal:String(e)}));
