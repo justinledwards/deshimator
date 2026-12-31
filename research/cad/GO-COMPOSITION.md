@@ -380,3 +380,29 @@ Remaining blockers: quadric wheel wells need analytic axis-based patches;
 chart coverage is partial; the fourth/plane patch regresses; multi-chart
 interfaces are not blended; region 688 still dominates error; and the measured
 P95 improvement has not removed the visual folds.
+
+### Round 4: quadric axis offsets and signed margin evidence
+
+- `offsetChartGrid` now derives cylinder/cone offsets from the fitted local
+  model (radial plus cone slope, with the measured `Inward` sign) rather than
+  one mean normal. Routing the wheel-well cylinders `554`/`557` through signed
+  radial cuts still failed natively: both the 2-chart budget (fill plus one
+  cylinder cut) and the 3-chart budget (fill plus two cylinder cuts) produced
+  invalid final solids. Cylinder/cone charts therefore remain excluded from the
+  slab route; the axis-aware code is retained for future analytic work.
+- `coarseBase.signedMargin` measures the signed section-plane distance from a
+  chart sample to the coarse hull's interpolated outer polygon (positive
+  outside). It is reported in the patch evidence. Ranking charts by
+  `area * coverage * |margin|` put region 688 ahead of the 695 cuts; that
+  3-chart budget produced 2 degenerate faces, 87 proper crossings and 54
+  illegal contacts and was rejected, with worse P95 (`0.979/1.041`). The proven
+  `area * coverage * sign certainty` ranking was restored; margin remains
+  diagnostic evidence and a near-coincidence filter
+  (`|margin| >= 0.0005 * scale`).
+- The final code reproduces the best 3-chart signed candidate exactly: a valid
+  candidate with 1,208,640 triangles, bidirectional P95 `0.9454`/`0.9745`, P99
+  `2.1922`/`2.0079`, combined max `4.2266`, local worst P95 `3.7296` and volume
+  change `+2.168%`. The QA pass still shows the folded coarse form; the
+  improvement is numeric, not a visual solution. The default remains coarse17
+  (with coarse9 compact), and local patches remain opt-in because the same
+  3-chart budget rejects `LowPoly_Trenchy` with 70 proper crossings.

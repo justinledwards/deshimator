@@ -582,6 +582,7 @@ type patchChart struct {
 	samples   []V
 	mode      string
 	outside   float64
+	margin    float64
 }
 
 func samplePatchPoints(p *part, faces []int, limit int) []V {
@@ -608,12 +609,16 @@ func classifyPatchChart(base coarseBase, c *patchChart) bool {
 		return false
 	}
 	out := 0
+	margin := 0.
 	for _, q := range c.samples {
-		if !base.contains(q) {
+		m := base.signedMargin(q)
+		margin += m
+		if m > 0 {
 			out++
 		}
 	}
 	c.outside = float64(out) / float64(len(c.samples))
+	c.margin = margin / float64(len(c.samples))
 	switch {
 	case c.outside >= .65:
 		c.mode = "fill"
@@ -731,6 +736,50 @@ func offsetGrid(grid [][]V, n V, d float64) [][]V {
 	return out
 }
 
+// offsetChartGrid offsets a measured chart along its measured outward normal.
+// Cylinder and cone charts use their fitted axis/radius/inward sign so the slab
+// follows the quadric instead of a single mean normal.
+func offsetChartGrid(p *part, c patchChart, d float64) [][]V {
+	base := c.grid.rows
+	out := make([][]V, len(base))
+	var axis, origin V
+	var slope float64
+	var useModel, inward bool
+	if p.report != nil && c.region >= 0 && c.region < len(p.report.Regions) {
+		reg := p.report.Regions[c.region]
+		if reg.Model != nil && (reg.Surface == "cylinder" || reg.Surface == "cone") {
+			m := reg.Model
+			axis = unit(V(m.Axis))
+			origin = V(m.Origin)
+			slope = m.Slope
+			inward = m.Inward
+			useModel = m.Radius > 0 && norm(axis) > .5
+		}
+	}
+	for i := range base {
+		out[i] = make([]V, len(base[i]))
+		for j, q := range base[i] {
+			n := c.grid.frame.normal
+			if useModel {
+				v := sub(q, origin)
+				radial := sub(v, mul(axis, dot(v, axis)))
+				rh := unit(radial)
+				if norm(rh) > .5 {
+					n = rh
+					if slope != 0 {
+						n = unit(sub(n, mul(axis, slope)))
+					}
+					if inward {
+						n = mul(n, -1)
+					}
+				}
+			}
+			out[i][j] = add(q, mul(n, d))
+		}
+	}
+	return out
+}
+
 func (b *builder) gridSkin(key string, side0, side1 [][]V) ID {
 	n, m := len(side0), len(side0[0])
 	s := &ir.Skin{Travel: smoothBasis(n), Section: smoothBasis(m)}
@@ -777,6 +826,9 @@ func (p *part) selectPatchCharts(base coarseBase, stations, cols, maxDepth int) 
 		}
 		// Quadric bands need an axis-aware analytic patch; a constant-normal
 		// slab cut of a cylindrical wheel well is not a valid substitute.
+		// Quadric charts need an axis-aware cut that stays valid natively;
+		// the test radial shell cut still rejected, so they stay outside this
+		// slab route for now.
 		switch p.report.Regions[id].Surface {
 		case "freeform", "plane":
 		default:
@@ -785,13 +837,17 @@ func (p *part) selectPatchCharts(base coarseBase, stations, cols, maxDepth int) 
 		cs, err := buildPatchCharts(p, id, stations, cols, maxDepth)
 		if err == nil {
 			for k := range cs {
-				if classifyPatchChart(base, &cs[k]) {
+				if classifyPatchChart(base, &cs[k]) && math.Abs(cs[k].margin) >= p.scale*.0005 {
 					charts = append(charts, cs[k])
 				}
 			}
 		}
 		used++
 	}
+	// Rank by measured area, coverage and sign certainty. The signed section
+	// margin is recorded as evidence and used as a near-coincidence filter, but
+	// scoring by margin selected an invalid combination on the body, so it is
+	// not the primary ranking.
 	sort.SliceStable(charts, func(i, j int) bool {
 		a := charts[i].area * charts[i].grid.coverage * math.Abs(2*charts[i].outside-1)
 		b := charts[j].area * charts[j].grid.coverage * math.Abs(2*charts[j].outside-1)
@@ -808,8 +864,9 @@ func (p *part) selectPatchCharts(base coarseBase, stations, cols, maxDepth int) 
 
 // patchHullLoft starts from the audited measured coarse hull and conforms
 // selected measured charts using signed local normal slabs. Charts outside the
-// coarse hull fill; charts inside it cut. Uncovered, mixed-sign and axis-aligned
-// end-cap charts keep the coarse hull and remain flagged.
+// coarse hull fill; charts inside it cut. Cylinder/cone charts use their fitted
+// axis-aware normal field. Uncovered, mixed-sign and axis-aligned end-cap
+// charts keep the coarse hull and remain flagged.
 func (p *part) patchHullLoft() (ir.Graph, error) {
 	if p.localPatches <= 0 {
 		return ir.Graph{}, fmt.Errorf("local patch budget is zero")
@@ -836,27 +893,27 @@ func (p *part) patchHullLoft() (ir.Graph, error) {
 		grid := c.grid.rows
 		switch c.mode {
 		case "fill":
-			inner := offsetGrid(grid, c.grid.frame.normal, -thickness)
+			inner := offsetChartGrid(p, c, -thickness)
 			fill := base.b.gridSkin(fmt.Sprintf("patch-%d-fill-shape", i), inner, grid)
 			body = base.b.boolean(fmt.Sprintf("patch-%d-fill", i), ir.UnionOp, body, fill)
 		case "cut":
 			lay := p.scale * .001
-			inner := offsetGrid(grid, c.grid.frame.normal, -lay)
-			outer := offsetGrid(grid, c.grid.frame.normal, thickness)
+			inner := offsetChartGrid(p, c, -lay)
+			outer := offsetChartGrid(p, c, thickness)
 			trim := base.b.gridSkin(fmt.Sprintf("patch-%d-trim-shape", i), inner, outer)
 			body = base.b.boolean(fmt.Sprintf("patch-%d-trim", i), ir.CutOp, body, trim)
 		default:
 			continue
 		}
 		area += c.area
-		detail = append(detail, fmt.Sprintf("region%d/%s/%s/outside%.2f/area%.1f/cover%.2f/holdoutP95%.3g", c.region, c.grid.frame.label, c.mode, c.outside, c.area, c.grid.coverage, c.grid.holdoutP95))
+		detail = append(detail, fmt.Sprintf("region%d/%s/%s/outside%.2f/margin%.3f/area%.1f/cover%.2f/holdoutP95%.3g", c.region, c.grid.frame.label, c.mode, c.outside, c.margin, c.area, c.grid.coverage, c.grid.holdoutP95))
 	}
 	base.b.g.Assembly.Parts[0].Family = "patch-hull-loft"
 	if len(base.b.g.Layers) > 0 {
 		base.b.g.Layers[0].Name = "patch-hull-loft"
 	}
 	g := base.b.finish(body, p.scale*1e-5, .05)
-	summary := fmt.Sprintf("coarse measured hull refined by %d signed local patch slabs from %d largest measured regions; patch area %.1f, slab thickness %.4g. Each chart is classified against the coarse ruled hull: outside charts fill, inside charts cut, axis-aligned and mixed-sign charts are skipped; quadric charts need axis-aware analytic patches and are excluded from this slab route. Charts: %s.", len(charts), usedRegions, area, thickness, strings.Join(detail, ", "))
+	summary := fmt.Sprintf("coarse measured hull refined by %d signed local patch slabs from %d largest measured regions; patch area %.1f, slab thickness %.4g. Each chart is classified against the coarse ruled hull by signed section margin: outside charts fill, inside charts cut, axis-aligned, mixed-sign and near-coincident charts are skipped. Quadric charts are excluded pending a valid axis-aware cut. Charts: %s.", len(charts), usedRegions, area, thickness, strings.Join(detail, ", "))
 	g.Questions = append(g.Questions, ir.Question{
 		ID: p.id + "-coarse", Feature: base.solid, Status: "ambiguous", Summary: base.summary,
 	}, ir.Question{

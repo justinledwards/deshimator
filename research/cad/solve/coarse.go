@@ -274,17 +274,15 @@ type coarseBase struct {
 	profiles      [][]V
 }
 
-// contains tests a point against the measured ruled hull: interpolate the
-// adjacent station profiles at the point's axis level and test the outer
-// polygon. Holes and secondary islands were already omitted from the fallback.
-func (b coarseBase) contains(q V) bool {
+// profileAt interpolates the adjacent station profiles at an axis level.
+// Holes and secondary islands were already omitted from the fallback.
+func (b coarseBase) profileAt(t float64) ([]V, bool) {
 	n := len(b.profiles)
 	if n < 2 || len(b.stationLevels) != n {
-		return false
+		return nil, false
 	}
-	t := dot(q, b.axis)
 	if t < b.stationLevels[0]-1e-9 || t > b.stationLevels[n-1]+1e-9 {
-		return false
+		return nil, false
 	}
 	i := sort.SearchFloat64s(b.stationLevels, t) - 1
 	if i < 0 {
@@ -302,8 +300,42 @@ func (b coarseBase) contains(q V) bool {
 	for k := range poly {
 		poly[k] = add(b.profiles[i][k], mul(sub(b.profiles[i+1][k], b.profiles[i][k]), f))
 	}
+	return poly, true
+}
+
+// contains tests a point against the measured ruled hull's outer polygon.
+func (b coarseBase) contains(q V) bool {
+	poly, ok := b.profileAt(dot(q, b.axis))
+	if !ok {
+		return false
+	}
 	u, v := basis(b.axis)
 	return polygonContains2D(q, poly, u, v)
+}
+
+// signedMargin is the signed section-plane distance from q to the coarse
+// hull's interpolated outer polygon (positive outside). It is a local error
+// estimate for ranking patches, not the authoritative 3D audit metric.
+func (b coarseBase) signedMargin(q V) float64 {
+	poly, ok := b.profileAt(dot(q, b.axis))
+	if !ok {
+		return 0
+	}
+	u, v := basis(b.axis)
+	best := math.Inf(1)
+	for i := range poly {
+		a, bb := poly[i], poly[(i+1)%len(poly)]
+		if d := pointSegment2D(q, a, bb, u, v); d < best {
+			best = d
+		}
+	}
+	if math.IsInf(best, 1) {
+		return 0
+	}
+	if polygonContains2D(q, poly, u, v) {
+		return -best
+	}
+	return best
 }
 
 func (p *part) coarseHullLoft() (ir.Graph, error) {

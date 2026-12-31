@@ -780,6 +780,6 @@ func TestLocalPatchSignedEvidence(t *testing.T) {
 		if i >= 12 {
 			break
 		}
-		t.Logf("chart %d region %d %s %s outside %.2f area %.1f cover %.2f holdout %.4g %s", i, c.region, p.report.Regions[c.region].Surface, c.mode, c.outside, c.area, c.grid.coverage, c.grid.holdoutP95, c.grid.frame.label)
+		t.Logf("chart %d region %d %s %s outside %.2f margin %.3f area %.1f cover %.2f holdout %.4g %s", i, c.region, p.report.Regions[c.region].Surface, c.mode, c.outside, c.margin, c.area, c.grid.coverage, c.grid.holdoutP95, c.grid.frame.label)
 	}
 }
