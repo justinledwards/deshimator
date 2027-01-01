@@ -122,6 +122,7 @@ type part struct {
 	// subtypePatches is the maximum number of frozen whole-region subtype
 	// charts trimmed to their parent boundary and composed onto the coarse hull.
 	subtypePatches int
+	parentRail     bool
 	measuredRail   bool
 	segmentedRail  bool
 	railStrength   float64

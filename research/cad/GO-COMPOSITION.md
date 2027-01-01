@@ -1028,3 +1028,114 @@ corresponding complete run directories `/tmp/cad-measured-rail-20261231`,
 `/tmp/cad-rail-cubic-20261231`, `/tmp/cad-rail-regularized-20261231`.
 A lower-strength 0.15 run was started separately using
 `/tmp/cad-rail-regularized15-20261231`, check report before claiming a win.
+
+### Round 15 — recovering shared side and rail guides from the source
+
+This opt-in experiment builds on the trimmed native closure and the indexed
+section sweep. The no-flag route and both earlier experimental rail modes
+are still available. The fitter reads the input part after the usual CAD
+preflight. It receives no baseline graph, model coordinates, operator
+selections or case identifier. The plotted sections are downstream queries.
+
+* Measure all paired cuts in a single interval sweep. Retain the face
+  chain across region labels. Starting at the outer wall, find a sustained
+  tangent, its adjacent changes of curvature, the short ledge, the stable
+  continuation below it and the return across the top. Intersect the four
+  tangents in the measured frame. Reject poorly supported or ill-conditioned
+  continuations. Fit the three transition cubics to interleaved positions
+  on the trace and keep the long intervening slope straight. This is a
+  measured section model. It does not establish an original CAD feature tree.
+* Extend the underlying cubic to the recovered lower tangent, fade
+  corrections along the shared net and compensate for longitudinal basis
+  averaging. Retain the original end carrier. Distinguish the narrowing
+  return from a broad end, and check any inner extension against the
+  transverse taper of the liner. At a broad end use two-sided first hits
+  from inside the cavity. Alternate heights estimate and check wall draft.
+* Insert simple knots in the parent by evaluating the cubic blossom.
+  Fit normal offsets jointly across neighboring longitudinal and transverse
+  guides using closest original surface triangles, a normal compatibility
+  check and a banded regularized least-squares solve. Lock the full perimeter.
+  Compare proposed gains on a second, interleaved 3D grid, including its
+  peak. This grid is a selection check on the same shape. The independent
+  result comes from the tessellated outputs after Booleans and trims.
+* Intersect each observed lower liner tangent with the local deck. Sweep a
+  bounded interval of apparent section radii around the implied tangency
+  height. Require improvement on alternate measured rays. Exact subdivision
+  keeps a compatible basis where a blend is unsupported. When a common
+  planar enclosure floor was detected, subtract the cavity after the union
+  with the deck to remove the support that otherwise intrudes into it.
+  Cutter overtravel is bounded by the relative plane-fit allowance.
+* The pinned BRepJS adapter builds the typed graph, exports native STEP and
+  STL, and reimports the STEP on fresh shapes for each tessellation. The
+  qualification option uses linear/angular factors 2/1.75, 1/1 and 0.5/0.5
+  relative to the original graph settings. The parent mode enables these
+  checks automatically. The independent Go audit welds only identical
+  written float32 positions and checks every mesh. One failed topology
+  check rejects the result. Replay needs the graph and pinned kernel only.
+
+#### Reproduction
+
+Use a new output directory for each run. From the research checkout with
+the pinned installation present, run the following commands. Discovery
+returns exit code 2 for a partial assembly, including a valid topology
+candidate outside the geometry goal. Check the report before replay.
+
+```sh
+export CADIR_BREPJS_NODE_MODULES="$PWD/research/cad/node_modules"
+source_stl="$PWD/.dsh-scratch/agy-regression/fixtures/3DBenchy.stl"
+runs=$(mktemp -d)
+go build -o "$runs/cadgraph" ./cmd/cadgraph
+go build -o "$runs/qa" ./research/holdouts/source-detail-bench/qa
+"$runs/cadgraph" discover -check-deflections -in "$source_stl" -out "$runs/baseline" || test "$?" -eq 2
+"$runs/cadgraph" discover -parent-rail -in "$source_stl" -out "$runs/final" || test "$?" -eq 2
+"$runs/cadgraph" replay -check-deflections -in "$runs/final/graph.json" -out "$runs/replay"
+cmp "$runs/final/graph.json" "$runs/replay/graph.json"
+for file in "$runs/final/exports/"*.stl
+do
+  cmp "$file" "$runs/replay/exports/$(basename "$file")" || exit 1
+  "$runs/qa" -ref "$source_stl" -out "$file" -relative-goal .00015334 > "$runs/$(basename "$file").json"
+done
+"$runs/cadgraph" compare -in "$source_stl" -before "$runs/baseline" -after "$runs/final" -sections=-18,12,22 -out "$runs/view"
+go test ./...
+go vet ./...
+CADIR_PARENT_RAIL=1 CADIR_TRANSFORM=1 CADIR_CASE="$source_stl" CADIR_RESULTS="$runs/variant" go test ./cmd/cadgraph -run '^TestRecoveryCorpus$' -count=1 -v
+```
+
+The optional transformed regression scales by 1.7, rotates about two
+axes, translates, changes face and corner order and writes float32 again.
+The test checks graph identity and four STL hashes. A candidate can
+pass that reproducibility test and still fail fidelity. No case file or
+generated part is included in the commit.
+
+The single-part audit now records the untouched file in
+`RawComparison` and labels the STEP comparison reference. Earlier
+`OriginalComparison` refers to the part before local unfolding, which
+may already have passed exact topology repair. `Comparison` refers to
+the working mesh. These are distinct. The source used here has SHA256
+`6ab57f1c3f8e86bc3cbd302c6fa6270acf06277c6335454e922419c25d42e97e`.
+It has 225,706 triangles, 502 nonmanifold edges and 247 proper crossings
+in the standalone audit. Its signed volume difference is descriptive.
+Volume certification applies to the valid repaired reference.
+
+#### Recorded result (2026-12-31)
+
+The original-coordinate native candidate has 133,980 triangles; independent
+audit finds a single closed positive-volume shell, Euler -8, no topology
+defects. Coarse, nominal and fine STEP re-tessellations (55,578 / 133,936 /
+462,996 triangles) pass the same topology checks. The untouched original
+mesh comparison P95 is 0.024737 / 0.021831 mm, down from 0.090546 / 0.089418
+mm; maxima 0.401332 / 0.362095 mm. The 0.010 mm goal is not met.
+The graph and all four STL exports replayed byte-for-byte without source.
+Section overlays improve P95 in both directions on 18 of 20 additional
+held-out cut sides and maximum in both directions on 20 of 20. The broad
+stern and remaining bow / liner residuals are unresolved.
+
+The rotated, scaled (1.7x), translated and reordered input produces a
+coarse and nominal valid shell but fails fine tessellation with one
+degenerate face. This case remains rejected; it did not proceed to
+source-free replay. A separate 1,280-face turned synthetic regression
+passed discovery and replay. Full Go test/vet logs have no reported
+failures. Do not promote this opt-in research route as validated general
+reverse engineering. The interrupted Codex run's outputs are retained
+under /tmp/neon-go-rail; final-view/sections.png and signed.png are
+actual exported-geometry comparisons.

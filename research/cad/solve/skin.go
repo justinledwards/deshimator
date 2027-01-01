@@ -2,6 +2,7 @@ package solve
 
 import (
 	ir "deshimator/research/cadir"
+	"deshimator/solver"
 	"fmt"
 	"math"
 )
@@ -223,11 +224,23 @@ func (b *builder) skin(key string, rows []station, section ir.Basis) ID {
 	}
 	return b.push(key, ir.Node{Kind: ir.SkinOp, Skin: s})
 }
+func sideBasis() ir.Basis {
+	b := smoothBasis(sideControls)
+	for i := range b.Knots {
+		b.Knots[i] *= .8
+	}
+	b.Multiplicities[len(b.Knots)-1] = 3
+	b.Knots = append(b.Knots, .825, .85, .975, 1)
+	b.Multiplicities = append(b.Multiplicities, 3, 3, 3, 4)
+	return b
+}
 func (p *part) construct(h hull) (ir.Graph, error) {
 	var outer, inside, original []station
+	var seeds, linerSeeds []Station
 	for _, s := range h.Sections {
 		if q, ok := h.sample(s, false, p.scale, p.measuredRail, p.segmentedRail); ok {
 			outer = append(outer, q)
+			seeds = append(seeds, s)
 			if p.measuredRail && !p.segmentedRail && p.railStrength > 0 {
 				// The baseline is computed using the same measured profile.
 				// Do not double-count guide statistics.
@@ -241,6 +254,7 @@ func (p *part) construct(h hull) (ir.Graph, error) {
 		}
 		if q, ok := h.sample(s, true, p.scale, false, false); ok {
 			inside = append(inside, q)
+			linerSeeds = append(linerSeeds, s)
 		}
 	}
 	if len(outer) < 12 || len(inside) < 8 {
@@ -252,12 +266,27 @@ func (p *part) construct(h hull) (ir.Graph, error) {
 	}
 	b := newBuilder(p, "measured-shell")
 	h.anchorEnds(outer, inside, p.scale)
+	linerBasis := smoothBasis(4)
 	section := ir.Basis{Degree: 3, Knots: []float64{0, .8, 1}, Multiplicities: []int{4, 3, 4}}
+	if p.parentRail && p.fitBands(h, outer, seeds) {
+		rays := solver.ProbeSurface(p.m.Pos, p.m.Idx)
+		tree := p.m.Tree()
+		p.transverseRail(h, tree, outer)
+		p.fitEndWalls(h, outer, inside, rays)
+		p.taperInside(h, tree, inside)
+		if p.blendInside(h, rays, inside, linerSeeds) {
+			linerBasis = ir.Basis{Degree: 3, Knots: []float64{0, .25, 1}, Multiplicities: []int{4, 3, 4}}
+		}
+		for k := range 2 {
+			h.SideFits = append(h.SideFits, p.fitSide(h, tree, outer, k))
+		}
+		section = sideBasis()
+	}
 	if p.segmentedRail {
 		section = ir.Basis{Degree: 3, Knots: []float64{0, .8, .85, .95, 1}, Multiplicities: []int{4, 3, 3, 3, 4}}
 	}
 	a := b.skin("outer", outer, section)
-	tool := b.skin("inner", inside, smoothBasis(4))
+	tool := b.skin("inner", inside, linerBasis)
 	body := b.boolean("shell", ir.CutOp, a, tool)
 	body = b.enclosed(h, body)
 	b.g.Questions = append(b.g.Questions, ir.Question{ID: p.id + "-rail", Feature: body, Status: "ambiguous", Summary: "Inspect the closures at both ends of the rail and the deck contact."})

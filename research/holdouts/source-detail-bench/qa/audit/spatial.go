@@ -354,6 +354,8 @@ type LocalBin struct {
 }
 
 type ErrorReport struct {
+	ForwardPeak         [2]V      `json:"forwardPeakPair"`
+	ReversePeak         [2]V      `json:"reversePeakPair"`
 	ReferencePath       string    `json:"referencePath"`
 	ReferenceSHA256     string    `json:"referenceSha256"`
 	GoalSourceUnits     float64   `json:"goalSourceUnits"`
@@ -381,8 +383,13 @@ func errorCompare(ref, out *Mesh, refPath, refSHA string, goal, relGoal float64,
 	fwd := make([]float64, len(srcPts))
 	fwdPts := make([]V, len(srcPts))
 	fwdTri := make([]int, len(srcPts))
+	var forwardPeak, reversePeak [2]V
+	var forwardMax, reverseMax float64
 	for i, q := range srcPts {
-		d, _, _ := outTree.nearest(q.p)
+		d, _, near := outTree.nearest(q.p)
+		if d > forwardMax {
+			forwardMax, forwardPeak = d, [2]V{q.p, near}
+		}
 		fwd[i] = d
 		fwdPts[i] = q.p
 		fwdTri[i] = q.tri
@@ -478,7 +485,10 @@ func errorCompare(ref, out *Mesh, refPath, refSHA string, goal, relGoal float64,
 	revPts := areaSamples(out, nil, revN, 2813)
 	rev := make([]float64, len(revPts))
 	for i, q := range revPts {
-		d, _, _ := refTree.nearest(q.p)
+		d, _, near := refTree.nearest(q.p)
+		if d > reverseMax {
+			reverseMax, reversePeak = d, [2]V{q.p, near}
+		}
 		rev[i] = d
 	}
 	fwdStats := statsOf(fwd, ref.Diag, goal)
@@ -486,6 +496,7 @@ func errorCompare(ref, out *Mesh, refPath, refSHA string, goal, relGoal float64,
 	highStats := statsOf(high, ref.Diag, goal)
 	fit := fwdStats.P95 <= goal && revStats.P95 <= goal && highStats.P95 <= goal && localWorstP95 <= goal
 	return ErrorReport{
+		ForwardPeak: forwardPeak, ReversePeak: reversePeak,
 		ReferencePath: refPath, ReferenceSHA256: refSHA,
 		GoalSourceUnits: goal, IntrinsicExtentRef: ref.intrinsicExtent(), BBoxDiagonalRef: ref.Diag,
 		SourceToOutput: fwdStats, OutputToSource: revStats, HighCurvatureTop5: highStats,

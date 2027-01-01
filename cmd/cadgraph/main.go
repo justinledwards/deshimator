@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 
 	"deshimator/research/cad/solve"
 	"deshimator/research/cadir"
@@ -28,7 +29,7 @@ func main() {
 var errPartial = errors.New("incomplete assembly, inspect report.json and graph questions")
 
 func usage() error {
-	return fmt.Errorf("usage: cadgraph preflight -in source.stl -out new-dir | discover -in source.stl -out new-dir | replay -in graph.json -out new-dir | example -out graph.json | validate -in graph.json | emit -in graph.json -out new-dir | affected -in graph.json feature... | set -in graph.json -out edited.json parameter value | move -in graph.json -out edited.json feature handle x y z")
+	return fmt.Errorf("usage: cadgraph compare -in source.stl -before run-dir -after run-dir -sections projected-travel,... -out new-dir | preflight -in source.stl -out new-dir | discover -in source.stl -out new-dir | replay -in graph.json -out new-dir | example -out graph.json | validate -in graph.json | emit -in graph.json -out new-dir | affected -in graph.json feature... | set -in graph.json -out edited.json parameter value | move -in graph.json -out edited.json feature handle x y z")
 }
 func run(args []string) error {
 	if len(args) == 0 {
@@ -38,8 +39,13 @@ func run(args []string) error {
 	in := f.String("in", "", "input graph or original STL for discover")
 	modules := f.String("modules", os.Getenv("CADIR_BREPJS_NODE_MODULES"), "directory containing pinned brepjs and occt-wasm")
 	out := f.String("out", "", "output path (must not exist)")
+	before := f.String("before", "", "baseline discovery directory for compare")
+	after := f.String("after", "", "candidate discovery directory for compare")
+	stations := f.String("sections", "", "comma-separated projections on the detected travel axis, comparison only")
 	coarseStations := f.Int("coarse-stations", 17, "measured stations for the coarse whole-body fallback (9 is the recorded compact alternative)")
 	localPatches := f.Int("local-patches", 0, "maximum measured local patch slabs conformed onto the coarse fallback (0 keeps the plain coarse candidate)")
+	checkDeflections := f.Bool("check-deflections", false, "audit independent coarse, nominal and fine STEP tessellations")
+	parentRail := f.Bool("parent-rail", false, "recover connected parent tangencies and fit the swept rail and side (research)")
 	measuredRail := f.Bool("measured-rail", false, "experimental fixed-topology section-derived rail fitting")
 	railStrength := f.Float64("rail-strength", .5, "fraction of locally fitted rail deltas after longitudinal regularization; 0 uses raw fit")
 	segmentedRail := f.Bool("segmented-rail", false, "experimental multi-span rail fitting, not topology-qualified")
@@ -48,8 +54,19 @@ func run(args []string) error {
 		return err
 	}
 	a := brepjs.Adapter{}
+	if args[0] == "compare" {
+		var levels []float64
+		for _, value := range strings.Split(*stations, ",") {
+			x, e := strconv.ParseFloat(strings.TrimSpace(value), 64)
+			if e != nil {
+				return e
+			}
+			levels = append(levels, x)
+		}
+		return solve.CompareWritten(*in, *before, *after, *out, levels)
+	}
 	if args[0] == "discover" || args[0] == "replay" || args[0] == "preflight" {
-		report, e := solve.RunWithOptions(context.Background(), args[0], *in, *out, *modules, solve.Options{CoarseStations: *coarseStations, LocalPatches: *localPatches, SubtypePatches: *subtypePatches, MeasuredRail: *measuredRail, SegmentedRail: *segmentedRail, RailStrength: *railStrength})
+		report, e := solve.RunWithOptions(context.Background(), args[0], *in, *out, *modules, solve.Options{CheckDeflections: *checkDeflections, CoarseStations: *coarseStations, LocalPatches: *localPatches, SubtypePatches: *subtypePatches, ParentRail: *parentRail, MeasuredRail: *measuredRail, SegmentedRail: *segmentedRail, RailStrength: *railStrength})
 		if e != nil {
 			return e
 		}

@@ -108,8 +108,10 @@ func measureSide(a, b *mesh, path string, goal float64, regions *mf.Report) (Dir
 		}()
 	}
 	wg.Wait()
-	if e := os.WriteFile(path, field, 0644); e != nil {
-		return Direction{}, nil, e
+	if path != "" {
+		if e := os.WriteFile(path, field, 0644); e != nil {
+			return Direction{}, nil, e
+		}
 	}
 	var rows []RegionResidual
 	if regions != nil {

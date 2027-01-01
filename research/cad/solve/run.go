@@ -17,6 +17,7 @@ import (
 )
 
 type Component struct {
+	Deflections                 []DeflectionAudit `json:",omitempty"`
 	regions                     *mf.Report
 	Measures                    *Measures `json:",omitempty"`
 	Part                        ir.Part
@@ -27,6 +28,7 @@ type Component struct {
 	Shell                       *ShellEvidence          `json:",omitempty"`
 	Source                      *audit.SelfReport       `json:",omitempty"`
 	OriginalComparison          *audit.ComparisonReport `json:",omitempty"`
+	RawComparison               *audit.ComparisonReport `json:",omitempty"`
 	Output                      *audit.SelfReport       `json:",omitempty"`
 	Comparison                  *audit.ComparisonReport `json:",omitempty"`
 	StepMeshVolume              float64                 `json:",omitempty"`
@@ -44,8 +46,9 @@ type Report struct {
 }
 type nativeReport struct {
 	Results []struct {
-		ID           ID
-		StepReadback bool
+		ID                       ID
+		StepReadback             bool
+		NativeVolume, StepVolume float64
 	}
 }
 
@@ -81,7 +84,7 @@ func Emit(g ir.Graph, dir string) error {
 
 // All geometry decisions are in Go. Node executes the version-pinned
 // operation modules emitted from the same graph the editor receives.
-func rebuild(ctx context.Context, g ir.Graph, dir, modules string) error {
+func rebuild(ctx context.Context, g ir.Graph, dir, modules string, qualify bool) error {
 	if err := Emit(g, dir); err != nil {
 		return err
 	}
@@ -108,6 +111,9 @@ func rebuild(ctx context.Context, g ir.Graph, dir, modules string) error {
 	ctx, cancel := context.WithTimeout(ctx, 180*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "node", "run.mjs", "exports")
+	if qualify {
+		cmd.Args = append(cmd.Args, "--check-deflections")
+	}
 	cmd.Dir = dir
 	cmd.Stdout = log
 	cmd.Stderr = log
@@ -128,6 +134,9 @@ func rebuild(ctx context.Context, g ir.Graph, dir, modules string) error {
 	for i, x := range report.Results {
 		if x.ID != g.Outputs[i] || !x.StepReadback {
 			return fmt.Errorf("invalid STEP round trip for %s", x.ID)
+		}
+		if qualify && (x.NativeVolume <= 0 || x.StepVolume <= 0) {
+			return fmt.Errorf("missing positive solid volumes for %s", x.ID)
 		}
 	}
 	return nil
@@ -160,6 +169,12 @@ func appendGraph(g *ir.Graph, c ir.Graph) {
 	g.Questions = append(g.Questions, c.Questions...)
 	g.Assembly.Parts = append(g.Assembly.Parts, c.Assembly.Parts...)
 }
+func (c *Component) goal() float64 {
+	if c.Part.Family == "radial-pocket" {
+		return .00136
+	}
+	return .00015334
+}
 func inspect(dir string, c *Component, ref *mesh) error {
 	if c.Part.Output == "" {
 		return nil
@@ -178,8 +193,10 @@ func inspect(dir string, c *Component, ref *mesh) error {
 		return e
 	}
 	c.StepMeshVolume = check.Volume()
-	if e = os.Remove(checkPath); e != nil {
-		return e
+	if len(c.Deflections) == 0 {
+		if e = os.Remove(checkPath); e != nil {
+			return e
+		}
 	}
 	if math.Abs(c.StepMeshVolume-m.Volume()) > .002*m.Volume() {
 		c.Status = "rejected"
@@ -195,11 +212,7 @@ func inspect(dir string, c *Component, ref *mesh) error {
 		}
 		return nil
 	}
-	rel := .00015334
-	if c.Part.Family == "radial-pocket" {
-		rel = .00136
-	}
-	cmp := ref.Compare(m, rel, c.Source.Topology, out.Topology)
+	cmp := ref.Compare(m, c.goal(), c.Source.Topology, out.Topology)
 	c.Comparison = &cmp
 	if err := measure(dir, c, ref, m); err != nil {
 		return err
@@ -259,12 +272,14 @@ func summarize(r *Report) {
 // recorded fidelity defaults; the compact coarse preset can be requested with
 // CoarseStations: 9.
 type Options struct {
-	CoarseStations int
-	LocalPatches   int
-	SubtypePatches int
-	MeasuredRail   bool
-	SegmentedRail  bool
-	RailStrength   float64
+	CheckDeflections bool
+	CoarseStations   int
+	LocalPatches     int
+	SubtypePatches   int
+	ParentRail       bool
+	MeasuredRail     bool
+	SegmentedRail    bool
+	RailStrength     float64
 }
 
 func Run(ctx context.Context, action, src, out, modules string) (Report, error) {
@@ -274,7 +289,8 @@ func Run(ctx context.Context, action, src, out, modules string) (Report, error) 
 func RunWithOptions(ctx context.Context, action, src, out, modules string, opt Options) (Report, error) {
 	start := time.Now()
 	r := Report{Action: action}
-	if opt.MeasuredRail && opt.SegmentedRail {
+	opt.CheckDeflections = opt.CheckDeflections || opt.ParentRail
+	if opt.MeasuredRail && opt.SegmentedRail || opt.ParentRail && (opt.MeasuredRail || opt.SegmentedRail) {
 		return r, fmt.Errorf("choose one experimental rail fitting mode")
 	}
 	if math.IsNaN(opt.RailStrength) || opt.RailStrength < 0 || opt.RailStrength > 1 {
@@ -288,6 +304,7 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 		return r, err
 	}
 	var refs, originalRefs []*mesh
+	var rawSource *mesh
 	if action == "discover" || action == "preflight" {
 		raw, e := audit.Load(src)
 		if e != nil {
@@ -296,6 +313,12 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 		preflight, prepared, originals, e := prepareCADInput(raw)
 		r.Preflight = &preflight
 		refs, originalRefs = prepared, originals
+		// OriginalRefs may already have passed the exact topology
+		// prepass. Keep that diagnostic. A single-output part can also
+		// be compared directly to the untouched input triangle stream.
+		if opt.CheckDeflections && len(refs) == 1 {
+			rawSource = raw
+		}
 		if e != nil {
 			_ = write(filepath.Join(out, "report.json"), r)
 			return r, e
@@ -323,7 +346,7 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 		for i, m := range refs {
 			report := *preflight.PartReports[i].Working
 			id := ID(fmt.Sprintf("part-%04d", i))
-			p := &part{m: m, id: id, area: report.Topology.SurfaceArea, scale: m.ExtentDiameter(), coarseStations: opt.CoarseStations, localPatches: opt.LocalPatches, subtypePatches: opt.SubtypePatches, measuredRail: opt.MeasuredRail, segmentedRail: opt.SegmentedRail, railStrength: opt.RailStrength}
+			p := &part{m: m, id: id, area: report.Topology.SurfaceArea, scale: m.ExtentDiameter(), coarseStations: opt.CoarseStations, localPatches: opt.LocalPatches, subtypePatches: opt.SubtypePatches, parentRail: opt.ParentRail, measuredRail: opt.MeasuredRail, segmentedRail: opt.SegmentedRail, railStrength: opt.RailStrength}
 			fmt.Printf("measure %s, %d faces\n", id, m.Triangles)
 			var cg ir.Graph
 			var err error
@@ -368,7 +391,7 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 			r.Parts = append(r.Parts, Component{Part: p, Status: "missing"})
 		}
 	}
-	if e := rebuild(ctx, g, out, modules); e != nil {
+	if e := rebuild(ctx, g, out, modules, opt.CheckDeflections); e != nil {
 		_ = write(filepath.Join(out, "report.json"), r)
 		return r, e
 	}
@@ -378,29 +401,64 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 		if refs != nil {
 			ref = refs[i]
 		}
+		if opt.CheckDeflections && c.Part.Output != "" {
+			source := ref
+			if originalRefs != nil && originalRefs[i] != nil {
+				source = originalRefs[i]
+			}
+			label := "component"
+			if rawSource != nil {
+				source, label = rawSource, "raw-input"
+			} else if source == nil {
+				label = ""
+			}
+			if err := c.inspectDeflections(out, source, label); err != nil {
+				return r, err
+			}
+		}
 		if e := inspect(out, c, ref); e != nil {
 			return r, e
 		}
+		for i := range c.Deflections {
+			d := &c.Deflections[i]
+			d.TopologyPass = d.TopologyPass && d.Self.Topology.Euler == c.Output.Topology.Euler
+			if !d.TopologyPass {
+				c.Accepted = false
+				if c.Status != "rejected" {
+					c.Status = "rejected"
+					c.Reason = "STEP topology gate missed at " + d.Name + " deflection"
+				}
+			}
+		}
 		if ref != nil && c.Output != nil {
-			if originalRefs[i] != nil {
-				original := originalRefs[i]
+			if originalRefs[i] != nil || rawSource != nil {
 				native, err := audit.Load(filepath.Join(out, "exports", string(c.Part.Output)+".stl"))
 				if err != nil {
 					return r, err
 				}
-				cmp := original.Compare(native, c.Comparison.RelativeGoal, r.Preflight.PartReports[i].BeforeLocalRepair.Topology, c.Output.Topology)
-				c.OriginalComparison = &cmp
-				if c.Accepted && (!cmp.FitPass || !cmp.AxisPass || max(cmp.Errors.SourceToOutput.Max, cmp.Errors.OutputToSource.Max) > cmp.GoalSourceUnits) {
-					c.Accepted = false
-					c.Status, c.Reason = "candidate", "Reconstruction passes repaired reference but misses original-surface check."
+				check := func(source *mesh, top audit.TopologyReport, label string) *audit.ComparisonReport {
+					cmp := source.Compare(native, c.Comparison.RelativeGoal, top, c.Output.Topology)
+					if c.Accepted && (!cmp.FitPass || !cmp.AxisPass || max(cmp.Errors.SourceToOutput.Max, cmp.Errors.OutputToSource.Max) > cmp.GoalSourceUnits) {
+						c.Accepted = false
+						c.Status, c.Reason = "candidate", "Reconstruction passes repaired reference but misses "+label+" check."
+					}
+					return &cmp
+				}
+				if originalRefs[i] != nil {
+					c.OriginalComparison = check(originalRefs[i], r.Preflight.PartReports[i].BeforeLocalRepair.Topology, "pre-unfold surface")
+				}
+				if rawSource != nil {
+					c.RawComparison = check(rawSource, rawSource.Topology(), "raw input")
 				}
 			}
 			cmp := c.Comparison
 			summary := c.Reason
 			if c.Accepted {
 				summary = "Native STEP readback and independent written-surface gates passed."
-				if c.OriginalComparison != nil {
-					summary += " Raw surface and bounds checked separately after bounded repair."
+				if c.RawComparison != nil {
+					summary += " Raw surface and bounds checked separately."
+				} else if c.OriginalComparison != nil {
+					summary += " Pre-unfold surface and bounds checked separately."
 				}
 			}
 			g.Questions = append(g.Questions, ir.Question{ID: c.Part.ID + "-audit", Feature: c.Part.Output, Summary: summary, Status: map[string]string{"verified": "solved", "candidate": "candidate", "rejected": "rejected"}[c.Status],

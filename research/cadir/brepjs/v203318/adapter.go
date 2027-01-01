@@ -130,6 +130,9 @@ func (a Adapter) Compile(g cadir.Graph) (cadir.Bundle, error) {
 			fmt.Fprintf(&main, "  if (globalThis.process?.env?.CADIR_TRACE) console.log(%s);\n", js(n.ID))
 		}
 		fmt.Fprintf(&main, "  // %s\n  %s = %s(features, values);\n", comment(n.Name), ref(n.ID), name(n.ID))
+		if a.Recovery && (n.Boolean != nil || n.Skin != nil) {
+			fmt.Fprintf(&main, "  if (globalThis.process?.env?.CADIR_VALIDATE_STAGES) requireSolid(%s, %s);\n", ref(n.ID), js(n.ID))
+		}
 	}
 	main.WriteString("\n  const outputs = {\n")
 	for _, id := range g.Outputs {
@@ -353,12 +356,32 @@ for (const part of assembly.parts) {
   await writeFile(path, new Uint8Array(await step.arrayBuffer()));
   const saved = unwrap(await importSTEP(new Blob([await readFile(path)])));
   requireSolid(saved, id + ' STEP readback');
+  const volumes = {};
+  if (process.argv.includes('--check-deflections')) {
+    requireSolid(shape, id);
+    volumes.nativeVolume = unwrap(measureVolume(shape));
+    volumes.stepVolume = unwrap(measureVolume(saved));
+    if (![volumes.nativeVolume, volumes.stepVolume].every(v => Number.isFinite(v) && v > 0)) {
+      throw new Error('Invalid native or STEP volume for ' + id);
+    }
+  }
   console.log('STL', id);
   const stl = unwrap(exportSTL(shape, { binary:true, tolerance:part.chord, angularTolerance:part.angle }));
   await writeFile(join(out, id + '.stl'), new Uint8Array(await stl.arrayBuffer()));
   const check = unwrap(exportSTL(saved, { binary:true, tolerance:part.chord, angularTolerance:part.angle }));
   await writeFile(join(out, id + '.readback.stl'), new Uint8Array(await check.arrayBuffer()));
-  results.push({id, stepReadback:true, bounds:getBounds(shape)});
+  // Read fresh STEP instances so a previously cached triangulation
+  // cannot quietly satisfy a different deflection request.
+  if (process.argv.includes('--check-deflections')) {
+    for (const [tag, linear, angular] of [['coarse',2,1.75],['fine',.5,.5]]) {
+      const solid = unwrap(await importSTEP(new Blob([await readFile(path)])));
+      requireSolid(solid, id + ' ' + tag);
+      const mesh = unwrap(exportSTL(solid, {binary:true, tolerance:part.chord*linear,
+          angularTolerance:part.angle*angular}));
+      await writeFile(join(out,id+'.'+tag+'.stl'),new Uint8Array(await mesh.arrayBuffer()));
+    }
+  }
+  results.push({id, stepReadback:true, bounds:getBounds(shape), ...volumes});
 }
 await writeFile(join(out,'native-report.json'), JSON.stringify({engine:lock,results},null,2)+'\n');
 `

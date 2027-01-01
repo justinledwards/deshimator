@@ -62,12 +62,23 @@ func load(t *testing.T, path string) []byte {
 }
 func roundtrip(t *testing.T, src, dir string) solve.Report {
 	t.Helper()
+	return roundtripMode(t, src, dir, false)
+}
+func roundtripMode(t *testing.T, src, dir string, parentRail bool) solve.Report {
+	t.Helper()
 	fresh := filepath.Join(dir, "fresh")
 	replay := filepath.Join(dir, "replay")
-	for _, args := range [][]string{
+	runs := [][]string{
 		{"discover", "-in", src, "-out", fresh},
 		{"replay", "-in", filepath.Join(fresh, "graph.json"), "-out", replay},
-	} {
+	}
+	suffixes := []string{".stl"}
+	if parentRail {
+		runs[0] = append(runs[0], "-parent-rail")
+		runs[1] = append(runs[1], "-check-deflections")
+		suffixes = append(suffixes, ".coarse.stl", ".readback.stl", ".fine.stl")
+	}
+	for _, args := range runs {
 		if err := run(args); err != nil && !errors.Is(err, errPartial) {
 			t.Fatal(err)
 		}
@@ -84,12 +95,14 @@ func roundtrip(t *testing.T, src, dir string) solve.Report {
 		t.Error("noncanonical replay")
 	}
 	for _, id := range g.Outputs {
-		f := filepath.Join("exports", string(id)+".stl")
-		h := sha256.Sum256(load(t, filepath.Join(fresh, f)))
-		if h != sha256.Sum256(load(t, filepath.Join(replay, f))) {
-			t.Errorf("%s replay changed", id)
+		for _, suffix := range suffixes {
+			f := filepath.Join("exports", string(id)+suffix)
+			h := sha256.Sum256(load(t, filepath.Join(fresh, f)))
+			if h != sha256.Sum256(load(t, filepath.Join(replay, f))) {
+				t.Errorf("%s replay changed", f)
+			}
+			t.Logf("%s %x", f, h)
 		}
-		t.Logf("%s %x", id, h)
 	}
 	var report solve.Report
 	if err := json.Unmarshal(load(t, filepath.Join(fresh, "report.json")), &report); err != nil {
@@ -98,6 +111,9 @@ func roundtrip(t *testing.T, src, dir string) solve.Report {
 	for _, p := range report.Parts {
 		if p.Status == "rejected" || p.Output != nil && !p.Output.SelfValid {
 			t.Errorf("invalid native output %s", p.Part.ID)
+		}
+		if parentRail && p.Output != nil && len(p.Deflections) != 3 {
+			t.Errorf("missing STEP checks for %s", p.Part.ID)
 		}
 	}
 	return report
@@ -124,7 +140,7 @@ func TestRecoveryCorpus(t *testing.T) {
 		src = filepath.Join(dir, "variant.stl")
 		save(t, src, transformed(m))
 	}
-	r := roundtrip(t, src, dir)
+	r := roundtripMode(t, src, dir, os.Getenv("CADIR_PARENT_RAIL") == "1")
 	t.Logf("accepted %d/%d, covered %.5f, verified %.5f", r.AcceptedComponents, len(r.Parts), r.NativeProximityFraction, r.VerifiedAreaFraction)
 }
 func TestSectionSolids(t *testing.T) {

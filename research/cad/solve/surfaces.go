@@ -13,6 +13,11 @@ import (
 
 // Parent data and diagnostics are deliberately separate from replay handles.
 type ShellEvidence struct {
+	Transverse                           []wallReturn     `json:",omitempty"`
+	InsideFits                           []insideEvidence `json:",omitempty"`
+	Walls                                []wallEvidence   `json:",omitempty"`
+	SideFits                             []sideEvidence   `json:",omitempty"`
+	Fits                                 []railEvidence   `json:",omitempty"`
 	Basis                                [3]V
 	Origin                               V
 	Outer, Base                          int

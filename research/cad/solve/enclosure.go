@@ -101,11 +101,26 @@ func (b *builder) enclosed(h hull, shell ID) ID {
 	housing = b.boolean("covered", ir.UnionOp, housing, roofID)
 	housing = b.rim("junction", housing, roof.JunctionRadius, points(roof.HostTopCorners))
 	base, step := points(core.BaseCorners), points(core.LowerStepCorners)
-	lower := b.ruled("lower-cavity", extended(base, step, 2*pad), step)
+	start := extended(base, step, 2*pad)
+	// A rising outside support can continue into the empty interior if
+	// the enclosure is hollowed before its union with the deck. Where a
+	// common planar floor was measured, trim the joined parents instead.
+	trimJoined := b.parentRail && len(h.Deck) > 0 && core.BasePlane == e.BasePlane
+	if trimJoined {
+		// Bound the cutter's overtravel by the planar fitting uncertainty
+		// to avoid coincident trim faces at the measured floor.
+		start = shifted(base, mul(h.n, -b.scale*8e-6))
+	}
+	lower := b.ruled("lower-cavity", start, step)
 	upper := b.ruled("upper-cavity", points(core.UpperStepCorners), points(core.CeilingCorners))
-	housing = b.boolean("hollow", ir.CutOp, housing, lower, upper)
+	if !trimJoined {
+		housing = b.boolean("hollow", ir.CutOp, housing, lower, upper)
+	}
 	housing = b.openings(h, housing)
 	body := b.boolean("assembly", ir.UnionOp, shell, housing)
+	if trimJoined {
+		body = b.boolean("hollow", ir.CutOp, body, lower, upper)
+	}
 	body = b.raised(h, body)
 	body = b.attachments(h, body, roof.TopPlane, *core)
 	body = b.ports(h, body)
