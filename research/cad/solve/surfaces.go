@@ -20,6 +20,8 @@ type ShellEvidence struct {
 	Deck                                 []Bend
 	Sections                             []Station
 	RefinedGuides                        int
+	RefinedRails                         int
+	InitialRailP95Sum, FinalRailP95Sum   float64
 	InitialGuideP95Sum, FinalGuideP95Sum float64
 }
 type Bend struct {

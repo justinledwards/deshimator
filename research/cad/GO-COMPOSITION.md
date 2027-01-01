@@ -977,3 +977,54 @@ cubic guide, two orientations and two deflections, both original native STL
 and STEP readback, with independent topology and signed volume (48 mm³)
 checks. All four cases pass. This branch is research-only: the approximate
 parallel-generator threshold and edge selection need broader held-out tests.
+
+### Round 14 — signed error feedback, measured rail cross-sections
+
+The clean native seam fix (6e20e3f) is the starting point, not a claim
+of geometric certification. The rendered signed error map shows a
+continuous proud/recessed pair along the upper side profile and broad
+opposing error zones on the bow. Actual STL/plane intersections confirm
+that the upper lip is a long almost straight or sloped parent bounded
+by short transitions; the previous single rounded cubic specified
+only a peak and fixed vertical-pole fractions. The region labels can
+also terminate the lower parent at inconsistent elevations on opposing
+sides, so fixing only the rail without checking the parent is unsafe.
+
+Implemented reusable exact section segments and two explicit research
+modes in the Go discovery path: `-segmented-rail` (three cubic spans,
+central linear support inferred from source; local held-out score) and
+`-measured-rail -rail-strength N` (same native patch topology, fit the
+existing two free poles, smooth longitudinal deltas and fade at closure
+ends for N > 0; N=0 is raw independent fit). Neither is default.
+Synthetic tests exercise scaled geometry, missing evidence, anchors,
+exact fallback subdivision and deterministic longitudinal smoothing.
+Actual original-STL bidirectional area-sampled metrics, same goal
+0.010mm; results are research and topology failures reject candidates:
+
+| Candidate | tris | crossings | forward P95 mm | reverse P95 mm |
+| --- | ---: | ---: | ---: | ---: |
+| Neon nominal clean | 87684 | 0 | 0.09055 | 0.08942 |
+| segmented | 190978 | 95 | 0.06940 | 0.07229 |
+| raw single cubic | 101500 | 35 | 0.07772 | 0.08443 |
+| regularized, 0.5 | 93042 | 9 | 0.08373 | 0.08461 |
+
+Segmented local section P95 sum 36.94566 -> 6.51195 (130 improved
+section sides), but topology is not acceptable. The regularized fit
+preserves end anchors and reduces crossing incidence but not enough.
+Do not promote either approach; retain clean baseline. The sampled
+crossings cluster by lower rail/parent join, e.g. aft stations with
+inconsistent measured parent shoulder elevation. Next: use regional
+mesh triangle patterns and detected parent tangents to reconstruct
+consistent shared transition boundaries (extend to intersection, trim,
+then fit rolling blends); use held-out and bidirectional section
+feedback across the whole resulting surface, not a collection of
+independently optimal fits. Test actual native STL, fine tessellation,
+not merely STEP validity or fitting points.
+
+Local artifact references: actual source/Neon/error map
+`/tmp/neon-seam-render/Neon-native-Benchy-comparison.jpg`; actual STL
+section overlays `/tmp/cad-rail-feedback-visual/sections.png`;
+corresponding complete run directories `/tmp/cad-measured-rail-20261231`,
+`/tmp/cad-rail-cubic-20261231`, `/tmp/cad-rail-regularized-20261231`.
+A lower-strength 0.15 run was started separately using
+`/tmp/cad-rail-regularized15-20261231`, check report before claiming a win.

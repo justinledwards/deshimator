@@ -262,6 +262,9 @@ type Options struct {
 	CoarseStations int
 	LocalPatches   int
 	SubtypePatches int
+	MeasuredRail   bool
+	SegmentedRail  bool
+	RailStrength   float64
 }
 
 func Run(ctx context.Context, action, src, out, modules string) (Report, error) {
@@ -271,6 +274,12 @@ func Run(ctx context.Context, action, src, out, modules string) (Report, error) 
 func RunWithOptions(ctx context.Context, action, src, out, modules string, opt Options) (Report, error) {
 	start := time.Now()
 	r := Report{Action: action}
+	if opt.MeasuredRail && opt.SegmentedRail {
+		return r, fmt.Errorf("choose one experimental rail fitting mode")
+	}
+	if math.IsNaN(opt.RailStrength) || opt.RailStrength < 0 || opt.RailStrength > 1 {
+		return r, fmt.Errorf("rail strength must be between 0 and 1")
+	}
 	var g ir.Graph
 	if src == "" || out == "" {
 		return r, fmt.Errorf("both -in and -out are required")
@@ -314,7 +323,7 @@ func RunWithOptions(ctx context.Context, action, src, out, modules string, opt O
 		for i, m := range refs {
 			report := *preflight.PartReports[i].Working
 			id := ID(fmt.Sprintf("part-%04d", i))
-			p := &part{m: m, id: id, area: report.Topology.SurfaceArea, scale: m.ExtentDiameter(), coarseStations: opt.CoarseStations, localPatches: opt.LocalPatches, subtypePatches: opt.SubtypePatches}
+			p := &part{m: m, id: id, area: report.Topology.SurfaceArea, scale: m.ExtentDiameter(), coarseStations: opt.CoarseStations, localPatches: opt.LocalPatches, subtypePatches: opt.SubtypePatches, measuredRail: opt.MeasuredRail, segmentedRail: opt.SegmentedRail, railStrength: opt.RailStrength}
 			fmt.Printf("measure %s, %d faces\n", id, m.Triangles)
 			var cg ir.Graph
 			var err error

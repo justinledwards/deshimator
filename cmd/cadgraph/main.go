@@ -40,13 +40,16 @@ func run(args []string) error {
 	out := f.String("out", "", "output path (must not exist)")
 	coarseStations := f.Int("coarse-stations", 17, "measured stations for the coarse whole-body fallback (9 is the recorded compact alternative)")
 	localPatches := f.Int("local-patches", 0, "maximum measured local patch slabs conformed onto the coarse fallback (0 keeps the plain coarse candidate)")
+	measuredRail := f.Bool("measured-rail", false, "experimental fixed-topology section-derived rail fitting")
+	railStrength := f.Float64("rail-strength", .5, "fraction of locally fitted rail deltas after longitudinal regularization; 0 uses raw fit")
+	segmentedRail := f.Bool("segmented-rail", false, "experimental multi-span rail fitting, not topology-qualified")
 	subtypePatches := f.Int("subtype-patches", 0, "maximum frozen surface-subtype charts trimmed to their parent boundary and composed onto the coarse fallback")
 	if err := f.Parse(args[1:]); err != nil {
 		return err
 	}
 	a := brepjs.Adapter{}
 	if args[0] == "discover" || args[0] == "replay" || args[0] == "preflight" {
-		report, e := solve.RunWithOptions(context.Background(), args[0], *in, *out, *modules, solve.Options{CoarseStations: *coarseStations, LocalPatches: *localPatches, SubtypePatches: *subtypePatches})
+		report, e := solve.RunWithOptions(context.Background(), args[0], *in, *out, *modules, solve.Options{CoarseStations: *coarseStations, LocalPatches: *localPatches, SubtypePatches: *subtypePatches, MeasuredRail: *measuredRail, SegmentedRail: *segmentedRail, RailStrength: *railStrength})
 		if e != nil {
 			return e
 		}

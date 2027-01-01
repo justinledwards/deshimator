@@ -58,6 +58,9 @@ func (h hull) anchorEnds(outer, inside []station, d float64) {
 				for _, row := range pair {
 					for j := range row {
 						t := float64(j) / 3
+						if layer == 0 && len(row) > 7 {
+							t = 1 + float64(j-3)/float64(len(row)-4)
+						}
 						if layer == 0 {
 							t = max(0, t-1)
 							t = 1 - math.Pow(1-t, 3)
@@ -84,7 +87,7 @@ func widthAt(points []V, z float64) float64 {
 	}
 	return math.Abs(a[1])
 }
-func (h hull) sample(s Station, inner bool, d float64) (station, bool) {
+func (h hull) sample(s Station, inner bool, d float64, measuredRail, segmentedRail bool) (station, bool) {
 	var row station
 	data := h.outer
 	if inner {
@@ -161,7 +164,33 @@ func (h hull) sample(s Station, inner bool, d float64) (station, bool) {
 			// Solve a common pair of poles so the cubic reaches the
 			// observed maximum width without bulging outside the envelope.
 			control := lipControl(w1, rmax, rmax-.10*(z-stop))
-			row[k] = append(row[k], h.at(s.X, sign*control, stop+.23*(z-stop)), h.at(s.X, sign*control, stop+.85*(z-stop)), h.at(s.X, sign*(rmax-.10*(z-stop)), z))
+			if !measuredRail && !segmentedRail {
+				row[k] = append(row[k], h.at(s.X, sign*control, stop+.23*(z-stop)), h.at(s.X, sign*control, stop+.85*(z-stop)), h.at(s.X, sign*(rmax-.10*(z-stop)), z))
+			} else {
+				baseline := guide{[4]float64{g.w[3], control, control, rmax - .10*(z-stop)}, [4]float64{stop, stop + .23*(z-stop), stop + .85*(z-stop), z}}
+				segs := append(railSegments(h.outer, s.X, k), railSegments(h.returns, s.X, k)...)
+				segs = append(segs, railSegments(h.rim, s.X, k)...)
+				var spans []guide
+				var accepted bool
+				var before, after float64
+				if segmentedRail {
+					q, ok, a, b := fitRail(baseline, segs, d)
+					spans, accepted, before, after = q[:], ok, a, b
+				} else {
+					q, ok, a, b := fitRailSingle(baseline, segs, d)
+					spans, accepted, before, after = []guide{q}, ok, a, b
+				}
+				if accepted {
+					h.RefinedRails++
+				}
+				h.InitialRailP95Sum += before
+				h.FinalRailP95Sum += after
+				for _, span := range spans {
+					for j := 1; j <= 3; j++ {
+						row[k] = append(row[k], h.at(s.X, sign*span.w[j], span.z[j]))
+					}
+				}
+			}
 		}
 	}
 	return row, true
@@ -195,21 +224,39 @@ func (b *builder) skin(key string, rows []station, section ir.Basis) ID {
 	return b.push(key, ir.Node{Kind: ir.SkinOp, Skin: s})
 }
 func (p *part) construct(h hull) (ir.Graph, error) {
-	var outer, inside []station
+	var outer, inside, original []station
 	for _, s := range h.Sections {
-		if q, ok := h.sample(s, false, p.scale); ok {
+		if q, ok := h.sample(s, false, p.scale, p.measuredRail, p.segmentedRail); ok {
 			outer = append(outer, q)
+			if p.measuredRail && !p.segmentedRail && p.railStrength > 0 {
+				// The baseline is computed using the same measured profile.
+				// Do not double-count guide statistics.
+				evidence := *h.ShellEvidence
+				temp := h
+				temp.ShellEvidence = &evidence
+				if base, ok := temp.sample(s, false, p.scale, false, false); ok {
+					original = append(original, base)
+				}
+			}
 		}
-		if q, ok := h.sample(s, true, p.scale); ok {
+		if q, ok := h.sample(s, true, p.scale, false, false); ok {
 			inside = append(inside, q)
 		}
 	}
 	if len(outer) < 12 || len(inside) < 8 {
 		return ir.Graph{}, fmt.Errorf("insufficient paired sections (%d, %d)", len(outer), len(inside))
 	}
+	if p.measuredRail && !p.segmentedRail && p.railStrength > 0 && len(original) == len(outer) {
+		regularizeRailDeltas(original, outer, p.railStrength)
+		outer = original
+	}
 	b := newBuilder(p, "measured-shell")
 	h.anchorEnds(outer, inside, p.scale)
-	a := b.skin("outer", outer, ir.Basis{Degree: 3, Knots: []float64{0, .8, 1}, Multiplicities: []int{4, 3, 4}})
+	section := ir.Basis{Degree: 3, Knots: []float64{0, .8, 1}, Multiplicities: []int{4, 3, 4}}
+	if p.segmentedRail {
+		section = ir.Basis{Degree: 3, Knots: []float64{0, .8, .85, .95, 1}, Multiplicities: []int{4, 3, 3, 3, 4}}
+	}
+	a := b.skin("outer", outer, section)
 	tool := b.skin("inner", inside, smoothBasis(4))
 	body := b.boolean("shell", ir.CutOp, a, tool)
 	body = b.enclosed(h, body)
